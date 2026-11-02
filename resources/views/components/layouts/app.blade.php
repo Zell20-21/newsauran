@@ -60,26 +60,6 @@
       @notify.window="notify($event.detail)"
       @keydown.escape.window="loginModalOpen = false; mobileMenuOpen = false; kwarranDropdownOpen = false">
 
-    <!-- Bar Pengenal Resmi: Coklat Pramuka & Hijau Kwarcab (50:50) -->
-    <header class="bg-[#382214] text-stone-200 text-xs border-b border-[#2C190D]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row justify-between items-center gap-2">
-            <div class="flex items-center gap-2 text-center sm:text-left">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#1E5631] border border-emerald-300"></span>
-                <span class="font-semibold text-stone-100 tracking-wide">Kwartir Cabang Gerakan Pramuka Kabupaten Bogor</span>
-                <span class="text-stone-400 hidden sm:inline">|</span>
-                <span class="text-[#D8B48D] hidden sm:inline font-medium">Program Hebat 2030 (PH-2530)</span>
-            </div>
-            <div class="flex items-center gap-4 text-stone-300 text-[11px]">
-                <span class="inline-flex items-center gap-1.5 font-medium text-emerald-300">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Sesi Penilaian {{ date('Y') }}: Aktif
-                </span>
-                <span class="text-stone-500">•</span>
-                <a href="#bantuan" class="text-stone-300 hover:text-white hover:underline">Bantuan & Narahubung</a>
-            </div>
-        </div>
-    </header>
-
     <!-- Navigasi Utama -->
     <nav class="sticky top-0 z-40 bg-white border-b border-stone-200 shadow-2xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -257,19 +237,16 @@
             <div x-show="loginModalOpen"
                  class="relative bg-white rounded-2xl text-left overflow-hidden shadow-xl border border-stone-200 max-w-lg w-full z-10">
                 
-                <!-- Header Modal: Coklat Pramuka & Logo Resmi -->
+                <!-- Header Modal: Clean & Sederhana (Tanpa Logo) -->
                 <div class="bg-[#382214] px-6 py-5 text-white">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <img src="{{ asset('images/logo_sauran.png') }}" alt="Logo SAURAN" class="h-10 w-auto">
-                            <div>
-                                <h3 class="text-lg font-bold" id="modal-title">Masuk ke Sistem SAURAN</h3>
-                                <p class="text-xs text-stone-300 mt-0.5">Pilih peran Anda untuk masuk ke sistem penilaian</p>
-                            </div>
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold tracking-tight" id="modal-title">Masuk ke Sistem SAURAN</h3>
+                            <p class="text-xs text-stone-300 mt-0.5">Pilih peran Anda untuk masuk ke sistem penilaian</p>
                         </div>
                         <button type="button" 
                                 @click="loginModalOpen = false"
-                                class="p-1.5 rounded-md text-stone-300 hover:text-white hover:bg-white/10 transition focus:outline-none focus:ring-2 focus:ring-white"
+                                class="p-1.5 rounded-md text-stone-300 hover:text-white hover:bg-white/10 transition focus:outline-none focus:ring-2 focus:ring-white cursor-pointer"
                                 aria-label="Tutup jendela">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>

@@ -30,7 +30,9 @@ class LandingPageTest extends TestCase
         $response->assertSee('Tahapan Penilaian Kwartir Tergiat');
         $response->assertSee('Kalkulator dan Simulasi Skor Mandiri');
         $response->assertSee('Instrumen 116 Indikator Penilaian');
+        $response->assertSee('Semua Klaster');
         $response->assertDontSee('Direktori 40 Kwartir Ranting se-Kabupaten Bogor');
+        $response->assertDontSee('Sesi Penilaian 2026: Aktif');
     }
 
     public function test_kwarran_login_submission_returns_actionable_feedback(): void
