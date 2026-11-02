@@ -386,7 +386,7 @@ class SauranData
             ],
             [
                 'q' => 'Bagaimana cara pengurus ranting masuk ke dalam sistem?',
-                'a' => 'Cukup klik tombol "Masuk ke Sistem" yang ada di bagian atas halaman. Pilih peran "Pengurus Kwartir Ranting", pilih nama kecamatan Anda dari daftar 40 ranting, lalu masukkan PIN yang sudah diberikan oleh Kwarcab Bogor.',
+                'a' => 'Buka menu Masuk di navigasi atas, pilih peran Pengurus Ranting, tentukan nama kecamatan ranting Anda, lalu masukkan 6 digit PIN resmi yang diterbitkan oleh Kwarcab Bogor.',
             ],
             [
                 'q' => 'Bagaimana kalau ranting kami belum tahu atau lupa PIN?',

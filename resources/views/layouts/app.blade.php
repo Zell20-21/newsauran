@@ -61,11 +61,9 @@
       @notify.window="notify($event.detail)"
       @keydown.escape.window="loginModalOpen = false; mobileMenuOpen = false; kwarranDropdownOpen = false">
 
-    <!-- Navigasi Utama -->
     <nav class="sticky top-0 z-40 bg-white border-b border-stone-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-18">
-                <!-- Identitas Logo SAURAN -->
                 <a href="{{ route('home') }}" class="flex items-center gap-3">
                     <img src="{{ asset('images/logo_sauran.png') }}" 
                          alt="Logo Resmi SAURAN Kwarcab Bogor" 
@@ -76,33 +74,30 @@
                     </div>
                 </a>
 
-                <!-- Menu Navigasi Desktop -->
                 <div class="hidden lg:flex items-center space-x-8 text-sm font-medium text-slate-700">
                     <a href="#alur" class="hover:text-[#61381E] transition">Tahapan</a>
-                    <a href="#instrumen" class="hover:text-[#61381E] transition">116 Indikator</a>
+                    <a href="#instrumen" class="hover:text-[#61381E] transition">Indikator</a>
                     <a href="#komisi" class="hover:text-[#61381E] transition">Tim Penilai</a>
                     <a href="#bantuan" class="hover:text-[#61381E] transition">Bantuan</a>
                 </div>
 
-                <!-- Tombol Masuk Modal Desktop -->
                 <div class="hidden md:flex items-center">
                     <button type="button" 
                             @click="loginModalOpen = true"
                             class="px-4 py-2 rounded-md text-sm font-semibold text-white bg-[#382214] hover:bg-[#4D2C17] transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#61381E] focus:ring-offset-2">
-                        Masuk Sistem
+                        Masuk
                     </button>
                 </div>
 
-                <!-- Tombol Menu Mobile -->
                 <div class="flex items-center gap-2 lg:hidden">
                     <button type="button" 
                             @click="loginModalOpen = true"
-                            class="px-3 py-1.5 rounded-md text-xs font-bold text-white bg-[#61381E]">
+                            class="px-3.5 py-2 rounded-lg text-xs font-bold text-white bg-[#61381E] hover:bg-[#4D2C17] transition min-h-[40px] flex items-center cursor-pointer">
                         Masuk
                     </button>
                     <button type="button" 
                             @click="mobileMenuOpen = !mobileMenuOpen"
-                            class="p-2 rounded-md text-slate-700 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-[#61381E]"
+                            class="w-10 h-10 rounded-lg text-slate-700 hover:bg-stone-100 flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#61381E] cursor-pointer min-h-[40px] min-w-[40px]"
                             aria-label="Buka menu navigasi">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -113,30 +108,27 @@
             </div>
         </div>
 
-        <!-- Menu Mobile Dropdown: Ringkas & Fungsional -->
         <div x-show="mobileMenuOpen" 
              x-cloak 
-             class="lg:hidden border-t border-stone-200 bg-white px-4 py-4 space-y-2 text-sm font-semibold">
-            <a href="#alur" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">Tahapan Penilaian</a>
-            <a href="#instrumen" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">116 Indikator Penilaian</a>
-            <a href="#komisi" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">Tim Penilai (Komisi)</a>
-            <a href="#bantuan" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">Bantuan & Narahubung</a>
+             class="lg:hidden border-t border-stone-200 bg-white px-4 py-4 space-y-1.5 text-sm font-semibold">
+            <a href="#alur" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-slate-700 hover:bg-stone-50 transition min-h-[44px] flex items-center">Tahapan Penilaian</a>
+            <a href="#instrumen" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-slate-700 hover:bg-stone-50 transition min-h-[44px] flex items-center">Indikator Penilaian</a>
+            <a href="#komisi" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-slate-700 hover:bg-stone-50 transition min-h-[44px] flex items-center">Tim Penilai (Komisi)</a>
+            <a href="#bantuan" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-slate-700 hover:bg-stone-50 transition min-h-[44px] flex items-center">Bantuan & Narahubung</a>
             <div class="pt-2">
                 <button type="button" 
                         @click="mobileMenuOpen = false; loginModalOpen = true"
-                        class="w-full py-2.5 px-4 text-center rounded-lg text-sm font-bold text-white bg-[#61381E]">
+                        class="w-full py-3 px-4 text-center rounded-lg text-sm font-bold text-white bg-[#61381E] hover:bg-[#4D2C17] transition min-h-[44px] flex items-center justify-center cursor-pointer">
                     Masuk ke Sistem Penilaian
                 </button>
             </div>
         </div>
     </nav>
 
-    <!-- Isi Halaman Utama -->
     <main>
         {{ $slot }}
     </main>
 
-    <!-- Bagian Footer Resmi: Coklat Pramuka Hangat & Bersih -->
     <footer class="bg-[#2D1A0F] text-stone-300 pt-12 pb-10 border-t border-[#3E2415]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-stone-800">
@@ -162,7 +154,7 @@
                     <h4 class="text-white text-xs font-bold uppercase tracking-wider">Navigasi Halaman</h4>
                     <ul class="space-y-1.5 text-xs text-stone-300">
                         <li><a href="#alur" class="hover:text-white transition">Tahapan Penilaian</a></li>
-                        <li><a href="#instrumen" class="hover:text-white transition">116 Indikator Penilaian</a></li>
+                        <li><a href="#instrumen" class="hover:text-white transition">Indikator Penilaian</a></li>
                         <li><a href="#komisi" class="hover:text-white transition">Tim Penilai (Komisi)</a></li>
                         <li><a href="#bantuan" class="hover:text-white transition">Bantuan & Narahubung</a></li>
                     </ul>
@@ -191,9 +183,7 @@
         </div>
     </footer>
 
-    <!-- ========================================================================= -->
-    <!-- NOTIFIKASI TOAST MELAYANG -->
-    <!-- ========================================================================= -->
+    {{-- Notifikasi Toast --}}
     <div x-show="showToast" 
          x-cloak
          x-transition:enter="transition ease-out duration-200"
@@ -202,15 +192,13 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 translate-y-0"
          x-transition:leave-end="opacity-0 translate-y-3"
-         class="fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-lg shadow-xl border border-slate-700 flex items-center gap-3">
+         class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-5 sm:bottom-5 z-50 sm:max-w-sm bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-lg shadow-xl border border-slate-700 flex items-center gap-3">
         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
         <span x-text="toastMessage"></span>
-        <button type="button" @click="showToast = false" class="ml-auto text-slate-400 hover:text-white">✕</button>
+        <button type="button" @click="showToast = false" class="ml-auto text-slate-400 hover:text-white min-h-[32px] min-w-[32px] flex items-center justify-center p-1" aria-label="Tutup notifikasi">✕</button>
     </div>
 
-    <!-- ========================================================================= -->
-    <!-- POP-UP MODAL MASUK KE SISTEM (ROLE SWITCH: PENGURUS RANTING / ASESOR) -->
-    <!-- ========================================================================= -->
+    {{-- Modal Masuk Sistem --}}
     <div x-show="loginModalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
@@ -218,26 +206,23 @@
          aria-modal="true"
          aria-labelledby="modal-title">
         
-        <!-- Latar Belakang Gelap -->
         <div x-show="loginModalOpen"
              @click="loginModalOpen = false"
-             class="fixed inset-0 bg-slate-900/60 transition-opacity"></div>
+             class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
 
-        <!-- Kotak Dialog Modal -->
-        <div class="min-h-full flex items-center justify-center p-4">
+        <div class="min-h-full flex items-center justify-center p-3 sm:p-4">
             <div x-show="loginModalOpen"
-                 class="relative bg-white rounded-2xl text-left overflow-hidden shadow-xl border border-stone-200 max-w-lg w-full z-10">
+                 class="relative bg-white rounded-2xl text-left overflow-hidden shadow-2xl border border-stone-200 max-w-lg w-full z-10 max-h-[92dvh] flex flex-col">
                 
-                <!-- Header Modal: Clean & Sederhana (Tanpa Logo) -->
-                <div class="bg-[#382214] px-6 py-5 text-white">
+                <div class="bg-[#382214] px-5 sm:px-6 py-4 sm:py-5 text-white shrink-0">
                     <div class="flex items-start justify-between gap-4">
                         <div>
-                            <h3 class="text-lg font-bold tracking-tight" id="modal-title">Masuk ke Sistem SAURAN</h3>
+                            <h3 class="text-base sm:text-lg font-bold tracking-tight" id="modal-title">Masuk ke Sistem SAURAN</h3>
                             <p class="text-xs text-stone-300 mt-0.5">Pilih peran Anda untuk masuk ke sistem penilaian</p>
                         </div>
                         <button type="button" 
                                 @click="loginModalOpen = false"
-                                class="p-1.5 rounded-md text-stone-300 hover:text-white hover:bg-white/10 transition focus:outline-none focus:ring-2 focus:ring-white cursor-pointer"
+                                class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 text-stone-200 hover:text-white flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer shrink-0 min-h-[36px] min-w-[36px]"
                                 aria-label="Tutup jendela">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -245,25 +230,23 @@
                         </button>
                     </div>
 
-                    <!-- Tombol Pilihan Peran: Hijau Kwarcab vs Coklat Pramuka (50:50) -->
                     <div class="mt-4 grid grid-cols-2 gap-2 bg-[#25150C] p-1 rounded-lg">
                         <button type="button"
                                 @click="activeRole = 'kwarran'"
                                 :class="activeRole === 'kwarran' ? 'bg-[#1E5631] text-white font-bold shadow-sm' : 'text-stone-300 hover:text-white font-medium'"
-                                class="py-2 px-3 rounded-md text-xs sm:text-sm text-center transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                class="py-2.5 px-3 rounded-md text-xs sm:text-sm text-center transition cursor-pointer min-h-[42px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-emerald-400">
                             Pengurus Ranting
                         </button>
                         <button type="button"
                                 @click="activeRole = 'asesor'"
                                 :class="activeRole === 'asesor' ? 'bg-[#784421] text-white font-bold shadow-sm' : 'text-stone-300 hover:text-white font-medium'"
-                                class="py-2 px-3 rounded-md text-xs sm:text-sm text-center transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                class="py-2.5 px-3 rounded-md text-xs sm:text-sm text-center transition cursor-pointer min-h-[42px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-amber-400">
                             Tim Penilai (Asesor)
                         </button>
                     </div>
                 </div>
 
-                <!-- Isi Formulir -->
-                <div class="p-6">
+                <div class="p-4 sm:p-6 overflow-y-auto flex-1">
                     @if(session('login_feedback'))
                         <div class="mb-5 p-3.5 rounded-lg text-xs sm:text-sm bg-amber-50 border border-amber-200 text-amber-900">
                             <strong>Perhatian:</strong> {{ session('login_feedback')['message'] }}
@@ -274,27 +257,25 @@
                         @csrf
                         <input type="hidden" name="role" :value="activeRole">
 
-                        <!-- FORM 1: PENGURUS KWARTIR RANTING -->
+                        {{-- Form Pengurus Ranting --}}
                         <div x-show="activeRole === 'kwarran'" class="space-y-4">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
                                     Pilih Nama Kwartir Ranting
                                 </label>
                                 
-                                <!-- Dropdown Pemilih Ranting -->
                                 <div class="relative">
                                     <input type="hidden" name="kwarran_id" :value="selectedKwarran" required>
                                     <button type="button" 
                                             @click="kwarranDropdownOpen = !kwarranDropdownOpen"
-                                            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-left text-sm text-slate-800 hover:border-stone-400 focus:outline-none focus:ring-2 focus:ring-[#1E5631]">
-                                        <span x-text="selectedKwarranName || '-- Klik untuk memilih kecamatan ranting --'" 
+                                            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-left text-sm text-slate-800 hover:border-stone-400 focus:outline-none focus:ring-2 focus:ring-[#1E5631] min-h-[44px]">
+                                        <span x-text="selectedKwarranName || 'Pilih Kecamatan Ranting...'" 
                                               :class="!selectedKwarran ? 'text-slate-400' : 'text-slate-900 font-semibold'"></span>
                                         <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                                         </svg>
                                     </button>
 
-                                    <!-- Daftar Pilihan Dropdown -->
                                     <div x-show="kwarranDropdownOpen" 
                                          x-cloak
                                          @click.away="kwarranDropdownOpen = false"
@@ -302,13 +283,13 @@
                                         <input type="text" 
                                                x-model="kwarranSearch"
                                                placeholder="Ketik nama ranting (misal: Cibinong, Ciawi)..." 
-                                               class="w-full px-3 py-2 text-xs rounded border border-stone-300 mb-2 focus:outline-none focus:border-[#1E5631]">
+                                               class="w-full px-3 py-2 text-xs rounded border border-stone-300 mb-2 focus:outline-none focus:border-[#1E5631] min-h-[38px]">
                                         <ul class="max-h-48 overflow-y-auto divide-y divide-stone-100 text-xs">
                                             <template x-for="item in filteredKwarrans" :key="item.id">
                                                 <li>
                                                     <button type="button" 
                                                             @click="selectKwarran(item)"
-                                                            class="w-full text-left px-3 py-2 hover:bg-emerald-50 hover:text-[#1E5631] rounded transition flex items-center justify-between focus:outline-none focus:bg-emerald-100">
+                                                            class="w-full text-left px-3 py-2.5 hover:bg-emerald-50 hover:text-[#1E5631] rounded transition flex items-center justify-between focus:outline-none focus:bg-emerald-100 min-h-[38px]">
                                                         <div>
                                                             <span class="font-medium" x-text="item.name"></span>
                                                             <span class="text-[10px] text-slate-400 ml-1.5" x-text="item.zone_label || ''"></span>
@@ -335,17 +316,17 @@
                                            name="passcode" 
                                            required
                                            placeholder="Masukkan kode PIN yang diberikan Kwarcab" 
-                                           class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1E5631] pr-12">
+                                           class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1E5631] pr-14 min-h-[44px]">
                                     <button type="button" 
                                             @click="showPassword = !showPassword"
-                                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 p-1 text-xs font-semibold focus:outline-none">
+                                            class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 px-2 py-1 text-xs font-semibold focus:outline-none min-h-[36px] flex items-center">
                                         <span x-text="showPassword ? 'Tutup' : 'Buka'"></span>
                                     </button>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- FORM 2: TIM PENILAI / ASESOR -->
+                        {{-- Form Tim Penilai / Asesor --}}
                         <div x-show="activeRole === 'asesor'" x-cloak class="space-y-4">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
@@ -354,7 +335,7 @@
                                 <input type="text" 
                                        name="username" 
                                        placeholder="Masukkan nama pengguna resmi" 
-                                       class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#784421]">
+                                       class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#784421] min-h-[44px]">
                             </div>
 
                             <div>
@@ -365,30 +346,33 @@
                                     <input :type="showPassword ? 'text' : 'password'" 
                                            name="password" 
                                            placeholder="Masukkan kata sandi akun asesor" 
-                                           class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#784421] pr-12">
+                                           class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#784421] pr-14 min-h-[44px]">
                                     <button type="button" 
                                             @click="showPassword = !showPassword"
-                                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 p-1 text-xs font-semibold focus:outline-none">
+                                            class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 px-2 py-1 text-xs font-semibold focus:outline-none min-h-[36px] flex items-center">
                                         <span x-text="showPassword ? 'Tutup' : 'Buka'"></span>
                                     </button>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Tombol Submit -->
                         <div class="pt-5">
                             <button type="submit" 
                                     :disabled="isSubmitting"
                                     :class="activeRole === 'kwarran' ? 'bg-[#1E5631] hover:bg-[#153e23]' : 'bg-[#784421] hover:bg-[#61381E]'"
-                                    class="w-full py-3 px-4 rounded-lg text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-offset-2">
+                                    class="w-full py-3 px-4 rounded-lg text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-offset-2 min-h-[44px]">
                                 <span x-text="isSubmitting ? 'Sedang Memeriksa...' : 'Masuk Sekarang'"></span>
                             </button>
                         </div>
                     </form>
                 </div>
 
-                <!-- Footer Modal -->
                 <div class="bg-stone-50 px-6 py-3 border-t border-stone-200 text-xs text-slate-500 flex justify-between items-center">
+                    <span>Lupa PIN ranting?</span>
+                    <a href="#bantuan" @click="loginModalOpen = false" class="text-[#61381E] font-bold hover:underline">
+                        Lihat Kontak Bantuan
+                    </a>
+                </div>
                     <span>Lupa PIN ranting?</span>
                     <a href="#bantuan" @click="loginModalOpen = false" class="text-[#61381E] font-bold hover:underline">
                         Lihat Kontak Bantuan
