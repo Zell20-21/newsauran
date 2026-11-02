@@ -57,47 +57,39 @@
           }
       }"
       @open-login.window="openLoginWithKwarran($event.detail)"
+      @open-asesor-login.window="activeRole = 'asesor'; loginModalOpen = true"
       @notify.window="notify($event.detail)"
       @keydown.escape.window="loginModalOpen = false; mobileMenuOpen = false; kwarranDropdownOpen = false">
 
     <!-- Navigasi Utama -->
-    <nav class="sticky top-0 z-40 bg-white border-b border-stone-200 shadow-2xs">
+    <nav class="sticky top-0 z-40 bg-white border-b border-stone-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
+            <div class="flex justify-between items-center h-18">
                 <!-- Identitas Logo SAURAN -->
-                <a href="{{ route('home') }}" class="flex items-center gap-3 group">
+                <a href="{{ route('home') }}" class="flex items-center gap-3">
                     <img src="{{ asset('images/logo_sauran.png') }}" 
                          alt="Logo Resmi SAURAN Kwarcab Bogor" 
-                         class="h-11 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105">
+                         class="h-10 sm:h-11 w-auto object-contain">
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-2xl font-black tracking-tight text-slate-900">SAURAN</span>
-                            <span class="text-[11px] font-bold bg-[#F5EDE4] text-[#61381E] px-2 py-0.5 rounded border border-[#DECFC2]">Bogor</span>
-                        </div>
-                        <p class="text-xs text-slate-500 font-medium">Sistem Analisis Unggulan Ranting</p>
+                        <span class="block text-xl font-extrabold tracking-tight text-slate-900 leading-none">SAURAN</span>
+                        <span class="block text-xs text-stone-500 font-medium mt-1">Kwarcab Kabupaten Bogor</span>
                     </div>
                 </a>
 
-                <!-- Menu Navigasi Desktop: Bersih, Fungsional & Minimalis -->
-                <div class="hidden lg:flex items-center space-x-8 text-sm font-semibold text-slate-700">
+                <!-- Menu Navigasi Desktop -->
+                <div class="hidden lg:flex items-center space-x-8 text-sm font-medium text-slate-700">
                     <a href="#alur" class="hover:text-[#61381E] transition">Tahapan</a>
                     <a href="#instrumen" class="hover:text-[#61381E] transition">116 Indikator</a>
-                    <a href="#simulasi" class="hover:text-[#1E5631] transition flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                        <span>Simulasi Skor</span>
-                    </a>
-                    <a href="#bantuan" class="hover:text-[#61381E] text-slate-500 transition">Bantuan</a>
+                    <a href="#komisi" class="hover:text-[#61381E] transition">Tim Penilai</a>
+                    <a href="#bantuan" class="hover:text-[#61381E] transition">Bantuan</a>
                 </div>
 
-                <!-- Tombol Masuk Modal Desktop: Coklat Pramuka Tegas -->
-                <div class="hidden md:flex items-center gap-2">
+                <!-- Tombol Masuk Modal Desktop -->
+                <div class="hidden md:flex items-center">
                     <button type="button" 
                             @click="loginModalOpen = true"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-[#61381E] hover:bg-[#4D2C17] border border-[#422513] shadow-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#61381E] focus:ring-offset-2">
-                        <svg class="w-4 h-4 text-[#D8B48D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
-                        </svg>
-                        <span>Masuk ke Sistem</span>
+                            class="px-4 py-2 rounded-md text-sm font-semibold text-white bg-[#382214] hover:bg-[#4D2C17] transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#61381E] focus:ring-offset-2">
+                        Masuk Sistem
                     </button>
                 </div>
 
@@ -127,7 +119,7 @@
              class="lg:hidden border-t border-stone-200 bg-white px-4 py-4 space-y-2 text-sm font-semibold">
             <a href="#alur" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">Tahapan Penilaian</a>
             <a href="#instrumen" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">116 Indikator Penilaian</a>
-            <a href="#simulasi" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-emerald-800 bg-emerald-50 font-bold">Simulasi Skor Mandiri</a>
+            <a href="#komisi" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">Tim Penilai (Komisi)</a>
             <a href="#bantuan" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">Bantuan & Narahubung</a>
             <div class="pt-2">
                 <button type="button" 
@@ -171,7 +163,6 @@
                     <ul class="space-y-1.5 text-xs text-stone-300">
                         <li><a href="#alur" class="hover:text-white transition">Tahapan Penilaian</a></li>
                         <li><a href="#instrumen" class="hover:text-white transition">116 Indikator Penilaian</a></li>
-                        <li><a href="#simulasi" class="hover:text-white transition">Simulasi Skor Mandiri</a></li>
                         <li><a href="#komisi" class="hover:text-white transition">Tim Penilai (Komisi)</a></li>
                         <li><a href="#bantuan" class="hover:text-white transition">Bantuan & Narahubung</a></li>
                     </ul>

@@ -28,11 +28,19 @@ class LandingPageTest extends TestCase
         $response->assertSee('images/logo_sauran.png');
         $response->assertSee('images/asesor_0.png');
         $response->assertSee('Tahapan Penilaian Kwartir Tergiat');
-        $response->assertSee('Kalkulator dan Simulasi Skor Mandiri');
+        $response->assertSee('Evaluasi mandiri dan verifikasi bukti kegiatan Kwartir Ranting.');
+        $response->assertSee('Masuk cepat berdasarkan kecamatan ranting');
         $response->assertSee('Instrumen 116 Indikator Penilaian');
         $response->assertSee('Semua Klaster');
+        $response->assertSee('animate-marquee-smooth');
+        $response->assertSee('Dr. Agus Sarifudin, S.Pd, MM');
+        $response->assertSee('Hj. Neni Masithoh Nurbaeti, M.Pd');
+        $response->assertDontSee('Animasi Berjalan Otomatis');
+        $response->assertDontSee('Kalkulator dan Simulasi Skor Mandiri');
+        $response->assertDontSee('#simulasi');
         $response->assertDontSee('Direktori 40 Kwartir Ranting se-Kabupaten Bogor');
         $response->assertDontSee('Sesi Penilaian 2026: Aktif');
+        $response->assertDontSee('Ringkasan Penilaian 2026');
     }
 
     public function test_kwarran_login_submission_returns_actionable_feedback(): void

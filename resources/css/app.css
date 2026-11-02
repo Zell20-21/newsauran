@@ -22,6 +22,43 @@
     --color-canvas-bg: #F8FAFC;
 }
 
+/* Fallback aksesibilitas: jika pengguna mematikan animasi, tampilkan seluruh
+   anggota sebagai daftar kartu bertumpuk alih-alih carousel. */
+@media (prefers-reduced-motion: reduce) {
+    .committee-track {
+        display: grid;
+        transform: none !important;
+    }
+    .animate-marquee-smooth {
+        animation: none !important;
+        transform: none !important;
+    }
+}
+
+/* ==========================================================================
+   Smooth Marquee Animation (Modern React-style Infinite Moving Cards)
+   ========================================================================== */
+@keyframes marquee-scroll {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(calc(-100% - var(--marquee-gap, 1.5rem)), 0, 0);
+    }
+}
+
+.animate-marquee-smooth {
+    display: flex;
+    gap: var(--marquee-gap, 1.5rem);
+    animation: marquee-scroll var(--marquee-duration, 34s) linear infinite;
+    will-change: transform;
+}
+
+.group:hover .animate-marquee-smooth,
+.animate-marquee-smooth.is-paused {
+    animation-play-state: paused !important;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
     width: 6px;

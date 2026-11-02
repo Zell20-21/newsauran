@@ -1,130 +1,151 @@
 <x-layouts.app :kwarranList="$kwarranList">
 
     <!-- ========================================================================= -->
-    <!-- BAGIAN 1: PENGENALAN UTAMA (HERO SECTION - 50:50 COKLAT PRAMUKA & HIJAU) -->
+    <!-- BAGIAN 1: HERO PORTAL EVALUASI (EDITORIAL & TASK-ORIENTED, ZERO SLOP) -->
     <!-- ========================================================================= -->
-    <section id="tentang" class="bg-white border-b border-stone-200 pt-10 pb-16 md:pt-14 md:pb-20">
+    <section id="tentang" class="bg-white border-b border-stone-200 py-10 md:py-16"
+             x-data="{
+                 heroKwarranQuery: '',
+                 heroKwarrans: @js($kwarranList ?? []),
+                 heroCategories: @js($categories ?? []),
+                 get matchingHeroKwarrans() {
+                     const q = this.heroKwarranQuery.trim().toLowerCase();
+                     if (!q) return [];
+                     return this.heroKwarrans.filter(k =>
+                         k.name.toLowerCase().includes(q) ||
+                         k.district.toLowerCase().includes(q)
+                     ).slice(0, 5);
+                 },
+                 jumpToCategory(catId) {
+                     const el = document.getElementById('instrumen');
+                     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                     $dispatch('open-category', catId);
+                 }
+             }">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
                 
-                <!-- Kolom Kiri: Penjelasan & Aksi Utama -->
-                <div class="lg:col-span-7 space-y-6">
-                    <!-- Badge Identitas 50:50 -->
-                    <div class="inline-flex flex-wrap items-center gap-2">
-                        <span class="px-3 py-1 rounded-md bg-[#F5EDE4] text-[#61381E] border border-[#DECFC2] text-xs font-bold">
-                            Gerakan Pramuka
-                        </span>
-                        <span class="px-3 py-1 rounded-md bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC] text-xs font-bold">
-                            Kwarcab Kabupaten Bogor · PH-2530
-                        </span>
-                    </div>
-
-                    <!-- Logo Utama & Judul -->
-                    <div class="space-y-4">
-                        <div class="flex items-center gap-4 sm:gap-5">
-                            <img src="{{ asset('images/logo_sauran.png') }}" 
-                                 alt="Logo Resmi SAURAN" 
-                                 class="h-16 sm:h-20 w-auto object-contain shrink-0">
-                            <div>
-                                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-none">
-                                    SAURAN
-                                </h1>
-                                <p class="text-sm sm:text-base font-semibold text-slate-600 mt-1">
-                                    Sistem Analisis Unggulan Ranting
-                                </p>
-                            </div>
-                        </div>
-
-                        <p class="text-lg sm:text-xl font-bold text-[#784421] italic">
-                            "Ngukur Prestasi, Nguatkeun Kolaborasi"
+                <!-- Kolom Kiri: Pernyataan Fungsi, Aksi Utama & Angka Dasar -->
+                <div class="lg:col-span-7 space-y-6 pt-1">
+                    <div class="border-l-2 border-[#1E5631] pl-3">
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#61381E]">
+                            Kwartir Cabang Gerakan Pramuka Kabupaten Bogor · PH-2530
                         </p>
                     </div>
 
-                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                        Portal resmi penilaian dan evaluasi Kwartir Ranting Tergiat se-Kabupaten Bogor. Pengurus kwartir ranting di 40 kecamatan dapat meninjau 116 butir indikator, melakukan simulasi perkiraan skor secara mandiri, dan menyiapkan dokumen eviden fisik secara terstruktur.
+                    <h1 class="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-slate-900 tracking-tight leading-[1.15]">
+                        Evaluasi mandiri dan verifikasi bukti kegiatan Kwartir Ranting.
+                    </h1>
+
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl">
+                        Sistem Analisis Unggulan Ranting (<strong class="font-semibold text-slate-800">SAURAN</strong>) mendukung penilaian Kwartir Ranting Tergiat se-Kabupaten Bogor dengan semangat <em class="italic font-medium text-[#61381E]">Ngukur Prestasi, Nguatkeun Kolaborasi</em>. Pengurus dapat meninjau syarat berkas pada 116 indikator dan mengunggah dokumen bukti kegiatan secara terstruktur.
                     </p>
 
-                    <!-- Tombol Aksi 50:50 -->
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-                        <!-- Tombol Coklat Pramuka -->
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
                         <button type="button" 
                                 @click="loginModalOpen = true"
-                                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg text-sm font-bold text-white bg-[#61381E] hover:bg-[#4D2C17] border border-[#422513] shadow-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#61381E] focus:ring-offset-2">
-                            <svg class="w-4 h-4 text-[#D8B48D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
-                            </svg>
-                            <span>Masuk ke Sistem SAURAN</span>
+                                class="px-5 py-3 rounded-md text-sm font-semibold text-white bg-[#1E5631] hover:bg-[#164326] transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1E5631] focus:ring-offset-2">
+                            Masuk Akun Ranting
                         </button>
-                        
-                        <!-- Tombol Hijau Kwarcab -->
-                        <a href="#simulasi" 
-                           class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg text-sm font-bold text-white bg-[#1E5631] hover:bg-[#164326] border border-[#143D22] shadow-xs transition focus:outline-none focus:ring-2 focus:ring-[#1E5631]">
-                            <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                            </svg>
-                            <span>Simulasi Skor Mandiri</span>
-                        </a>
-
-                        <!-- Tombol Netral -->
                         <a href="#instrumen" 
-                           class="inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-lg text-sm font-semibold text-slate-700 bg-white hover:bg-stone-50 border border-stone-300 transition">
-                            <span>116 Indikator</span>
-                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                            </svg>
+                           class="px-5 py-3 rounded-md text-sm font-semibold text-slate-800 bg-white hover:bg-stone-50 border border-stone-300 transition focus:outline-none focus:ring-2 focus:ring-stone-400">
+                            Periksa 116 Indikator
                         </a>
                     </div>
+
+                    <!-- Metadata Institusional Ringkas (Non-Duplikatif) -->
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 pt-6 border-t border-stone-200 max-w-xl text-xs">
+                        <div>
+                            <dt class="text-stone-500 font-medium">Cakupan Evaluasi</dt>
+                            <dd class="text-sm font-bold text-slate-900 mt-0.5">40 Kwartir Ranting Kecamatan</dd>
+                        </div>
+                        <div class="sm:border-l sm:border-stone-200 sm:pl-8">
+                            <dt class="text-stone-500 font-medium">Tim Verifikator</dt>
+                            <dd class="text-sm font-bold text-slate-900 mt-0.5">Komisi Evaluasi Tergiat (KET) Kwarcab</dd>
+                        </div>
+                    </dl>
                 </div>
 
-                <!-- Kolom Kanan: Ringkasan Metrik Faktual (50:50 Coklat & Hijau) -->
+                <!-- Kolom Kanan: Panel Fungsional Pencari Ranting & Daftar Bobot 5 Bidang -->
                 <div class="lg:col-span-5">
-                    <div class="bg-[#FAF8F5] rounded-2xl border border-stone-200 p-6 sm:p-7 space-y-5">
-                        <div class="border-b border-stone-200 pb-3.5 flex justify-between items-center">
-                            <div>
-                                <h2 class="text-sm font-bold text-slate-900">Ringkasan Penilaian {{ date('Y') }}</h2>
-                                <p class="text-xs text-slate-500">Kwartir Ranting Tergiat Kwarcab Bogor</p>
-                            </div>
-                            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded bg-[#1E5631] text-white">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
-                                Dibuka
-                            </span>
+                    <div class="border border-stone-300 rounded-lg bg-white overflow-hidden">
+                        
+                        <!-- Header Panel -->
+                        <div class="bg-[#382214] px-5 py-3.5 flex items-center justify-between">
+                            <h2 class="text-sm font-bold text-white tracking-tight">Akses Cepat &amp; Komposisi Bidang</h2>
+                            <span class="text-xs font-mono text-[#D8B48D]">Periode {{ date('Y') }}</span>
                         </div>
 
-                        <!-- 4 Kartu Metrik Seimbang (2 Coklat, 2 Hijau) -->
-                        <div class="grid grid-cols-2 gap-3 text-center">
-                            <!-- Metrik 1: Coklat Pramuka -->
-                            <div class="bg-white p-3.5 rounded-xl border border-[#E8DCD0] shadow-2xs">
-                                <span class="block text-3xl font-black text-[#61381E] font-mono">40</span>
-                                <span class="text-xs font-semibold text-stone-700">Kwartir Ranting</span>
+                        <!-- Pencari Langsung Kwartir Ranting -->
+                        <div class="p-4 sm:p-5 bg-[#FAF8F5] border-b border-stone-200">
+                            <label for="hero-kwarran-search" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Masuk cepat berdasarkan kecamatan ranting
+                            </label>
+                            <div class="relative">
+                                <input id="hero-kwarran-search"
+                                       type="text"
+                                       x-model="heroKwarranQuery"
+                                       placeholder="Ketik kecamatan, misal: Cibinong, Ciawi, Parung..."
+                                       class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-md border border-stone-300 bg-white text-slate-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#1E5631] focus:border-[#1E5631]">
+                                <button type="button"
+                                        x-show="heroKwarranQuery.trim()"
+                                        x-cloak
+                                        @click="heroKwarranQuery = ''"
+                                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-700 cursor-pointer"
+                                        aria-label="Bersihkan pencarian">
+                                    Reset
+                                </button>
                             </div>
-                            <!-- Metrik 2: Hijau Kwarcab -->
-                            <div class="bg-white p-3.5 rounded-xl border border-[#CFE5D6] shadow-2xs">
-                                <span class="block text-3xl font-black text-[#1E5631] font-mono">5</span>
-                                <span class="text-xs font-semibold text-emerald-900">Bidang Evaluasi</span>
-                            </div>
-                            <!-- Metrik 3: Hijau Kwarcab -->
-                            <div class="bg-white p-3.5 rounded-xl border border-[#CFE5D6] shadow-2xs">
-                                <span class="block text-3xl font-black text-[#1E5631] font-mono">116</span>
-                                <span class="text-xs font-semibold text-emerald-900">Total Indikator</span>
-                            </div>
-                            <!-- Metrik 4: Coklat Pramuka -->
-                            <div class="bg-white p-3.5 rounded-xl border border-[#E8DCD0] shadow-2xs">
-                                <span class="block text-3xl font-black text-[#61381E] font-mono">100%</span>
-                                <span class="text-xs font-semibold text-stone-700">Bukti Faktual</span>
+
+                            <!-- Hasil Pencarian Langsung -->
+                            <div x-show="heroKwarranQuery.trim()" x-cloak class="mt-2 border border-stone-200 rounded-md bg-white divide-y divide-stone-100">
+                                <template x-for="item in matchingHeroKwarrans" :key="item.id">
+                                    <button type="button"
+                                            @click="$dispatch('open-login', item); heroKwarranQuery = ''"
+                                            class="w-full px-3.5 py-2 text-left hover:bg-[#F2F8F4] flex items-center justify-between text-xs transition cursor-pointer">
+                                        <div>
+                                            <span class="font-semibold text-slate-900" x-text="item.name"></span>
+                                            <span class="text-stone-500 ml-1" x-text="'· ' + item.zone_label"></span>
+                                        </div>
+                                        <span class="font-semibold text-[#1E5631]">Pilih →</span>
+                                    </button>
+                                </template>
+                                <div x-show="matchingHeroKwarrans.length === 0" class="px-3.5 py-2.5 text-xs text-stone-500">
+                                    Kecamatan tidak ditemukan. Periksa ejaan nama ranting.
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Pengumuman Singkat -->
-                        <div class="bg-white p-3.5 rounded-xl border border-stone-200 text-xs text-slate-700 leading-relaxed">
-                            <span class="font-bold text-[#61381E]">Penting untuk Pengurus Ranting:</span> Seluruh berkas SK, laporan pertanggungjawaban, dan foto kegiatan wajib dipersiapkan sebelum batas waktu pengunggahan berakhir.
+                        <!-- Daftar Ringkas 5 Bidang Evaluasi (Ledger) -->
+                        <div class="divide-y divide-stone-200">
+                            <template x-for="cat in heroCategories" :key="cat.id">
+                                <button type="button"
+                                        @click="jumpToCategory(cat.id)"
+                                        class="w-full px-5 py-3 text-left hover:bg-stone-50 flex items-center justify-between gap-3 transition cursor-pointer group">
+                                    <div class="flex items-baseline gap-2.5 min-w-0">
+                                        <span class="text-xs font-mono font-bold text-stone-400 group-hover:text-[#61381E]"
+                                              x-text="'0' + cat.number"></span>
+                                        <span class="text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-[#61381E] truncate"
+                                              x-text="cat.name"></span>
+                                    </div>
+                                    <div class="flex items-center gap-3 shrink-0 text-xs font-mono">
+                                        <span class="text-stone-500" x-text="cat.total_indicators + ' butir'"></span>
+                                        <span class="font-bold text-[#1E5631] w-9 text-right" x-text="cat.weight + '%'"></span>
+                                    </div>
+                                </button>
+                            </template>
                         </div>
 
-                        <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
-                            <span>Target: 40 Kecamatan</span>
-                            <button type="button" @click="loginModalOpen = true" class="text-[#61381E] font-bold hover:underline cursor-pointer">
-                                Pilih Ranting untuk Masuk →
+                        <!-- Baris Bawah Panel: Akses Asesor -->
+                        <div class="px-5 py-3 bg-[#FAF8F5] border-t border-stone-200 flex items-center justify-between text-xs">
+                            <span class="text-stone-600">Komisi Evaluasi Tergiat (KET)</span>
+                            <button type="button"
+                                    @click="$dispatch('open-asesor-login')"
+                                    class="font-semibold text-[#61381E] hover:text-[#382214] hover:underline cursor-pointer">
+                                Masuk Tim Penilai →
                             </button>
                         </div>
+
                     </div>
                 </div>
 
@@ -268,257 +289,9 @@
     </section>
 
     <!-- ========================================================================= -->
-    <!-- BAGIAN 3: SIMULASI & KALKULATOR SKOR MANDIRI (50:50 COKLAT & HIJAU) -->
+    <!-- BAGIAN 3: INSTRUMEN 116 INDIKATOR (KARTU RINGKAS & DRAWER SHEET INTERAKTIF) -->
     <!-- ========================================================================= -->
-    <section id="simulasi" class="py-16 bg-white border-b border-stone-200"
-             x-data="{
-                 scores: {
-                     organisasi: 85,
-                     keuangan: 80,
-                     humas: 75,
-                     kepramukaan: 90,
-                     diklat: 80
-                 },
-                 weights: {
-                     organisasi: 10,
-                     keuangan: 10,
-                     humas: 10,
-                     kepramukaan: 15,
-                     diklat: 15
-                 },
-                 get calculatedWeightedTotal() {
-                     let total = 0;
-                     total += (this.scores.organisasi / 100) * this.weights.organisasi;
-                     total += (this.scores.keuangan / 100) * this.weights.keuangan;
-                     total += (this.scores.humas / 100) * this.weights.humas;
-                     total += (this.scores.kepramukaan / 100) * this.weights.kepramukaan;
-                     total += (this.scores.diklat / 100) * this.weights.diklat;
-                     return Math.round(total * 10) / 10;
-                 },
-                 get maxPossibleScore() {
-                     return 60;
-                 },
-                 get normalizedPercent() {
-                     return Math.round((this.calculatedWeightedTotal / this.maxPossibleScore) * 100);
-                 },
-                 get tierInfo() {
-                     const p = this.normalizedPercent;
-                     if (p >= 85) {
-                         return {
-                             title: 'Potensi Tergiat I (Pita Emas)',
-                             badge: 'Predikat Sangat Unggul',
-                             color: 'text-amber-900 bg-amber-50 border-amber-300',
-                             desc: 'Dokumen bukti dan kelengkapan ranting Anda sangat kuat. Berpeluang memperebutkan peringkat pertama di Kwarcab Bogor.'
-                         };
-                     } else if (p >= 70) {
-                         return {
-                             title: 'Potensi Tergiat II (Pita Perak)',
-                             badge: 'Predikat Unggul',
-                             color: 'text-slate-900 bg-slate-100 border-slate-300',
-                             desc: 'Kinerja ranting Anda mantap. Tambah berkas kegiatan pelatihan dan pengabdian masyarakat untuk mengejar Pita Emas.'
-                         };
-                     } else if (p >= 55) {
-                         return {
-                             title: 'Potensi Tergiat III (Pita Perunggu)',
-                             badge: 'Predikat Baik',
-                             color: 'text-[#61381E] bg-[#F5EDE4] border-[#DECFC2]',
-                             desc: 'Syarat dasar ranting telah terpenuhi. Tingkatkan penataan pembukuan kas dan kelengkapan KTA SIPA.'
-                         };
-                     } else {
-                         return {
-                             title: 'Perlu Penguatan Berkas Ranting',
-                             badge: 'Tahap Pembinaan',
-                             color: 'text-rose-900 bg-rose-50 border-rose-200',
-                             desc: 'Skor masih di bawah standar tergiat. Pengurus disarankan berkoordinasi dengan andalan cabang untuk pendampingan.'
-                         };
-                     }
-                 },
-                 setPreset(val) {
-                     this.scores.organisasi = val;
-                     this.scores.keuangan = val;
-                     this.scores.humas = val;
-                     this.scores.kepramukaan = val;
-                     this.scores.diklat = val;
-                     $dispatch('notify', 'Preset kesiapan ' + val + '% diterapkan ke kalkulator');
-                 },
-                 copySimulationSummary() {
-                     const summary = 'Estimasi SAURAN: Total Nilai ' + this.calculatedWeightedTotal + ' / ' + this.maxPossibleScore + ' (' + this.normalizedPercent + '%) - ' + this.tierInfo.title;
-                     navigator.clipboard.writeText(summary);
-                     $dispatch('notify', 'Ringkasan estimasi berhasil disalin ke clipboard');
-                 }
-             }">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl mb-10">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC] text-xs font-bold mb-2">
-                    <span>Fitur Interaktif Pengurus Ranting</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                    Kalkulator dan Simulasi Skor Mandiri
-                </h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-2">
-                    Uji perkiraan nilai kwartir ranting Anda secara mandiri sebelum dinilai langsung oleh tim asesor Kwarcab. Geser persentase kesiapan berkas pada 5 bidang di bawah ini.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                
-                <!-- Kolom Kiri: 5 Slider Bidang -->
-                <div class="lg:col-span-7 bg-[#FAF8F5] rounded-2xl border border-stone-200 p-6 space-y-5">
-                    <div class="flex flex-wrap items-center justify-between pb-3 border-b border-stone-200 gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Persentase Kesiapan Berkas</span>
-                        
-                        <div class="flex items-center gap-1.5 text-xs">
-                            <span class="text-slate-500 font-medium hidden sm:inline">Preset:</span>
-                            <button type="button" @click="setPreset(100)" class="px-2 py-1 rounded bg-white hover:bg-stone-100 border border-stone-200 font-semibold text-slate-700">100%</button>
-                            <button type="button" @click="setPreset(75)" class="px-2 py-1 rounded bg-white hover:bg-stone-100 border border-stone-200 font-semibold text-slate-700">75%</button>
-                            <button type="button" @click="setPreset(50)" class="px-2 py-1 rounded bg-white hover:bg-stone-100 border border-stone-200 font-semibold text-slate-700">50%</button>
-                            <button type="button" @click="setPreset(0)" class="px-2 py-1 rounded bg-white hover:bg-stone-100 border border-stone-200 font-semibold text-slate-700">Reset</button>
-                        </div>
-                    </div>
-
-                    <!-- Slider 1: Organisasi (Hijau) -->
-                    <div class="space-y-1.5 bg-white p-4 rounded-xl border border-stone-200">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="font-bold text-slate-900">1. Bidang Organisasi <span class="text-slate-400 font-normal">(Bobot 10%)</span></span>
-                            <span class="font-mono font-bold text-[#1E5631] text-sm" x-text="scores.organisasi + '%'"></span>
-                        </div>
-                        <input type="range" min="0" max="100" step="5" x-model="scores.organisasi" class="w-full accent-[#1E5631] cursor-pointer">
-                        <div class="flex justify-between text-[11px] text-slate-400">
-                            <span>0%</span>
-                            <span>Kontribusi: <strong class="text-slate-700 font-mono" x-text="((scores.organisasi/100) * weights.organisasi).toFixed(1) + ' poin'"></strong></span>
-                            <span>100%</span>
-                        </div>
-                    </div>
-
-                    <!-- Slider 2: Keuangan & Sarana (Coklat) -->
-                    <div class="space-y-1.5 bg-white p-4 rounded-xl border border-stone-200">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="font-bold text-slate-900">2. Bidang Keuangan & Sarana <span class="text-slate-400 font-normal">(Bobot 10%)</span></span>
-                            <span class="font-mono font-bold text-[#61381E] text-sm" x-text="scores.keuangan + '%'"></span>
-                        </div>
-                        <input type="range" min="0" max="100" step="5" x-model="scores.keuangan" class="w-full accent-[#61381E] cursor-pointer">
-                        <div class="flex justify-between text-[11px] text-slate-400">
-                            <span>0%</span>
-                            <span>Kontribusi: <strong class="text-slate-700 font-mono" x-text="((scores.keuangan/100) * weights.keuangan).toFixed(1) + ' poin'"></strong></span>
-                            <span>100%</span>
-                        </div>
-                    </div>
-
-                    <!-- Slider 3: Humas & Abdimas (Hijau) -->
-                    <div class="space-y-1.5 bg-white p-4 rounded-xl border border-stone-200">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="font-bold text-slate-900">3. Bidang Humas & Abdimas <span class="text-slate-400 font-normal">(Bobot 10%)</span></span>
-                            <span class="font-mono font-bold text-[#1E5631] text-sm" x-text="scores.humas + '%'"></span>
-                        </div>
-                        <input type="range" min="0" max="100" step="5" x-model="scores.humas" class="w-full accent-[#1E5631] cursor-pointer">
-                        <div class="flex justify-between text-[11px] text-slate-400">
-                            <span>0%</span>
-                            <span>Kontribusi: <strong class="text-slate-700 font-mono" x-text="((scores.humas/100) * weights.humas).toFixed(1) + ' poin'"></strong></span>
-                            <span>100%</span>
-                        </div>
-                    </div>
-
-                    <!-- Slider 4: Bina Muda & Saka (Coklat) -->
-                    <div class="space-y-1.5 bg-white p-4 rounded-xl border border-stone-200">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="font-bold text-slate-900">4. Bidang Kepramukaan & Saka <span class="text-slate-400 font-normal">(Bobot 15%)</span></span>
-                            <span class="font-mono font-bold text-[#61381E] text-sm" x-text="scores.kepramukaan + '%'"></span>
-                        </div>
-                        <input type="range" min="0" max="100" step="5" x-model="scores.kepramukaan" class="w-full accent-[#61381E] cursor-pointer">
-                        <div class="flex justify-between text-[11px] text-slate-400">
-                            <span>0%</span>
-                            <span>Kontribusi: <strong class="text-slate-700 font-mono" x-text="((scores.kepramukaan/100) * weights.kepramukaan).toFixed(1) + ' poin'"></strong></span>
-                            <span>100%</span>
-                        </div>
-                    </div>
-
-                    <!-- Slider 5: Diklat & Litbang (Hijau) -->
-                    <div class="space-y-1.5 bg-white p-4 rounded-xl border border-stone-200">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="font-bold text-slate-900">5. Bidang Diklat & Litbang <span class="text-slate-400 font-normal">(Bobot 15%)</span></span>
-                            <span class="font-mono font-bold text-[#1E5631] text-sm" x-text="scores.diklat + '%'"></span>
-                        </div>
-                        <input type="range" min="0" max="100" step="5" x-model="scores.diklat" class="w-full accent-[#1E5631] cursor-pointer">
-                        <div class="flex justify-between text-[11px] text-slate-400">
-                            <span>0%</span>
-                            <span>Kontribusi: <strong class="text-slate-700 font-mono" x-text="((scores.diklat/100) * weights.diklat).toFixed(1) + ' poin'"></strong></span>
-                            <span>100%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Kolom Kanan: Kotak Hasil Prediksi (Coklat Pramuka Tua) -->
-                <div class="lg:col-span-5 space-y-4 sticky top-28">
-                    <div class="bg-[#382214] text-white rounded-2xl p-6 sm:p-7 shadow-md border border-[#2D1B0F] space-y-6">
-                        <div class="flex justify-between items-center pb-4 border-b border-stone-700">
-                            <div>
-                                <span class="text-xs text-[#D8B48D] font-bold uppercase tracking-wider">Hasil Prediksi Ranting</span>
-                                <h3 class="text-base font-bold text-white">Kalkulasi Mandiri SAURAN</h3>
-                            </div>
-                            <span class="text-xs px-2.5 py-1 rounded bg-white/10 text-stone-200 font-mono" x-text="normalizedPercent + '% Kesiapan'"></span>
-                        </div>
-
-                        <!-- Angka Besar Bersih -->
-                        <div class="text-center py-2 space-y-1">
-                            <span class="text-xs text-stone-300 font-medium">Total Skor Bobot Terkumpul</span>
-                            <div class="flex items-baseline justify-center gap-2">
-                                <span class="text-5xl sm:text-6xl font-black font-mono tracking-tight text-white" x-text="calculatedWeightedTotal"></span>
-                                <span class="text-xl text-stone-400 font-mono">/ 60.0</span>
-                            </div>
-                            <p class="text-xs text-stone-300">
-                                Skala persentase: <strong class="text-emerald-300 font-mono" x-text="normalizedPercent + ' / 100'"></strong>
-                            </p>
-                        </div>
-
-                        <!-- Bar Kemajuan -->
-                        <div class="space-y-1.5">
-                            <div class="w-full h-3 bg-stone-800 rounded-full overflow-hidden p-0.5 border border-stone-700">
-                                <div class="h-full rounded-full transition-all duration-300"
-                                     :class="normalizedPercent >= 85 ? 'bg-amber-400' : (normalizedPercent >= 70 ? 'bg-emerald-400' : 'bg-stone-300')"
-                                     :style="'width: ' + normalizedPercent + '%'"></div>
-                            </div>
-                            <div class="flex justify-between text-[10px] text-stone-400 font-mono">
-                                <span>0</span>
-                                <span>55 (Cukup)</span>
-                                <span>70 (Baik)</span>
-                                <span>85 (Tergiat I)</span>
-                            </div>
-                        </div>
-
-                        <!-- Kotak Status Predikat -->
-                        <div class="p-4 rounded-xl border text-xs" :class="tierInfo.color">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="font-bold uppercase tracking-wide text-[11px]" x-text="tierInfo.badge"></span>
-                                <span class="font-bold">Status</span>
-                            </div>
-                            <h4 class="text-base font-bold mb-1" x-text="tierInfo.title"></h4>
-                            <p class="text-[12px] opacity-90 leading-relaxed" x-text="tierInfo.desc"></p>
-                        </div>
-
-                        <!-- Tombol Interaktif -->
-                        <div class="pt-2 space-y-2">
-                            <button type="button" 
-                                    @click="copySimulationSummary()"
-                                    class="w-full py-2.5 px-4 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition flex items-center justify-center gap-2 cursor-pointer border border-white/20">
-                                <span>Salin Ringkasan Estimasi</span>
-                            </button>
-                            <button type="button" 
-                                    @click="loginModalOpen = true"
-                                    class="w-full py-3 px-4 rounded-lg text-xs font-bold bg-[#1E5631] hover:bg-[#153e23] text-white transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
-                                <span>Masuk ke Akun untuk Penilaian Asli →</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- BAGIAN 4: INSTRUMEN 116 INDIKATOR (KARTU RINGKAS & DRAWER SHEET INTERAKTIF) -->
-    <!-- ========================================================================= -->
-    <section id="instrumen" class="py-16 bg-[#FAF8F5] border-b border-stone-200"
+    <section id="instrumen" class="py-16 bg-white border-b border-stone-200"
              x-data="{
                  drawerOpen: false,
                  activeCategory: 'organisasi',
@@ -633,20 +406,18 @@
                  }
              }"
              x-effect="document.body.style.overflow = drawerOpen ? 'hidden' : ''"
+             @open-category.window="openCategory($event.detail)"
              @keydown.escape.window="closeDrawer()">
         
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Header Bagian Instrumen -->
             <div class="max-w-3xl mb-10">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC] text-xs font-bold mb-3">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#1E5631]"></span>
-                    <span>Standar Bukti & Evaluasi Kwartir Tergiat</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#61381E]">Standar Bukti &amp; Evaluasi</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
                     Instrumen 116 Indikator Penilaian
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                    Instrumen terbagi ke dalam 5 bidang kerja resmi. Klik kartu bidang di bawah untuk membuka lembar periksa (*checklist*) dokumen bukti fisik dan klaster kegiatan.
+                    Instrumen terbagi ke dalam 5 bidang kerja resmi. Klik kartu bidang di bawah untuk membuka lembar periksa dokumen bukti fisik dan klaster kegiatan.
                 </p>
             </div>
 
@@ -938,50 +709,385 @@
     </section>
 
     <!-- ========================================================================= -->
-    <!-- BAGIAN 5: TIM PENILAI / KOMISI EVALUASI TERGIAT (KET) -->
+    <!-- BAGIAN 4: TIM PENILAI / KOMISI EVALUASI TERGIAT (KET) -->
+    <!-- Card Modern dengan Animasi Otomatis Halus (Gaya Infinite Moving Cards) -->
     <!-- ========================================================================= -->
-    <section id="komisi" class="py-16 bg-[#FAF8F5] border-b border-stone-200">
+    <section id="komisi" class="py-16 bg-[#FAF8F5] border-b border-stone-200 overflow-hidden"
+             x-data="{
+                 viewMode: 'marquee',
+                 members: @js($committee ?? []),
+                 selectedPerson: null,
+                 openDetail(index) {
+                     this.selectedPerson = this.members[index] || null;
+                 },
+                 closeDetail() {
+                     this.selectedPerson = null;
+                 }
+             }"
+             @keydown.escape.window="closeDetail()">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-2xl mb-10">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#61381E]">Penyelenggara Penilaian</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
-                    Tim Penilai (Komisi Evaluasi Tergiat)
-                </h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-2">
-                    Susunan tim penilai resmi Kwarcab Gerakan Pramuka Kabupaten Bogor yang bertugas menguji dan memverifikasi dokumen fisik setiap kwartir ranting.
-                </p>
+            
+            <!-- Header Seksi & Switcher Mode Tampilan -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div class="max-w-2xl">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#61381E]">Penyelenggara Penilaian</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                        Tim Penilai (Komisi Evaluasi Tergiat)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                        Susunan tim penilai resmi Kwarcab Gerakan Pramuka Kabupaten Bogor yang bertugas menguji dan memverifikasi dokumen fisik setiap kwartir ranting.
+                    </p>
+                </div>
+
+                <!-- Switcher Mode Tampilan: Marquee vs Grid -->
+                <div class="inline-flex p-0.5 bg-stone-200/70 rounded-lg text-xs font-semibold shrink-0 self-start sm:self-auto">
+                    <button type="button"
+                            @click="viewMode = 'marquee'"
+                            :class="viewMode === 'marquee' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-stone-600 hover:text-slate-900'"
+                            class="px-3 py-1.5 rounded-md transition cursor-pointer">
+                        Otomatis
+                    </button>
+                    <button type="button"
+                            @click="viewMode = 'grid'"
+                            :class="viewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-stone-600 hover:text-slate-900'"
+                            class="px-3 py-1.5 rounded-md transition cursor-pointer">
+                        Grid (5)
+                    </button>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                @foreach($committee as $index => $person)
-                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-2xs space-y-3">
-                        <div class="flex items-center gap-3">
-                            @if($index === 0)
-                                <img src="{{ asset('images/asesor_0.png') }}" 
-                                     alt="{{ $person['name'] }}" 
-                                     class="w-12 h-12 rounded-xl object-cover border border-stone-200 shrink-0">
-                            @else
-                                <div class="w-12 h-12 rounded-xl bg-[#FAF8F5] text-[#61381E] font-black text-sm flex items-center justify-center font-mono border border-stone-200 shrink-0">
-                                    {{ $person['initials'] }}
+            <!-- TAMPILAN 1: INFINITE MOVING CARDS (SMOOTH MARQUEE DENGAN GRADIENT MASKS) -->
+            <div x-show="viewMode === 'marquee'" class="relative w-full overflow-hidden group">
+                <!-- Fade Mask Gradient Kiri & Kanan (Ciri Khas Komponen Modern) -->
+                <div class="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-28 bg-gradient-to-r from-[#FAF8F5] via-[#FAF8F5]/80 to-transparent z-10"></div>
+                <div class="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-28 bg-gradient-to-l from-[#FAF8F5] via-[#FAF8F5]/80 to-transparent z-10"></div>
+
+                <!-- Kontainer Dua Track untuk Animasi Mulus Tanpa Jeda -->
+                <div class="flex overflow-hidden py-3 [--marquee-gap:1.5rem] [gap:var(--marquee-gap)]">
+                    
+                    <!-- Track 1 -->
+                    <div class="animate-marquee-smooth shrink-0 py-2"
+                         style="--marquee-duration: 36s">
+                        @foreach($committee as $index => $person)
+                            <div @click="openDetail({{ $index }})"
+                                 tabindex="0"
+                                 @keydown.enter="openDetail({{ $index }})"
+                                 class="w-[310px] sm:w-[360px] shrink-0 bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 shadow-xs hover:shadow-xl hover:border-[#1E5631]/60 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group/card relative overflow-hidden cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-[#1E5631]">
+                                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#1E5631]/50 to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-300"></div>
+                                
+                                <div>
+                                    <div class="flex items-start justify-between gap-3 mb-4">
+                                        <div class="relative">
+                                            @if(!empty($person['avatar']))
+                                                <img src="{{ asset($person['avatar']) }}"
+                                                     alt="{{ $person['name'] }}"
+                                                     class="w-13 h-13 rounded-xl object-cover border-2 border-emerald-100 shadow-2xs bg-[#FAF8F5] shrink-0">
+                                            @else
+                                                <div class="w-13 h-13 rounded-xl flex items-center justify-center font-mono font-black text-base border-2 shadow-2xs shrink-0 {{ ($person['theme'] ?? 'green') === 'green' ? 'bg-[#EAF3ED] text-[#1E5631] border-[#C4DFCC]' : 'bg-[#F5EDE4] text-[#61381E] border-[#DECFC2]' }}">
+                                                    {{ $person['initials'] }}
+                                                </div>
+                                            @endif
+                                            <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white ring-1 ring-emerald-200"></span>
+                                        </div>
+
+                                        <div class="text-right">
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ ($person['theme'] ?? 'green') === 'green' ? 'bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]' : 'bg-[#F5EDE4] text-[#61381E] border border-[#DECFC2]' }}">
+                                                {{ $person['badge'] ?? $person['role'] }}
+                                            </span>
+                                            <span class="block text-[11px] text-stone-500 mt-1 font-medium">
+                                                {{ $person['position'] }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#61381E]">
+                                        {{ $person['role'] }}
+                                    </p>
+                                    <h3 class="text-base font-extrabold text-slate-900 group-hover/card:text-[#1E5631] transition-colors leading-snug mt-0.5 line-clamp-1">
+                                        {{ $person['name'] }}
+                                    </h3>
+
+                                    <div class="bg-[#FAF8F5] p-3.5 rounded-xl border border-stone-100 mt-3.5 text-xs text-slate-600 leading-relaxed">
+                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">Fokus Verifikasi:</span>
+                                        <p class="line-clamp-2">{{ $person['duty'] }}</p>
+                                        @if(!empty($person['scopes']))
+                                            <div class="flex flex-wrap gap-1 mt-2.5 pt-2 border-t border-stone-200/60">
+                                                @foreach($person['scopes'] as $scope)
+                                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-stone-200 text-slate-700">
+                                                        {{ $scope }}
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
                                 </div>
-                            @endif
-                            <div>
-                                <h3 class="text-sm font-bold text-slate-900 leading-tight">{{ $person['name'] }}</h3>
-                                <p class="text-xs font-semibold text-[#1E5631] mt-0.5">{{ $person['role'] }}</p>
-                                <p class="text-[11px] text-slate-500">{{ $person['position'] }}</p>
+
+                                <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
+                                    <span class="text-[11px] font-mono text-stone-400">Komisi Penilai · PH-2530</span>
+                                    <span class="text-xs font-semibold text-[#1E5631] inline-flex items-center gap-1 group-hover/card:translate-x-1 transition-transform">
+                                        <span>Detail Tugas</span>
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                        </svg>
+                                    </span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <!-- Track 2 (Duplikasi untuk Looping Matematik Seamless) -->
+                    <div class="animate-marquee-smooth shrink-0 py-2"
+                         style="--marquee-duration: 36s"
+                         aria-hidden="true">
+                        @foreach($committee as $index => $person)
+                            <div @click="openDetail({{ $index }})"
+                                 tabindex="-1"
+                                 class="w-[310px] sm:w-[360px] shrink-0 bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 shadow-xs hover:shadow-xl hover:border-[#1E5631]/60 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group/card relative overflow-hidden cursor-pointer text-left">
+                                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#1E5631]/50 to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-300"></div>
+                                
+                                <div>
+                                    <div class="flex items-start justify-between gap-3 mb-4">
+                                        <div class="relative">
+                                            @if(!empty($person['avatar']))
+                                                <img src="{{ asset($person['avatar']) }}"
+                                                     alt="{{ $person['name'] }}"
+                                                     class="w-13 h-13 rounded-xl object-cover border-2 border-emerald-100 shadow-2xs bg-[#FAF8F5] shrink-0">
+                                            @else
+                                                <div class="w-13 h-13 rounded-xl flex items-center justify-center font-mono font-black text-base border-2 shadow-2xs shrink-0 {{ ($person['theme'] ?? 'green') === 'green' ? 'bg-[#EAF3ED] text-[#1E5631] border-[#C4DFCC]' : 'bg-[#F5EDE4] text-[#61381E] border-[#DECFC2]' }}">
+                                                    {{ $person['initials'] }}
+                                                </div>
+                                            @endif
+                                            <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white ring-1 ring-emerald-200"></span>
+                                        </div>
+
+                                        <div class="text-right">
+                                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ ($person['theme'] ?? 'green') === 'green' ? 'bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]' : 'bg-[#F5EDE4] text-[#61381E] border border-[#DECFC2]' }}">
+                                                {{ $person['badge'] ?? $person['role'] }}
+                                            </span>
+                                            <span class="block text-[11px] text-stone-500 mt-1 font-medium">
+                                                {{ $person['position'] }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#61381E]">
+                                        {{ $person['role'] }}
+                                    </p>
+                                    <h3 class="text-base font-extrabold text-slate-900 group-hover/card:text-[#1E5631] transition-colors leading-snug mt-0.5 line-clamp-1">
+                                        {{ $person['name'] }}
+                                    </h3>
+
+                                    <div class="bg-[#FAF8F5] p-3.5 rounded-xl border border-stone-100 mt-3.5 text-xs text-slate-600 leading-relaxed">
+                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">Fokus Verifikasi:</span>
+                                        <p class="line-clamp-2">{{ $person['duty'] }}</p>
+                                        @if(!empty($person['scopes']))
+                                            <div class="flex flex-wrap gap-1 mt-2.5 pt-2 border-t border-stone-200/60">
+                                                @foreach($person['scopes'] as $scope)
+                                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-stone-200 text-slate-700">
+                                                        {{ $scope }}
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
+                                    <span class="text-[11px] font-mono text-stone-400">Komisi Penilai · PH-2530</span>
+                                    <span class="text-xs font-semibold text-[#1E5631] inline-flex items-center gap-1 group-hover/card:translate-x-1 transition-transform">
+                                        <span>Detail Tugas</span>
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                        </svg>
+                                    </span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TAMPILAN 2: GRID STATIS (SEMUA 5 ANGGOTA TAMPIL SEKETIKA) -->
+            <div x-show="viewMode === 'grid'" x-cloak class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-2">
+                @foreach($committee as $index => $person)
+                    <div @click="openDetail({{ $index }})"
+                         tabindex="0"
+                         @keydown.enter="openDetail({{ $index }})"
+                         class="w-full bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 shadow-xs hover:shadow-xl hover:border-[#1E5631]/60 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group/card relative overflow-hidden cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-[#1E5631]">
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#1E5631]/50 to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-300"></div>
+
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div class="relative">
+                                    @if(!empty($person['avatar']))
+                                        <img src="{{ asset($person['avatar']) }}"
+                                             alt="{{ $person['name'] }}"
+                                             class="w-13 h-13 rounded-xl object-cover border-2 border-emerald-100 shadow-2xs bg-[#FAF8F5] shrink-0">
+                                    @else
+                                        <div class="w-13 h-13 rounded-xl flex items-center justify-center font-mono font-black text-base border-2 shadow-2xs shrink-0 {{ ($person['theme'] ?? 'green') === 'green' ? 'bg-[#EAF3ED] text-[#1E5631] border-[#C4DFCC]' : 'bg-[#F5EDE4] text-[#61381E] border-[#DECFC2]' }}">
+                                            {{ $person['initials'] }}
+                                        </div>
+                                    @endif
+                                    <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white ring-1 ring-emerald-200"></span>
+                                </div>
+
+                                <div class="text-right">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ ($person['theme'] ?? 'green') === 'green' ? 'bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]' : 'bg-[#F5EDE4] text-[#61381E] border border-[#DECFC2]' }}">
+                                        {{ $person['badge'] ?? $person['role'] }}
+                                    </span>
+                                    <span class="block text-[11px] text-stone-500 mt-1 font-medium">
+                                        {{ $person['position'] }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#61381E]">
+                                {{ $person['role'] }}
+                            </p>
+                            <h3 class="text-base font-extrabold text-slate-900 group-hover/card:text-[#1E5631] transition-colors leading-snug mt-0.5">
+                                {{ $person['name'] }}
+                            </h3>
+
+                            <div class="bg-[#FAF8F5] p-3.5 rounded-xl border border-stone-100 mt-3.5 text-xs text-slate-600 leading-relaxed">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1">Fokus Verifikasi:</span>
+                                <p>{{ $person['duty'] }}</p>
+                                @if(!empty($person['scopes']))
+                                    <div class="flex flex-wrap gap-1.5 mt-2.5 pt-2 border-t border-stone-200/60">
+                                        @foreach($person['scopes'] as $scope)
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-stone-200 text-slate-700">
+                                                {{ $scope }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </div>
                         </div>
-                        <div class="pt-2 border-t border-stone-100 text-xs text-slate-600 leading-relaxed">
-                            {{ $person['duty'] }}
+
+                        <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
+                            <span class="text-[11px] font-mono text-stone-400">Komisi Penilai · PH-2530</span>
+                            <span class="text-xs font-semibold text-[#1E5631] inline-flex items-center gap-1 group-hover/card:translate-x-1 transition-transform">
+                                <span>Detail Tugas</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </span>
                         </div>
                     </div>
                 @endforeach
             </div>
+
         </div>
+
+        <!-- ========================================================================= -->
+        <!-- MODAL DIALOG DETAIL ASESOR (INTERAKTIF & EDUKATIF) -->
+        <!-- ========================================================================= -->
+        <div x-show="selectedPerson"
+             x-cloak
+             class="fixed inset-0 z-50 overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modal-asesor-title">
+            
+            <div x-show="selectedPerson"
+                 x-transition:enter="transition-opacity ease-out duration-200"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition-opacity ease-in duration-150"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0"
+                 @click="closeDetail()"
+                 class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+
+            <div class="min-h-full flex items-center justify-center p-4">
+                <div x-show="selectedPerson"
+                     x-transition:enter="transition-all ease-out duration-200"
+                     x-transition:enter-start="opacity-0 scale-95 translate-y-3"
+                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                     x-transition:leave="transition-all ease-in duration-150"
+                     x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                     x-transition:leave-end="opacity-0 scale-95 translate-y-3"
+                     class="relative bg-white rounded-2xl text-left overflow-hidden shadow-2xl border border-stone-200 max-w-lg w-full z-10 p-6 sm:p-7 space-y-5">
+                    
+                    <div class="flex items-start justify-between gap-4 pb-4 border-b border-stone-200">
+                        <div class="flex items-center gap-3.5">
+                            <template x-if="selectedPerson && selectedPerson.avatar">
+                                <img :src="'{{ asset('') }}' + selectedPerson.avatar"
+                                     :alt="selectedPerson ? selectedPerson.name : ''"
+                                     class="w-14 h-14 rounded-xl object-cover border-2 border-emerald-100 shadow-2xs shrink-0">
+                            </template>
+                            <template x-if="selectedPerson && !selectedPerson.avatar">
+                                <div class="w-14 h-14 rounded-xl flex items-center justify-center font-mono font-black text-lg border-2 shadow-2xs shrink-0"
+                                     :class="selectedPerson && selectedPerson.theme === 'green' ? 'bg-[#EAF3ED] text-[#1E5631] border-[#C4DFCC]' : 'bg-[#F5EDE4] text-[#61381E] border-[#DECFC2]'"
+                                     x-text="selectedPerson ? selectedPerson.initials : ''"></div>
+                            </template>
+
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                                      :class="selectedPerson && selectedPerson.theme === 'green' ? 'bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]' : 'bg-[#F5EDE4] text-[#61381E] border border-[#DECFC2]'"
+                                      x-text="selectedPerson ? (selectedPerson.badge || selectedPerson.role) : ''"></span>
+                                <h3 id="modal-asesor-title" class="text-base sm:text-lg font-bold text-slate-900 mt-1 leading-snug"
+                                    x-text="selectedPerson ? selectedPerson.name : ''"></h3>
+                                <p class="text-xs text-stone-500 font-medium"
+                                   x-text="selectedPerson ? selectedPerson.position : ''"></p>
+                            </div>
+                        </div>
+
+                        <button type="button"
+                                @click="closeDetail()"
+                                class="p-1.5 rounded-md text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition cursor-pointer"
+                                aria-label="Tutup jendela">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="space-y-4 text-xs">
+                        <div>
+                            <span class="block font-bold text-slate-800 uppercase tracking-wide text-[10px] mb-1">Tugas & Tanggung Jawab:</span>
+                            <div class="bg-[#FAF8F5] p-3.5 rounded-xl border border-stone-200 text-slate-700 leading-relaxed font-normal"
+                                 x-text="selectedPerson ? selectedPerson.duty : ''"></div>
+                        </div>
+
+                        <div>
+                            <span class="block font-bold text-slate-800 uppercase tracking-wide text-[10px] mb-1">Profil & Peran Verifikasi:</span>
+                            <p class="text-slate-600 leading-relaxed" x-text="selectedPerson ? selectedPerson.bio : ''"></p>
+                        </div>
+
+                        <div>
+                            <span class="block font-bold text-slate-800 uppercase tracking-wide text-[10px] mb-1.5">Fokus Penilaian:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-for="sc in (selectedPerson?.scopes || [])" :key="sc">
+                                    <span class="px-2.5 py-1 rounded-md bg-stone-100 text-slate-800 font-semibold border border-stone-200 text-[11px]"
+                                          x-text="sc"></span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-stone-200 flex items-center justify-between gap-3">
+                        <button type="button"
+                                @click="closeDetail(); $dispatch('open-asesor-login')"
+                                class="px-4 py-2 rounded-lg bg-[#1E5631] hover:bg-[#153e23] text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                            <span>Masuk Tim Penilai →</span>
+                        </button>
+
+                        <button type="button"
+                                @click="closeDetail()"
+                                class="px-4 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                            Tutup
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
     </section>
 
     <!-- ========================================================================= -->
-    <!-- BAGIAN 6: TANYA JAWAB (FAQ) & BANTUAN -->
+    <!-- BAGIAN 5: TANYA JAWAB (FAQ) & BANTUAN -->
     <!-- ========================================================================= -->
     <section id="bantuan" class="py-16 bg-white"
              x-data="{
@@ -999,16 +1105,25 @@
                         Temukan jawaban seputar teknis pengisian evaluasi mandiri, syarat dokumen bukti, dan jadwal penilaian SAURAN.
                     </p>
 
-                    <div class="bg-[#FAF8F5] p-5 rounded-2xl border border-stone-200 space-y-3 text-xs text-slate-700">
+                    <div class="bg-[#FAF8F5] p-5 rounded-xl border border-stone-200 space-y-3 text-xs text-slate-700">
                         <h3 class="font-bold text-slate-900 text-sm">Butuh Bantuan Langsung?</h3>
                         <p class="leading-relaxed">
                             Bagi pengurus kwartir ranting yang memerlukan bantuan aktivasi akun atau asistensi kelengkapan berkas bukti, silakan hubungi tim sekretariat:
                         </p>
-                        <div class="space-y-1.5 pt-1 text-slate-600">
-                            <p>📍 <strong>Alamat:</strong> Graha Pandu Kwarcab Kabupaten Bogor</p>
-                            <p>📞 <strong>Layanan:</strong> Bidang Kominfo Kwarcab Bogor</p>
-                            <p>⏰ <strong>Waktu:</strong> Senin – Jumat (08.00 – 16.00 WIB)</p>
-                        </div>
+                        <dl class="space-y-2 pt-2 border-t border-stone-200 text-slate-600">
+                            <div class="flex gap-2">
+                                <dt class="font-bold text-slate-800 w-16 shrink-0">Alamat</dt>
+                                <dd>Graha Pandu Kwarcab Kabupaten Bogor</dd>
+                            </div>
+                            <div class="flex gap-2">
+                                <dt class="font-bold text-slate-800 w-16 shrink-0">Layanan</dt>
+                                <dd>Bidang Kominfo Kwarcab Bogor</dd>
+                            </div>
+                            <div class="flex gap-2">
+                                <dt class="font-bold text-slate-800 w-16 shrink-0">Waktu</dt>
+                                <dd>Senin – Jumat (08.00 – 16.00 WIB)</dd>
+                            </div>
+                        </dl>
                     </div>
                 </div>
 
