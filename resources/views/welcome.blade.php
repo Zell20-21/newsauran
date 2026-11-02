@@ -516,10 +516,11 @@
     </section>
 
     <!-- ========================================================================= -->
-    <!-- BAGIAN 4: INSTRUMEN 116 INDIKATOR (PENGELOMPOKAN SUBGRUP INTERAKTIF & BERSIH) -->
+    <!-- BAGIAN 4: INSTRUMEN 116 INDIKATOR (KARTU RINGKAS & DRAWER SHEET INTERAKTIF) -->
     <!-- ========================================================================= -->
     <section id="instrumen" class="py-16 bg-[#FAF8F5] border-b border-stone-200"
              x-data="{
+                 drawerOpen: false,
                  activeCategory: 'organisasi',
                  activeSubgroup: 'all',
                  searchQuery: '',
@@ -527,22 +528,58 @@
                  indicators: @js($indicators ?? []),
                  categories: @js($categories ?? []),
 
+                 openCategory(catId) {
+                     this.activeCategory = catId;
+                     this.activeSubgroup = 'all';
+                     this.searchQuery = '';
+                     this.drawerOpen = true;
+                 },
+
+                 closeDrawer() {
+                     this.drawerOpen = false;
+                 },
+
                  get currentCategory() {
                      return this.categories.find(c => c.id === this.activeCategory) || this.categories[0];
+                 },
+
+                 get currentCategoryIndex() {
+                     return this.categories.findIndex(c => c.id === this.activeCategory);
+                 },
+
+                 goToNextCategory() {
+                     const idx = this.currentCategoryIndex;
+                     const nextIdx = (idx + 1) % this.categories.length;
+                     this.activeCategory = this.categories[nextIdx].id;
+                     this.activeSubgroup = 'all';
+                     this.searchQuery = '';
+                 },
+
+                 goToPrevCategory() {
+                     const idx = this.currentCategoryIndex;
+                     const prevIdx = (idx - 1 + this.categories.length) % this.categories.length;
+                     this.activeCategory = this.categories[prevIdx].id;
+                     this.activeSubgroup = 'all';
+                     this.searchQuery = '';
                  },
 
                  get categorySubgroups() {
                      return this.currentCategory?.subgroups || [];
                  },
 
+                 getCategoryPoints(catId) {
+                     return this.indicators.filter(i => i.cat === catId).reduce((acc, i) => acc + i.points, 0);
+                 },
+
                  get currentCategoryIndicators() {
                      if (this.searchQuery.trim()) {
                          const q = this.searchQuery.toLowerCase();
                          return this.indicators.filter(i => 
-                             i.name.toLowerCase().includes(q) || 
+                             (i.cat === this.activeCategory) &&
+                             (i.name.toLowerCase().includes(q) || 
                              i.eviden.toLowerCase().includes(q) || 
                              i.no.toString().includes(q) ||
-                             (i.subgroup && i.subgroup.toLowerCase().includes(q))
+                             (i.subgroup && i.subgroup.toLowerCase().includes(q)))
                          );
                      }
                      return this.indicators.filter(i => i.cat === this.activeCategory);
@@ -594,169 +631,309 @@
                      navigator.clipboard.writeText(text);
                      $dispatch('notify', 'Syarat bukti butir #' + item.no + ' disalin');
                  }
-             }">
+             }"
+             x-effect="document.body.style.overflow = drawerOpen ? 'hidden' : ''"
+             @keydown.escape.window="closeDrawer()">
+        
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl mb-8">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#61381E]">Daftar Standar Bukti</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+            <!-- Header Bagian Instrumen -->
+            <div class="max-w-3xl mb-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC] text-xs font-bold mb-3">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#1E5631]"></span>
+                    <span>Standar Bukti & Evaluasi Kwartir Tergiat</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                     Instrumen 116 Indikator Penilaian
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-2">
-                    Pilih bidang dan klaster di bawah untuk memeriksa rincian butir penilaian. Dokumen bukti fisik diunggah pengurus ranting saat sesi evaluasi dibuka.
+                <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                    Instrumen terbagi ke dalam 5 bidang kerja resmi. Klik kartu bidang di bawah untuk membuka lembar periksa (*checklist*) dokumen bukti fisik dan klaster kegiatan.
                 </p>
             </div>
 
-            <!-- Tab Pemilih 5 Bidang (Coklat Pramuka & Hijau) -->
-            <div class="flex flex-wrap items-center gap-2 mb-4 border-b border-stone-200 pb-3">
+            <!-- Grid 5 Kartu Bidang Penilaian (Ringkas & Estetik) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <template x-for="cat in categories" :key="cat.id">
-                    <button type="button" 
-                            @click="activeCategory = cat.id; activeSubgroup = 'all'; searchQuery = ''"
-                            :class="activeCategory === cat.id 
-                                ? 'bg-[#61381E] text-white shadow-xs font-bold' 
-                                : 'bg-white text-slate-700 hover:bg-stone-100 border border-stone-200 font-semibold'"
-                            class="px-4 py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer flex items-center gap-2 focus:outline-none">
-                        <span x-text="cat.name"></span>
-                        <span :class="activeCategory === cat.id ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-600'"
-                              class="text-[11px] px-1.5 py-0.5 rounded font-mono font-bold" 
-                              x-text="cat.weight + '%'"></span>
-                    </button>
-                </template>
-            </div>
-
-            <!-- Filter Subgrup (Pill Klaster) & Bilah Pencarian -->
-            <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-2xs mb-6 space-y-3">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    
-                    <!-- Pill Filter Subgrup -->
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-xs font-bold text-slate-500 mr-1 hidden sm:inline">Klaster:</span>
+                    <div @click="openCategory(cat.id)"
+                         tabindex="0"
+                         @keydown.enter="openCategory(cat.id)"
+                         class="bg-white rounded-2xl border border-stone-200 hover:border-[#61381E] p-6 shadow-2xs hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between group focus:outline-none focus:ring-2 focus:ring-[#61381E]">
                         
-                        <!-- Pilihan: Semua Subgrup -->
-                        <button type="button"
-                                @click="activeSubgroup = 'all'"
-                                :class="activeSubgroup === 'all' 
-                                    ? 'bg-[#1E5631] text-white font-bold shadow-2xs' 
-                                    : 'bg-stone-100 hover:bg-stone-200 text-slate-700 font-medium'"
-                                class="px-3 py-1.5 rounded-md text-xs transition cursor-pointer flex items-center gap-1.5">
-                            <span>Semua Klaster</span>
-                            <span :class="activeSubgroup === 'all' ? 'bg-white/20 text-white' : 'bg-white text-slate-600'"
-                                  class="text-[10px] px-1.5 py-0.2 rounded font-mono font-bold"
-                                  x-text="currentCategory.total_indicators"></span>
-                        </button>
-
-                        <!-- Pilihan Masing-masing Subgrup -->
-                        <template x-for="sg in categorySubgroups" :key="sg">
-                            <button type="button"
-                                    @click="activeSubgroup = sg"
-                                    :class="activeSubgroup === sg 
-                                        ? 'bg-[#1E5631] text-white font-bold shadow-2xs' 
-                                        : 'bg-stone-100 hover:bg-stone-200 text-slate-700 font-medium'"
-                                    class="px-3 py-1.5 rounded-md text-xs transition cursor-pointer flex items-center gap-1.5">
-                                <span x-text="sg"></span>
-                                <span :class="activeSubgroup === sg ? 'bg-white/20 text-white' : 'bg-white text-slate-600'"
-                                      class="text-[10px] px-1.5 py-0.2 rounded font-mono font-bold"
-                                      x-text="getSubgroupCount(sg)"></span>
-                            </button>
-                        </template>
-                    </div>
-
-                    <!-- Input Pencarian -->
-                    <div class="relative w-full lg:w-80 shrink-0">
-                        <input type="text" 
-                               x-model="searchQuery" 
-                               placeholder="Cari butir atau dokumen bukti..." 
-                               class="w-full pl-9 pr-8 py-2 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#61381E]">
-                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <button type="button" 
-                                x-show="searchQuery.trim()" 
-                                @click="searchQuery = ''"
-                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">
-                            ✕
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Info Status Baris -->
-                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-stone-100">
-                    <span x-text="currentCategory.desc"></span>
-                    <span class="shrink-0 font-medium ml-2">
-                        Menampilkan <strong class="text-slate-900 font-mono" x-text="totalMatchingCount"></strong> butir
-                    </span>
-                </div>
-            </div>
-
-            <!-- Daftar Indikator Berdasarkan Klaster / Subgrup -->
-            <div class="space-y-4">
-                <template x-for="group in groupedList" :key="group.title">
-                    <div class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-2xs">
-                        
-                        <!-- Header Klaster / Subgrup (Collapsible) -->
-                        <button type="button"
-                                @click="toggleGroup(group.title)"
-                                class="w-full bg-[#FAF8F5] hover:bg-[#F5EDE4]/60 px-5 py-3.5 border-b border-stone-200 flex items-center justify-between gap-3 text-left transition cursor-pointer focus:outline-none">
-                            <div class="flex items-center gap-2.5">
-                                <svg class="w-4 h-4 text-stone-500 transition-transform duration-200"
-                                     :class="isGroupCollapsed(group.title) ? '-rotate-90' : 'rotate-0'"
-                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                                </svg>
-                                <span class="font-bold text-sm text-slate-900" x-text="group.title"></span>
-                                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-stone-200/70 text-slate-700 font-mono"
-                                      x-text="group.items.length + ' Butir'"></span>
-                            </div>
-
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-mono font-bold text-[#1E5631] bg-[#EAF3ED] border border-[#C4DFCC] px-2 py-0.5 rounded"
-                                      x-text="'Subtotal: ' + group.totalPoints + ' Poin'"></span>
-                                <span class="text-[11px] text-slate-400 hidden sm:inline"
-                                      x-text="isGroupCollapsed(group.title) ? 'Buka' : 'Tutup'"></span>
-                            </div>
-                        </button>
-
-                        <!-- Baris Daftar Indikator di dalam Klaster -->
-                        <div x-show="!isGroupCollapsed(group.title)" class="divide-y divide-stone-200">
-                            <template x-for="item in group.items" :key="item.cat + '-' + item.no">
-                                <div class="p-4 sm:p-5 hover:bg-[#FAF8F5] transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                    <!-- Kolom Kiri: Nomor & Nama Butir + Syarat Dokumen Fisik -->
-                                    <div class="space-y-1 sm:max-w-3xl">
-                                        <div class="flex items-center gap-2.5">
-                                            <span class="w-7 h-7 rounded-md bg-[#FAF8F5] border border-stone-200 text-slate-700 text-xs font-bold flex items-center justify-center font-mono shrink-0" 
-                                                  x-text="item.no < 10 ? '0' + item.no : item.no"></span>
-                                            <h4 class="text-sm font-bold text-slate-900" x-text="item.name"></h4>
-                                        </div>
-                                        <div class="pl-9 text-xs text-slate-600 leading-relaxed">
-                                            <span class="font-semibold text-slate-500">Dokumen Bukti Wajib:</span> 
-                                            <span class="text-slate-700" x-text="item.eviden"></span>
-                                        </div>
-                                    </div>
-
-                                    <!-- Kolom Kanan: Poin Nilai & Tombol Salin -->
-                                    <div class="pl-9 sm:pl-0 flex items-center gap-2.5 shrink-0 self-start sm:self-center">
-                                        <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]" 
-                                              x-text="item.points + ' Poin'"></span>
-                                        <button type="button" 
-                                                @click="copyRequirement(item)"
-                                                title="Salin rincian syarat bukti"
-                                                class="p-1.5 rounded text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition cursor-pointer">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                                            </svg>
-                                        </button>
-                                    </div>
+                        <div>
+                            <!-- Baris Atas Kartu: Nomor & Bobot -->
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-mono font-bold transition-colors"
+                                      :class="cat.number % 2 === 1 
+                                          ? 'bg-[#F5EDE4] text-[#61381E] group-hover:bg-[#61381E] group-hover:text-white' 
+                                          : 'bg-[#EAF3ED] text-[#1E5631] group-hover:bg-[#1E5631] group-hover:text-white'"
+                                      x-text="'0' + cat.number"></span>
+                                
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-stone-100 text-slate-700 border border-stone-200"
+                                          x-text="'Bobot ' + cat.weight + '%'"></span>
+                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded"
+                                          :class="cat.number % 2 === 1 
+                                              ? 'bg-[#FDF9F5] text-[#61381E] border border-[#EAD7C5]' 
+                                              : 'bg-[#F2F8F4] text-[#1E5631] border border-[#CCE5D4]'"
+                                          x-text="cat.total_indicators + ' Butir'"></span>
                                 </div>
-                            </template>
+                            </div>
+
+                            <!-- Judul & Deskripsi Bidang -->
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#61381E] transition-colors leading-snug"
+                                x-text="cat.name"></h3>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed line-clamp-3"
+                               x-text="cat.desc"></p>
+
+                            <!-- Klaster / Subgrup Tags Preview -->
+                            <div class="mt-4 pt-4 border-t border-stone-100">
+                                <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Klaster Cakupan:</span>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <template x-for="sg in (cat.subgroups || [])" :key="sg">
+                                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-stone-100/80 text-slate-700"
+                                              x-text="sg"></span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bagian Bawah Kartu: Total Skor & CTA Klik -->
+                        <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between text-xs">
+                            <span class="font-mono font-bold text-slate-700"
+                                  x-text="'Maks. ' + getCategoryPoints(cat.id).toLocaleString('id-ID') + ' Poin'"></span>
+                            
+                            <span class="inline-flex items-center gap-1 font-bold group-hover:translate-x-0.5 transition-transform"
+                                  :class="cat.number % 2 === 1 ? 'text-[#61381E]' : 'text-[#1E5631]'">
+                                <span>Buka Rincian</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </span>
                         </div>
                     </div>
                 </template>
-
-                <div x-show="groupedList.length === 0" class="bg-white rounded-xl border border-stone-200 p-12 text-center text-xs text-slate-400">
-                    Tidak ditemukan indikator yang cocok dengan kata kunci pencarian.
-                </div>
             </div>
         </div>
-    </section>
+
+        <!-- ========================================================================= -->
+        <!-- BOTTOM SHEET DRAWER (MOBILE) / SLIDE-OVER INSPECTION DIALOG (DESKTOP) -->
+        <!-- ========================================================================= -->
+        <div x-show="drawerOpen"
+             x-cloak
+             class="fixed inset-0 z-50 overflow-hidden"
+             role="dialog"
+             aria-modal="true"
+             :aria-labelledby="'drawer-title-' + activeCategory">
+            
+            <!-- Backdrop Overlay Gelap -->
+            <div x-show="drawerOpen"
+                 x-transition:enter="transition-opacity ease-out duration-300"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition-opacity ease-in duration-200"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0"
+                 @click="closeDrawer()"
+                 class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+
+            <!-- Posisi Kontainer Sheet: Di Mobile Bottom-0, Di Desktop Center/Modal -->
+            <div class="fixed inset-x-0 bottom-0 z-50 flex justify-center sm:inset-0 sm:items-center sm:p-4 pointer-events-none">
+                
+                <div x-show="drawerOpen"
+                     x-transition:enter="transition-transform ease-out duration-300 transform"
+                     x-transition:enter-start="translate-y-full sm:translate-y-4 sm:scale-95 sm:opacity-0"
+                     x-transition:enter-end="translate-y-0 sm:translate-y-0 sm:scale-100 sm:opacity-100"
+                     x-transition:leave="transition-transform ease-in duration-200 transform"
+                     x-transition:leave-start="translate-y-0 sm:translate-y-0 sm:scale-100 sm:opacity-100"
+                     x-transition:leave-end="translate-y-full sm:translate-y-4 sm:scale-95 sm:opacity-0"
+                     class="w-full sm:max-w-4xl bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh] border border-stone-200 pointer-events-auto">
+                    
+                    <!-- Mobile Drag Handle Bar -->
+                    <div class="sm:hidden pt-3 pb-1 flex justify-center cursor-pointer" @click="closeDrawer()">
+                        <div class="w-12 h-1.5 bg-stone-300 rounded-full"></div>
+                    </div>
+
+                    <!-- Header Sheet (Sticky) -->
+                    <div class="px-5 sm:px-7 py-4 bg-white border-b border-stone-200 flex flex-col gap-2 shrink-0">
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#F5EDE4] text-[#61381E] border border-[#DECFC2]"
+                                          x-text="'Bidang ' + currentCategory.number"></span>
+                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]"
+                                          x-text="'Bobot ' + currentCategory.weight + '%'"></span>
+                                    <span class="text-xs font-mono text-slate-500 font-semibold hidden sm:inline"
+                                          x-text="currentCategory.total_indicators + ' Butir Pertanyaan'"></span>
+                                </div>
+                                <h3 :id="'drawer-title-' + activeCategory"
+                                    class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight"
+                                    x-text="currentCategory.name"></h3>
+                            </div>
+
+                            <button type="button" 
+                                    @click="closeDrawer()"
+                                    class="p-2 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition focus:outline-none focus:ring-2 focus:ring-[#61381E] cursor-pointer"
+                                    aria-label="Tutup jendela">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed" x-text="currentCategory.desc"></p>
+                    </div>
+
+                    <!-- Filter Klaster & Search Bar (Sticky Sub-header) -->
+                    <div class="px-5 sm:px-7 py-3 bg-[#FAF8F5] border-b border-stone-200 space-y-2.5 shrink-0">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            
+                            <!-- Pill Selector Klaster -->
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs font-bold text-slate-500 mr-1 hidden sm:inline">Klaster:</span>
+                                
+                                <button type="button"
+                                        @click="activeSubgroup = 'all'"
+                                        :class="activeSubgroup === 'all' 
+                                            ? 'bg-[#1E5631] text-white font-bold shadow-2xs' 
+                                            : 'bg-white hover:bg-stone-100 text-slate-700 border border-stone-200 font-medium'"
+                                        class="px-2.5 py-1 rounded-md text-xs transition cursor-pointer flex items-center gap-1.5">
+                                    <span>Semua Klaster</span>
+                                    <span :class="activeSubgroup === 'all' ? 'bg-white/20 text-white' : 'bg-stone-100 text-slate-600'"
+                                          class="text-[10px] px-1.5 rounded font-mono font-bold"
+                                          x-text="currentCategory.total_indicators"></span>
+                                </button>
+
+                                <template x-for="sg in categorySubgroups" :key="sg">
+                                    <button type="button"
+                                            @click="activeSubgroup = sg"
+                                            :class="activeSubgroup === sg 
+                                                ? 'bg-[#1E5631] text-white font-bold shadow-2xs' 
+                                                : 'bg-white hover:bg-stone-100 text-slate-700 border border-stone-200 font-medium'"
+                                            class="px-2.5 py-1 rounded-md text-xs transition cursor-pointer flex items-center gap-1.5">
+                                        <span x-text="sg"></span>
+                                        <span :class="activeSubgroup === sg ? 'bg-white/20 text-white' : 'bg-stone-100 text-slate-600'"
+                                              class="text-[10px] px-1.5 rounded font-mono font-bold"
+                                              x-text="getSubgroupCount(sg)"></span>
+                                    </button>
+                                </template>
+                            </div>
+
+                            <!-- Input Pencarian Cepat -->
+                            <div class="relative w-full sm:w-64 shrink-0">
+                                <input type="text" 
+                                       x-model="searchQuery" 
+                                       placeholder="Cari butir / dokumen..." 
+                                       class="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#61381E]">
+                                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                                <button type="button" 
+                                        x-show="searchQuery.trim()" 
+                                        @click="searchQuery = ''"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                            <span>Syarat bukti fisik harus discan/difoto jelas saat diunggah ranting.</span>
+                            <span class="font-medium shrink-0">
+                                Menampilkan <strong class="text-slate-900 font-mono" x-text="totalMatchingCount"></strong> butir
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Body: Daftar Butir Indikator (Inertial Scrolling) -->
+                    <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-slate-700">
+                        <template x-for="group in groupedList" :key="group.title">
+                            <div class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-2xs">
+                                
+                                <!-- Header Klaster (Collapsible) -->
+                                <button type="button"
+                                        @click="toggleGroup(group.title)"
+                                        class="w-full bg-[#FAF8F5] hover:bg-[#F5EDE4]/60 px-4 sm:px-5 py-3 border-b border-stone-200 flex items-center justify-between gap-3 text-left transition cursor-pointer focus:outline-none">
+                                    <div class="flex items-center gap-2">
+                                        <svg class="w-4 h-4 text-stone-500 transition-transform duration-200"
+                                             :class="isGroupCollapsed(group.title) ? '-rotate-90' : 'rotate-0'"
+                                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                        <span class="font-bold text-xs sm:text-sm text-slate-900" x-text="group.title"></span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-stone-200/70 text-slate-700 font-mono"
+                                              x-text="group.items.length + ' Butir'"></span>
+                                    </div>
+
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[11px] font-mono font-bold text-[#1E5631] bg-[#EAF3ED] border border-[#C4DFCC] px-2 py-0.5 rounded"
+                                              x-text="'Subtotal: ' + group.totalPoints + ' Poin'"></span>
+                                    </div>
+                                </button>
+
+                                <!-- Baris Daftar Butir di dalam Klaster -->
+                                <div x-show="!isGroupCollapsed(group.title)" class="divide-y divide-stone-100">
+                                    <template x-for="item in group.items" :key="item.cat + '-' + item.no">
+                                        <div class="p-4 hover:bg-[#FAF8F5] transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                            <!-- Kolom Kiri: Nomor, Nama & Syarat Bukti -->
+                                            <div class="space-y-1 sm:max-w-2xl">
+                                                <div class="flex items-center gap-2.5">
+                                                    <span class="w-6 h-6 rounded bg-[#FAF8F5] border border-stone-200 text-slate-700 text-xs font-bold flex items-center justify-center font-mono shrink-0" 
+                                                          x-text="item.no < 10 ? '0' + item.no : item.no"></span>
+                                                    <h4 class="text-xs sm:text-sm font-bold text-slate-900" x-text="item.name"></h4>
+                                                </div>
+                                                <div class="pl-8 text-xs text-slate-600 leading-relaxed">
+                                                    <span class="font-semibold text-slate-500">Bukti Fisik:</span> 
+                                                    <span class="text-slate-800" x-text="item.eviden"></span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Kolom Kanan: Poin & Tombol Salin -->
+                                            <div class="pl-8 sm:pl-0 flex items-center gap-2 shrink-0 self-start sm:self-center">
+                                                <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]" 
+                                                      x-text="item.points + ' Poin'"></span>
+                                                <button type="button" 
+                                                        @click="copyRequirement(item)"
+                                                        title="Salin rincian syarat bukti"
+                                                        class="p-1.5 rounded text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition cursor-pointer">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+
+                        <div x-show="groupedList.length === 0" class="bg-stone-50 rounded-xl border border-stone-200 p-8 text-center text-xs text-slate-500">
+                            Tidak ditemukan butir indikator yang cocok dengan kata kunci pencarian.
+                        </div>
+                    </div>
+
+                    <!-- Footer Sheet (Sticky) -->
+                    <div class="px-5 sm:px-7 py-3.5 bg-stone-50 border-t border-stone-200 flex items-center justify-between gap-3 shrink-0 text-xs">
+                        <div class="flex items-center gap-2">
+                            <button type="button"
+                                    @click="goToPrevCategory()"
+                                    class="px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-slate-700 font-medium transition cursor-pointer">
+                                ← Bidang Sebelumnya
+                            </button>
+                            <button type="button"
+                                    @click="goToNextCategory()"
+                                    class="px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-slate-700 font-medium transition cursor-pointer">
+                                Bidang Berikutnya →
+                            </button>
+                        </div>
+
+                        <button type="button"
+                                @click="closeDrawer()"
+                                class="px-4 py-1.5 rounded-lg bg-[#382214] hover:bg-[#25150C] text-white font-bold transition cursor-pointer">
+                            Tutup
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
         </div>
     </section>
 
