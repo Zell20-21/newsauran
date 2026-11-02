@@ -98,19 +98,15 @@
                     </div>
                 </a>
 
-                <!-- Menu Navigasi Desktop -->
-                <div class="hidden lg:flex items-center space-x-1 text-sm font-semibold text-slate-700">
-                    <a href="#tentang" class="px-3 py-2 rounded-md hover:text-[#61381E] hover:bg-stone-50 transition">Tentang</a>
-                    <a href="#alur" class="px-3 py-2 rounded-md hover:text-[#61381E] hover:bg-stone-50 transition">Tahapan</a>
-                    <a href="#simulasi" class="px-3 py-2 rounded-md hover:text-[#1E5631] text-[#1E5631] bg-emerald-50/70 border border-emerald-200/60 font-bold transition flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                        </svg>
+                <!-- Menu Navigasi Desktop: Bersih, Fungsional & Minimalis -->
+                <div class="hidden lg:flex items-center space-x-8 text-sm font-semibold text-slate-700">
+                    <a href="#alur" class="hover:text-[#61381E] transition">Tahapan</a>
+                    <a href="#instrumen" class="hover:text-[#61381E] transition">116 Indikator</a>
+                    <a href="#simulasi" class="hover:text-[#1E5631] transition flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                         <span>Simulasi Skor</span>
                     </a>
-                    <a href="#instrumen" class="px-3 py-2 rounded-md hover:text-[#61381E] hover:bg-stone-50 transition">116 Indikator</a>
-                    <a href="#komisi" class="px-3 py-2 rounded-md hover:text-[#61381E] hover:bg-stone-50 transition">Tim Penilai</a>
-                    <a href="#bantuan" class="px-3 py-2 rounded-md hover:text-[#61381E] hover:bg-stone-50 transition">Tanya Jawab</a>
+                    <a href="#bantuan" class="hover:text-[#61381E] text-slate-500 transition">Bantuan</a>
                 </div>
 
                 <!-- Tombol Masuk Modal Desktop: Coklat Pramuka Tegas -->
@@ -145,16 +141,14 @@
             </div>
         </div>
 
-        <!-- Menu Mobile Dropdown -->
+        <!-- Menu Mobile Dropdown: Ringkas & Fungsional -->
         <div x-show="mobileMenuOpen" 
              x-cloak 
              class="lg:hidden border-t border-stone-200 bg-white px-4 py-4 space-y-2 text-sm font-semibold">
-            <a href="#tentang" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">Tentang SAURAN</a>
             <a href="#alur" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">Tahapan Penilaian</a>
-            <a href="#simulasi" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-emerald-800 bg-emerald-50 font-bold">Simulasi Skor Mandiri</a>
             <a href="#instrumen" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">116 Indikator Penilaian</a>
-            <a href="#komisi" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">Tim Penilai (Komisi)</a>
-            <a href="#bantuan" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">Tanya Jawab & Bantuan</a>
+            <a href="#simulasi" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-emerald-800 bg-emerald-50 font-bold">Simulasi Skor Mandiri</a>
+            <a href="#bantuan" @click="mobileMenuOpen = false" class="block px-3 py-2 rounded-md text-slate-700 hover:bg-stone-50">Bantuan & Narahubung</a>
             <div class="pt-2">
                 <button type="button" 
                         @click="mobileMenuOpen = false; loginModalOpen = true"
@@ -193,14 +187,13 @@
                 </div>
 
                 <div class="md:col-span-3 space-y-2">
-                    <h4 class="text-white text-xs font-bold uppercase tracking-wider">Navigasi Utama</h4>
+                    <h4 class="text-white text-xs font-bold uppercase tracking-wider">Navigasi Halaman</h4>
                     <ul class="space-y-1.5 text-xs text-stone-300">
-                        <li><a href="#tentang" class="hover:text-white transition">Tentang SAURAN</a></li>
-                        <li><a href="#alur" class="hover:text-white transition">Tahapan & Jadwal</a></li>
-                        <li><a href="#simulasi" class="hover:text-white transition">Kalkulator & Simulasi Skor</a></li>
+                        <li><a href="#alur" class="hover:text-white transition">Tahapan Penilaian</a></li>
                         <li><a href="#instrumen" class="hover:text-white transition">116 Indikator Penilaian</a></li>
+                        <li><a href="#simulasi" class="hover:text-white transition">Simulasi Skor Mandiri</a></li>
                         <li><a href="#komisi" class="hover:text-white transition">Tim Penilai (Komisi)</a></li>
-                        <li><a href="#bantuan" class="hover:text-white transition">Tanya Jawab & Narahubung</a></li>
+                        <li><a href="#bantuan" class="hover:text-white transition">Bantuan & Narahubung</a></li>
                     </ul>
                 </div>
 
