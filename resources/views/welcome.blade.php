@@ -189,13 +189,15 @@
                         <div class="flex items-center justify-between pt-2 gap-2">
                             <button type="button" 
                                     @click="activeStep = activeStep > 1 ? activeStep - 1 : 4"
-                                    class="text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 px-3.5 py-2 min-h-[40px] flex items-center rounded-md hover:bg-stone-100 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 cursor-pointer">
-                                ← Tahap Sebelumnya
+                                    class="text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 px-3.5 py-2.5 min-h-[44px] flex items-center rounded-md hover:bg-stone-100 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 cursor-pointer">
+                                <span class="hidden sm:inline">&larr; Tahap Sebelumnya</span>
+                                <span class="sm:hidden">&larr; Sebelumnya</span>
                             </button>
                             <button type="button" 
                                     @click="activeStep = activeStep < 4 ? activeStep + 1 : 1"
-                                    class="text-xs sm:text-sm font-bold text-[#61381E] hover:text-[#422513] px-3.5 py-2 min-h-[40px] flex items-center rounded-md hover:bg-[#F5EDE4] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#61381E] cursor-pointer">
-                                Tahap Berikutnya →
+                                    class="text-xs sm:text-sm font-bold text-[#61381E] hover:text-[#422513] px-3.5 py-2.5 min-h-[44px] flex items-center rounded-md hover:bg-[#F5EDE4] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#61381E] cursor-pointer">
+                                <span class="hidden sm:inline">Tahap Berikutnya &rarr;</span>
+                                <span class="sm:hidden">Berikutnya &rarr;</span>
                             </button>
                         </div>
                     </div>
@@ -361,7 +363,7 @@
 
                             <button type="button" 
                                     @click="closeDrawer()"
-                                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-800 hover:text-black border border-stone-300 flex items-center justify-center transition shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] cursor-pointer shrink-0 min-h-[36px] min-w-[36px]"
+                                    class="w-11 h-11 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-800 hover:text-black border border-stone-300 flex items-center justify-center transition shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] cursor-pointer shrink-0 min-h-[44px] min-w-[44px]"
                                     aria-label="Tutup jendela"
                                     title="Tutup (Esc)">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -377,15 +379,15 @@
                             <input type="text"
                                    x-model="searchQuery"
                                    placeholder="Cari indikator atau eviden..."
-                                   class="w-full pl-8 pr-7 py-2 text-xs sm:text-sm rounded-lg border border-stone-300 bg-white text-slate-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#1E5631] focus:border-[#1E5631]">
-                            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                   class="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-lg border border-stone-300 bg-white text-slate-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#1E5631] focus:border-[#1E5631] min-h-[44px]">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
                             <button type="button"
                                     x-show="searchQuery.trim()"
                                     x-cloak
                                     @click="searchQuery = ''"
-                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-700 cursor-pointer min-h-[28px] min-w-[28px] flex items-center justify-center"
+                                    class="absolute right-0 top-0 bottom-0 px-3 text-stone-400 hover:text-stone-700 cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center text-xs"
                                     aria-label="Bersihkan pencarian">
                                 ✕
                             </button>
@@ -434,13 +436,13 @@
                         <div class="flex items-center gap-2">
                             <button type="button"
                                     @click="goToPrevCategory()"
-                                    class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-slate-700 font-medium transition cursor-pointer min-h-[38px] flex items-center">
+                                    class="px-3.5 py-2.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-slate-700 font-medium transition cursor-pointer min-h-[44px] flex items-center">
                                 <span class="hidden sm:inline">&larr; Bidang Sebelumnya</span>
                                 <span class="sm:hidden">&larr; Sebelumnya</span>
                             </button>
                             <button type="button"
                                     @click="goToNextCategory()"
-                                    class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-slate-700 font-medium transition cursor-pointer min-h-[38px] flex items-center">
+                                    class="px-3.5 py-2.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-slate-700 font-medium transition cursor-pointer min-h-[44px] flex items-center">
                                 <span class="hidden sm:inline">Bidang Berikutnya &rarr;</span>
                                 <span class="sm:hidden">Berikutnya &rarr;</span>
                             </button>
@@ -457,7 +459,7 @@
         </div>
     </section>
 
-    {{-- Tim Penilai (Komisi Evaluasi Tergiat) --}}
+    {{-- Tim Penilai --}}
     <section id="komisi" class="py-10 sm:py-16 bg-[#FAF8F5] border-b border-stone-200 overflow-hidden"
              x-data="{
                  viewMode: 'marquee',
@@ -768,7 +770,7 @@
 
                         <button type="button"
                                 @click="closeDetail()"
-                                class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-800 hover:text-black border border-stone-300 flex items-center justify-center transition shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] cursor-pointer shrink-0 min-h-[36px] min-w-[36px]"
+                                class="w-11 h-11 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-800 hover:text-black border border-stone-300 flex items-center justify-center transition shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] cursor-pointer shrink-0 min-h-[44px] min-w-[44px]"
                                 aria-label="Tutup jendela"
                                 title="Tutup (Esc)">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

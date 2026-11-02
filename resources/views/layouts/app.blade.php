@@ -92,12 +92,12 @@
                 <div class="flex items-center gap-2 lg:hidden">
                     <button type="button" 
                             @click="loginModalOpen = true"
-                            class="px-3.5 py-2 rounded-lg text-xs font-bold text-white bg-[#61381E] hover:bg-[#4D2C17] transition min-h-[40px] flex items-center cursor-pointer">
+                            class="px-4 py-2.5 rounded-lg text-xs font-bold text-white bg-[#61381E] hover:bg-[#4D2C17] transition min-h-[44px] flex items-center cursor-pointer">
                         Masuk
                     </button>
                     <button type="button" 
                             @click="mobileMenuOpen = !mobileMenuOpen"
-                            class="w-10 h-10 rounded-lg text-slate-700 hover:bg-stone-100 flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#61381E] cursor-pointer min-h-[40px] min-w-[40px]"
+                            class="w-11 h-11 rounded-lg text-slate-700 hover:bg-stone-100 flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#61381E] cursor-pointer min-h-[44px] min-w-[44px]"
                             aria-label="Buka menu navigasi">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -152,11 +152,11 @@
 
                 <div class="md:col-span-3 space-y-2">
                     <h4 class="text-white text-xs font-bold uppercase tracking-wider">Navigasi Halaman</h4>
-                    <ul class="space-y-1.5 text-xs text-stone-300">
-                        <li><a href="#alur" class="hover:text-white transition">Tahapan Penilaian</a></li>
-                        <li><a href="#instrumen" class="hover:text-white transition">Indikator Penilaian</a></li>
-                        <li><a href="#komisi" class="hover:text-white transition">Tim Penilai (Komisi)</a></li>
-                        <li><a href="#bantuan" class="hover:text-white transition">Bantuan & Narahubung</a></li>
+                    <ul class="space-y-1 text-xs text-stone-300">
+                        <li><a href="#alur" class="inline-block py-1.5 hover:text-white transition">Tahapan Penilaian</a></li>
+                        <li><a href="#instrumen" class="inline-block py-1.5 hover:text-white transition">Indikator Penilaian</a></li>
+                        <li><a href="#komisi" class="inline-block py-1.5 hover:text-white transition">Tim Penilai (Komisi)</a></li>
+                        <li><a href="#bantuan" class="inline-block py-1.5 hover:text-white transition">Bantuan & Narahubung</a></li>
                     </ul>
                 </div>
 
@@ -169,7 +169,7 @@
                     <div class="pt-3">
                         <button type="button" 
                                 @click="loginModalOpen = true"
-                                class="px-4 py-2 rounded-lg text-xs font-bold text-slate-900 bg-[#D8B48D] hover:bg-[#c9a37a] transition shadow-xs focus:outline-none focus:ring-2 focus:ring-[#D8B48D]">
+                                class="px-5 py-2.5 rounded-lg text-xs font-bold text-slate-900 bg-[#D8B48D] hover:bg-[#c9a37a] transition shadow-xs focus:outline-none focus:ring-2 focus:ring-[#D8B48D] min-h-[44px] inline-flex items-center justify-center cursor-pointer">
                             Masuk ke Akun Ranting
                         </button>
                     </div>
@@ -195,7 +195,7 @@
          class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-5 sm:bottom-5 z-50 sm:max-w-sm bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-lg shadow-xl border border-slate-700 flex items-center gap-3">
         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
         <span x-text="toastMessage"></span>
-        <button type="button" @click="showToast = false" class="ml-auto text-slate-400 hover:text-white min-h-[32px] min-w-[32px] flex items-center justify-center p-1" aria-label="Tutup notifikasi">✕</button>
+        <button type="button" @click="showToast = false" class="ml-auto text-slate-400 hover:text-white min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2" aria-label="Tutup notifikasi">✕</button>
     </div>
 
     {{-- Modal Masuk Sistem --}}
@@ -222,7 +222,7 @@
                         </div>
                         <button type="button" 
                                 @click="loginModalOpen = false"
-                                class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 text-stone-200 hover:text-white flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer shrink-0 min-h-[36px] min-w-[36px]"
+                                class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-stone-200 hover:text-white flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer shrink-0 min-h-[44px] min-w-[44px]"
                                 aria-label="Tutup jendela">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -234,13 +234,13 @@
                         <button type="button"
                                 @click="activeRole = 'kwarran'"
                                 :class="activeRole === 'kwarran' ? 'bg-[#1E5631] text-white font-bold shadow-sm' : 'text-stone-300 hover:text-white font-medium'"
-                                class="py-2.5 px-3 rounded-md text-xs sm:text-sm text-center transition cursor-pointer min-h-[42px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                class="py-2.5 px-3 rounded-md text-xs sm:text-sm text-center transition cursor-pointer min-h-[44px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-emerald-400">
                             Pengurus Ranting
                         </button>
                         <button type="button"
                                 @click="activeRole = 'asesor'"
                                 :class="activeRole === 'asesor' ? 'bg-[#784421] text-white font-bold shadow-sm' : 'text-stone-300 hover:text-white font-medium'"
-                                class="py-2.5 px-3 rounded-md text-xs sm:text-sm text-center transition cursor-pointer min-h-[42px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                class="py-2.5 px-3 rounded-md text-xs sm:text-sm text-center transition cursor-pointer min-h-[44px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-amber-400">
                             Tim Penilai (Asesor)
                         </button>
                     </div>
@@ -283,13 +283,13 @@
                                         <input type="text" 
                                                x-model="kwarranSearch"
                                                placeholder="Ketik nama ranting (misal: Cibinong, Ciawi)..." 
-                                               class="w-full px-3 py-2 text-xs rounded border border-stone-300 mb-2 focus:outline-none focus:border-[#1E5631] min-h-[38px]">
+                                               class="w-full px-3 py-2.5 text-base sm:text-xs rounded border border-stone-300 mb-2 focus:outline-none focus:border-[#1E5631] min-h-[44px]">
                                         <ul class="max-h-48 overflow-y-auto divide-y divide-stone-100 text-xs">
                                             <template x-for="item in filteredKwarrans" :key="item.id">
                                                 <li>
                                                     <button type="button" 
                                                             @click="selectKwarran(item)"
-                                                            class="w-full text-left px-3 py-2.5 hover:bg-emerald-50 hover:text-[#1E5631] rounded transition flex items-center justify-between focus:outline-none focus:bg-emerald-100 min-h-[38px]">
+                                                            class="w-full text-left px-3 py-3 hover:bg-emerald-50 hover:text-[#1E5631] rounded transition flex items-center justify-between focus:outline-none focus:bg-emerald-100 min-h-[44px]">
                                                         <div>
                                                             <span class="font-medium" x-text="item.name"></span>
                                                             <span class="text-[10px] text-slate-400 ml-1.5" x-text="item.zone_label || ''"></span>
@@ -316,10 +316,10 @@
                                            name="passcode" 
                                            required
                                            placeholder="Masukkan kode PIN yang diberikan Kwarcab" 
-                                           class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1E5631] pr-14 min-h-[44px]">
+                                           class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1E5631] pr-14 min-h-[44px]">
                                     <button type="button" 
                                             @click="showPassword = !showPassword"
-                                            class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 px-2 py-1 text-xs font-semibold focus:outline-none min-h-[36px] flex items-center">
+                                            class="absolute right-0 top-0 bottom-0 px-3 text-slate-500 hover:text-slate-700 text-xs font-semibold focus:outline-none min-h-[44px] min-w-[44px] flex items-center justify-center">
                                         <span x-text="showPassword ? 'Tutup' : 'Buka'"></span>
                                     </button>
                                 </div>
@@ -335,7 +335,7 @@
                                 <input type="text" 
                                        name="username" 
                                        placeholder="Masukkan nama pengguna resmi" 
-                                       class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#784421] min-h-[44px]">
+                                       class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#784421] min-h-[44px]">
                             </div>
 
                             <div>
@@ -346,10 +346,10 @@
                                     <input :type="showPassword ? 'text' : 'password'" 
                                            name="password" 
                                            placeholder="Masukkan kata sandi akun asesor" 
-                                           class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#784421] pr-14 min-h-[44px]">
+                                           class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#784421] pr-14 min-h-[44px]">
                                     <button type="button" 
                                             @click="showPassword = !showPassword"
-                                            class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 px-2 py-1 text-xs font-semibold focus:outline-none min-h-[36px] flex items-center">
+                                            class="absolute right-0 top-0 bottom-0 px-3 text-slate-500 hover:text-slate-700 text-xs font-semibold focus:outline-none min-h-[44px] min-w-[44px] flex items-center justify-center">
                                         <span x-text="showPassword ? 'Tutup' : 'Buka'"></span>
                                     </button>
                                 </div>
@@ -368,11 +368,6 @@
                 </div>
 
                 <div class="bg-stone-50 px-6 py-3 border-t border-stone-200 text-xs text-slate-500 flex justify-between items-center">
-                    <span>Lupa PIN ranting?</span>
-                    <a href="#bantuan" @click="loginModalOpen = false" class="text-[#61381E] font-bold hover:underline">
-                        Lihat Kontak Bantuan
-                    </a>
-                </div>
                     <span>Lupa PIN ranting?</span>
                     <a href="#bantuan" @click="loginModalOpen = false" class="text-[#61381E] font-bold hover:underline">
                         Lihat Kontak Bantuan
