@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+@source '../../resources/views/**/*.blade.php';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-scout-dark: #1E3F32;
+    --color-scout-darker: #122820;
+    --color-scout-primary: #245842;
+    --color-scout-green: #2D6A4F;
+    --color-scout-mint: #E8F3EE;
+    --color-scout-mint-hover: #D5E9E0;
+
+    --color-scout-cocoa-dark: #3D2619;
+    --color-scout-cocoa: #8D5B3A;
+    --color-scout-tan: #C49A6C;
+    --color-scout-tan-light: #F7EFE8;
+
+    --color-canvas-bg: #F8FAFC;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
