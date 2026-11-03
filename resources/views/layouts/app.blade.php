@@ -18,18 +18,18 @@
 </head>
 <body class="bg-[#FAF8F5] text-slate-800 font-sans antialiased selection:bg-[#1E5631] selection:text-white"
       x-data="{
-          loginModalOpen: false,
-          activeRole: 'kwarran',
+          loginModalOpen: {{ (session('login_feedback') && !session('login_feedback')['success']) || $errors->any() ? 'true' : 'false' }},
+          activeRole: '{{ session('login_feedback')['role'] ?? 'kwarran' }}',
           kwarranSearch: '',
-          selectedKwarran: '',
+          selectedKwarran: '{{ old('kwarran_id', '') }}',
           selectedKwarranName: '',
           kwarranDropdownOpen: false,
           mobileMenuOpen: false,
           showPassword: false,
           isSubmitting: false,
           kwarrans: @js($kwarranList ?? []),
-          toastMessage: '',
-          showToast: false,
+          toastMessage: '{{ session('toast') ?? '' }}',
+          showToast: {{ session('toast') ? 'true' : 'false' }},
           toastTimeout: null,
           notify(msg) {
               this.toastMessage = msg;
@@ -81,19 +81,43 @@
                 </div>
 
                 <div class="hidden md:flex items-center">
-                    <button type="button" 
-                            @click="loginModalOpen = true"
-                            class="px-4 py-2 rounded-md text-sm font-semibold text-white bg-[#382214] hover:bg-[#4D2C17] transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#61381E] focus:ring-offset-2">
-                        Masuk
-                    </button>
+                    @if(session()->has('kwarran') || session()->has('asesor'))
+                        <div class="flex items-center gap-2.5">
+                            <a href="{{ route('desk') }}" 
+                               class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-[#1E5631] hover:bg-[#164326] transition shadow-xs flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#1E5631] focus:ring-offset-2">
+                                <span>Dashboard</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                </svg>
+                            </a>
+                            <a href="{{ route('logout') }}" 
+                               title="Keluar dari akun"
+                               class="text-xs font-bold text-[#EA580C] hover:text-[#C2410C] hover:underline uppercase tracking-wider py-1.5 px-2">
+                                Logout
+                            </a>
+                        </div>
+                    @else
+                        <button type="button" 
+                                @click="loginModalOpen = true"
+                                class="px-4 py-2 rounded-md text-sm font-semibold text-white bg-[#382214] hover:bg-[#4D2C17] transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#61381E] focus:ring-offset-2">
+                            Masuk
+                        </button>
+                    @endif
                 </div>
 
                 <div class="flex items-center gap-2 lg:hidden">
-                    <button type="button" 
-                            @click="loginModalOpen = true"
-                            class="px-4 py-2.5 rounded-lg text-xs font-bold text-white bg-[#61381E] hover:bg-[#4D2C17] transition min-h-[44px] flex items-center cursor-pointer">
-                        Masuk
-                    </button>
+                    @if(session()->has('kwarran') || session()->has('asesor'))
+                        <a href="{{ route('desk') }}" 
+                           class="px-3.5 py-2 rounded-lg text-xs font-bold text-white bg-[#1E5631] hover:bg-[#164326] transition min-h-[44px] flex items-center cursor-pointer shadow-xs">
+                            Dashboard
+                        </a>
+                    @else
+                        <button type="button" 
+                                @click="loginModalOpen = true"
+                                class="px-4 py-2.5 rounded-lg text-xs font-bold text-white bg-[#61381E] hover:bg-[#4D2C17] transition min-h-[44px] flex items-center cursor-pointer">
+                            Masuk
+                        </button>
+                    @endif
                     <button type="button" 
                             @click="mobileMenuOpen = !mobileMenuOpen"
                             class="w-11 h-11 rounded-lg text-slate-700 hover:bg-stone-100 flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#61381E] cursor-pointer min-h-[44px] min-w-[44px]"
@@ -114,11 +138,30 @@
             <a href="#komisi" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-slate-700 hover:bg-stone-50 transition min-h-[44px] flex items-center">Tim Penilai (Komisi)</a>
             <a href="#bantuan" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-slate-700 hover:bg-stone-50 transition min-h-[44px] flex items-center">Bantuan & Narahubung</a>
             <div class="pt-2">
-                <button type="button" 
-                        @click="mobileMenuOpen = false; loginModalOpen = true"
-                        class="w-full py-3 px-4 text-center rounded-lg text-sm font-bold text-white bg-[#61381E] hover:bg-[#4D2C17] transition min-h-[44px] flex items-center justify-center cursor-pointer">
-                    Masuk ke Sistem Penilaian
-                </button>
+                @if(session()->has('kwarran') || session()->has('asesor'))
+                    <div class="space-y-2">
+                        <div class="px-3.5 py-2 bg-stone-50 rounded-lg text-xs border border-stone-200">
+                            <span class="text-stone-500 font-medium">Masuk sebagai:</span>
+                            <span class="font-bold text-slate-800 block truncate">
+                                {{ session('kwarran.name') ?? session('asesor.name') ?? 'Akun Terautentikasi' }}
+                            </span>
+                        </div>
+                        <a href="{{ route('desk') }}" 
+                           class="w-full py-3 px-4 text-center rounded-lg text-sm font-bold text-white bg-[#1E5631] hover:bg-[#164326] transition min-h-[44px] flex items-center justify-center shadow-xs">
+                            Buka Dashboard Penilaian
+                        </a>
+                        <a href="{{ route('logout') }}" 
+                           class="w-full py-2.5 px-4 text-center rounded-lg text-xs font-bold text-[#EA580C] hover:bg-orange-50 border border-orange-200 transition min-h-[44px] flex items-center justify-center">
+                            Keluar (Logout)
+                        </a>
+                    </div>
+                @else
+                    <button type="button" 
+                            @click="mobileMenuOpen = false; loginModalOpen = true"
+                            class="w-full py-3 px-4 text-center rounded-lg text-sm font-bold text-white bg-[#61381E] hover:bg-[#4D2C17] transition min-h-[44px] flex items-center justify-center cursor-pointer">
+                        Masuk ke Sistem Penilaian
+                    </button>
+                @endif
             </div>
         </div>
     </nav>
@@ -238,8 +281,29 @@
 
                 <div class="p-4 sm:p-6 overflow-y-auto flex-1">
                     @if(session('login_feedback'))
-                        <div class="mb-5 p-3.5 rounded-lg text-xs sm:text-sm bg-amber-50 border border-amber-200 text-amber-900">
-                            <strong>Perhatian:</strong> {{ session('login_feedback')['message'] }}
+                        <div class="mb-5 p-3.5 rounded-lg text-xs sm:text-sm {{ session('login_feedback')['success'] ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-red-50 border border-red-300 text-red-900' }} flex items-start gap-2.5">
+                            <svg class="w-4 h-4 {{ session('login_feedback')['success'] ? 'text-emerald-600' : 'text-red-600' }} shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                            <div>
+                                <strong class="font-bold">{{ session('login_feedback')['success'] ? 'Berhasil:' : 'Gagal Masuk:' }}</strong> {{ session('login_feedback')['message'] }}
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($errors->any())
+                        <div class="mb-5 p-3.5 rounded-lg text-xs sm:text-sm bg-red-50 border border-red-300 text-red-900 flex items-start gap-2.5">
+                            <svg class="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                            <div>
+                                <strong class="font-bold">Periksa input Anda:</strong>
+                                <ul class="list-disc pl-4 mt-1 space-y-0.5">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
                         </div>
                     @endif
 
@@ -355,13 +419,6 @@
                             </button>
                         </div>
                     </form>
-                </div>
-
-                <div class="bg-stone-50 px-6 py-3 border-t border-stone-200 text-xs text-slate-500 flex justify-between items-center">
-                    <span>Lupa PIN ranting?</span>
-                    <a href="#bantuan" @click="loginModalOpen = false" class="text-[#61381E] font-bold hover:underline">
-                        Lihat Kontak Bantuan
-                    </a>
                 </div>
             </div>
         </div>
