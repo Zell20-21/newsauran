@@ -10,7 +10,7 @@ use Illuminate\View\View;
 class DeskController extends Controller
 {
     /**
-     * Display the SAURAN evaluation dashboard.
+     * Display the SAURAN evaluation dashboard & entry eviden view.
      */
     public function index(Request $request): View
     {
@@ -23,10 +23,13 @@ class DeskController extends Controller
             ?? collect($kwarrans)->firstWhere('id', 'kwarran.babakanmadang')
             ?? $kwarrans[0];
 
-        // Categories structure
+        $cmode = $request->query('cmode', '2026_self');
+        $cform = $request->query('cform', 'dashboard');
+
+        // Categories structure matching live portal tab keys
         $categories = [
             [
-                'id' => 'organisasi',
+                'id' => 'ORGANISASI',
                 'tab_name' => 'ORGANISASI',
                 'full_name' => 'Bidang Organisasi',
                 'subtitle' => 'Penilaian Bidang Organisasi (Bobot = 10.00 %)',
@@ -34,7 +37,7 @@ class DeskController extends Controller
                 'weight_label' => '10.00 %',
             ],
             [
-                'id' => 'keuangan',
+                'id' => 'KEU-ADM-SAR',
                 'tab_name' => 'KEU-ADM-SAR',
                 'full_name' => 'Bidang Keuangan, Administrasi & Sarana',
                 'subtitle' => 'Penilaian Bidang Keuangan dan Administrasi Sarana (Bobot = 10.00 %)',
@@ -42,7 +45,7 @@ class DeskController extends Controller
                 'weight_label' => '10.00 %',
             ],
             [
-                'id' => 'humas',
+                'id' => 'HUMAS-ABDIMAS',
                 'tab_name' => 'HUMAS-ABDIMAS',
                 'full_name' => 'Bidang Humas & Pengabdian Masyarakat',
                 'subtitle' => 'Penilaian Bidang Humas dan Pengabdian Masyarakat (Bobot = 10.00 %)',
@@ -50,7 +53,7 @@ class DeskController extends Controller
                 'weight_label' => '10.00 %',
             ],
             [
-                'id' => 'kepramukaan',
+                'id' => 'PRAMUKA',
                 'tab_name' => 'PRAMUKA',
                 'full_name' => 'Bidang Kegiatan Kepramukaan & Satuan Karya',
                 'subtitle' => 'Penilaian Bidang Kegiatan Kepramukaan dan Satuan Karya (Bobot = 15.00 %)',
@@ -58,7 +61,7 @@ class DeskController extends Controller
                 'weight_label' => '15.00 %',
             ],
             [
-                'id' => 'diklat',
+                'id' => 'DIKLAT',
                 'tab_name' => 'DIKLAT',
                 'full_name' => 'Bidang Pendidikan, Pelatihan & Penelitian',
                 'subtitle' => 'Penilaian Bidang Pendidikan, Pelatihan dan Penelitian (Bobot = 15.00 %)',
@@ -68,8 +71,9 @@ class DeskController extends Controller
         ];
 
         // Fetch indicators data directly from sauran2 data provider
-        $deskData = SauranData::getDeskData('2026_self');
-        $deskTabs = $deskData['tabs'] ?? [];
+        $deskDataSelf = SauranData::getDeskData('2026_self');
+        $deskDataFinal = SauranData::getDeskData('2026_final');
+        $evidenData = SauranData::getEvidenData();
 
         $mapRows = function (array $rows) {
             return array_map(function ($row) {
@@ -83,51 +87,60 @@ class DeskController extends Controller
             }, $rows);
         };
 
-        $indicators = [
-            'organisasi' => $mapRows($deskTabs['ORGANISASI']['rows'] ?? []),
-            'keuangan' => $mapRows($deskTabs['KEU-ADM-SAR']['rows'] ?? []),
-            'humas' => $mapRows($deskTabs['HUMAS-ABDIMAS']['rows'] ?? []),
-            'kepramukaan' => $mapRows($deskTabs['PRAMUKA']['rows'] ?? []),
-            'diklat' => $mapRows($deskTabs['DIKLAT']['rows'] ?? []),
+        $indicatorsSelf = [
+            'ORGANISASI' => $mapRows($deskDataSelf['tabs']['ORGANISASI']['rows'] ?? []),
+            'KEU-ADM-SAR' => $mapRows($deskDataSelf['tabs']['KEU-ADM-SAR']['rows'] ?? []),
+            'HUMAS-ABDIMAS' => $mapRows($deskDataSelf['tabs']['HUMAS-ABDIMAS']['rows'] ?? []),
+            'PRAMUKA' => $mapRows($deskDataSelf['tabs']['PRAMUKA']['rows'] ?? []),
+            'DIKLAT' => $mapRows($deskDataSelf['tabs']['DIKLAT']['rows'] ?? []),
         ];
 
-        $initialCategoryScores = [
-            'organisasi' => 5.00,
-            'keuangan' => 0.00,
-            'humas' => 0.00,
-            'kepramukaan' => 0.00,
-            'diklat' => 0.00,
+        $indicatorsFinal = [
+            'ORGANISASI' => $mapRows($deskDataFinal['tabs']['ORGANISASI']['rows'] ?? []),
+            'KEU-ADM-SAR' => $mapRows($deskDataFinal['tabs']['KEU-ADM-SAR']['rows'] ?? []),
+            'HUMAS-ABDIMAS' => $mapRows($deskDataFinal['tabs']['HUMAS-ABDIMAS']['rows'] ?? []),
+            'PRAMUKA' => $mapRows($deskDataFinal['tabs']['PRAMUKA']['rows'] ?? []),
+            'DIKLAT' => $mapRows($deskDataFinal['tabs']['DIKLAT']['rows'] ?? []),
         ];
 
         return view('desk', [
             'kwarrans' => $kwarrans,
             'activeKwarran' => $activeKwarran,
             'categories' => $categories,
-            'indicators' => $indicators,
-            'initialCategoryScores' => $initialCategoryScores,
-            'defaultTab' => 'organisasi',
+            'indicatorsSelf' => $indicatorsSelf,
+            'indicatorsFinal' => $indicatorsFinal,
+            'evidenData' => $evidenData,
+            'defaultTab' => 'ORGANISASI',
             'assessmentYear' => 2026,
             'kwarran' => $activeKwarran,
-            'cmode' => $request->query('cmode', '2026_self'),
+            'cmode' => $cmode,
+            'cform' => $cform,
         ]);
     }
 
     /**
-     * Handle submission of supporting evidence from the Entry Eviden modal.
+     * Handle submission of supporting evidence from Entry Eviden.
      */
     public function storeEviden(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'category_id' => 'required|string',
-            'indicator_id' => 'required|string',
-            'volume' => 'required|numeric|min:0',
+            'tab' => 'nullable|string',
+            'indicator_id' => 'nullable',
+            'category_id' => 'nullable|string',
+            'volume' => 'nullable|numeric|min:0',
             'description' => 'nullable|string|max:1000',
             'file_link' => 'nullable|string|max:500',
+            'val_jum' => 'nullable|numeric|min:0',
+            'val_url' => 'nullable|string|max:500',
+            'val_note' => 'nullable|string|max:1000',
+            'val_jum1' => 'nullable|numeric|min:0',
+            'val_note1' => 'nullable|string|max:1000',
+            'mode' => 'nullable|string',
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Dokumen eviden dan volume indikator berhasil disimpan ke sistem evaluasi ranting.',
+            'message' => 'Dokumen eviden dan data penilaian berhasil disimpan ke sistem evaluasi ranting.',
             'data' => $validated,
         ]);
     }

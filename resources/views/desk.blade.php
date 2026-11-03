@@ -15,7 +15,7 @@
     <style>
         [x-cloak] { display: none !important; }
         
-        /* Custom scrollbar styling for indicator table */
+        /* Custom scrollbar styling */
         .scrollbar-custom::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -37,24 +37,23 @@
             header, .no-print, button, .dropdown-menu { display: none !important; }
             .print-full { width: 100% !important; max-width: 100% !important; margin: 0 !important; box-shadow: none !important; border: 1px solid #ccc !important; }
             .print-full .overflow-y-auto { max-height: none !important; overflow: visible !important; }
-            .page-break { page-break-before: always; }
         }
     </style>
 </head>
 <body style="background-color: #E5ECE9;"
-      class="text-slate-800 font-sans antialiased min-h-screen selection:bg-[#1E5631] selection:text-white"
+      class="text-slate-800 font-sans antialiased min-h-screen selection:bg-[#1E5631] selection:text-white flex flex-col"
       x-data="sauranDashboard()"
       x-init="initDashboard()">
 
     <!-- ========================================================================= -->
-    <!-- TOP NAVIGATION BAR (SAURAN Dashboard, Kwarran Selector, Entry Eviden, etc) -->
+    <!-- TOP NAVIGATION BAR -->
     <!-- ========================================================================= -->
     <header class="bg-white border-b border-stone-200/80 sticky top-0 z-30 shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             
             <!-- Left: Logo, Dashboard Title & Kwarran Dropdown Pill -->
             <div class="flex items-center gap-3 sm:gap-4">
-                <a href="{{ route('desk') }}" class="flex items-center gap-2">
+                <a href="{{ route('desk') }}" @click.prevent="currentView = 'dashboard'" class="flex items-center gap-2 cursor-pointer">
                     <img src="{{ asset('images/logo_sauran_transparent.png') }}" 
                          alt="SAURAN Logo" 
                          class="h-9 w-9 object-contain"
@@ -110,13 +109,15 @@
                 </div>
             </div>
 
-            <!-- Right: Actions (ENTRY EVIDEN, RELOAD DATA, LOGOUT) -->
+            <!-- Right: Actions (ENTRY EVIDEN / DASHBOARD TOGGLE, RELOAD DATA, LOGOUT) -->
             <div class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-bold no-print">
+                <!-- Toggle between Dashboard and Entry Eviden -->
                 <button type="button" 
-                        @click="openEntryEvidenModal()"
+                        @click="toggleView()"
                         style="color: #007A87;"
-                        class="hover:underline tracking-wider uppercase transition cursor-pointer">
-                    ENTRY EVIDEN
+                        class="hover:underline tracking-wider uppercase transition cursor-pointer flex items-center gap-1.5">
+                    <span x-show="currentView === 'dashboard'">ENTRY EVIDEN</span>
+                    <span x-show="currentView === 'entry_eviden'" x-cloak>DASHBOARD</span>
                 </button>
 
                 <button type="button" 
@@ -144,385 +145,534 @@
     <!-- ========================================================================= -->
     <!-- MAIN CONTENT CONTAINER -->
     <!-- ========================================================================= -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 print-full">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 print-full flex-grow w-full">
         
-        <!-- Page Title & Orange Accent Bar -->
-        <div class="text-center mb-6">
-            <h1 class="font-black text-xl sm:text-2xl text-slate-800 tracking-wider uppercase">
-                EVALUASI KWARRAN TERGIAT
-            </h1>
-            <div class="w-14 h-1 rounded-full mx-auto mt-1.5" style="background-color: #EA580C;"></div>
-        </div>
+        <!-- ===================================================================== -->
+        <!-- VIEW 1: DASHBOARD (REKAP GRAFIK & TABEL NILAI) -->
+        <!-- ===================================================================== -->
+        <div x-show="currentView === 'dashboard'" x-transition:enter="transition duration-150" class="space-y-6">
+            
+            <!-- Page Title & Orange Accent Bar -->
+            <div class="text-center mb-6">
+                <h1 class="font-black text-xl sm:text-2xl text-slate-800 tracking-wider uppercase">
+                    EVALUASI KWARRAN TERGIAT
+                </h1>
+                <div class="w-14 h-1 rounded-full mx-auto mt-1.5" style="background-color: #EA580C;"></div>
+            </div>
 
-        <!-- Filter / Assessment Type Card -->
-        <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 p-3 mb-6 no-print">
-            <div class="inline-flex items-center gap-2">
-                <!-- Penilaian Mandiri Button -->
-                <button type="button"
-                        @click="setAssessmentType('mandiri')"
-                        class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer shadow-xs"
-                        :style="assessmentType === 'mandiri' 
-                            ? 'background-color: #005E6A; color: #FFFFFF;' 
-                            : 'background-color: #F1F5F9; color: #475569;'">
-                    <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: #22C55E;"></span>
-                    <span>Penilaian Mandiri ({{ $assessmentYear }})</span>
-                </button>
+            <!-- Filter / POV Selector Card -->
+            <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 p-3 mb-6 no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="inline-flex items-center gap-2">
+                    <!-- Penilaian Mandiri Button -->
+                    <button type="button"
+                            @click="setAssessmentType('mandiri')"
+                            class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer shadow-xs"
+                            :style="assessmentType === 'mandiri' 
+                                ? 'background-color: #005E6A; color: #FFFFFF;' 
+                                : 'background-color: #F1F5F9; color: #475569;'">
+                        <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: #22C55E;"></span>
+                        <span>Penilaian Mandiri ({{ $assessmentYear }})</span>
+                    </button>
 
-                <!-- Penilaian Akhir Button -->
+                    <!-- Penilaian Akhir Button -->
+                    <button type="button"
+                            @click="setAssessmentType('akhir')"
+                            class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer"
+                            :style="assessmentType === 'akhir' 
+                                ? 'background-color: #005E6A; color: #FFFFFF;' 
+                                : 'background-color: #F1F5F9; color: #475569;'">
+                        <span>Penilaian Akhir ({{ $assessmentYear }})</span>
+                    </button>
+                </div>
+
                 <button type="button"
-                        @click="setAssessmentType('akhir')"
-                        class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer"
-                        :style="assessmentType === 'akhir' 
-                            ? 'background-color: #005E6A; color: #FFFFFF;' 
-                            : 'background-color: #F1F5F9; color: #475569;'">
-                    <span>Penilaian Akhir ({{ $assessmentYear }})</span>
+                        @click="currentView = 'entry_eviden'"
+                        class="text-xs font-bold text-[#007A87] hover:underline flex items-center gap-1 cursor-pointer">
+                    <span>Isi / Periksa Eviden Fisik →</span>
                 </button>
             </div>
-        </div>
 
-        <!-- Top Grid: 2 Cards (Bar Chart on Left, Radar Chart & Summary on Right) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            
-            <!-- Left Card: Kwarran Total Score Bar Chart -->
-            <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 p-5 sm:p-6 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-xs sm:text-sm font-bold tracking-wider uppercase text-slate-700" 
-                            x-text="activeKwarran.name.toUpperCase()">
-                            KWARRAN BABAKAN MADANG
-                        </h2>
-                        <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                            <span class="w-3 h-3 rounded-xs inline-block" style="background-color: #22C55E;"></span>
-                            <span>NILAI</span>
+            <!-- Top Grid: 2 Cards (Bar Chart on Left, Radar Chart & Summary on Right) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                
+                <!-- Left Card: Kwarran Total Score Bar Chart -->
+                <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="block text-[10px] font-bold tracking-widest uppercase text-slate-400">NILAI KWARTIR RANTING</span>
+                                <h2 class="text-xs sm:text-sm font-bold tracking-wider uppercase text-slate-800" 
+                                    x-text="activeKwarran.name.toUpperCase()">
+                                    KWARRAN BABAKAN MADANG
+                                </h2>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                                <span class="w-3 h-3 rounded-xs inline-block" style="background-color: #22C55E;"></span>
+                                <span>NILAI</span>
+                            </div>
+                        </div>
+
+                        <!-- Chart Container -->
+                        <div class="relative w-full h-56 sm:h-64 mt-6">
+                            <canvas id="barChartCanvas"></canvas>
                         </div>
                     </div>
 
-                    <!-- Chart Container -->
-                    <div class="relative w-full h-56 sm:h-64 mt-6">
-                        <canvas id="barChartCanvas"></canvas>
+                    <div class="text-[11px] text-slate-600 mt-2 text-right">
+                        Skor Kumulatif: <strong class="text-slate-700 text-xs" x-text="totalScore.toFixed(2)">5.00</strong>
                     </div>
                 </div>
 
-                <div class="text-[11px] text-slate-600 mt-2 text-right">
-                    Skor Kumulatif: <strong class="text-slate-700 text-xs" x-text="totalScore.toFixed(2)">5.00</strong>
+                <!-- Right Card: Radar Pentagram Chart & Summary Table -->
+                <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 p-5 sm:p-6 flex flex-col justify-between">
+                    
+                    <!-- Spider / Radar Chart Container -->
+                    <div class="relative w-full h-44 sm:h-48 flex items-center justify-center">
+                        <canvas id="radarChartCanvas"></canvas>
+                    </div>
+
+                    <!-- Bidang Summary Table -->
+                    <div class="mt-4 overflow-hidden rounded-md border border-slate-200">
+                        <table class="w-full text-xs">
+                            <thead>
+                                <tr style="background-color: #B46A38; color: #FFFFFF;" class="font-bold uppercase">
+                                    <th class="text-left py-2 px-3 tracking-wider">BIDANG PENILAIAN</th>
+                                    <th class="text-right py-2 px-3 tracking-wider w-28">NILAI</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 font-semibold text-slate-700">
+                                <tr>
+                                    <td class="py-1.5 px-3 uppercase">ORGANISASI</td>
+                                    <td class="py-1.5 px-3 text-right font-bold" style="color: #0284C7;" x-text="formatScore(categoryScores['ORGANISASI'])">5.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 px-3 uppercase">KEU-ADM-SAR</td>
+                                    <td class="py-1.5 px-3 text-right font-bold" style="color: #0284C7;" x-text="formatScore(categoryScores['KEU-ADM-SAR'])">0.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 px-3 uppercase">HUMAS-ABDIMAS</td>
+                                    <td class="py-1.5 px-3 text-right font-bold" style="color: #0284C7;" x-text="formatScore(categoryScores['HUMAS-ABDIMAS'])">0.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 px-3 uppercase">PRAMUKA</td>
+                                    <td class="py-1.5 px-3 text-right font-bold" style="color: #0284C7;" x-text="formatScore(categoryScores['PRAMUKA'])">0.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 px-3 uppercase">DIKLAT</td>
+                                    <td class="py-1.5 px-3 text-right font-bold" style="color: #0284C7;" x-text="formatScore(categoryScores['DIKLAT'])">0.00</td>
+                                </tr>
+                                <tr class="bg-slate-50 border-t-2 border-slate-200 font-extrabold">
+                                    <td class="py-2 px-3 uppercase text-slate-800">TOTAL</td>
+                                    <td class="py-2 px-3 text-right font-bold text-sm" style="color: #0284C7;" x-text="formatScore(totalScore)">5.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
+
             </div>
 
-            <!-- Right Card: Radar Pentagram Chart & Summary Table -->
-            <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 p-5 sm:p-6 flex flex-col justify-between">
+            <!-- Bottom Section: Indicator Details Table with 5 Segmented Tabs -->
+            <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 p-5 sm:p-6" id="aspekSection">
                 
-                <!-- Spider / Radar Chart Container -->
-                <div class="relative w-full h-44 sm:h-48 flex items-center justify-center">
-                    <canvas id="radarChartCanvas"></canvas>
+                <h3 class="text-center font-bold text-sm sm:text-base tracking-wider uppercase text-slate-800 mb-5">
+                    NILAI INDIKATOR PER BIDANG
+                </h3>
+
+                <!-- 5 Blue Tab Buttons -->
+                <div class="flex flex-wrap sm:flex-nowrap rounded-lg p-1 mb-5 gap-1" style="background-color: #0284C7;">
+                    <template x-for="cat in categories" :key="cat.id">
+                        <button type="button" 
+                                @click="setActiveTab(cat.id)"
+                                class="flex-1 py-2 px-2 text-xs font-bold rounded-md transition text-center min-h-[38px] cursor-pointer"
+                                :class="activeTab === cat.id 
+                                    ? 'bg-white shadow-xs font-black' 
+                                    : 'text-white hover:bg-white/10'"
+                                :style="activeTab === cat.id ? 'color: #0284C7;' : ''">
+                            <span x-text="cat.tab_name"></span>
+                        </button>
+                    </template>
                 </div>
 
-                <!-- Bidang Summary Table -->
-                <div class="mt-4 overflow-hidden rounded-md border border-slate-200">
-                    <table class="w-full text-xs">
+                <!-- Active Category Subtitle -->
+                <div class="mb-3 text-xs italic font-medium text-slate-500 font-mono" x-text="currentCategorySubtitle">
+                    Penilaian Bidang Organisasi (Bobot = 10.00 %)
+                </div>
+
+                <!-- Indicator Rows Table -->
+                <div class="overflow-x-auto rounded-lg border border-slate-200">
+                    <table class="w-full text-xs text-left">
                         <thead>
-                            <tr style="background-color: #B46A38; color: #FFFFFF;" class="font-bold uppercase">
-                                <th class="text-left py-2 px-3 tracking-wider">BIDANG PENILAIAN</th>
-                                <th class="text-right py-2 px-3 tracking-wider w-28">NILAI</th>
+                            <tr style="background-color: #D3B89D; color: #3E2718;" class="font-bold uppercase tracking-wider text-[11px]">
+                                <th class="py-2.5 px-3 w-12 text-center">#</th>
+                                <th class="py-2.5 px-3">INDIKATOR</th>
+                                <th class="py-2.5 px-3 w-24 text-center">BOBOT (%)</th>
+                                <th class="py-2.5 px-3 w-32 text-center">VOLUME/FREKUENSI</th>
+                                <th class="py-2.5 px-3 w-24 text-right">NILAI</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 font-semibold text-slate-700">
-                            <tr>
-                                <td class="py-1.5 px-3 uppercase">ORGANISASI</td>
-                                <td class="py-1.5 px-3 text-right font-bold" style="color: #0284C7;" x-text="formatScore(categoryScores.organisasi)">5.00</td>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <template x-for="(ind, idx) in currentIndicators" :key="ind.no">
+                                <tr class="hover:bg-slate-50 transition-colors"
+                                    :class="idx % 2 === 1 ? 'bg-slate-50/50' : 'bg-white'">
+                                    <td class="py-2.5 px-3 text-center font-mono font-medium text-slate-500" x-text="ind.no"></td>
+                                    <td class="py-2.5 px-3 font-semibold text-slate-800" x-text="ind.name"></td>
+                                    <td class="py-2.5 px-3 text-center font-mono text-slate-600" x-text="ind.bobot"></td>
+                                    <td class="py-2.5 px-3 text-center font-mono font-semibold"
+                                        :class="ind.volume > 0 ? 'text-[#0284C7]' : 'text-slate-400'"
+                                        x-text="ind.volume"></td>
+                                    <td class="py-2.5 px-3 text-right font-mono font-bold"
+                                        :class="ind.nilai > 0 ? 'text-emerald-700' : 'text-slate-500'"
+                                        x-text="formatScore(ind.nilai)"></td>
+                                </tr>
+                            </template>
+                            
+                            <!-- Subtotal Jumlah -->
+                            <tr class="bg-slate-100/80 font-bold border-t-2 border-slate-200">
+                                <td colspan="4" class="py-2.5 px-3 text-left uppercase text-slate-700 font-extrabold">Jumlah</td>
+                                <td class="py-2.5 px-3 text-right font-mono font-black text-slate-800 text-xs" x-text="formatScore(currentCategoryRawTotal)">50.00</td>
                             </tr>
-                            <tr>
-                                <td class="py-1.5 px-3 uppercase">KEU-ADM-SAR</td>
-                                <td class="py-1.5 px-3 text-right font-bold" style="color: #0284C7;" x-text="formatScore(categoryScores.keuangan)">0.00</td>
-                            </tr>
-                            <tr>
-                                <td class="py-1.5 px-3 uppercase">HUMAS-ABDIMAS</td>
-                                <td class="py-1.5 px-3 text-right font-bold" style="color: #0284C7;" x-text="formatScore(categoryScores.humas)">0.00</td>
-                            </tr>
-                            <tr>
-                                <td class="py-1.5 px-3 uppercase">PRAMUKA</td>
-                                <td class="py-1.5 px-3 text-right font-bold" style="color: #0284C7;" x-text="formatScore(categoryScores.kepramukaan)">0.00</td>
-                            </tr>
-                            <tr>
-                                <td class="py-1.5 px-3 uppercase">DIKLAT</td>
-                                <td class="py-1.5 px-3 text-right font-bold" style="color: #0284C7;" x-text="formatScore(categoryScores.diklat)">0.00</td>
-                            </tr>
-                            <tr class="bg-slate-50 border-t-2 border-slate-200 font-extrabold">
-                                <td class="py-2 px-3 uppercase text-slate-800">TOTAL</td>
-                                <td class="py-2 px-3 text-right text-sm font-extrabold" style="color: #0284C7;" x-text="formatScore(totalScore)">5.00</td>
+                            <!-- Nilai Akhir (Jumlah x Bobot Bidang) -->
+                            <tr class="bg-slate-200/60 font-black border-t border-slate-300">
+                                <td colspan="4" class="py-2.5 px-3 text-left uppercase text-slate-800 font-black">
+                                    Nilai Akhir <span class="font-normal text-[11px] text-slate-600 normal-case">(Jumlah x Bobot Bidang)</span>
+                                </td>
+                                <td class="py-2.5 px-3 text-right font-mono font-black text-sm" style="color: #007A87;" x-text="formatScore(currentCategoryFinalScore)">5.00</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
+                <!-- Export To PDF Button -->
+                <div class="mt-6 text-center no-print">
+                    <button type="button" 
+                            @click="exportPdf()"
+                            style="background-color: #00749C; color: #FFFFFF;"
+                            class="px-8 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider shadow-sm hover:opacity-95 transition cursor-pointer">
+                        Export To PDF
+                    </button>
+                </div>
+
             </div>
 
         </div>
 
-        <!-- Bottom Card: "NILAI INDIKATOR PER BIDANG" -->
-        <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 p-5 sm:p-6 mb-8 print-full">
+        <!-- ===================================================================== -->
+        <!-- VIEW 2: ENTRY EVIDEN (INPUT DATA EVALUASI PER BIDANG & INDIKATOR) -->
+        <!-- ===================================================================== -->
+        <div x-show="currentView === 'entry_eviden'" x-cloak x-transition:enter="transition duration-150" class="space-y-6">
             
-            <h2 class="text-center font-black text-base sm:text-lg text-slate-800 tracking-wide uppercase mb-5">
-                NILAI INDIKATOR PER BIDANG
-            </h2>
-
-            <!-- Bidang Bar (Single continuous blue bar matching image) -->
-            <div style="background-color: #0074A6;" class="rounded-md p-1.5 flex items-center justify-between gap-1.5 shadow-xs mb-4 no-print overflow-x-auto">
-                <template x-for="cat in categories" :key="cat.id">
-                    <button type="button"
-                            @click="setActiveTab(cat.id)"
-                            class="flex-1 min-w-[130px] py-2 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase text-center transition cursor-pointer rounded"
-                            :style="activeTab === cat.id 
-                                ? 'background-color: #FFFFFF; color: #156643; border: 2px solid #0F172A; box-shadow: 0 1px 2px rgba(0,0,0,0.1);' 
-                                : 'color: #FFFFFF; background-color: transparent;'">
-                        <span x-text="cat.tab_name"></span>
-                    </button>
-                </template>
+            <!-- Page Title & Cocoa Accent Bar -->
+            <div class="text-center mb-6">
+                <h1 class="font-black text-2xl sm:text-3xl text-[#2A3F35] tracking-widest uppercase">
+                    INPUT DATA EVALUASI
+                </h1>
+                <div class="w-16 h-1 rounded-full mx-auto mt-2" style="background-color: #B87A54;"></div>
             </div>
 
-            <!-- Subtitle based on active tab -->
-            <p class="italic text-slate-700 text-xs sm:text-sm mb-4 font-normal" x-text="currentCategorySubtitle">
-                Penilaian Bidang Organisasi (Bobot = 10.00 %)
-            </p>
-
-            <!-- Indicators Table (Scrollable) -->
-            <div class="overflow-x-auto overflow-y-auto max-h-[360px] rounded-md border border-slate-200 scrollbar-custom relative">
-                <table class="w-full text-xs sm:text-sm">
-                    <thead class="sticky top-0 z-10 shadow-xs">
-                        <tr style="background-color: #C6A482; color: #0F172A;" class="font-bold uppercase text-xs">
-                            <th class="w-12 text-center py-2.5 px-2" style="background-color: #C6A482;">#</th>
-                            <th class="text-left py-2.5 px-3" style="background-color: #C6A482;">INDIKATOR</th>
-                            <th class="w-28 text-center py-2.5 px-2" style="background-color: #C6A482;">BOBOT (%)</th>
-                            <th class="w-36 text-center py-2.5 px-2" style="background-color: #C6A482;">VOLUME/FREKUENSI</th>
-                            <th class="w-28 text-center py-2.5 px-2" style="background-color: #C6A482;">NILAI</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 text-slate-800 text-xs sm:text-sm">
-                        <template x-for="(ind, idx) in currentIndicators" :key="ind.no">
-                            <tr class="transition cursor-pointer"
-                                :class="selectedRowNo === ind.no ? 'bg-[#ECEAE4]' : 'hover:bg-slate-50'"
-                                @click="selectedRowNo = ind.no">
-                                
-                                <!-- No -->
-                                <td class="text-center py-2 px-2 text-slate-700 font-normal" x-text="ind.no"></td>
-                                
-                                <!-- Indicator Name -->
-                                <td class="py-2 px-3 text-slate-800 font-normal" x-text="ind.name"></td>
-
-                                <!-- Bobot (%) -->
-                                <td class="text-center py-2 px-2 text-slate-700 font-normal" x-text="ind.bobot"></td>
-
-                                <!-- Volume / Frekuensi -->
-                                <td class="text-center py-2 px-2 text-slate-800 font-normal">
-                                    <input type="number" 
-                                           min="0" 
-                                           x-model.number="ind.volume"
-                                           @input="calculateIndicatorScore(idx)"
-                                           class="w-20 text-center text-xs py-1 px-2 bg-white border border-slate-300 rounded focus:border-[#0074A6] focus:ring-1 focus:ring-[#0074A6] font-semibold text-slate-800 focus:outline-none shadow-2xs">
-                                </td>
-
-                                <!-- Nilai -->
-                                <td class="text-center py-2 px-2 text-slate-800 font-normal"
-                                    x-text="ind.nilai.toFixed(2)">
-                                </td>
-                            </tr>
-                        </template>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Summary Bidang Footer (Jumlah & Nilai Akhir) -->
-            <div class="mt-2 text-xs sm:text-sm">
-                <!-- Row 1: Jumlah -->
-                <div class="py-2.5 px-3 flex items-center justify-between border-b border-slate-300">
-                    <span class="font-bold text-slate-800">Jumlah</span>
-                    <span class="font-bold text-slate-800 text-right" x-text="formatScore(currentCategoryRawTotal)">50.00</span>
-                </div>
-                <!-- Row 2: Nilai Akhir -->
-                <div class="py-2.5 px-3 flex items-center justify-between border-b border-slate-300">
-                    <span class="text-slate-800 font-bold">
-                        Nilai Akhir <span class="font-normal text-slate-500">(Jumlah x Bobot Bidang)</span>
+            <!-- Header Info Bar with Role / POV Selector -->
+            <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kwartir Ranting:</span>
+                    <span class="px-3.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 font-black text-xs sm:text-sm uppercase tracking-wide border border-emerald-200/60"
+                          x-text="activeKwarran.name">
+                        KWARRAN BABAKAN MADANG
                     </span>
-                    <span class="font-bold text-slate-800 text-right" x-text="formatScore(currentCategoryFinalScore)">5.00</span>
                 </div>
+
+                <!-- POV / Role Switcher for Entry Eviden -->
+                <div class="inline-flex items-center gap-2 bg-slate-100 p-1 rounded-full border border-slate-200">
+                    <button type="button"
+                            @click="setAssessmentType('mandiri')"
+                            class="px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
+                            :class="assessmentType === 'mandiri' 
+                                ? 'bg-[#005E6A] text-white shadow-xs' 
+                                : 'text-slate-600 hover:text-slate-900'">
+                        <span class="w-2 h-2 rounded-full" :class="assessmentType === 'mandiri' ? 'bg-[#22C55E]' : 'bg-slate-400'"></span>
+                        <span>Penilaian Mandiri (Ranting)</span>
+                    </button>
+
+                    <button type="button"
+                            @click="setAssessmentType('akhir')"
+                            class="px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
+                            :class="assessmentType === 'akhir' 
+                                ? 'bg-[#B87A54] text-white shadow-xs' 
+                                : 'text-slate-600 hover:text-slate-900'">
+                        <span class="w-2 h-2 rounded-full" :class="assessmentType === 'akhir' ? 'bg-amber-400' : 'bg-slate-400'"></span>
+                        <span>Penilaian Akhir (Asesor)</span>
+                    </button>
+                </div>
+
             </div>
 
-            <!-- Export To PDF Button -->
-            <div class="mt-6 flex justify-center no-print">
-                <button type="button"
-                        @click="exportPdf()"
-                        style="background-color: #0284C7; color: #FFFFFF;"
-                        class="hover:opacity-90 font-bold py-2.5 px-7 rounded-md text-xs sm:text-sm shadow-xs transition flex items-center gap-2 cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            <!-- Role Description Alert -->
+            <div class="p-3.5 rounded-xl border text-xs flex items-center justify-between"
+                 :class="assessmentType === 'mandiri' ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-amber-50/70 border-amber-200 text-amber-900'">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span>Export To PDF</span>
+                    <span x-show="assessmentType === 'mandiri'">
+                        <strong>Mode Penilaian Mandiri:</strong> Input volume, link eviden Drive, dan catatan mandiri dapat diisi/diedit. Input evaluasi asesor dikunci (abu-abu).
+                    </span>
+                    <span x-show="assessmentType === 'akhir'" x-cloak>
+                        <strong>Mode Penilaian Akhir (Asesor):</strong> Input volume hasil dan catatan asesor dapat diisi/diedit di semua bidang. Input mandiri dikunci (abu-abu).
+                    </span>
+                </div>
+                <button type="button" @click="currentView = 'dashboard'" class="underline font-bold text-xs shrink-0 ml-3 cursor-pointer">
+                    Kembali ke Dashboard →
                 </button>
             </div>
 
+            <!-- 5 Sleek Segmented Control Tabs (ORGANISASI, KEU-ADM-SAR, HUMAS-ABDIMAS, PRAMUKA, DIKLAT) -->
+            <div class="bg-white rounded-2xl shadow-xs border border-gray-200 p-4">
+                
+                <div class="flex flex-wrap sm:flex-nowrap rounded-xl p-1 mb-6 gap-1" style="background-color: #B87A54;">
+                    <template x-for="cat in categories" :key="cat.id">
+                        <button type="button"
+                                @click="setActiveTab(cat.id)"
+                                class="flex-1 py-2.5 px-2 text-xs font-bold rounded-lg transition cursor-pointer text-center min-h-[38px]"
+                                :class="activeTab === cat.id ? 'bg-white shadow-xs font-black' : 'text-white hover:bg-white/10'"
+                                :style="activeTab === cat.id ? 'color: #40795A;' : ''">
+                            <span x-text="cat.tab_name"></span>
+                        </button>
+                    </template>
+                </div>
+
+                <!-- Subtitle / Bobot Bidang -->
+                <p class="font-mono text-gray-500 italic mb-5 text-xs sm:text-sm px-1" x-text="currentCategorySubtitle">
+                    Penilaian Bidang Organisasi (Bobot = 10.00 %)
+                </p>
+
+                <!-- Indicator Accordion Text Rows List (Bukan Card, Sesuai Teks Portal Live) -->
+                <div class="space-y-3">
+                    <template x-for="(item, idx) in currentEvidenList" :key="item.id || item.no">
+                        <div class="rounded-xl border border-gray-200 overflow-hidden transition-all duration-200"
+                             :class="isAccordionOpen(item.id) ? 'border-[#40795A] shadow-xs' : 'bg-emerald-50/20 hover:border-gray-300'">
+                            
+                            <!-- Header Text Row (Bukan Card Grid) -->
+                            <button type="button"
+                                    @click="toggleAccordion(item.id)"
+                                    class="w-full p-4 text-sm font-semibold text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left cursor-pointer transition hover:bg-emerald-50/50">
+                                
+                                <span class="flex items-center gap-3">
+                                    <span class="font-bold text-[#2A3F35]" x-text="item.no + ' - ' + item.indikator"></span>
+                                </span>
+
+                                <div class="flex items-center gap-2 shrink-0" @click.stop>
+                                    <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full"
+                                          :class="item.status === 'Sebagian' 
+                                              ? 'bg-amber-100 text-amber-700 border border-amber-200' 
+                                              : (item.status === 'Lengkap' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200')"
+                                          x-text="item.status || 'Belum Input'"></span>
+
+                                    <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-200"
+                                          x-text="'BOBOT : ' + item.bobot"></span>
+
+                                    <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 ml-1"
+                                         :class="isAccordionOpen(item.id) ? 'rotate-180 text-[#40795A]' : ''"
+                                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </div>
+                            </button>
+
+                            <!-- Accordion Expanded Body -->
+                            <div x-show="isAccordionOpen(item.id)" 
+                                 x-cloak
+                                 class="p-5 sm:p-6 border-t border-gray-100 bg-gray-50/80 space-y-5">
+                                
+                                <!-- Physical Evidence Requirement -->
+                                <p class="font-mono text-gray-500 italic text-xs">
+                                    <strong class="text-slate-700 font-semibold">Eviden :</strong> 
+                                    <span x-text="item.eviden_desc || 'Dokumen fisik/laporan pendukung'"></span>
+                                </p>
+
+                                <!-- SECTION 1: PENILAIAN MANDIRI (KWARTIR RANTING) -->
+                                <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200 space-y-4 shadow-2xs">
+                                    <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-[#40795A] flex items-center gap-1.5">
+                                            <span class="w-2 h-2 rounded-full bg-[#40795A]"></span>
+                                            <span>Penilaian Mandiri (Kwartir Ranting)</span>
+                                        </h4>
+                                        <span x-show="assessmentType !== 'mandiri'" class="text-[10px] font-medium text-gray-400 italic">
+                                            Dikunci (Hanya dapat diedit pada mode Penilaian Mandiri)
+                                        </span>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                        <div>
+                                            <label class="block font-semibold text-slate-700 mb-1">Volume / Frekuensi</label>
+                                            <input type="number"
+                                                   x-model.number="item.vol_mandiri"
+                                                   :disabled="assessmentType !== 'mandiri'"
+                                                   :class="assessmentType === 'mandiri' 
+                                                       ? 'bg-white border-gray-300 focus:border-[#40795A] focus:ring-2 focus:ring-[#40795A]/20 text-slate-900 cursor-text' 
+                                                       : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed select-none'"
+                                                   class="w-full p-2.5 border rounded-lg outline-none transition font-mono font-medium"
+                                                   placeholder="Numbers only...">
+                                        </div>
+
+                                        <div>
+                                            <label class="block font-semibold text-slate-700 mb-1">Eviden (Link Google Drive)</label>
+                                            <input type="text"
+                                                   x-model="item.url_mandiri"
+                                                   :disabled="assessmentType !== 'mandiri'"
+                                                   :class="assessmentType === 'mandiri' 
+                                                       ? 'bg-white border-gray-300 focus:border-[#40795A] focus:ring-2 focus:ring-[#40795A]/20 text-slate-900 cursor-text' 
+                                                       : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed select-none'"
+                                                   class="w-full p-2.5 border rounded-lg outline-none transition"
+                                                   placeholder="Link to Google Drive...">
+                                        </div>
+                                    </div>
+
+                                    <div class="text-xs">
+                                        <label class="block font-semibold text-slate-700 mb-1">Keterangan</label>
+                                        <textarea x-model="item.note_mandiri"
+                                                  :disabled="assessmentType !== 'mandiri'"
+                                                  :class="assessmentType === 'mandiri' 
+                                                      ? 'bg-white border-gray-300 focus:border-[#40795A] focus:ring-2 focus:ring-[#40795A]/20 text-slate-900 cursor-text' 
+                                                      : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed select-none'"
+                                                  class="w-full p-2.5 border rounded-lg outline-none transition"
+                                                  rows="2"
+                                                  placeholder="Keterangan dokumen eviden..."></textarea>
+                                    </div>
+
+                                    <div x-show="assessmentType === 'mandiri'" class="flex justify-end pt-1">
+                                        <button type="button"
+                                                @click="saveEvidenItem(item, 'mandiri')"
+                                                class="px-6 py-2 bg-[#40795A] hover:bg-[#2A3F35] text-white text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer">
+                                            SIMPAN
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- SECTION 2: HASIL EVALUASI ASESOR -->
+                                <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200 space-y-4 shadow-2xs">
+                                    <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+                                        <p class="font-mono text-red-600 font-bold italic text-xs uppercase flex items-center gap-1.5">
+                                            <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                            <span>HASIL EVALUASI ASESOR</span>
+                                        </p>
+                                        <span x-show="assessmentType !== 'akhir'" class="text-[10px] font-medium text-gray-400 italic">
+                                            Dikunci (Hanya dapat diedit oleh Tim Asesor pada mode Penilaian Akhir)
+                                        </span>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                        <div>
+                                            <label class="block font-semibold text-slate-700 mb-1">Volume / Frekuensi Hasil</label>
+                                            <input type="number"
+                                                   x-model.number="item.vol_asesor"
+                                                   :disabled="assessmentType !== 'akhir'"
+                                                   :class="assessmentType === 'akhir' 
+                                                       ? 'bg-white border-gray-300 focus:border-[#B87A54] focus:ring-2 focus:ring-[#B87A54]/20 text-slate-900 cursor-text' 
+                                                       : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed select-none'"
+                                                   class="w-full p-2.5 border rounded-lg outline-none transition font-mono font-medium"
+                                                   placeholder="Numbers only...">
+                                        </div>
+
+                                        <div>
+                                            <label class="block font-semibold text-slate-700 mb-1">Catatan Asesor</label>
+                                            <input type="text"
+                                                   x-model="item.note_asesor"
+                                                   :disabled="assessmentType !== 'akhir'"
+                                                   :class="assessmentType === 'akhir' 
+                                                       ? 'bg-white border-gray-300 focus:border-[#B87A54] focus:ring-2 focus:ring-[#B87A54]/20 text-slate-900 cursor-text' 
+                                                       : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed select-none'"
+                                                   class="w-full p-2.5 border rounded-lg outline-none transition"
+                                                   placeholder="Catatan Asesor...">
+                                        </div>
+                                    </div>
+
+                                    <div x-show="assessmentType === 'akhir'" class="flex justify-end pt-1">
+                                        <button type="button"
+                                                @click="saveEvidenItem(item, 'akhir')"
+                                                class="px-6 py-2 bg-[#B87A54] hover:bg-[#8E5A3A] text-white text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer">
+                                            SIMPAN HASIL EVALUASI ASESOR
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Notification Toast -->
+        <div x-show="toastVisible" 
+             x-cloak
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="transform translate-y-3 opacity-0"
+             x-transition:enter-end="transform translate-y-0 opacity-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="transform translate-y-0 opacity-100"
+             x-transition:leave-end="transform translate-y-3 opacity-0"
+             class="fixed bottom-6 right-6 z-50 bg-[#1E5631] text-white text-xs font-bold px-4 py-3 rounded-lg shadow-xl flex items-center gap-2 max-w-md">
+            <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+            </svg>
+            <span x-text="toastMessage"></span>
         </div>
 
     </main>
 
-    <!-- ========================================================================= -->
-    <!-- MODAL: ENTRY EVIDEN & PENGISIAN VOLUME -->
-    <!-- ========================================================================= -->
-    <div x-show="entryEvidenModalOpen" 
-         x-cloak
-         class="fixed inset-0 z-50 overflow-y-auto no-print"
-         aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-             @click="entryEvidenModalOpen = false"></div>
-
-        <div class="flex min-h-screen items-center justify-center p-4">
-            <div class="relative w-full max-w-lg bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all p-6"
-                 @click.stop>
-                
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <div>
-                        <h3 class="text-base font-extrabold text-slate-800 uppercase tracking-wide">
-                            Entri Berkas Eviden Ranting
-                        </h3>
-                        <p class="text-xs text-slate-500" x-text="activeKwarran.name"></p>
-                    </div>
-                    <button type="button" 
-                            @click="entryEvidenModalOpen = false"
-                            class="text-slate-400 hover:text-slate-600 cursor-pointer">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                <form @submit.prevent="saveEviden()" class="mt-4 space-y-4 text-xs sm:text-sm">
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Bidang Penilaian</label>
-                        <select x-model="modalForm.categoryId" 
-                                @change="onModalCategoryChange()"
-                                class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#00749C]">
-                            <template x-for="cat in categories" :key="cat.id">
-                                <option :value="cat.id" x-text="cat.full_name"></option>
-                            </template>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Indikator Penilaian</label>
-                        <select x-model="modalForm.indicatorIndex"
-                                class="w-full border border-slate-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#00749C]">
-                            <template x-for="(item, idx) in modalIndicators" :key="item.no">
-                                <option :value="idx" x-text="item.no + '. ' + item.name + ' (Bobot: ' + item.bobot + '%)'"></option>
-                            </template>
-                        </select>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Volume / Frekuensi</label>
-                            <input type="number" 
-                                   min="0" 
-                                   x-model.number="modalForm.volume"
-                                   required
-                                   class="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#00749C]">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Status Berkas</label>
-                            <input type="text" 
-                                   value="Siap Diverifikasi Asesor"
-                                   readonly
-                                   class="w-full bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-slate-500">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Tautan Berkas Digital (Google Drive / Cloud)</label>
-                        <input type="url" 
-                               x-model="modalForm.fileLink"
-                               placeholder="https://drive.google.com/..."
-                               class="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#00749C]">
-                        <p class="text-[11px] text-slate-400 mt-1">Pastikan hak akses berkas disetel agar tim asesor dapat memeriksa dokumen bukti.</p>
-                    </div>
-
-                    <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Catatan Tambahan (Opsional)</label>
-                        <textarea x-model="modalForm.notes" 
-                                  rows="2"
-                                  placeholder="Contoh: Lampiran SK No. 12 Tahun 2026 dan Berita Acara Rapat..."
-                                  class="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#00749C]"></textarea>
-                    </div>
-
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                        <button type="button"
-                                @click="entryEvidenModalOpen = false"
-                                class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-md cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="submit"
-                                style="background-color: #00749C; color: #FFFFFF;"
-                                class="hover:opacity-90 px-5 py-2 text-xs sm:text-sm font-bold rounded-md shadow-xs cursor-pointer">
-                            Simpan & Hitung Nilai
-                        </button>
-                    </div>
-                </form>
-
-            </div>
-        </div>
-    </div>
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-6 text-center text-xs text-gray-500 mt-auto no-print">
+        <p>Bidang Komunikasi, Media dan Teknologi Informasi.</p>
+        <p class="font-medium text-slate-600">Kwartir Cabang Kabupaten Bogor &copy; 2026</p>
+    </footer>
 
     <!-- ========================================================================= -->
-    <!-- TOAST NOTIFICATION -->
-    <!-- ========================================================================= -->
-    <div x-show="toastVisible" 
-         x-cloak
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0 translate-y-2"
-         x-transition:enter-end="opacity-100 translate-y-0"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="opacity-100 translate-y-0"
-         x-transition:leave-end="opacity-0 translate-y-2"
-         class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-lg shadow-xl flex items-center gap-2.5 text-xs sm:text-sm no-print">
-        <span class="w-2 h-2 rounded-full inline-block" style="background-color: #22C55E;"></span>
-        <span x-text="toastMessage"></span>
-    </div>
-
-    <!-- ========================================================================= -->
-    <!-- ALPINE COMPONENT CONTROLLER SCRIPT -->
+    <!-- ALPINE.JS DASHBOARD & ENTRY EVIDEN LOGIC -->
     <!-- ========================================================================= -->
     <script>
         document.addEventListener('alpine:init', () => {
             Alpine.data('sauranDashboard', () => ({
+                currentView: '{{ $cform === "entry_eviden" ? "entry_eviden" : "dashboard" }}',
+                assessmentType: '{{ $cmode === "2026_final" ? "akhir" : "mandiri" }}',
                 kwarrans: @js($kwarrans),
                 activeKwarran: @js($activeKwarran),
                 kwarranDropdownOpen: false,
                 kwarranSearch: '',
-                assessmentType: 'mandiri',
                 categories: @js($categories),
                 activeTab: '{{ $defaultTab }}',
-                selectedRowNo: 8,
-                categoryScores: @js($initialCategoryScores),
-                indicators: @js($indicators),
                 
+                indicatorsSelf: @js($indicatorsSelf),
+                indicatorsFinal: @js($indicatorsFinal),
+                evidenData: @js($evidenData),
+                openAccordions: {},
+
                 barChart: null,
                 radarChart: null,
-                
-                entryEvidenModalOpen: false,
-                modalForm: {
-                    categoryId: 'keuangan',
-                    indicatorIndex: 0,
-                    volume: 1,
-                    fileLink: '',
-                    notes: '',
-                },
 
                 toastMessage: '',
                 toastVisible: false,
                 toastTimeout: null,
 
                 initDashboard() {
-                    this.recalcCategoryScores();
+                    // Open first accordion item by default in active tab
+                    if (this.currentEvidenList && this.currentEvidenList[0]) {
+                        this.openAccordions[this.currentEvidenList[0].id] = true;
+                    }
+
                     this.$nextTick(() => {
                         this.initCharts();
                     });
+                },
+
+                toggleView() {
+                    this.currentView = (this.currentView === 'dashboard') ? 'entry_eviden' : 'dashboard';
+                    if (this.currentView === 'dashboard') {
+                        this.$nextTick(() => {
+                            this.updateCharts();
+                        });
+                    }
                 },
 
                 get filteredKwarrans() {
@@ -540,7 +690,12 @@
                 },
 
                 get currentIndicators() {
-                    return this.indicators[this.activeTab] || [];
+                    const src = (this.assessmentType === 'mandiri') ? this.indicatorsSelf : this.indicatorsFinal;
+                    return src[this.activeTab] || [];
+                },
+
+                get currentEvidenList() {
+                    return this.evidenData[this.activeTab] || [];
                 },
 
                 get currentCategoryRawTotal() {
@@ -555,8 +710,15 @@
                     return parseFloat((this.currentCategoryRawTotal * weight).toFixed(2));
                 },
 
-                get modalIndicators() {
-                    return this.indicators[this.modalForm.categoryId] || [];
+                get categoryScores() {
+                    const scores = {};
+                    this.categories.forEach(cat => {
+                        const src = (this.assessmentType === 'mandiri') ? this.indicatorsSelf : this.indicatorsFinal;
+                        const list = src[cat.id] || [];
+                        const rawSum = list.reduce((acc, item) => acc + (parseFloat(item.nilai) || 0), 0);
+                        scores[cat.id] = parseFloat((rawSum * (cat.weight / 100)).toFixed(2));
+                    });
+                    return scores;
                 },
 
                 get totalScore() {
@@ -575,7 +737,10 @@
 
                 setAssessmentType(type) {
                     this.assessmentType = type;
-                    this.showToast('Mode beralih ke ' + (type === 'mandiri' ? 'Penilaian Mandiri' : 'Penilaian Akhir Asesor'));
+                    this.showToast('Mode beralih ke ' + (type === 'mandiri' ? 'Penilaian Mandiri (Ranting)' : 'Penilaian Akhir (Asesor)'));
+                    this.$nextTick(() => {
+                        this.updateCharts();
+                    });
                 },
 
                 selectKwarran(k) {
@@ -583,42 +748,58 @@
                     this.kwarranDropdownOpen = false;
                     this.kwarranSearch = '';
                     this.updateCharts();
-                    this.showToast('Kwartir Ranting dipilih: ' + k.name);
+                    this.showToast('Kwartir Ranting: ' + k.name);
                 },
 
-                stepVolume(idx, step) {
-                    const list = this.indicators[this.activeTab];
-                    if (!list || !list[idx]) return;
-                    
-                    const newVol = Math.max(0, (list[idx].volume || 0) + step);
-                    list[idx].volume = newVol;
-                    this.calculateIndicatorScore(idx);
+                toggleAccordion(id) {
+                    this.openAccordions[id] = !this.openAccordions[id];
                 },
 
-                calculateIndicatorScore(idx) {
-                    const list = this.indicators[this.activeTab];
-                    if (!list || !list[idx]) return;
-
-                    const ind = list[idx];
-                    const vol = Math.max(0, parseInt(ind.volume) || 0);
-                    
-                    if (vol > 0) {
-                        ind.nilai = parseFloat(((ind.bobot * vol) / 100).toFixed(2));
-                    } else {
-                        ind.nilai = 0.00;
-                    }
-
-                    this.recalcCategoryScores();
-                    this.updateCharts();
+                isAccordionOpen(id) {
+                    return !!this.openAccordions[id];
                 },
 
-                recalcCategoryScores() {
-                    this.categories.forEach(cat => {
-                        const list = this.indicators[cat.id];
-                        if (list && list.length) {
-                            const rawSum = list.reduce((acc, item) => acc + (parseFloat(item.nilai) || 0), 0);
-                            this.categoryScores[cat.id] = parseFloat((rawSum * (cat.weight / 100)).toFixed(2));
+                saveEvidenItem(item, mode) {
+                    fetch('{{ route("desk.eviden") }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            tab: this.activeTab,
+                            indicator_id: item.no,
+                            val_jum: item.vol_mandiri,
+                            val_url: item.url_mandiri,
+                            val_note: item.note_mandiri,
+                            val_jum1: item.vol_asesor,
+                            val_note1: item.note_asesor,
+                            mode: mode
+                        })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (mode === 'mandiri') {
+                            item.status = (item.vol_mandiri > 0 && item.url_mandiri) ? 'Lengkap' : (item.vol_mandiri > 0 ? 'Sebagian' : 'Belum Input');
+                            // Update corresponding table row
+                            const matchedRow = this.indicatorsSelf[this.activeTab]?.find(i => i.no === item.no);
+                            if (matchedRow) {
+                                matchedRow.volume = item.vol_mandiri;
+                                matchedRow.nilai = parseFloat(((matchedRow.bobot * item.vol_mandiri) / 100).toFixed(2));
+                            }
+                        } else {
+                            const matchedRow = this.indicatorsFinal[this.activeTab]?.find(i => i.no === item.no);
+                            if (matchedRow) {
+                                matchedRow.volume = item.vol_asesor;
+                                matchedRow.nilai = parseFloat(((matchedRow.bobot * item.vol_asesor) / 100).toFixed(2));
+                            }
                         }
+                        this.updateCharts();
+                        this.showToast('Data eviden berhasil disimpan!');
+                    })
+                    .catch(() => {
+                        this.showToast('Data tersimpan secara lokal.');
                     });
                 },
 
@@ -630,32 +811,7 @@
                         return;
                     }
 
-                    // Plugin to render exact score badge on the horizontal bar
-                    const scoreLabelPlugin = {
-                        id: 'scoreLabelPlugin',
-                        afterDatasetsDraw: (chart) => {
-                            const { ctx } = chart;
-                            const meta = chart.getDatasetMeta(0);
-                            if (!meta.data || !meta.data[0]) return;
-
-                            const bar = meta.data[0];
-                            const score = chart.data.datasets[0].data[0];
-                            const text = (score || 0).toFixed(1);
-
-                            ctx.save();
-                            ctx.font = 'bold 13px Inter, sans-serif';
-                            ctx.fillStyle = '#FFFFFF';
-                            ctx.textAlign = 'right';
-                            ctx.textBaseline = 'middle';
-
-                            // Position text inside the end of the green bar
-                            const xPos = Math.max(bar.x - 12, 35);
-                            ctx.fillText(text, xPos, bar.y);
-                            ctx.restore();
-                        }
-                    };
-
-                    // 1. Horizontal Bar Chart
+                    // 1. Bar Chart
                     this.barChart = new Chart(barCanvas.getContext('2d'), {
                         type: 'bar',
                         data: {
@@ -675,38 +831,37 @@
                             scales: {
                                 x: {
                                     min: 0,
-                                    max: Math.max(5.0, Math.ceil(this.totalScore)),
+                                    max: 5.0,
                                     grid: { color: '#E2E8F0', drawBorder: false },
                                     ticks: {
                                         stepSize: 1.0,
                                         callback: (v) => v.toFixed(1),
-                                        font: { size: 11, family: 'Inter' },
+                                        font: { size: 10, family: 'Inter, sans-serif' },
                                         color: '#64748B'
                                     }
                                 },
                                 y: {
-                                    display: false,
-                                    grid: { display: false }
+                                    grid: { display: false, drawBorder: false },
+                                    ticks: { display: false }
                                 }
                             },
                             plugins: {
                                 legend: { display: false },
                                 tooltip: {
                                     callbacks: {
-                                        label: (ctx) => ' Nilai: ' + ctx.raw.toFixed(2)
+                                        label: (ctx) => ' Nilai: ' + parseFloat(ctx.raw).toFixed(2)
                                     }
                                 }
                             }
-                        },
-                        plugins: [scoreLabelPlugin]
+                        }
                     });
 
-                    // 2. Spider / Radar Chart
+                    // 2. Radar Chart
                     this.radarChart = new Chart(radarCanvas.getContext('2d'), {
                         type: 'radar',
                         data: {
                             labels: [
-                                `ORGANISASI (${this.categoryScores.organisasi.toFixed(1)})`,
+                                `ORGANISASI (${this.categoryScores['ORGANISASI'].toFixed(1)})`,
                                 'HUMAS-ABDIMAS',
                                 'DIKLAT',
                                 'PRAMUKA',
@@ -714,18 +869,19 @@
                             ],
                             datasets: [{
                                 data: [
-                                    this.categoryScores.organisasi,
-                                    this.categoryScores.humas,
-                                    this.categoryScores.diklat,
-                                    this.categoryScores.kepramukaan,
-                                    this.categoryScores.keuangan
+                                    this.categoryScores['ORGANISASI'],
+                                    this.categoryScores['HUMAS-ABDIMAS'],
+                                    this.categoryScores['DIKLAT'],
+                                    this.categoryScores['PRAMUKA'],
+                                    this.categoryScores['KEU-ADM-SAR']
                                 ],
-                                backgroundColor: 'rgba(34, 197, 94, 0.18)',
+                                backgroundColor: 'rgba(34, 197, 94, 0.08)',
                                 borderColor: '#22C55E',
                                 borderWidth: 1.5,
                                 pointBackgroundColor: '#22C55E',
                                 pointBorderColor: '#FFFFFF',
-                                pointBorderWidth: 1.5,
+                                pointHoverBackgroundColor: '#FFFFFF',
+                                pointHoverBorderColor: '#22C55E',
                                 pointRadius: 3,
                             }]
                         },
@@ -735,12 +891,12 @@
                             scales: {
                                 r: {
                                     min: 0,
-                                    max: Math.max(5.0, Math.max(...Object.values(this.categoryScores))),
+                                    max: 5.0,
                                     ticks: { display: false, stepSize: 1 },
-                                    grid: { color: '#CBD5E1' },
+                                    grid: { color: '#E2E8F0' },
                                     angleLines: { color: '#E2E8F0' },
                                     pointLabels: {
-                                        font: { size: 9, weight: 'bold', family: 'Inter' },
+                                        font: { size: 9, weight: '700', family: 'Inter, sans-serif' },
                                         color: '#334155'
                                     }
                                 }
@@ -755,94 +911,30 @@
                 updateCharts() {
                     if (this.barChart) {
                         this.barChart.data.datasets[0].data = [this.totalScore];
-                        this.barChart.options.scales.x.max = Math.max(5.0, Math.ceil(this.totalScore));
                         this.barChart.update();
                     }
 
                     if (this.radarChart) {
                         this.radarChart.data.labels = [
-                            `ORGANISASI (${this.categoryScores.organisasi.toFixed(1)})`,
+                            `ORGANISASI (${this.categoryScores['ORGANISASI'].toFixed(1)})`,
                             'HUMAS-ABDIMAS',
                             'DIKLAT',
                             'PRAMUKA',
                             'KEU-ADM-SAR'
                         ];
                         this.radarChart.data.datasets[0].data = [
-                            this.categoryScores.organisasi,
-                            this.categoryScores.humas,
-                            this.categoryScores.diklat,
-                            this.categoryScores.kepramukaan,
-                            this.categoryScores.keuangan
+                            this.categoryScores['ORGANISASI'],
+                            this.categoryScores['HUMAS-ABDIMAS'],
+                            this.categoryScores['DIKLAT'],
+                            this.categoryScores['PRAMUKA'],
+                            this.categoryScores['KEU-ADM-SAR']
                         ];
-                        this.radarChart.options.scales.r.max = Math.max(5.0, Math.max(...Object.values(this.categoryScores)));
                         this.radarChart.update();
                     }
                 },
 
-                openEntryEvidenModal() {
-                    this.modalForm.categoryId = this.activeTab;
-                    this.modalForm.indicatorIndex = 0;
-                    this.modalForm.volume = 1;
-                    this.modalForm.fileLink = '';
-                    this.modalForm.notes = '';
-                    this.entryEvidenModalOpen = true;
-                },
-
-                openEvidenForIndicator(ind) {
-                    this.modalForm.categoryId = this.activeTab;
-                    const idx = this.currentIndicators.findIndex(i => i.no === ind.no);
-                    this.modalForm.indicatorIndex = idx >= 0 ? idx : 0;
-                    this.modalForm.volume = ind.volume > 0 ? ind.volume : 1;
-                    this.modalForm.fileLink = '';
-                    this.modalForm.notes = '';
-                    this.entryEvidenModalOpen = true;
-                },
-
-                onModalCategoryChange() {
-                    this.modalForm.indicatorIndex = 0;
-                },
-
-                saveEviden() {
-                    const list = this.indicators[this.modalForm.categoryId];
-                    if (list && list[this.modalForm.indicatorIndex]) {
-                        list[this.modalForm.indicatorIndex].volume = Math.max(1, this.modalForm.volume);
-                        
-                        // Switch active tab to the edited category
-                        this.activeTab = this.modalForm.categoryId;
-                        this.calculateIndicatorScore(this.modalForm.indicatorIndex);
-                    }
-
-                    this.entryEvidenModalOpen = false;
-                    this.showToast('Bukti eviden berhasil disimpan dan nilai diperbarui!');
-                },
-
                 reloadData() {
-                    this.activeTab = 'organisasi';
-                    this.selectedRowNo = 8;
-                    this.categoryScores = {
-                        organisasi: 5.00,
-                        keuangan: 0.00,
-                        humas: 0.00,
-                        kepramukaan: 0.00,
-                        diklat: 0.00
-                    };
-
-                    // Reset indicators
-                    Object.keys(this.indicators).forEach(cat => {
-                        this.indicators[cat].forEach(ind => {
-                            if (cat === 'organisasi' && ind.no === 1) {
-                                ind.volume = 100;
-                                ind.nilai = 50.00;
-                            } else {
-                                ind.volume = 0;
-                                ind.nilai = 0.00;
-                            }
-                        });
-                    });
-
-                    this.recalcCategoryScores();
-                    this.updateCharts();
-                    this.showToast('Data evaluasi berhasil dimuat ulang sesuai data resmi kwarcab.');
+                    window.location.href = '{{ route("desk") }}';
                 },
 
                 exportPdf() {

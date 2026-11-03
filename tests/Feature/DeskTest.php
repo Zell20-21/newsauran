@@ -6,54 +6,45 @@ use Tests\TestCase;
 
 class DeskTest extends TestCase
 {
-    public function test_desk_page_renders_mode_selector_when_no_cmode_provided(): void
+    public function test_desk_page_renders_successfully(): void
     {
         $response = $this->get('/desk');
 
         $response->assertStatus(200);
+        $response->assertSee('SAURAN Dashboard');
         $response->assertSee('EVALUASI KWARRAN TERGIAT');
-        $response->assertSee('--- PILIH MODE ---');
         $response->assertSee('Penilaian Mandiri (2026)');
         $response->assertSee('Penilaian Akhir (2026)');
-        $response->assertDontSee('NILAI KWARTIR RANTING');
-        $response->assertDontSee('NILAI INDIKATOR PER BIDANG');
-    }
-
-    public function test_desk_page_renders_penilaian_mandiri_data_accurately(): void
-    {
-        $response = $this->get('/desk?cmode=2026_self');
-
-        $response->assertStatus(200);
-        $response->assertSee('NILAI KWARTIR RANTING');
-        $response->assertSee('HASIL NILAI AKHIR');
-        $response->assertSee('NILAI INDIKATOR PER BIDANG');
+        $response->assertSee('NILAI KWARTIR RANTING', false);
         $response->assertSee('ORGANISASI');
         $response->assertSee('KEU-ADM-SAR');
         $response->assertSee('HUMAS-ABDIMAS');
         $response->assertSee('PRAMUKA');
         $response->assertSee('DIKLAT');
+        $response->assertSee('ENTRY EVIDEN');
+        $response->assertSee('RELOAD DATA');
+        $response->assertSee('LOGOUT');
+    }
+
+    public function test_desk_page_with_entry_eviden_view(): void
+    {
+        $response = $this->get('/desk?cform=entry_eviden');
+
+        $response->assertStatus(200);
+        $response->assertSee('INPUT DATA EVALUASI');
+        $response->assertSee('Penilaian Mandiri (Ranting)');
+        $response->assertSee('Penilaian Akhir (Asesor)');
+        $response->assertSee('HASIL EVALUASI ASESOR');
         $response->assertSee('Penyebaran Informasi');
-        $response->assertSee('Export To PDF');
-        // Total score for self is 5.00
-        $response->assertSee('5.00');
+        $response->assertSee('Edaran dan Ekpedisi');
     }
 
-    public function test_desk_page_renders_penilaian_akhir_data_accurately(): void
+    public function test_desk_page_with_specific_kwarran_query(): void
     {
-        $response = $this->get('/desk?cmode=2026_final');
+        $response = $this->get('/desk?kwarran=kwarran.cibinong');
 
         $response->assertStatus(200);
-        $response->assertSee('NILAI KWARTIR RANTING');
-        $response->assertSee('HASIL NILAI AKHIR');
-        $response->assertSee('NILAI INDIKATOR PER BIDANG');
-        $response->assertSee('ORGANISASI');
-        $response->assertSee('KEU-ADM-SAR');
-        $response->assertSee('HUMAS-ABDIMAS');
-        $response->assertSee('PRAMUKA');
-        $response->assertSee('DIKLAT');
-        $response->assertSee('Export To PDF');
-        // Final score has 0.00
-        $response->assertSee('0.00');
+        $response->assertSee('Kwarran Cibinong');
     }
 
     public function test_kwarran_login_redirects_to_desk(): void
@@ -84,11 +75,30 @@ class DeskTest extends TestCase
 
     public function test_legacy_desk_and_out_aliases_work(): void
     {
-        $deskPhp = $this->get('/desk.php?cmode=2026_self');
+        $deskPhp = $this->get('/desk.php');
         $deskPhp->assertStatus(200);
-        $deskPhp->assertSee('NILAI KWARTIR RANTING');
+        $deskPhp->assertSee('EVALUASI KWARRAN TERGIAT');
 
         $outPhp = $this->get('/out.php');
         $outPhp->assertRedirect(route('home'));
+    }
+
+    public function test_store_eviden_endpoint_saves_data(): void
+    {
+        $response = $this->postJson('/desk/eviden', [
+            'tab' => 'ORGANISASI',
+            'indicator_id' => 1,
+            'val_jum' => 100,
+            'val_url' => 'https://drive.google.com/test',
+            'val_note' => 'eviden terlampir',
+            'val_jum1' => 0,
+            'val_note1' => 'Sudah Sesuai',
+            'mode' => 'mandiri',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+        ]);
     }
 }
