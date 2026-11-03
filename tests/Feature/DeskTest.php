@@ -119,6 +119,12 @@ class DeskTest extends TestCase
         $response->assertSee('Peran Akun:');
         $response->assertSee('Pengurus Ranting (Mandiri)');
         $response->assertSee('Penilaian Mandiri (Kwartir Ranting)');
+        $response->assertSee('Belum Diisi');
+        $response->assertSee('Sudah Diisi');
+        $response->assertSee('Simpan & Lanjut', false);
+        $response->assertSee('Dokumen Eviden Fisik:');
+        $response->assertSee('currentProgress.filled', false);
+        $response->assertSee('currentProgress.total', false);
     }
 
     public function test_desk_logout_redirects_to_home(): void

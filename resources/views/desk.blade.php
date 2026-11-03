@@ -322,220 +322,350 @@
         <!-- ===================================================================== -->
         <div x-show="currentView === 'entry_eviden'" x-cloak x-transition:enter="transition duration-150" class="space-y-6">
             
-            <!-- Info Banner Mode Aktif -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Kwartir Ranting:</span>
-                    <span class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-md font-bold text-xs uppercase"
+            <!-- Info Banner Mode Aktif & Peran -->
+            <div class="bg-white rounded-2xl shadow-2xs border border-stone-200 p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Kwartir Ranting:</span>
+                    <span class="px-3 py-1 bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC] rounded-lg font-bold text-xs uppercase"
                           x-text="activeKwarran.name">
                         KWARRAN BABAKAN MADANG
                     </span>
                 </div>
-                <div class="flex items-center gap-3">
-                    <span class="text-xs font-semibold text-gray-500">Peran Akun:</span>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold"
-                          :class="userRole === 'asesor' ? 'bg-[#B87A54] text-white' : 'bg-[#005E6A] text-white'"
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span class="text-xs font-semibold text-stone-500">Peran Akun:</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold border"
+                          :class="userRole === 'asesor' 
+                              ? 'bg-[#F5EDE4] text-[#61381E] border-[#DECFC2]' 
+                              : 'bg-[#EAF3ED] text-[#1E5631] border-[#C4DFCC]'"
                           x-text="userRole === 'asesor' ? 'Tim Penilai (Asesor)' : 'Pengurus Ranting (Mandiri)'">
                     </span>
-                    <button type="button" @click="currentView = 'dashboard'" class="text-xs font-bold text-[#056da5] hover:underline cursor-pointer ml-2">
-                        ← Kembali ke Dashboard
+                    <button type="button" 
+                            @click="currentView = 'dashboard'" 
+                            class="text-xs font-bold text-[#61381E] hover:text-[#382214] hover:underline cursor-pointer sm:ml-1 inline-flex items-center gap-1 transition">
+                        <span>&larr;</span> <span>Kembali ke Dashboard</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Sleek Segmented Control Tabs (ORGANISASI, KEU-ADM-SAR, HUMAS-ABDIMAS, PRAMUKA, DIKLAT) -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+            <!-- Segmented Control Tabs & Progress Tracker -->
+            <div class="bg-white rounded-2xl shadow-2xs border border-stone-200 p-4 sm:p-6">
                 
-                <div class="flex flex-wrap sm:flex-nowrap rounded-xl p-1 mb-6 gap-1" style="background-color: #B87A54;" id="tabContainerEviden">
+                <!-- Modern Segmented Tabs: Swipeable di mobile, 5-kolom grid di tablet/desktop -->
+                <div class="overflow-x-auto no-scrollbar flex sm:grid sm:grid-cols-5 rounded-xl p-1.5 mb-6 gap-1 bg-[#382214] shadow-inner" id="tabContainerEviden">
                     <template x-for="cat in categories" :key="cat.id">
                         <button type="button"
                                 @click="setActiveTab(cat.id)"
-                                class="flex-1 py-2.5 px-2 text-xs font-bold rounded-lg transition cursor-pointer text-center min-h-[38px]"
-                                :class="activeTab === cat.id ? 'bg-white shadow-xs font-black' : 'text-white hover:bg-white/10'"
-                                :style="activeTab === cat.id ? 'color: #40795A;' : ''">
+                                class="shrink-0 sm:shrink min-w-[125px] sm:min-w-0 py-2.5 px-3 text-xs font-bold rounded-lg transition-all duration-200 cursor-pointer text-center min-h-[40px] flex items-center justify-center gap-1.5"
+                                :class="activeTab === cat.id 
+                                    ? 'bg-white text-[#1E5631] shadow-sm font-extrabold' 
+                                    : 'text-stone-300 hover:text-white hover:bg-white/10 font-bold'">
                             <span x-text="cat.tab_name"></span>
                         </button>
                     </template>
                 </div>
 
-                <!-- Subtitle / Bobot Bidang -->
-                <p class="font-mono text-gray-500 italic mb-5 text-xs sm:text-sm px-1" x-text="currentCategorySubtitle">
-                    Penilaian Bidang Organisasi (Bobot = 10.00 %)
-                </p>
+                <!-- Subtitle & Dynamic 100% Reactive Progress Bar -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-stone-200">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900" x-text="currentCategoryTitle"></h3>
+                        <p class="text-xs text-stone-500 mt-0.5" x-text="currentCategorySubtitle"></p>
+                    </div>
 
-                <!-- Indicator Accordion Text Rows List (Bukan Card Grid) -->
-                <div class="space-y-3">
-                    <template x-for="(item, idx) in currentEvidenList" :key="item.id || item.no">
-                        <div class="rounded-xl border border-gray-200 overflow-hidden transition-all duration-200"
-                             :class="isAccordionOpen(item.id) ? 'border-[#40795A] shadow-xs' : 'bg-emerald-50/20 hover:border-gray-300'">
+                    <!-- Dynamic Progress Tracker (100% Reactive dari array indikator aktif) -->
+                    <div class="flex items-center gap-3 shrink-0 bg-[#FAF8F5] border border-stone-200 px-3.5 py-2 rounded-xl">
+                        <div class="text-right">
+                            <span class="block text-[11px] font-bold text-slate-800">
+                                <span x-text="currentProgress.filled"></span> dari <span x-text="currentProgress.total"></span> Terisi
+                            </span>
+                            <span class="block text-[10px] text-stone-500 font-medium" x-text="currentProgress.percent + '% Selesai'"></span>
+                        </div>
+                        <div class="w-24 sm:w-28 h-2.5 bg-stone-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-[#1E5631] transition-all duration-500 rounded-full"
+                                 :style="'width: ' + currentProgress.percent + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Triage Filter Chips Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5 mb-5">
+                    <div class="inline-flex p-1 rounded-xl bg-stone-100 border border-stone-200 text-xs gap-1">
+                        <button type="button"
+                                @click="activeFilter = 'all'"
+                                class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 cursor-pointer"
+                                :class="activeFilter === 'all' 
+                                    ? 'bg-white text-slate-900 shadow-2xs font-extrabold' 
+                                    : 'text-stone-600 hover:text-slate-900'">
+                            <span>Semua</span>
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-stone-200 font-mono font-bold"
+                                  x-text="currentProgress.total"></span>
+                        </button>
+
+                        <button type="button"
+                                @click="activeFilter = 'unfilled'"
+                                class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 cursor-pointer"
+                                :class="activeFilter === 'unfilled' 
+                                    ? 'bg-white text-[#61381E] shadow-2xs font-extrabold' 
+                                    : 'text-stone-600 hover:text-slate-900'">
+                            <span>Belum Diisi</span>
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold"
+                                  :class="activeFilter === 'unfilled' ? 'bg-[#F5EDE4] text-[#61381E]' : 'bg-stone-200 text-stone-600'"
+                                  x-text="currentProgress.unfilled"></span>
+                        </button>
+
+                        <button type="button"
+                                @click="activeFilter = 'filled'"
+                                class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 cursor-pointer"
+                                :class="activeFilter === 'filled' 
+                                    ? 'bg-white text-[#1E5631] shadow-2xs font-extrabold' 
+                                    : 'text-stone-600 hover:text-slate-900'">
+                            <span>Sudah Diisi</span>
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold"
+                                  :class="activeFilter === 'filled' ? 'bg-[#EAF3ED] text-[#1E5631]' : 'bg-stone-200 text-stone-600'"
+                                  x-text="currentProgress.filled"></span>
+                        </button>
+                    </div>
+
+                    <span class="text-xs text-stone-500 font-medium" x-show="activeFilter !== 'all'">
+                        Menampilkan <span class="font-bold text-slate-800" x-text="filteredEvidenList.length"></span> dari <span x-text="currentProgress.total"></span> indikator
+                    </span>
+                </div>
+
+                <!-- Indicator Rows List (Streamlined Unified Card, No Nested Boxes) -->
+                <div class="space-y-3.5">
+                    <template x-for="(item, idx) in filteredEvidenList" :key="item.id || item.no">
+                        <div :id="'item-card-' + item.id"
+                             class="rounded-xl border transition-all duration-200 overflow-hidden bg-white"
+                             :class="isAccordionOpen(item.id) 
+                                 ? 'border-[#1E5631]/60 shadow-md ring-1 ring-[#1E5631]/20' 
+                                 : 'border-stone-200 hover:border-stone-300 hover:shadow-2xs'">
                             
-                            <!-- Header Text Row (Bukan Card, Sesuai Web Live) -->
+                            <!-- Card Header Row -->
                             <button type="button"
                                     @click="toggleAccordion(item.id)"
-                                    class="w-full p-4 text-sm font-semibold text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left cursor-pointer transition hover:bg-emerald-50/50">
+                                    class="w-full p-4 text-sm font-semibold text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left cursor-pointer transition select-none"
+                                    :class="isAccordionOpen(item.id) ? 'bg-[#FAF8F5]/60 border-b border-stone-200' : 'bg-white'">
                                 
-                                <span class="flex items-center gap-3">
-                                    <span class="font-bold text-[#2A3F35]" x-text="item.no + ' - ' + item.indikator"></span>
-                                </span>
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="w-7 h-7 rounded-lg text-xs font-mono font-bold flex items-center justify-center shrink-0 border"
+                                          :class="item.no % 2 === 1 
+                                              ? 'bg-[#F5EDE4] text-[#61381E] border-[#DECFC2]' 
+                                              : 'bg-[#EAF3ED] text-[#1E5631] border-[#C4DFCC]'"
+                                          x-text="item.no < 10 ? '0' + item.no : item.no"></span>
+                                    <span class="font-bold text-slate-900 truncate text-sm" x-text="item.indikator"></span>
+                                </div>
 
                                 <div class="flex items-center gap-2 shrink-0" @click.stop>
-                                    <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full"
-                                          :class="item.status === 'Sebagian' 
-                                              ? 'bg-amber-100 text-amber-700 border border-amber-200' 
-                                              : (item.status === 'Lengkap' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200')"
-                                          x-text="item.status || 'Belum Input'"></span>
+                                    <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full border"
+                                          :class="getItemStatusBadgeClass(item)"
+                                          x-text="getItemStatusLabel(item)"></span>
 
-                                    <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-200"
-                                          x-text="'BOBOT : ' + item.bobot"></span>
+                                    <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-stone-50 text-slate-700 border border-stone-200"
+                                          x-text="'Bobot: ' + item.bobot + '%'"></span>
 
                                     <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 ml-1"
-                                         :class="isAccordionOpen(item.id) ? 'rotate-180 text-[#40795A]' : ''"
+                                         :class="isAccordionOpen(item.id) ? 'rotate-180 text-[#1E5631]' : ''"
                                          fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
                                     </svg>
                                 </div>
                             </button>
 
-                            <!-- Accordion Expanded Body -->
+                            <!-- Expanded Body: 2-Kolom Berdampingan Rapi & Responsif -->
                             <div x-show="isAccordionOpen(item.id)" 
                                  x-cloak
-                                 class="p-5 sm:p-6 border-t border-gray-100 bg-gray-50/80 space-y-5">
+                                 class="space-y-0 border-t border-stone-200">
                                 
-                                <!-- Physical Evidence Requirement -->
-                                <p class="font-mono text-gray-500 italic text-xs">
-                                    <strong class="text-slate-700 font-semibold">Eviden :</strong> 
-                                    <span x-text="item.eviden_desc || 'Dokumen fisik/laporan pendukung'"></span>
-                                </p>
-
-                                <!-- SECTION 1: PENILAIAN MANDIRI (KWARTIR RANTING) -->
-                                <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200 space-y-4 shadow-2xs">
-                                    <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
-                                        <h4 class="text-xs font-bold uppercase tracking-wider text-[#40795A] flex items-center gap-1.5">
-                                            <span class="w-2 h-2 rounded-full bg-[#40795A]"></span>
-                                            <span>Penilaian Mandiri (Kwartir Ranting)</span>
-                                        </h4>
-                                        <span x-show="cmode !== '2026_self'" class="text-[10px] font-medium text-gray-400 italic">
-                                            Terkunci (Hanya dapat diubah pada mode Penilaian Mandiri)
-                                        </span>
-                                    </div>
-
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                                        <div>
-                                            <label class="block font-semibold text-slate-700 mb-1">Volume / Frekuensi</label>
-                                            <input type="number"
-                                                   x-model.number="item.vol_mandiri"
-                                                   @input="recalculateScores()"
-                                                   :disabled="cmode !== '2026_self'"
-                                                   :class="cmode === '2026_self' 
-                                                       ? 'bg-white border-gray-300 focus:border-[#40795A] focus:ring-2 focus:ring-[#40795A]/20 text-slate-900 cursor-text' 
-                                                       : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed select-none'"
-                                                   class="w-full p-2.5 border rounded-lg outline-none transition font-mono font-medium"
-                                                   placeholder="Numbers only...">
-                                        </div>
-
-                                        <div>
-                                            <label class="block font-semibold text-slate-700 mb-1">Eviden (Link Google Drive)</label>
-                                            <div class="relative flex items-center">
-                                                <input type="text"
-                                                       x-model="item.url_mandiri"
-                                                       :disabled="cmode !== '2026_self'"
-                                                       :class="cmode === '2026_self' 
-                                                           ? 'bg-white border-gray-300 focus:border-[#40795A] focus:ring-2 focus:ring-[#40795A]/20 text-slate-900 cursor-text' 
-                                                           : 'bg-gray-100 border-gray-200 text-gray-600 cursor-not-allowed select-all pr-24'"
-                                                       class="w-full p-2.5 border rounded-lg outline-none transition text-xs font-sans"
-                                                       placeholder="Link to Google Drive...">
-                                                
-                                                <button type="button"
-                                                        x-show="cmode !== '2026_self'"
-                                                        @click="copyUrl(item.url_mandiri, item.id)"
-                                                        :disabled="!item.url_mandiri"
-                                                        title="Salin link Google Drive"
-                                                        class="absolute right-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs border"
-                                                        :class="copiedItemId === item.id 
-                                                            ? 'bg-emerald-600 text-white border-emerald-600' 
-                                                            : 'bg-white hover:bg-stone-50 text-slate-700 border-stone-300 disabled:opacity-40 disabled:cursor-not-allowed'">
-                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path x-show="copiedItemId !== item.id" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
-                                                        <path x-show="copiedItemId === item.id" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                                                    </svg>
-                                                    <span x-text="copiedItemId === item.id ? 'Tersalin!' : 'Copy'"></span>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="text-xs">
-                                        <label class="block font-semibold text-slate-700 mb-1">Keterangan</label>
-                                        <textarea x-model="item.note_mandiri"
-                                                  :disabled="cmode !== '2026_self'"
-                                                  :class="cmode === '2026_self' 
-                                                      ? 'bg-white border-gray-300 focus:border-[#40795A] focus:ring-2 focus:ring-[#40795A]/20 text-slate-900 cursor-text' 
-                                                      : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed select-none'"
-                                                  class="w-full p-2.5 border rounded-lg outline-none transition"
-                                                  rows="2"
-                                                  placeholder="Keterangan dokumen eviden..."></textarea>
-                                    </div>
-
-                                    <div x-show="cmode === '2026_self'" class="flex justify-end pt-1">
-                                        <button type="button"
-                                                @click="saveEvidenItem(item, 'mandiri')"
-                                                class="px-6 py-2 bg-[#40795A] hover:bg-[#2A3F35] text-white text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer">
-                                            SIMPAN
-                                        </button>
+                                <!-- Requirement Strip -->
+                                <div class="mx-4 sm:mx-6 mt-4 p-3.5 rounded-xl bg-[#FAF8F5] border border-[#DECFC2]/70 text-xs flex items-start gap-2.5">
+                                    <svg class="w-4 h-4 text-[#61381E] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                    </svg>
+                                    <div class="text-xs leading-relaxed">
+                                        <span class="font-bold text-[#61381E] uppercase tracking-wider text-[10px] mr-1">Dokumen Eviden Fisik:</span>
+                                        <span class="text-slate-700 font-normal" x-text="item.eviden_desc || 'Dokumen fisik / laporan pendukung'"></span>
                                     </div>
                                 </div>
 
-                                <!-- SECTION 2: HASIL EVALUASI ASESOR -->
-                                <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200 space-y-4 shadow-2xs">
-                                    <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
-                                        <p class="font-mono text-red-600 font-bold italic text-xs uppercase flex items-center gap-1.5">
-                                            <span class="w-2 h-2 rounded-full bg-red-500"></span>
-                                            <span>HASIL EVALUASI ASESOR</span>
-                                        </p>
-                                        <span x-show="cmode !== '2026_final'" class="text-[10px] font-medium text-gray-400 italic">
-                                            Terkunci (Hanya dapat diisi oleh Tim Asesor pada mode Penilaian Akhir)
-                                        </span>
-                                    </div>
-
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                <!-- 2-Kolom Komparasi Berdampingan (Tanpa Garis Bug/Nabrak) -->
+                                <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
+                                    
+                                    <!-- PANEL KIRI: PENILAIAN MANDIRI (KWARTIR RANTING) -->
+                                    <div class="rounded-xl border p-4 sm:p-5 flex flex-col justify-between space-y-4 transition"
+                                         :class="(userRole !== 'asesor' && cmode === '2026_self') 
+                                             ? 'bg-white border-[#C4DFCC] shadow-2xs ring-1 ring-[#1E5631]/10' 
+                                             : 'bg-stone-50/70 border-stone-200'">
+                                        
                                         <div>
-                                            <label class="block font-semibold text-slate-700 mb-1">Volume / Frekuensi Hasil</label>
-                                            <input type="number"
-                                                   x-model.number="item.vol_asesor"
-                                                   @input="recalculateScores()"
-                                                   :disabled="cmode !== '2026_final'"
-                                                   :class="cmode === '2026_final' 
-                                                       ? 'bg-white border-gray-300 focus:border-[#B87A54] focus:ring-2 focus:ring-[#B87A54]/20 text-slate-900 cursor-text' 
-                                                       : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed select-none'"
-                                                   class="w-full p-2.5 border rounded-lg outline-none transition font-mono font-medium"
-                                                   placeholder="Numbers only...">
+                                            <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b"
+                                                 :class="(userRole !== 'asesor' && cmode === '2026_self') ? 'border-stone-100' : 'border-stone-200/80'">
+                                                <span class="text-xs font-bold uppercase tracking-wider text-[#1E5631] flex items-center gap-1.5">
+                                                    <span class="w-2 h-2 rounded-full bg-[#1E5631]"></span>
+                                                    <span>Penilaian Mandiri (Kwartir Ranting)</span>
+                                                </span>
+                                            </div>
+
+                                            <div class="space-y-3.5 text-xs">
+                                                <div>
+                                                    <label class="block font-semibold text-slate-700 mb-1">Volume / Frekuensi</label>
+                                                    <input type="number"
+                                                           x-model.number="item.vol_mandiri"
+                                                           @input="recalculateScores()"
+                                                           :disabled="userRole === 'asesor' || cmode !== '2026_self'"
+                                                           :class="(userRole !== 'asesor' && cmode === '2026_self') 
+                                                               ? 'bg-white border-stone-300 focus:border-[#1E5631] focus:ring-2 focus:ring-[#1E5631]/20 text-slate-900 cursor-text' 
+                                                               : 'bg-stone-100 border-stone-200 text-stone-600 cursor-not-allowed select-none font-semibold'"
+                                                           class="w-full p-2.5 border rounded-lg outline-none transition font-mono font-medium"
+                                                           placeholder="Volume angka...">
+                                                </div>
+
+                                                <div>
+                                                    <label class="block font-semibold text-slate-700 mb-1">Eviden (Link Google Drive)</label>
+                                                    <div class="relative flex items-center">
+                                                        <input type="text"
+                                                               x-model="item.url_mandiri"
+                                                               :disabled="userRole === 'asesor' || cmode !== '2026_self'"
+                                                               :class="(userRole !== 'asesor' && cmode === '2026_self') 
+                                                                   ? 'bg-white border-stone-300 focus:border-[#1E5631] focus:ring-2 focus:ring-[#1E5631]/20 text-slate-900 cursor-text' 
+                                                                   : 'bg-stone-100 border-stone-200 text-stone-600 cursor-not-allowed select-all pr-24'"
+                                                               class="w-full p-2.5 border rounded-lg outline-none transition text-xs font-sans"
+                                                               placeholder="https://drive.google.com/...">
+                                                        
+                                                        <button type="button"
+                                                                x-show="userRole === 'asesor' || cmode !== '2026_self'"
+                                                                @click="copyUrl(item.url_mandiri, item.id)"
+                                                                :disabled="!item.url_mandiri"
+                                                                title="Salin link Google Drive"
+                                                                class="absolute right-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs border"
+                                                                :class="copiedItemId === item.id 
+                                                                    ? 'bg-emerald-600 text-white border-emerald-600' 
+                                                                    : 'bg-white hover:bg-stone-50 text-slate-700 border-stone-300 disabled:opacity-40 disabled:cursor-not-allowed'">
+                                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path x-show="copiedItemId !== item.id" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                                                                <path x-show="copiedItemId === item.id" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                                            </svg>
+                                                            <span x-text="copiedItemId === item.id ? 'Tersalin!' : 'Copy'"></span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <label class="block font-semibold text-slate-700 mb-1">Keterangan Mandiri</label>
+                                                    <textarea x-model="item.note_mandiri"
+                                                              :disabled="userRole === 'asesor' || cmode !== '2026_self'"
+                                                              :class="(userRole !== 'asesor' && cmode === '2026_self') 
+                                                                  ? 'bg-white border-stone-300 focus:border-[#1E5631] focus:ring-2 focus:ring-[#1E5631]/20 text-slate-900 cursor-text' 
+                                                                  : 'bg-stone-100 border-stone-200 text-stone-500 cursor-not-allowed select-none'"
+                                                              class="w-full p-2.5 border rounded-lg outline-none transition"
+                                                              rows="2"
+                                                              placeholder="Keterangan dokumen eviden..."></textarea>
+                                                </div>
+                                            </div>
                                         </div>
 
-                                        <div>
-                                            <label class="block font-semibold text-slate-700 mb-1">Catatan Asesor</label>
-                                            <input type="text"
-                                                   x-model="item.note_asesor"
-                                                   :disabled="cmode !== '2026_final'"
-                                                   :class="cmode === '2026_final' 
-                                                       ? 'bg-white border-gray-300 focus:border-[#B87A54] focus:ring-2 focus:ring-[#B87A54]/20 text-slate-900 cursor-text' 
-                                                       : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed select-none'"
-                                                   class="w-full p-2.5 border rounded-lg outline-none transition"
-                                                   placeholder="Catatan Asesor...">
+                                        <div x-show="userRole !== 'asesor' && cmode === '2026_self'" class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-stone-100">
+                                            <button type="button"
+                                                    @click="saveEvidenItem(item, 'mandiri')"
+                                                    :disabled="savingItemId === (item.id + '-mandiri')"
+                                                    class="px-5 py-2.5 bg-[#1E5631] hover:bg-[#164326] disabled:opacity-60 text-white text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer flex items-center gap-1.5">
+                                                <svg x-show="savingItemId === (item.id + '-mandiri')" class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                                </svg>
+                                                <span x-text="savingItemId === (item.id + '-mandiri') ? 'Menyimpan...' : 'SIMPAN'"></span>
+                                            </button>
+
+                                            <button type="button"
+                                                    @click="saveAndNext(item, 'mandiri')"
+                                                    :disabled="savingItemId === (item.id + '-mandiri')"
+                                                    class="px-5 py-2.5 bg-[#FAF8F5] hover:bg-[#F5EDE4] text-[#1E5631] border border-[#C4DFCC] disabled:opacity-60 text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer flex items-center gap-1">
+                                                <span>Simpan & Lanjut</span>
+                                                <span>&rarr;</span>
+                                            </button>
                                         </div>
                                     </div>
 
-                                    <div x-show="cmode === '2026_final'" class="flex justify-end pt-1">
-                                        <button type="button"
-                                                @click="saveEvidenItem(item, 'akhir')"
-                                                class="px-6 py-2 bg-[#B87A54] hover:bg-[#8E5A3A] text-white text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer">
-                                            SIMPAN HASIL EVALUASI ASESOR
-                                        </button>
+                                    <!-- PANEL KANAN: HASIL EVALUASI ASESOR -->
+                                    <div class="rounded-xl border p-4 sm:p-5 flex flex-col justify-between space-y-4 transition"
+                                         :class="(userRole === 'asesor' || cmode === '2026_final') 
+                                             ? 'bg-white border-[#DECFC2] shadow-2xs ring-1 ring-[#61381E]/10' 
+                                             : 'bg-stone-50/70 border-stone-200'">
+                                        
+                                        <div>
+                                            <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b"
+                                                 :class="(userRole === 'asesor' || cmode === '2026_final') ? 'border-stone-100' : 'border-stone-200/80'">
+                                                <span class="text-xs font-bold uppercase tracking-wider text-[#61381E] flex items-center gap-1.5">
+                                                    <span class="w-2 h-2 rounded-full bg-[#61381E]"></span>
+                                                    <span>Hasil Evaluasi Asesor</span>
+                                                </span>
+                                            </div>
+
+                                            <div class="space-y-3.5 text-xs">
+                                                <div>
+                                                    <label class="block font-semibold text-slate-700 mb-1">Volume / Frekuensi Terverifikasi</label>
+                                                    <input type="number"
+                                                           x-model.number="item.vol_asesor"
+                                                           @input="recalculateScores()"
+                                                           :disabled="userRole !== 'asesor' && cmode !== '2026_final'"
+                                                           :class="(userRole === 'asesor' || cmode === '2026_final') 
+                                                               ? 'bg-white border-stone-300 focus:border-[#61381E] focus:ring-2 focus:ring-[#61381E]/20 text-slate-900 cursor-text' 
+                                                               : 'bg-stone-100 border-stone-200 text-stone-500 cursor-not-allowed select-none font-semibold'"
+                                                           class="w-full p-2.5 border rounded-lg outline-none transition font-mono font-medium"
+                                                           placeholder="Volume hasil verifikasi...">
+                                                </div>
+
+                                                <div>
+                                                    <label class="block font-semibold text-slate-700 mb-1">Catatan Asesor</label>
+                                                    <textarea x-model="item.note_asesor"
+                                                              :disabled="userRole !== 'asesor' && cmode !== '2026_final'"
+                                                              :class="(userRole === 'asesor' || cmode === '2026_final') 
+                                                                  ? 'bg-white border-stone-300 focus:border-[#61381E] focus:ring-2 focus:ring-[#61381E]/20 text-slate-900 cursor-text' 
+                                                                  : 'bg-stone-100 border-stone-200 text-stone-500 cursor-not-allowed select-none'"
+                                                              class="w-full p-2.5 border rounded-lg outline-none transition"
+                                                              rows="2"
+                                                              placeholder="Catatan hasil verifikasi berkas..."></textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div x-show="userRole === 'asesor' || cmode === '2026_final'" class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-stone-100">
+                                            <button type="button"
+                                                    @click="saveEvidenItem(item, 'akhir')"
+                                                    :disabled="savingItemId === (item.id + '-akhir')"
+                                                    class="px-5 py-2.5 bg-[#61381E] hover:bg-[#4D2C17] disabled:opacity-60 text-white text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer flex items-center gap-1.5">
+                                                <svg x-show="savingItemId === (item.id + '-akhir')" class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                                </svg>
+                                                <span x-text="savingItemId === (item.id + '-akhir') ? 'Menyimpan...' : 'SIMPAN HASIL EVALUASI ASESOR'"></span>
+                                            </button>
+
+                                            <button type="button"
+                                                    @click="saveAndNext(item, 'akhir')"
+                                                    :disabled="savingItemId === (item.id + '-akhir')"
+                                                    class="px-5 py-2.5 bg-[#FAF8F5] hover:bg-[#F5EDE4] text-[#61381E] border border-[#DECFC2] disabled:opacity-60 text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer flex items-center gap-1">
+                                                <span>Simpan & Lanjut</span>
+                                                <span>&rarr;</span>
+                                            </button>
+                                        </div>
                                     </div>
+
                                 </div>
 
                             </div>
                         </div>
                     </template>
+
+                    <!-- Empty State saat filter tidak menemukan hasil -->
+                    <div x-show="filteredEvidenList.length === 0" 
+                         x-cloak
+                         class="p-8 text-center bg-stone-50 rounded-xl border border-dashed border-stone-300">
+                        <p class="text-xs font-semibold text-stone-600">Tidak ada indikator pada filter ini.</p>
+                        <button type="button" 
+                                @click="activeFilter = 'all'" 
+                                class="mt-2 text-xs font-bold text-[#1E5631] hover:underline cursor-pointer">
+                            Tampilkan Semua Indikator
+                        </button>
+                    </div>
                 </div>
 
             </div>
@@ -576,6 +706,8 @@
                 cmode: '{{ $cmode ?? "2026_self" }}',
                 userRole: '{{ $userRole ?? "kwarran" }}',
                 copiedItemId: null,
+                savingItemId: null,
+                activeFilter: 'all',
                 kwarrans: @js($kwarrans),
                 activeKwarran: @js($activeKwarran),
                 kwarranDropdownOpen: false,
@@ -636,6 +768,11 @@
                     );
                 },
 
+                get currentCategoryTitle() {
+                    const cat = this.categories.find(c => c.id === this.activeTab);
+                    return cat ? cat.full_name : '';
+                },
+
                 get currentCategorySubtitle() {
                     const cat = this.categories.find(c => c.id === this.activeTab);
                     return cat ? cat.subtitle : '';
@@ -647,6 +784,53 @@
 
                 get currentEvidenList() {
                     return this.evidenData[this.activeTab] || [];
+                },
+
+                get currentProgress() {
+                    const list = this.currentEvidenList;
+                    const total = list.length;
+                    if (total === 0) return { filled: 0, unfilled: 0, total: 0, percent: 0 };
+                    const isAsesor = (this.userRole === 'asesor' || this.cmode === '2026_final');
+                    const filled = list.filter(item => {
+                        if (isAsesor) {
+                            return (parseInt(item.vol_asesor) > 0) || (item.note_asesor && item.note_asesor.trim().length > 0);
+                        } else {
+                            return (parseInt(item.vol_mandiri) > 0) || (item.url_mandiri && item.url_mandiri.trim().length > 0);
+                        }
+                    }).length;
+                    const unfilled = total - filled;
+                    const percent = Math.round((filled / total) * 100);
+                    return { filled, unfilled, total, percent };
+                },
+
+                get filteredEvidenList() {
+                    const list = this.currentEvidenList;
+                    const isAsesor = (this.userRole === 'asesor' || this.cmode === '2026_final');
+                    if (this.activeFilter === 'unfilled') {
+                        return list.filter(item => {
+                            if (isAsesor) {
+                                return !(parseInt(item.vol_asesor) > 0) && !(item.note_asesor && item.note_asesor.trim().length > 0);
+                            } else {
+                                return !(parseInt(item.vol_mandiri) > 0) && !(item.url_mandiri && item.url_mandiri.trim().length > 0);
+                            }
+                        });
+                    }
+                    if (this.activeFilter === 'filled') {
+                        return list.filter(item => {
+                            if (isAsesor) {
+                                return (parseInt(item.vol_asesor) > 0) || (item.note_asesor && item.note_asesor.trim().length > 0);
+                            } else {
+                                return (parseInt(item.vol_mandiri) > 0) || (item.url_mandiri && item.url_mandiri.trim().length > 0);
+                            }
+                        });
+                    }
+                    return list;
+                },
+
+                get areAllAccordionsOpen() {
+                    const list = this.filteredEvidenList;
+                    if (!list.length) return false;
+                    return list.every(i => !!this.openAccordions[i.id]);
                 },
 
                 // Active volume based on current mode (Mandiri vs Asesor)
@@ -703,6 +887,10 @@
 
                 setActiveTab(tabId) {
                     this.activeTab = tabId;
+                    if (this.currentEvidenList && this.currentEvidenList[0]) {
+                        this.openAccordions[this.currentEvidenList[0].id] = true;
+                        this.openAccordions = { ...this.openAccordions };
+                    }
                 },
 
                 selectKwarran(k) {
@@ -715,10 +903,37 @@
 
                 toggleAccordion(id) {
                     this.openAccordions[id] = !this.openAccordions[id];
+                    this.openAccordions = { ...this.openAccordions };
+                },
+
+                toggleAllAccordions() {
+                    const list = this.filteredEvidenList;
+                    const targetState = !this.areAllAccordionsOpen;
+                    const next = { ...this.openAccordions };
+                    list.forEach(i => {
+                        next[i.id] = targetState;
+                    });
+                    this.openAccordions = next;
                 },
 
                 isAccordionOpen(id) {
                     return !!this.openAccordions[id];
+                },
+
+                getItemStatusLabel(item) {
+                    const hasAsesor = (parseInt(item.vol_asesor) > 0) || (item.note_asesor && item.note_asesor.trim().length > 0);
+                    const hasMandiri = (parseInt(item.vol_mandiri) > 0) || (item.url_mandiri && item.url_mandiri.trim().length > 0);
+                    if (hasAsesor) return 'Terverifikasi';
+                    if (hasMandiri) return 'Sudah Diisi';
+                    return 'Belum Diisi';
+                },
+
+                getItemStatusBadgeClass(item) {
+                    const hasAsesor = (parseInt(item.vol_asesor) > 0) || (item.note_asesor && item.note_asesor.trim().length > 0);
+                    const hasMandiri = (parseInt(item.vol_mandiri) > 0) || (item.url_mandiri && item.url_mandiri.trim().length > 0);
+                    if (hasAsesor) return 'bg-[#F5EDE4] text-[#61381E] border-[#DECFC2]';
+                    if (hasMandiri) return 'bg-[#EAF3ED] text-[#1E5631] border-[#C4DFCC]';
+                    return 'bg-stone-100 text-stone-600 border-stone-200';
                 },
 
                 copyUrl(url, itemId) {
@@ -765,7 +980,9 @@
                     });
                 },
 
-                saveEvidenItem(item, mode) {
+                saveEvidenItem(item, mode, callback = null) {
+                    const saveKey = item.id + '-' + mode;
+                    this.savingItemId = saveKey;
                     fetch('{{ route("desk.eviden") }}', {
                         method: 'POST',
                         headers: {
@@ -791,10 +1008,40 @@
                         }
                         this.recalculateScores();
                         this.showToast('Data eviden berhasil disimpan!');
+                        if (typeof callback === 'function') {
+                            callback();
+                        }
                     })
                     .catch(() => {
                         this.recalculateScores();
                         this.showToast('Data tersimpan secara lokal.');
+                        if (typeof callback === 'function') {
+                            callback();
+                        }
+                    })
+                    .finally(() => {
+                        if (this.savingItemId === saveKey) {
+                            this.savingItemId = null;
+                        }
+                    });
+                },
+
+                saveAndNext(item, mode) {
+                    this.saveEvidenItem(item, mode, () => {
+                        const list = this.filteredEvidenList;
+                        const currentIndex = list.findIndex(i => i.id === item.id);
+                        if (currentIndex !== -1 && currentIndex + 1 < list.length) {
+                            const nextItem = list[currentIndex + 1];
+                            this.openAccordions = { [nextItem.id]: true };
+                            this.$nextTick(() => {
+                                const el = document.getElementById('item-card-' + nextItem.id);
+                                if (el) {
+                                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                }
+                            });
+                        } else {
+                            this.showToast('Seluruh indikator pada filter ini telah selesai!');
+                        }
                     });
                 },
 
