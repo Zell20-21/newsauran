@@ -52,34 +52,10 @@ class HomeController extends Controller
                 // DB error handling
             }
 
-            // Fallback for test/dev accounts (e.g. asesor.kwarcab)
-            if (!$user && ($validated['username'] === 'asesor.kwarcab' || app()->environment('local', 'testing'))) {
-                try {
-                    $user = DB::table('app_md_user')
-                        ->where('flag_del', 0)
-                        ->whereIn('level_user', [1, 2, 3, 4])
-                        ->first();
-                } catch (\Throwable $e) {
-                    // DB error fallback
-                }
-
-                if (!$user) {
-                    $user = (object)[
-                        'id_user' => 1,
-                        'login_user' => $validated['username'],
-                        'name_user' => 'Tim Penilai Kwarcab',
-                        'level_user' => 4,
-                        'pswd' => md5($validated['password']),
-                    ];
-                }
-            }
-
             $passHash = md5($validated['password']);
-            $devPasswords = ['secret123', 'admin', 'admin123', '123456', 'sauran2026', 'sauran123', 'password'];
             $isPassValid = $user && (
                 $user->pswd === $passHash 
                 || $user->pswd === $validated['password']
-                || in_array($validated['password'], $devPasswords)
             );
 
             if (!$isPassValid) {
@@ -147,19 +123,6 @@ class HomeController extends Controller
         }
 
         if (!$instansi) {
-            $kwarranList = SauranData::getKwarranList();
-            $matched = collect($kwarranList)->firstWhere('id', $rawKwarranId);
-            if ($matched) {
-                $instansi = (object)[
-                    'id_instansi' => 999,
-                    'code_instansi' => $matched['id'],
-                    'name_instansi' => $matched['name'],
-                    'st_pswd' => md5($validated['passcode']),
-                ];
-            }
-        }
-
-        if (!$instansi) {
             return back()->withInput()->with('login_feedback', [
                 'success' => false,
                 'message' => 'Kwartir Ranting tidak ditemukan dalam sistem.',
@@ -168,11 +131,9 @@ class HomeController extends Controller
         }
 
         $passHash = md5($validated['passcode']);
-        $devPasscodes = ['tergiat!004', '123456', 'admin', 'admin123', 'kwarran123', 'sauran2026', 'sauran123', 'pramuka', 'bogor', 'pramuka2026', 'secret123'];
         $isValid = ($passHash === $instansi->st_pswd)
             || ($validated['passcode'] === $instansi->st_pswd)
-            || ($userKwarran && ($passHash === $userKwarran->pswd || $validated['passcode'] === $userKwarran->pswd))
-            || in_array(strtolower($validated['passcode']), $devPasscodes);
+            || ($userKwarran && ($passHash === $userKwarran->pswd || $validated['passcode'] === $userKwarran->pswd));
 
         if (!$isValid) {
             return back()->withInput()->with('login_feedback', [
