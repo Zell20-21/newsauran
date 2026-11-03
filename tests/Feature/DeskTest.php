@@ -106,7 +106,13 @@ class DeskTest extends TestCase
 
     public function test_desk_page_renders_mode_selector_when_no_cmode_provided(): void
     {
-        $response = $this->get('/desk');
+        $response = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => [
+                'id' => 'kwarran.babakanmadang',
+                'name' => 'Kwarran Babakan Madang',
+            ],
+        ])->get('/desk');
 
         $response->assertStatus(200);
         $response->assertSee('EVALUASI KWARRAN TERGIAT');
@@ -128,7 +134,13 @@ class DeskTest extends TestCase
 
     public function test_desk_page_renders_penilaian_mandiri_data_accurately(): void
     {
-        $response = $this->get('/desk?cmode=2026_self');
+        $response = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => [
+                'id' => 'kwarran.babakanmadang',
+                'name' => 'Kwarran Babakan Madang',
+            ],
+        ])->get('/desk?cmode=2026_self');
 
         $response->assertStatus(200);
         $response->assertSee('EVALUASI KWARRAN TERGIAT');
@@ -148,7 +160,13 @@ class DeskTest extends TestCase
 
     public function test_desk_page_renders_penilaian_akhir_data_accurately(): void
     {
-        $response = $this->get('/desk?cmode=2026_final');
+        $response = $this->withSession([
+            'user_role' => 'asesor',
+            'asesor' => [
+                'id' => 1,
+                'name' => 'Tim Penilai Kwarcab',
+            ],
+        ])->get('/desk?cmode=2026_final');
 
         $response->assertStatus(200);
         $response->assertSee('EVALUASI KWARRAN TERGIAT');
@@ -247,7 +265,10 @@ class DeskTest extends TestCase
 
     public function test_legacy_desk_and_out_aliases_work(): void
     {
-        $deskPhp = $this->get('/desk.php?cmode=2026_self');
+        $deskPhp = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => ['id' => 'kwarran.babakanmadang', 'name' => 'Kwarran Babakan Madang'],
+        ])->get('/desk.php?cmode=2026_self');
         $deskPhp->assertStatus(200);
         $deskPhp->assertSee('NILAI KWARTIR RANTING');
 
@@ -353,5 +374,39 @@ class DeskTest extends TestCase
 
         $authResponse->assertSee('Buka Dashboard Ranting');
         $authResponse->assertSee('Dashboard');
+    }
+
+    public function test_unauthenticated_guest_accessing_desk_is_redirected_to_home_with_login_feedback(): void
+    {
+        $response = $this->get('/desk');
+
+        $response->assertRedirect(route('home'));
+        $response->assertSessionHas('login_feedback');
+        $feedback = session('login_feedback');
+        $this->assertFalse($feedback['success']);
+        $this->assertEquals('kwarran', $feedback['role']);
+    }
+
+    public function test_unauthenticated_guest_accessing_dashboard_alias_is_redirected_to_home(): void
+    {
+        $response = $this->get('/dashboard');
+
+        $response->assertRedirect(route('home'));
+        $response->assertSessionHas('login_feedback');
+    }
+
+    public function test_authenticated_desk_response_contains_no_cache_headers(): void
+    {
+        $response = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => [
+                'id' => 'kwarran.babakanmadang',
+                'name' => 'Kwarran Babakan Madang',
+            ],
+        ])->get('/desk');
+
+        $response->assertStatus(200);
+        $response->assertHeader('Cache-Control');
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
 }
