@@ -55,6 +55,9 @@ class LandingPageTest extends TestCase
         $response->assertDontSee('Kalkulator dan Simulasi Skor Mandiri');
         $response->assertDontSee('#simulasi');
         $response->assertDontSee('Direktori 40 Kwartir Ranting se-Kabupaten Bogor');
+        $response->assertDontSee('40 Kwartir Ranting');
+        $response->assertDontSee('Masuk ke Akun Ranting');
+        $response->assertDontSee('Periksa Indikator');
         $response->assertDontSee('Sesi Penilaian 2026: Aktif');
         $response->assertDontSee('Ringkasan Penilaian 2026');
     }

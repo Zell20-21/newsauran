@@ -143,7 +143,7 @@
                         </div>
                     </div>
                     <p class="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-md">
-                        Sistem Analisis Unggulan Ranting adalah platform resmi Kwartir Cabang Gerakan Pramuka Kabupaten Bogor untuk mengevaluasi keaktifan dan capaian 40 Kwartir Ranting secara objektif berdasarkan dokumen bukti kegiatan faktual.
+                        Sistem Analisis Unggulan Ranting adalah platform resmi Kwartir Cabang Gerakan Pramuka Kabupaten Bogor untuk mengevaluasi keaktifan dan capaian Kwartir Ranting secara objektif berdasarkan dokumen bukti kegiatan faktual.
                     </p>
                     <p class="text-xs text-emerald-300 font-medium">
                         Dikelola oleh Bidang Komunikasi, Media dan Teknologi Informasi (Kominfo) bersama Komisi Evaluasi Tergiat.
@@ -166,13 +166,6 @@
                         Gedung Graha Pandu Kwarcab Kabupaten Bogor<br>
                         Jl. Bersih No. 1, Komplek Perkantoran Pemda, Cibinong, Kabupaten Bogor, Jawa Barat.
                     </p>
-                    <div class="pt-3">
-                        <button type="button" 
-                                @click="loginModalOpen = true"
-                                class="px-5 py-2.5 rounded-lg text-xs font-bold text-slate-900 bg-[#D8B48D] hover:bg-[#c9a37a] transition shadow-xs focus:outline-none focus:ring-2 focus:ring-[#D8B48D] min-h-[44px] inline-flex items-center justify-center cursor-pointer">
-                            Masuk ke Akun Ranting
-                        </button>
-                    </div>
                 </div>
             </div>
 
