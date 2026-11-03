@@ -1366,7 +1366,6 @@
                     list[idx].volume = newVol;
                     this.calculateIndicatorScore(idx);
                 },
-                },
 
                 calculateIndicatorScore(idx) {
                     const list = this.indicators[this.activeTab];
