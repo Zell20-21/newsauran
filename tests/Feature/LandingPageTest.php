@@ -27,13 +27,11 @@ class LandingPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('images/logo_sauran.png');
         $response->assertSee('images/asesor_0.png');
-        $response->assertSee('Tahapan Penilaian Kwartir Tergiat');
         $response->assertSee('Evaluasi mandiri dan verifikasi bukti kegiatan Kwartir Ranting.');
         $response->assertSee('Instrumen');
         $response->assertSee('Indikator Penilaian');
         $response->assertSee('Eviden / Bukti Fisik yang Diperlukan');
         $response->assertSee('Lihat Selengkapnya');
-        $response->assertSee('Penanggung Jawab');
         $response->assertSee('Pilih Kecamatan Ranting...');
         $response->assertSee('animate-marquee-smooth');
         $response->assertSee('Dr. Agus Sarifudin, S.Pd, MM');
@@ -58,6 +56,8 @@ class LandingPageTest extends TestCase
         $response->assertDontSee('40 Kwartir Ranting');
         $response->assertDontSee('Masuk ke Akun Ranting');
         $response->assertDontSee('Periksa Indikator');
+        $response->assertDontSee('Tahapan Penilaian Kwartir Tergiat');
+        $response->assertDontSee('Alur Pelaksanaan');
         $response->assertDontSee('Sesi Penilaian 2026: Aktif');
         $response->assertDontSee('Ringkasan Penilaian 2026');
     }

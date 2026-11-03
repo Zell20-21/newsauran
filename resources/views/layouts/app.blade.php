@@ -75,7 +75,6 @@
                 </a>
 
                 <div class="hidden lg:flex items-center space-x-8 text-sm font-medium text-slate-700">
-                    <a href="#alur" class="hover:text-[#61381E] transition">Tahapan</a>
                     <a href="#instrumen" class="hover:text-[#61381E] transition">Indikator</a>
                     <a href="#komisi" class="hover:text-[#61381E] transition">Tim Penilai</a>
                     <a href="#bantuan" class="hover:text-[#61381E] transition">Bantuan</a>
@@ -111,7 +110,6 @@
         <div x-show="mobileMenuOpen" 
              x-cloak 
              class="lg:hidden border-t border-stone-200 bg-white px-4 py-4 space-y-1.5 text-sm font-semibold">
-            <a href="#alur" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-slate-700 hover:bg-stone-50 transition min-h-[44px] flex items-center">Tahapan Penilaian</a>
             <a href="#instrumen" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-slate-700 hover:bg-stone-50 transition min-h-[44px] flex items-center">Indikator Penilaian</a>
             <a href="#komisi" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-slate-700 hover:bg-stone-50 transition min-h-[44px] flex items-center">Tim Penilai (Komisi)</a>
             <a href="#bantuan" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-slate-700 hover:bg-stone-50 transition min-h-[44px] flex items-center">Bantuan & Narahubung</a>
@@ -153,7 +151,6 @@
                 <div class="md:col-span-3 space-y-2">
                     <h4 class="text-white text-xs font-bold uppercase tracking-wider">Navigasi Halaman</h4>
                     <ul class="space-y-1 text-xs text-stone-300">
-                        <li><a href="#alur" class="inline-block py-1.5 hover:text-white transition">Tahapan Penilaian</a></li>
                         <li><a href="#instrumen" class="inline-block py-1.5 hover:text-white transition">Indikator Penilaian</a></li>
                         <li><a href="#komisi" class="inline-block py-1.5 hover:text-white transition">Tim Penilai (Komisi)</a></li>
                         <li><a href="#bantuan" class="inline-block py-1.5 hover:text-white transition">Bantuan & Narahubung</a></li>
