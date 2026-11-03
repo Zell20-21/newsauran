@@ -18,17 +18,22 @@ class DeskController extends Controller
         $kwarrans = SauranData::getKwarranList();
         $sessionKwarran = session('kwarran');
 
-        $selectedKwarranId = $request->query('kwarran', $sessionKwarran['id'] ?? $sessionKwarran['id_instansi'] ?? 'kwarran.babakanmadang');
+        // Strictly derive role from session to prevent ?role= tampering
+        $userRole = session('user_role')
+            ?? (session()->has('asesor') ? 'asesor' : (session()->has('kwarran') ? 'kwarran' : 'guest'));
+
+        // Prevent IDOR: Kwarran users are strictly bound to their own kwarran ID
+        if ($userRole === 'kwarran' && !empty($sessionKwarran['id'])) {
+            $selectedKwarranId = $sessionKwarran['id'];
+        } else {
+            $selectedKwarranId = $request->query('kwarran', $sessionKwarran['id'] ?? $sessionKwarran['id_instansi'] ?? 'kwarran.babakanmadang');
+        }
 
         $activeKwarran = collect($kwarrans)->first(function ($k) use ($selectedKwarranId) {
             return ($k['id'] === $selectedKwarranId)
                 || ($k['code'] === $selectedKwarranId)
                 || (isset($k['id_instansi']) && (string) $k['id_instansi'] === (string) $selectedKwarranId);
         }) ?? collect($kwarrans)->firstWhere('id', 'kwarran.babakanmadang') ?? $kwarrans[0];
-
-        $userRole = session('user_role')
-            ?? $request->query('role')
-            ?? (session()->has('asesor') ? 'asesor' : 'kwarran');
 
         $cform = $request->query('cform', 'dashboard');
         $defaultMode = ($userRole === 'asesor') ? '2026_final' : '2026_self';
@@ -80,8 +85,11 @@ class DeskController extends Controller
 
         // Fetch indicators data directly from sauran2 data provider using active kwarran identifier
         $kwarranIdentifier = $activeKwarran['id_instansi'] ?? $activeKwarran['id'];
-        $deskData = SauranData::getDeskData($cmode === '2026_final' ? '2026_final' : '2026_self', $kwarranIdentifier);
-        $deskTabs = $deskData['tabs'] ?? [];
+        $deskDataSelf = SauranData::getDeskData('2026_self', $kwarranIdentifier);
+        $deskDataFinal = SauranData::getDeskData('2026_final', $kwarranIdentifier);
+
+        $deskTabsSelf = $deskDataSelf['tabs'] ?? [];
+        $deskTabsFinal = $deskDataFinal['tabs'] ?? [];
 
         $mapRows = function (array $rows) {
             return array_map(function ($row) {
@@ -96,20 +104,51 @@ class DeskController extends Controller
             }, $rows);
         };
 
-        $indicators = [
-            'organisasi' => $mapRows($deskTabs['ORGANISASI']['rows'] ?? []),
-            'keuangan' => $mapRows($deskTabs['KEU-ADM-SAR']['rows'] ?? []),
-            'humas' => $mapRows($deskTabs['HUMAS-ABDIMAS']['rows'] ?? []),
-            'kepramukaan' => $mapRows($deskTabs['PRAMUKA']['rows'] ?? []),
-            'diklat' => $mapRows($deskTabs['DIKLAT']['rows'] ?? []),
+        $indicatorsSelf = [
+            'organisasi' => $mapRows($deskTabsSelf['ORGANISASI']['rows'] ?? []),
+            'keuangan' => $mapRows($deskTabsSelf['KEU-ADM-SAR']['rows'] ?? []),
+            'humas' => $mapRows($deskTabsSelf['HUMAS-ABDIMAS']['rows'] ?? []),
+            'kepramukaan' => $mapRows($deskTabsSelf['PRAMUKA']['rows'] ?? []),
+            'diklat' => $mapRows($deskTabsSelf['DIKLAT']['rows'] ?? []),
         ];
 
-        $initialCategoryScores = [
-            'organisasi' => (float) ($deskTabs['ORGANISASI']['final'] ?? 0.00),
-            'keuangan' => (float) ($deskTabs['KEU-ADM-SAR']['final'] ?? 0.00),
-            'humas' => (float) ($deskTabs['HUMAS-ABDIMAS']['final'] ?? 0.00),
-            'kepramukaan' => (float) ($deskTabs['PRAMUKA']['final'] ?? 0.00),
-            'diklat' => (float) ($deskTabs['DIKLAT']['final'] ?? 0.00),
+        $indicatorsFinal = [
+            'organisasi' => $mapRows($deskTabsFinal['ORGANISASI']['rows'] ?? []),
+            'keuangan' => $mapRows($deskTabsFinal['KEU-ADM-SAR']['rows'] ?? []),
+            'humas' => $mapRows($deskTabsFinal['HUMAS-ABDIMAS']['rows'] ?? []),
+            'kepramukaan' => $mapRows($deskTabsFinal['PRAMUKA']['rows'] ?? []),
+            'diklat' => $mapRows($deskTabsFinal['DIKLAT']['rows'] ?? []),
+        ];
+
+        $categoryScoresSelf = [
+            'organisasi' => (float) ($deskTabsSelf['ORGANISASI']['final'] ?? 0.00),
+            'keuangan' => (float) ($deskTabsSelf['KEU-ADM-SAR']['final'] ?? 0.00),
+            'humas' => (float) ($deskTabsSelf['HUMAS-ABDIMAS']['final'] ?? 0.00),
+            'kepramukaan' => (float) ($deskTabsSelf['PRAMUKA']['final'] ?? 0.00),
+            'diklat' => (float) ($deskTabsSelf['DIKLAT']['final'] ?? 0.00),
+        ];
+
+        $categoryScoresFinal = [
+            'organisasi' => (float) ($deskTabsFinal['ORGANISASI']['final'] ?? 0.00),
+            'keuangan' => (float) ($deskTabsFinal['KEU-ADM-SAR']['final'] ?? 0.00),
+            'humas' => (float) ($deskTabsFinal['HUMAS-ABDIMAS']['final'] ?? 0.00),
+            'kepramukaan' => (float) ($deskTabsFinal['PRAMUKA']['final'] ?? 0.00),
+            'diklat' => (float) ($deskTabsFinal['DIKLAT']['final'] ?? 0.00),
+        ];
+
+        $isFinal = ($cmode === '2026_final');
+        $indicators = $isFinal ? $indicatorsFinal : $indicatorsSelf;
+        $initialCategoryScores = $isFinal ? $categoryScoresFinal : $categoryScoresSelf;
+
+        $modesData = [
+            'mandiri' => [
+                'indicators' => $indicatorsSelf,
+                'categoryScores' => $categoryScoresSelf,
+            ],
+            'akhir' => [
+                'indicators' => $indicatorsFinal,
+                'categoryScores' => $categoryScoresFinal,
+            ],
         ];
 
         $rawEviden = SauranData::getEvidenData($kwarranIdentifier);
@@ -132,6 +171,7 @@ class DeskController extends Controller
             'categories' => $categories,
             'indicators' => $indicators,
             'initialCategoryScores' => $initialCategoryScores,
+            'modesData' => $modesData,
             'defaultTab' => 'keuangan',
             'assessmentYear' => 2026,
             'kwarran' => $activeKwarran,
@@ -147,6 +187,14 @@ class DeskController extends Controller
      */
     public function storeEviden(Request $request): JsonResponse
     {
+        // Enforce Authentication: reject unauthenticated mutations
+        if (!session()->has('kwarran') && !session()->has('asesor')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi Anda telah berakhir atau belum terautentikasi. Silakan masuk terlebih dahulu.',
+            ], 401);
+        }
+
         $validated = $request->validate([
             'category_id' => 'nullable|string',
             'indicator_id' => 'required',
@@ -162,9 +210,42 @@ class DeskController extends Controller
             'mode' => 'nullable|string',
         ]);
 
+        $mode = $validated['mode'] ?? 'mandiri';
+        $isAsesor = ($mode === 'asesor' || $mode === 'akhir');
+
+        // Enforce Authorization: prevent Kwarran from self-approving as Asesor
+        if ($isAsesor && session('user_role') !== 'asesor') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Hanya Tim Penilai (Asesor) yang berhak memverifikasi nilai indikator.',
+            ], 403);
+        }
+
         try {
             $sessionKwarran = session('kwarran');
-            $instansiId = $sessionKwarran['id_instansi'] ?? 4;
+            $instansiId = $sessionKwarran['id_instansi'] ?? null;
+
+            // If assessor is evaluating, allow targeted kwarran from session/request
+            if ($isAsesor && !$instansiId) {
+                $targetId = $request->input('kwarran_id') ?? $request->query('kwarran');
+                if ($targetId) {
+                    $instansiRecord = DB::table('app_md_instansi')
+                        ->where('code_instansi', $targetId)
+                        ->orWhere('id_instansi', $targetId)
+                        ->first();
+                    $instansiId = $instansiRecord ? (int) $instansiRecord->id_instansi : 4;
+                } else {
+                    $instansiId = 4;
+                }
+            }
+
+            if (!$instansiId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Instansi Kwartir Ranting tidak valid.',
+                ], 422);
+            }
+
             $periodeId = 1;
 
             $rawIndicatorId = $validated['indicator_id'];
@@ -189,8 +270,6 @@ class DeskController extends Controller
 
             if ($indicator) {
                 $bobot = (float) $indicator->bobot_indikator;
-                $mode = $validated['mode'] ?? 'mandiri';
-                $isAsesor = ($mode === 'asesor' || $mode === 'akhir');
 
                 $updateData = [
                     'tgl_data' => now(),
@@ -245,11 +324,9 @@ class DeskController extends Controller
      */
     public function logout(Request $request)
     {
-        $request->session()->forget('kwarran');
-        $request->session()->forget('asesor');
-        $request->session()->forget('user_role');
-        $request->session()->forget('login_feedback');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-        return redirect()->route('home');
+        return redirect()->route('home')->with('toast', 'Berhasil keluar dari sistem.');
     }
 }

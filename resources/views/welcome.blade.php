@@ -24,11 +24,21 @@
                     </p>
 
                     <div class="pt-2">
-                        <button type="button" 
-                                @click="loginModalOpen = true"
-                                class="w-full sm:w-auto px-6 py-3.5 rounded-lg text-sm font-semibold text-white bg-[#1E5631] hover:bg-[#164326] transition cursor-pointer shadow-xs text-center justify-center min-h-[44px] inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] focus-visible:ring-offset-2">
-                            Masuk Akun Ranting
-                        </button>
+                        @if(session()->has('kwarran') || session()->has('asesor'))
+                            <a href="{{ route('desk') }}"
+                               class="w-full sm:w-auto px-6 py-3.5 rounded-lg text-sm font-bold text-white bg-[#1E5631] hover:bg-[#164326] transition shadow-xs text-center justify-center min-h-[44px] inline-flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] focus-visible:ring-offset-2">
+                                <span>Buka Dashboard {{ session()->has('asesor') ? 'Asesor' : 'Ranting' }}</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                </svg>
+                            </a>
+                        @else
+                            <button type="button" 
+                                    @click="loginModalOpen = true"
+                                    class="w-full sm:w-auto px-6 py-3.5 rounded-lg text-sm font-semibold text-white bg-[#1E5631] hover:bg-[#164326] transition cursor-pointer shadow-xs text-center justify-center min-h-[44px] inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] focus-visible:ring-offset-2">
+                                Masuk Akun Ranting
+                            </button>
+                        @endif
                     </div>
                 </div>
 

@@ -95,6 +95,30 @@ class LandingPageTest extends TestCase
         ]);
 
         $response->assertStatus(302);
-        $response->assertSessionHasErrors(['passcode']);
+        $response->assertSessionHasErrors([
+            'passcode' => 'Kode PIN/Passcode wajib diisi.',
+        ]);
+    }
+
+    public function test_kwarran_login_fails_validation_with_indonesian_message_when_kwarran_id_missing(): void
+    {
+        $response = $this->post('/login', [
+            'role' => 'kwarran',
+            'kwarran_id' => '',
+            'passcode' => '123456',
+        ]);
+
+        $response->assertStatus(302);
+        $response->assertSessionHasErrors([
+            'kwarran_id' => 'Kwartir Ranting wajib dipilih.',
+        ]);
+    }
+
+    public function test_login_modal_does_not_contain_lupa_pin_footer(): void
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $response->assertDontSee('Lupa PIN ranting?');
+        $response->assertDontSee('Lihat Kontak Bantuan');
     }
 }

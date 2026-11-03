@@ -433,17 +433,13 @@
                                     <td class="px-5 py-3 text-center font-mono text-xs" x-text="ind.no"></td>
                                     <td class="px-5 py-3 font-medium text-gray-800 text-xs sm:text-sm" x-text="cleanIndicatorName(ind.name)"></td>
                                     <td class="px-5 py-3 text-center font-mono text-xs sm:text-sm" x-text="ind.bobot + '%'"></td>
-                                    <td class="px-5 py-3 text-center font-mono font-semibold text-xs sm:text-sm">
-                                        <input type="number" 
-                                               min="0" 
-                                               x-model.number="ind.volume"
-                                               @input="calculateIndicatorScore(idx)"
-                                               class="w-16 text-center font-mono font-semibold text-xs sm:text-sm py-0.5 bg-transparent border border-transparent hover:border-gray-300 focus:border-[#056da5] focus:bg-white rounded outline-none transition"
-                                               :class="ind.volume > 0 ? 'text-[#056da5]' : 'text-gray-500'">
+                                    <td class="px-5 py-3 text-center font-mono font-semibold text-xs sm:text-sm text-gray-700"
+                                        x-text="ind.volume">
+                                        0
                                     </td>
                                     <td class="px-5 py-3 text-right font-mono font-bold text-xs sm:text-sm"
                                         :class="ind.nilai > 0 ? 'text-[#40795A]' : 'text-gray-600'"
-                                        x-text="ind.nilai.toFixed(2)">
+                                        x-text="formatScore(ind.nilai)">
                                     </td>
                                 </tr>
                             </template>
@@ -1070,6 +1066,7 @@
                 selectedRowNo: 4,
                 categoryScores: @js($initialCategoryScores),
                 indicators: @js($indicators),
+                modesData: @js($modesData ?? []),
                 evidenData: @js($evidenData),
                 openAccordions: {},
                 
@@ -1215,7 +1212,13 @@
                 setAssessmentType(type) {
                     this.assessmentType = type;
                     this.cmode = (type === 'mandiri') ? '2026_self' : '2026_final';
-                    this.showToast('Mode beralih ke ' + (type === 'mandiri' ? 'Penilaian Mandiri' : 'Penilaian Akhir Asesor'));
+                    
+                    if (this.modesData && this.modesData[type]) {
+                        this.indicators = JSON.parse(JSON.stringify(this.modesData[type].indicators));
+                        this.categoryScores = JSON.parse(JSON.stringify(this.modesData[type].categoryScores));
+                    }
+
+                    this.showToast('Mode beralih ke ' + (type === 'mandiri' ? 'Penilaian Mandiri (2026)' : 'Penilaian Akhir (2026)'));
                     this.recalcCategoryScores();
                     this.updateCharts();
                 },
@@ -1318,6 +1321,29 @@
                         if (mode === 'mandiri') {
                             item.status = (item.vol_mandiri > 0 && item.url_mandiri) ? 'Lengkap' : (item.vol_mandiri > 0 ? 'Sebagian' : 'Belum Input');
                         }
+
+                        // Synchronize updated volume to dashboard indicators
+                        const targetMode = (mode === 'mandiri') ? 'mandiri' : 'akhir';
+                        const volVal = (mode === 'mandiri') ? parseInt(item.vol_mandiri || 0) : parseInt(item.vol_asesor || 0);
+                        const calcNilai = parseFloat(((item.bobot * volVal) / 100).toFixed(2));
+
+                        if (this.modesData && this.modesData[targetMode] && this.modesData[targetMode].indicators[this.activeTab]) {
+                            const dInd = this.modesData[targetMode].indicators[this.activeTab].find(i => i.no === item.no);
+                            if (dInd) {
+                                dInd.volume = volVal;
+                                dInd.nilai = calcNilai;
+                            }
+                        }
+
+                        if (this.assessmentType === targetMode && this.indicators[this.activeTab]) {
+                            const curInd = this.indicators[this.activeTab].find(i => i.no === item.no);
+                            if (curInd) {
+                                curInd.volume = volVal;
+                                curInd.nilai = calcNilai;
+                            }
+                            this.recalcCategoryScores();
+                        }
+
                         this.recalculateScores();
                         this.showToast('Data eviden berhasil disimpan!');
                         if (typeof callback === 'function') {
@@ -1516,32 +1542,7 @@
                 },
 
                 reloadData() {
-                    this.activeTab = 'organisasi';
-                    this.selectedRowNo = 4;
-                    this.categoryScores = {
-                        organisasi: 5.00,
-                        keuangan: 0.00,
-                        humas: 0.00,
-                        kepramukaan: 0.00,
-                        diklat: 0.00
-                    };
-
-                    // Reset indicators
-                    Object.keys(this.indicators).forEach(cat => {
-                        this.indicators[cat].forEach(ind => {
-                            if (cat === 'organisasi' && ind.no === 1) {
-                                ind.volume = 100;
-                                ind.nilai = 50.00;
-                            } else {
-                                ind.volume = 0;
-                                ind.nilai = 0.00;
-                            }
-                        });
-                    });
-
-                    this.recalcCategoryScores();
-                    this.updateCharts();
-                    this.showToast('Data evaluasi berhasil dimuat ulang sesuai data resmi kwarcab.');
+                    window.location.reload();
                 },
 
                 exportPdf() {

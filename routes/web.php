@@ -5,7 +5,7 @@ use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::post('/login', [HomeController::class, 'login'])->name('login');
+Route::post('/login', [HomeController::class, 'login'])->name('login')->middleware('throttle:10,1');
 
 Route::get('/desk', [DeskController::class, 'index'])->name('desk');
 Route::get('/desk.php', [DeskController::class, 'index']);
