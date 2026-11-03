@@ -85,8 +85,11 @@ class DeskController extends Controller
 
         // Fetch indicators data directly from sauran2 data provider using active kwarran identifier
         $kwarranIdentifier = $activeKwarran['id_instansi'] ?? $activeKwarran['id'];
-        $deskData = SauranData::getDeskData($cmode === '2026_final' ? '2026_final' : '2026_self', $kwarranIdentifier);
-        $deskTabs = $deskData['tabs'] ?? [];
+        $deskDataSelf = SauranData::getDeskData('2026_self', $kwarranIdentifier);
+        $deskDataFinal = SauranData::getDeskData('2026_final', $kwarranIdentifier);
+
+        $deskTabsSelf = $deskDataSelf['tabs'] ?? [];
+        $deskTabsFinal = $deskDataFinal['tabs'] ?? [];
 
         $mapRows = function (array $rows) {
             return array_map(function ($row) {
@@ -101,20 +104,51 @@ class DeskController extends Controller
             }, $rows);
         };
 
-        $indicators = [
-            'organisasi' => $mapRows($deskTabs['ORGANISASI']['rows'] ?? []),
-            'keuangan' => $mapRows($deskTabs['KEU-ADM-SAR']['rows'] ?? []),
-            'humas' => $mapRows($deskTabs['HUMAS-ABDIMAS']['rows'] ?? []),
-            'kepramukaan' => $mapRows($deskTabs['PRAMUKA']['rows'] ?? []),
-            'diklat' => $mapRows($deskTabs['DIKLAT']['rows'] ?? []),
+        $indicatorsSelf = [
+            'organisasi' => $mapRows($deskTabsSelf['ORGANISASI']['rows'] ?? []),
+            'keuangan' => $mapRows($deskTabsSelf['KEU-ADM-SAR']['rows'] ?? []),
+            'humas' => $mapRows($deskTabsSelf['HUMAS-ABDIMAS']['rows'] ?? []),
+            'kepramukaan' => $mapRows($deskTabsSelf['PRAMUKA']['rows'] ?? []),
+            'diklat' => $mapRows($deskTabsSelf['DIKLAT']['rows'] ?? []),
         ];
 
-        $initialCategoryScores = [
-            'organisasi' => (float) ($deskTabs['ORGANISASI']['final'] ?? 0.00),
-            'keuangan' => (float) ($deskTabs['KEU-ADM-SAR']['final'] ?? 0.00),
-            'humas' => (float) ($deskTabs['HUMAS-ABDIMAS']['final'] ?? 0.00),
-            'kepramukaan' => (float) ($deskTabs['PRAMUKA']['final'] ?? 0.00),
-            'diklat' => (float) ($deskTabs['DIKLAT']['final'] ?? 0.00),
+        $indicatorsFinal = [
+            'organisasi' => $mapRows($deskTabsFinal['ORGANISASI']['rows'] ?? []),
+            'keuangan' => $mapRows($deskTabsFinal['KEU-ADM-SAR']['rows'] ?? []),
+            'humas' => $mapRows($deskTabsFinal['HUMAS-ABDIMAS']['rows'] ?? []),
+            'kepramukaan' => $mapRows($deskTabsFinal['PRAMUKA']['rows'] ?? []),
+            'diklat' => $mapRows($deskTabsFinal['DIKLAT']['rows'] ?? []),
+        ];
+
+        $categoryScoresSelf = [
+            'organisasi' => (float) ($deskTabsSelf['ORGANISASI']['final'] ?? 0.00),
+            'keuangan' => (float) ($deskTabsSelf['KEU-ADM-SAR']['final'] ?? 0.00),
+            'humas' => (float) ($deskTabsSelf['HUMAS-ABDIMAS']['final'] ?? 0.00),
+            'kepramukaan' => (float) ($deskTabsSelf['PRAMUKA']['final'] ?? 0.00),
+            'diklat' => (float) ($deskTabsSelf['DIKLAT']['final'] ?? 0.00),
+        ];
+
+        $categoryScoresFinal = [
+            'organisasi' => (float) ($deskTabsFinal['ORGANISASI']['final'] ?? 0.00),
+            'keuangan' => (float) ($deskTabsFinal['KEU-ADM-SAR']['final'] ?? 0.00),
+            'humas' => (float) ($deskTabsFinal['HUMAS-ABDIMAS']['final'] ?? 0.00),
+            'kepramukaan' => (float) ($deskTabsFinal['PRAMUKA']['final'] ?? 0.00),
+            'diklat' => (float) ($deskTabsFinal['DIKLAT']['final'] ?? 0.00),
+        ];
+
+        $isFinal = ($cmode === '2026_final');
+        $indicators = $isFinal ? $indicatorsFinal : $indicatorsSelf;
+        $initialCategoryScores = $isFinal ? $categoryScoresFinal : $categoryScoresSelf;
+
+        $modesData = [
+            'mandiri' => [
+                'indicators' => $indicatorsSelf,
+                'categoryScores' => $categoryScoresSelf,
+            ],
+            'akhir' => [
+                'indicators' => $indicatorsFinal,
+                'categoryScores' => $categoryScoresFinal,
+            ],
         ];
 
         $rawEviden = SauranData::getEvidenData($kwarranIdentifier);
@@ -137,6 +171,7 @@ class DeskController extends Controller
             'categories' => $categories,
             'indicators' => $indicators,
             'initialCategoryScores' => $initialCategoryScores,
+            'modesData' => $modesData,
             'defaultTab' => 'keuangan',
             'assessmentYear' => 2026,
             'kwarran' => $activeKwarran,
