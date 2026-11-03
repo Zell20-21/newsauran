@@ -93,11 +93,33 @@ class DeskTest extends TestCase
             }
         }
 
+        $asesorUserId = \Illuminate\Support\Facades\DB::table('app_md_user')->where('login_user', 'asesor.kwarcab')->value('id_user')
+            ?? ((\Illuminate\Support\Facades\DB::table('app_md_user')->max('id_user') ?? 100) + 1);
+
         \Illuminate\Support\Facades\DB::table('app_md_user')->updateOrInsert(
             ['login_user' => 'asesor.kwarcab'],
             [
+                'id_user' => $asesorUserId,
                 'name_user' => 'Tim Penilai Kwarcab',
+                'gelar_dpn' => '-',
+                'gelar_blk' => '-',
                 'level_user' => 1,
+                'id_company' => 0,
+                'id_branch' => 0,
+                'nip_user' => '-',
+                'id_golongan' => 10,
+                'telp_user' => '-',
+                'email_user' => 'asesor@sauran.local',
+                'id_jabatan' => 14,
+                'id_instansi' => 2,
+                'id_bidang' => 1,
+                'id_bidangsub' => 1,
+                'comt_user' => '-',
+                'islogin' => 0,
+                'dispmode' => 1,
+                'filter1' => 'DB',
+                'filter2' => 'SHOW',
+                'filter3' => '',
                 'pswd' => md5('secret123'),
                 'flag_del' => 0,
             ]
