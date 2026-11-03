@@ -15,15 +15,29 @@ class DeskTest extends TestCase
         $response->assertSee('EVALUASI KWARRAN TERGIAT');
         $response->assertSee('Penilaian Mandiri (2026)');
         $response->assertSee('Penilaian Akhir (2026)');
-        $response->assertSee('NILAI KWARTIR RANTING', false);
+        $response->assertSee('NILAI KWARTIR RANTING');
+        $response->assertSee('HASIL NILAI AKHIR');
+        $response->assertSee('NILAI INDIKATOR PER BIDANG');
         $response->assertSee('ORGANISASI');
         $response->assertSee('KEU-ADM-SAR');
         $response->assertSee('HUMAS-ABDIMAS');
         $response->assertSee('PRAMUKA');
         $response->assertSee('DIKLAT');
-        $response->assertSee('ENTRY EVIDEN');
-        $response->assertSee('RELOAD DATA');
-        $response->assertSee('LOGOUT');
+        $response->assertSee('Entry Eviden');
+        $response->assertSee('Reload Data!');
+        $response->assertSee('Logout');
+        $response->assertSee('Export To PDF');
+    }
+
+    public function test_desk_page_with_cmode_final(): void
+    {
+        $response = $this->get('/desk?cmode=2026_final');
+
+        $response->assertStatus(200);
+        $response->assertSee('EVALUASI KWARRAN TERGIAT');
+        $response->assertSee('Penilaian Akhir (2026)');
+        $response->assertSee('NILAI KWARTIR RANTING');
+        $response->assertSee('HASIL NILAI AKHIR');
     }
 
     public function test_desk_page_with_entry_eviden_view(): void
@@ -32,8 +46,6 @@ class DeskTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('INPUT DATA EVALUASI');
-        $response->assertSee('Penilaian Mandiri (Ranting)');
-        $response->assertSee('Penilaian Akhir (Asesor)');
         $response->assertSee('HASIL EVALUASI ASESOR');
         $response->assertSee('Penyebaran Informasi');
         $response->assertSee('Edaran dan Ekpedisi');
@@ -75,7 +87,7 @@ class DeskTest extends TestCase
 
     public function test_legacy_desk_and_out_aliases_work(): void
     {
-        $deskPhp = $this->get('/desk.php');
+        $deskPhp = $this->get('/desk.php?cmode=2026_final');
         $deskPhp->assertStatus(200);
         $deskPhp->assertSee('EVALUASI KWARRAN TERGIAT');
 
@@ -91,7 +103,7 @@ class DeskTest extends TestCase
             'val_jum' => 100,
             'val_url' => 'https://drive.google.com/test',
             'val_note' => 'eviden terlampir',
-            'val_jum1' => 0,
+            'val_jum1' => 50,
             'val_note1' => 'Sudah Sesuai',
             'mode' => 'mandiri',
         ]);
