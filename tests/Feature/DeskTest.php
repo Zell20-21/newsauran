@@ -13,8 +13,10 @@ class DeskTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('SAURAN Dashboard');
         $response->assertSee('EVALUASI KWARRAN TERGIAT');
-        $response->assertSee('Penilaian Mandiri (2026)');
-        $response->assertSee('Penilaian Akhir (2026)');
+        $response->assertSee('Penilaian Mandiri');
+        $response->assertSee('Penilaian Akhir');
+        $response->assertDontSee('Penilaian Mandiri (2026)');
+        $response->assertDontSee('Penilaian Akhir (2026)');
         $response->assertSee('NILAI KWARTIR RANTING');
         $response->assertSee('HASIL NILAI AKHIR');
         $response->assertSee('NILAI INDIKATOR PER BIDANG');
@@ -35,7 +37,8 @@ class DeskTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('EVALUASI KWARRAN TERGIAT');
-        $response->assertSee('Penilaian Akhir (2026)');
+        $response->assertSee('Penilaian Akhir');
+        $response->assertDontSee('Penilaian Akhir (2026)');
         $response->assertSee('NILAI KWARTIR RANTING');
         $response->assertSee('HASIL NILAI AKHIR');
     }
@@ -70,6 +73,52 @@ class DeskTest extends TestCase
         $response->assertRedirect(route('desk'));
         $response->assertSessionHas('kwarran');
         $response->assertSessionHas('login_feedback');
+    }
+
+    public function test_asesor_login_redirects_to_desk(): void
+    {
+        $response = $this->post('/login', [
+            'role' => 'asesor',
+            'username' => 'asesor.kwarcab',
+            'password' => 'secret123',
+        ]);
+
+        $response->assertRedirect(route('desk', ['cmode' => '2026_final']));
+        $response->assertSessionHas('asesor');
+        $response->assertSessionHas('user_role', 'asesor');
+    }
+
+    public function test_desk_page_entry_eviden_for_asesor_renders_copy_button(): void
+    {
+        $response = $this->withSession([
+            'user_role' => 'asesor',
+            'asesor' => ['username' => 'asesor.kwarcab'],
+        ])->get('/desk?cform=entry_eviden');
+
+        $response->assertStatus(200);
+        $response->assertSee('INPUT DATA EVALUASI');
+        $response->assertSee('Peran Akun:');
+        $response->assertSee('Tim Penilai (Asesor)');
+        $response->assertSee('Copy');
+        $response->assertSee('HASIL EVALUASI ASESOR');
+        $response->assertSee('SIMPAN HASIL EVALUASI ASESOR');
+    }
+
+    public function test_desk_page_entry_eviden_for_kwarran_renders_kwarran_role(): void
+    {
+        $response = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => [
+                'id' => 'kwarran.babakanmadang',
+                'name' => 'Kwarran Babakan Madang',
+            ],
+        ])->get('/desk?cform=entry_eviden');
+
+        $response->assertStatus(200);
+        $response->assertSee('INPUT DATA EVALUASI');
+        $response->assertSee('Peran Akun:');
+        $response->assertSee('Pengurus Ranting (Mandiri)');
+        $response->assertSee('Penilaian Mandiri (Kwartir Ranting)');
     }
 
     public function test_desk_logout_redirects_to_home(): void

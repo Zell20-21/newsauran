@@ -167,16 +167,16 @@
             <div class="w-20 h-1 bg-[#B87A54] mx-auto mt-4 rounded-full"></div>
         </section>
 
-        <!-- Mode Selector Dropdown (Persis Gambar 2 live site) -->
-        <section class="mb-8 max-w-4xl mx-auto no-print">
+        <!-- Mode Selector Dropdown (Hanya Tampil di Dashboard Utama) -->
+        <section x-show="currentView === 'dashboard'" x-cloak class="mb-8 max-w-4xl mx-auto no-print">
             <div class="custom-select-wrapper">
                 <select class="custom-select cursor-pointer" 
                         name="cmbModeKET" 
                         id="cmbModeKET" 
                         @change="changeMode($event.target.value)">
                     <option value="" disabled :selected="!cmode">--- PILIH MODE ---</option>
-                    <option value="2026_self" :selected="cmode === '2026_self'">Penilaian Mandiri (2026)</option>
-                    <option value="2026_final" :selected="cmode === '2026_final'">Penilaian Akhir (2026)</option>
+                    <option value="2026_self" :selected="cmode === '2026_self'">Penilaian Mandiri</option>
+                    <option value="2026_final" :selected="cmode === '2026_final'">Penilaian Akhir</option>
                 </select>
                 <div class="select-arrow">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -332,10 +332,10 @@
                     </span>
                 </div>
                 <div class="flex items-center gap-3">
-                    <span class="text-xs font-semibold text-gray-500">Mode Pengisian:</span>
+                    <span class="text-xs font-semibold text-gray-500">Peran Akun:</span>
                     <span class="px-3 py-1 rounded-full text-xs font-bold"
-                          :class="cmode === '2026_self' ? 'bg-[#005E6A] text-white' : 'bg-[#B87A54] text-white'"
-                          x-text="cmode === '2026_self' ? 'Penilaian Mandiri (Ranting)' : 'Penilaian Akhir (Asesor)'">
+                          :class="userRole === 'asesor' ? 'bg-[#B87A54] text-white' : 'bg-[#005E6A] text-white'"
+                          x-text="userRole === 'asesor' ? 'Tim Penilai (Asesor)' : 'Pengurus Ranting (Mandiri)'">
                     </span>
                     <button type="button" @click="currentView = 'dashboard'" class="text-xs font-bold text-[#056da5] hover:underline cursor-pointer ml-2">
                         ← Kembali ke Dashboard
@@ -435,14 +435,32 @@
 
                                         <div>
                                             <label class="block font-semibold text-slate-700 mb-1">Eviden (Link Google Drive)</label>
-                                            <input type="text"
-                                                   x-model="item.url_mandiri"
-                                                   :disabled="cmode !== '2026_self'"
-                                                   :class="cmode === '2026_self' 
-                                                       ? 'bg-white border-gray-300 focus:border-[#40795A] focus:ring-2 focus:ring-[#40795A]/20 text-slate-900 cursor-text' 
-                                                       : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed select-none'"
-                                                   class="w-full p-2.5 border rounded-lg outline-none transition"
-                                                   placeholder="Link to Google Drive...">
+                                            <div class="relative flex items-center">
+                                                <input type="text"
+                                                       x-model="item.url_mandiri"
+                                                       :disabled="cmode !== '2026_self'"
+                                                       :class="cmode === '2026_self' 
+                                                           ? 'bg-white border-gray-300 focus:border-[#40795A] focus:ring-2 focus:ring-[#40795A]/20 text-slate-900 cursor-text' 
+                                                           : 'bg-gray-100 border-gray-200 text-gray-600 cursor-not-allowed select-all pr-24'"
+                                                       class="w-full p-2.5 border rounded-lg outline-none transition text-xs font-sans"
+                                                       placeholder="Link to Google Drive...">
+                                                
+                                                <button type="button"
+                                                        x-show="cmode !== '2026_self'"
+                                                        @click="copyUrl(item.url_mandiri, item.id)"
+                                                        :disabled="!item.url_mandiri"
+                                                        title="Salin link Google Drive"
+                                                        class="absolute right-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs border"
+                                                        :class="copiedItemId === item.id 
+                                                            ? 'bg-emerald-600 text-white border-emerald-600' 
+                                                            : 'bg-white hover:bg-stone-50 text-slate-700 border-stone-300 disabled:opacity-40 disabled:cursor-not-allowed'">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path x-show="copiedItemId !== item.id" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                                                        <path x-show="copiedItemId === item.id" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                                    </svg>
+                                                    <span x-text="copiedItemId === item.id ? 'Tersalin!' : 'Copy'"></span>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -545,7 +563,7 @@
     <!-- Footer (Identik Gambar 3) -->
     <footer class="bg-white border-t border-gray-200 py-6 text-center text-xs text-gray-500 mt-auto no-print">
         <p>Bidang Komunikasi, Media dan Teknologi Informasi.</p>
-        <p class="font-medium text-gray-600">Kwartir Cabang Kabupaten Bogor &copy; 2026</p>
+        <p class="font-medium text-gray-600">Kwartir Cabang Kabupaten Bogor &copy; {{ date('Y') }}</p>
     </footer>
 
     <!-- ========================================================================= -->
@@ -556,6 +574,8 @@
             Alpine.data('sauranDashboard', () => ({
                 currentView: '{{ $cform === "entry_eviden" ? "entry_eviden" : "dashboard" }}',
                 cmode: '{{ $cmode ?? "2026_self" }}',
+                userRole: '{{ $userRole ?? "kwarran" }}',
+                copiedItemId: null,
                 kwarrans: @js($kwarrans),
                 activeKwarran: @js($activeKwarran),
                 kwarranDropdownOpen: false,
@@ -576,6 +596,10 @@
                 toastTimeout: null,
 
                 initDashboard() {
+                    if (this.currentView === 'entry_eviden') {
+                        this.cmode = (this.userRole === 'asesor') ? '2026_final' : '2026_self';
+                    }
+
                     // Open first accordion item by default in active tab
                     if (this.currentEvidenList && this.currentEvidenList[0]) {
                         this.openAccordions[this.currentEvidenList[0].id] = true;
@@ -588,13 +612,15 @@
 
                 changeMode(newMode) {
                     this.cmode = newMode;
-                    this.showToast('Mode beralih ke ' + (newMode === '2026_self' ? 'Penilaian Mandiri (2026)' : 'Penilaian Akhir (2026)'));
+                    this.showToast('Mode beralih ke ' + (newMode === '2026_self' ? 'Penilaian Mandiri' : 'Penilaian Akhir'));
                     this.recalculateScores();
                 },
 
                 toggleView() {
                     this.currentView = (this.currentView === 'dashboard') ? 'entry_eviden' : 'dashboard';
-                    if (this.currentView === 'dashboard') {
+                    if (this.currentView === 'entry_eviden') {
+                        this.cmode = (this.userRole === 'asesor') ? '2026_final' : '2026_self';
+                    } else {
                         this.$nextTick(() => {
                             this.updateCharts();
                         });
@@ -693,6 +719,44 @@
 
                 isAccordionOpen(id) {
                     return !!this.openAccordions[id];
+                },
+
+                copyUrl(url, itemId) {
+                    if (!url) return;
+                    const onSuccess = () => {
+                        this.copiedItemId = itemId;
+                        this.showToast('Link Google Drive berhasil disalin');
+                        setTimeout(() => {
+                            if (this.copiedItemId === itemId) {
+                                this.copiedItemId = null;
+                            }
+                        }, 2000);
+                    };
+
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(url).then(onSuccess).catch(() => {
+                            this.fallbackCopy(url, onSuccess);
+                        });
+                    } else {
+                        this.fallbackCopy(url, onSuccess);
+                    }
+                },
+
+                fallbackCopy(text, cb) {
+                    const el = document.createElement('textarea');
+                    el.value = text;
+                    el.setAttribute('readonly', '');
+                    el.style.position = 'fixed';
+                    el.style.left = '-9999px';
+                    document.body.appendChild(el);
+                    el.select();
+                    try {
+                        document.execCommand('copy');
+                        cb();
+                    } catch (err) {
+                        this.showToast('Gagal menyalin link');
+                    }
+                    document.body.removeChild(el);
                 },
 
                 recalculateScores() {

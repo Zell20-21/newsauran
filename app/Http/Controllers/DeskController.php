@@ -23,8 +23,13 @@ class DeskController extends Controller
             ?? collect($kwarrans)->firstWhere('id', 'kwarran.babakanmadang')
             ?? $kwarrans[0];
 
-        $cmode = $request->query('cmode', '2026_self');
+        $userRole = session('user_role')
+            ?? $request->query('role')
+            ?? (session()->has('asesor') ? 'asesor' : 'kwarran');
+
         $cform = $request->query('cform', 'dashboard');
+        $defaultMode = ($userRole === 'asesor') ? '2026_final' : '2026_self';
+        $cmode = ($cform === 'entry_eviden') ? $defaultMode : $request->query('cmode', $defaultMode);
 
         // Categories structure matching live portal tab keys
         $categories = [
@@ -115,6 +120,7 @@ class DeskController extends Controller
             'kwarran' => $activeKwarran,
             'cmode' => $cmode,
             'cform' => $cform,
+            'userRole' => $userRole,
         ]);
     }
 
@@ -151,6 +157,9 @@ class DeskController extends Controller
     public function logout(Request $request)
     {
         $request->session()->forget('kwarran');
+        $request->session()->forget('asesor');
+        $request->session()->forget('user_role');
+        $request->session()->forget('login_feedback');
 
         return redirect()->route('home');
     }

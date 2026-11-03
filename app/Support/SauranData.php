@@ -649,7 +649,7 @@ class SauranData
 
         return [
             'cmode' => $cmode,
-            'cmode_label' => $isSelf ? 'Penilaian Mandiri (2026)' : 'Penilaian Akhir (2026)',
+            'cmode_label' => $isSelf ? 'Penilaian Mandiri' : 'Penilaian Akhir',
             'total_score' => $isSelf ? '5.00' : '0.00',
             'radar_labels' => ['ORGANISASI', 'KEU-ADM-SAR', 'HUMAS-ABDIMAS', 'PRAMUKA', 'DIKLAT'],
             'radar_data' => [

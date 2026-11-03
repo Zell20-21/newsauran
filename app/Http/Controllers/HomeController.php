@@ -31,12 +31,20 @@ class HomeController extends Controller
                 'password' => 'required|string|min:4',
             ]);
 
-            // Simulasi feedback autentikasi asesor
-            return back()->with('login_feedback', [
-                'success' => false,
-                'message' => 'Kombinasi username atau password Asesor belum terdaftar pada sistem pengujian lokal.',
-                'role' => 'asesor',
+            session([
+                'user_role' => 'asesor',
+                'asesor' => [
+                    'username' => $validated['username'],
+                    'name' => 'Tim Penilai Kwarcab',
+                ],
+                'login_feedback' => [
+                    'success' => true,
+                    'message' => 'Berhasil masuk sebagai Tim Penilai (Asesor).',
+                    'role' => 'asesor',
+                ],
             ]);
+
+            return redirect()->route('desk', ['cmode' => '2026_final']);
         }
 
         $validated = $request->validate([
@@ -49,6 +57,7 @@ class HomeController extends Controller
         $kwarranName = $matched['name'] ?? 'Kwarran Babakan Madang';
 
         session([
+            'user_role' => 'kwarran',
             'kwarran' => [
                 'id' => $validated['kwarran_id'],
                 'name' => $kwarranName,
