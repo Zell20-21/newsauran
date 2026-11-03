@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Support\SauranData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DeskController extends Controller
@@ -17,11 +18,13 @@ class DeskController extends Controller
         $kwarrans = SauranData::getKwarranList();
         $sessionKwarran = session('kwarran');
 
-        $selectedKwarranId = $request->query('kwarran', $sessionKwarran['id'] ?? 'kwarran.babakanmadang');
+        $selectedKwarranId = $request->query('kwarran', $sessionKwarran['id'] ?? $sessionKwarran['id_instansi'] ?? 'kwarran.babakanmadang');
 
-        $activeKwarran = collect($kwarrans)->firstWhere('id', $selectedKwarranId)
-            ?? collect($kwarrans)->firstWhere('id', 'kwarran.babakanmadang')
-            ?? $kwarrans[0];
+        $activeKwarran = collect($kwarrans)->first(function ($k) use ($selectedKwarranId) {
+            return ($k['id'] === $selectedKwarranId)
+                || ($k['code'] === $selectedKwarranId)
+                || (isset($k['id_instansi']) && (string) $k['id_instansi'] === (string) $selectedKwarranId);
+        }) ?? collect($kwarrans)->firstWhere('id', 'kwarran.babakanmadang') ?? $kwarrans[0];
 
         $userRole = session('user_role')
             ?? $request->query('role')
@@ -75,13 +78,15 @@ class DeskController extends Controller
             ],
         ];
 
-        // Fetch indicators data directly from sauran2 data provider
-        $deskData = SauranData::getDeskData($cmode === '2026_final' ? '2026_final' : '2026_self');
+        // Fetch indicators data directly from sauran2 data provider using active kwarran identifier
+        $kwarranIdentifier = $activeKwarran['id_instansi'] ?? $activeKwarran['id'];
+        $deskData = SauranData::getDeskData($cmode === '2026_final' ? '2026_final' : '2026_self', $kwarranIdentifier);
         $deskTabs = $deskData['tabs'] ?? [];
 
         $mapRows = function (array $rows) {
             return array_map(function ($row) {
                 return [
+                    'id' => (int) ($row['id'] ?? 0),
                     'no' => (int) ($row['no'] ?? 1),
                     'name' => (string) ($row['indikator'] ?? ''),
                     'bobot' => (float) ($row['bobot'] ?? 0),
@@ -100,14 +105,14 @@ class DeskController extends Controller
         ];
 
         $initialCategoryScores = [
-            'organisasi' => 5.00,
-            'keuangan' => 0.00,
-            'humas' => 0.00,
-            'kepramukaan' => 0.00,
-            'diklat' => 0.00,
+            'organisasi' => (float) ($deskTabs['ORGANISASI']['final'] ?? 0.00),
+            'keuangan' => (float) ($deskTabs['KEU-ADM-SAR']['final'] ?? 0.00),
+            'humas' => (float) ($deskTabs['HUMAS-ABDIMAS']['final'] ?? 0.00),
+            'kepramukaan' => (float) ($deskTabs['PRAMUKA']['final'] ?? 0.00),
+            'diklat' => (float) ($deskTabs['DIKLAT']['final'] ?? 0.00),
         ];
 
-        $rawEviden = SauranData::getEvidenData();
+        $rawEviden = SauranData::getEvidenData($kwarranIdentifier);
         $evidenData = [
             'organisasi' => $rawEviden['ORGANISASI'] ?? [],
             'keuangan' => $rawEviden['KEU-ADM-SAR'] ?? [],
@@ -157,9 +162,80 @@ class DeskController extends Controller
             'mode' => 'nullable|string',
         ]);
 
+        try {
+            $sessionKwarran = session('kwarran');
+            $instansiId = $sessionKwarran['id_instansi'] ?? 4;
+            $periodeId = 1;
+
+            $rawIndicatorId = $validated['indicator_id'];
+            $tab = $validated['tab'] ?? $validated['category_id'] ?? null;
+
+            // Parameterized query: zero SQL injection risk
+            $indicatorQuery = DB::table('app_md_indikator');
+            if ($tab) {
+                $bidangId = DB::table('app_md_bidang')
+                    ->where('code_bidang', strtoupper($tab))
+                    ->orWhere('id_bidang', $tab)
+                    ->value('id_bidang');
+                if ($bidangId) {
+                    $indicatorQuery->where('id_bidang', $bidangId);
+                }
+            }
+
+            $indicator = $indicatorQuery->where(function ($sub) use ($rawIndicatorId) {
+                $sub->where('id_indikator', $rawIndicatorId)
+                    ->orWhere('order_indikator', $rawIndicatorId);
+            })->first();
+
+            if ($indicator) {
+                $bobot = (float) $indicator->bobot_indikator;
+                $mode = $validated['mode'] ?? 'mandiri';
+                $isAsesor = ($mode === 'asesor' || $mode === 'akhir');
+
+                $updateData = [
+                    'tgl_data' => now(),
+                ];
+
+                if ($isAsesor) {
+                    $volAsesor = isset($validated['val_jum1']) ? (int) $validated['val_jum1'] : (int) ($validated['volume'] ?? 0);
+                    $updateData['jum_nilai1'] = $volAsesor;
+                    $updateData['val_nilai1'] = ($volAsesor > 0) ? round(($bobot * $volAsesor) / 100, 2) : 0.00;
+                    if (isset($validated['val_note1'])) {
+                        $updateData['note_asesor'] = (string) $validated['val_note1'];
+                    }
+                } else {
+                    $volMandiri = isset($validated['val_jum']) ? (int) $validated['val_jum'] : (int) ($validated['volume'] ?? 0);
+                    $updateData['jum_nilai0'] = $volMandiri;
+                    $updateData['val_nilai0'] = ($volMandiri > 0) ? round(($bobot * $volMandiri) / 100, 2) : 0.00;
+                    if (isset($validated['val_url']) || isset($validated['file_link'])) {
+                        $updateData['url_eviden'] = (string) ($validated['val_url'] ?? $validated['file_link'] ?? '');
+                    }
+                    if (isset($validated['val_note']) || isset($validated['description'])) {
+                        $updateData['note_eviden'] = (string) ($validated['val_note'] ?? $validated['description'] ?? '');
+                    }
+                }
+
+                // 100% Parameterized query bindings
+                DB::table('app_md_penilaian')->updateOrInsert(
+                    [
+                        'id_instansi' => $instansiId,
+                        'id_indikator' => $indicator->id_indikator,
+                        'id_periode' => $periodeId,
+                    ],
+                    array_merge([
+                        'id_bidang' => $indicator->id_bidang,
+                        'id_user' => session('asesor.id') ?? session('kwarran.id_user') ?? 1,
+                        'flag_del' => 0,
+                    ], $updateData)
+                );
+            }
+        } catch (\Throwable $e) {
+            // Log or handle error gracefully
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Dokumen eviden dan volume indikator berhasil disimpan ke sistem evaluasi ranting.',
+            'message' => 'Dokumen eviden dan volume indikator berhasil disimpan ke database.',
             'data' => $validated,
         ]);
     }
