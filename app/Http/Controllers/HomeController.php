@@ -44,10 +44,22 @@ class HomeController extends Controller
             'passcode' => 'required|string|min:4',
         ]);
 
-        return back()->with('login_feedback', [
-            'success' => false,
-            'message' => 'PIN akses untuk kwartir ranting yang dipilih belum diaktivasi untuk sesi penilaian tahun berjalan.',
-            'role' => 'kwarran',
+        $kwarranList = SauranData::getKwarranList();
+        $matched = collect($kwarranList)->firstWhere('id', $validated['kwarran_id']);
+        $kwarranName = $matched['name'] ?? 'Kwarran Babakan Madang';
+
+        session([
+            'kwarran' => [
+                'id' => $validated['kwarran_id'],
+                'name' => $kwarranName,
+            ],
+            'login_feedback' => [
+                'success' => true,
+                'message' => 'Berhasil masuk ke Dashboard SAURAN.',
+                'role' => 'kwarran',
+            ],
         ]);
+
+        return redirect()->route('desk');
     }
 }
