@@ -282,29 +282,29 @@
                          tabindex="0"
                          @keydown.enter="openCategory(cat.id)"
                          :class="idx < 3 ? 'lg:col-span-2' : (idx === 4 ? 'md:col-span-2 lg:col-span-3' : 'md:col-span-1 lg:col-span-3')"
-                         class="bg-[#FAF8F5] rounded-2xl border border-stone-200/90 hover:border-[#1E5631] hover:bg-white shadow-2xs hover:shadow-md hover:-translate-y-0.5 p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between group focus:outline-none focus:ring-2 focus:ring-[#1E5631]">
+                         class="bg-[#F6EFEB] rounded-2xl border border-[#DECFC2] hover:border-[#61381E] hover:bg-[#EFE5DB] shadow-xs hover:shadow-md hover:-translate-y-0.5 p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between group focus:outline-none focus:ring-2 focus:ring-[#61381E]">
                         
                         <div>
                             <div class="flex items-center justify-between mb-4">
                                 <span class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-mono font-bold border transition-colors"
                                       :class="cat.number % 2 === 1 
-                                          ? 'bg-[#F5EDE4] text-[#61381E] border-[#DECFC2] group-hover:bg-[#61381E] group-hover:text-white group-hover:border-[#61381E]' 
-                                          : 'bg-[#EAF3ED] text-[#1E5631] border-[#C4DFCC] group-hover:bg-[#1E5631] group-hover:text-white group-hover:border-[#1E5631]'"
+                                          ? 'bg-[#EFE3D5] text-[#61381E] border-[#DECFC2] group-hover:bg-[#61381E] group-hover:text-white group-hover:border-[#61381E]' 
+                                          : 'bg-[#E3EFE7] text-[#1E5631] border-[#BFDEC7] group-hover:bg-[#1E5631] group-hover:text-white group-hover:border-[#1E5631]'"
                                       x-text="'0' + cat.number"></span>
                                 
-                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-white text-slate-700 border border-stone-200 shadow-2xs"
+                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-[#FAF5EE] text-[#61381E] border border-[#DECFC2] shadow-2xs"
                                       x-text="'Bobot ' + cat.weight + '%'"></span>
                             </div>
 
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#1E5631] transition-colors leading-snug"
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#61381E] transition-colors leading-snug"
                                 x-text="cat.name"></h3>
                             <p class="text-xs text-slate-600 mt-2.5 leading-relaxed line-clamp-3"
                                x-text="cat.desc"></p>
                         </div>
 
-                        <div class="mt-6 pt-4 border-t border-stone-200/80 flex items-center justify-between text-xs">
-                            <span class="text-stone-500 group-hover:text-stone-700 font-medium transition-colors">Lembar Periksa</span>
-                            <span class="inline-flex items-center gap-1 font-bold text-[#1E5631] group-hover:translate-x-0.5 transition-transform">
+                        <div class="mt-6 pt-4 border-t border-[#DECFC2]/80 flex items-center justify-between text-xs">
+                            <span class="text-[#7D5A42] group-hover:text-[#61381E] font-medium transition-colors">Lembar Periksa</span>
+                            <span class="inline-flex items-center gap-1 font-bold text-[#61381E] group-hover:text-[#382214] group-hover:translate-x-0.5 transition-transform">
                                 <span>Lihat Selengkapnya</span> &rarr;
                             </span>
                         </div>
@@ -341,19 +341,19 @@
                      x-transition:leave="transition-transform ease-in duration-200 transform"
                      x-transition:leave-start="translate-y-0 sm:translate-y-0 sm:scale-100 sm:opacity-100"
                      x-transition:leave-end="translate-y-full sm:translate-y-4 sm:scale-95 sm:opacity-0"
-                     class="w-full sm:max-w-4xl bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[85vh] border border-stone-200 pointer-events-auto">
+                     class="w-full sm:max-w-4xl bg-[#FAF5EE] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[85vh] border border-[#DECFC2] pointer-events-auto">
                     
                     <div class="sm:hidden pt-3 pb-1 flex justify-center cursor-pointer" @click="closeDrawer()">
-                        <div class="w-12 h-1.5 bg-stone-300 rounded-full"></div>
+                        <div class="w-12 h-1.5 bg-[#DECFC2] rounded-full"></div>
                     </div>
 
-                    <div class="px-4 sm:px-7 py-3.5 sm:py-4 bg-white border-b border-stone-200 flex flex-col gap-2 shrink-0">
+                    <div class="px-4 sm:px-7 py-3.5 sm:py-4 bg-[#FAF5EE] border-b border-[#E8DDD1] flex flex-col gap-2 shrink-0">
                         <div class="flex items-start justify-between gap-3 sm:gap-4">
                             <div>
                                 <div class="flex items-center gap-2 mb-1.5">
-                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#F5EDE4] text-[#61381E] border border-[#DECFC2]"
+                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#EFE3D5] text-[#61381E] border border-[#DECFC2]"
                                           x-text="'Bidang 0' + currentCategory.number"></span>
-                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]"
+                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#E3EFE7] text-[#1E5631] border border-[#BFDEC7]"
                                           x-text="'Bobot ' + currentCategory.weight + '%'"></span>
                                 </div>
                                 <h3 :id="'drawer-title-' + activeCategory"
@@ -363,7 +363,7 @@
 
                             <button type="button" 
                                     @click="closeDrawer()"
-                                    class="w-11 h-11 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-800 hover:text-black border border-stone-300 flex items-center justify-center transition shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] cursor-pointer shrink-0 min-h-[44px] min-w-[44px]"
+                                    class="w-11 h-11 rounded-full bg-[#F5EDE4] hover:bg-[#EBE0D3] text-[#61381E] hover:text-[#382214] border border-[#DECFC2] flex items-center justify-center transition shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#61381E] cursor-pointer shrink-0 min-h-[44px] min-w-[44px]"
                                     aria-label="Tutup jendela"
                                     title="Tutup (Esc)">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -374,13 +374,13 @@
                         <p class="text-xs text-slate-600 leading-relaxed" x-text="currentCategory.desc"></p>
                     </div>
 
-                    <div class="px-4 sm:px-7 py-2.5 bg-[#FAF8F5] border-b border-stone-200 flex items-center justify-between gap-3 shrink-0">
+                    <div class="px-4 sm:px-7 py-2.5 bg-[#F2EAE0] border-b border-[#DECFC2] flex items-center justify-between gap-3 shrink-0">
                         <div class="relative w-full sm:w-72">
                             <input type="text"
                                    x-model="searchQuery"
                                    placeholder="Cari indikator atau eviden..."
-                                   class="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-lg border border-stone-300 bg-white text-slate-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#1E5631] focus:border-[#1E5631] min-h-[44px]">
-                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                   class="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-lg border border-[#DECFC2] bg-[#FAF5EE] text-slate-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#61381E] focus:border-[#61381E] min-h-[44px]">
+                            <svg class="w-4 h-4 text-stone-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
                             <button type="button"
@@ -393,37 +393,39 @@
                             </button>
                         </div>
 
-                        <span class="text-xs text-stone-500 font-semibold hidden sm:inline">Indikator</span>
+                        <span class="text-xs text-[#7D5A42] font-semibold hidden sm:inline">Indikator</span>
                     </div>
 
-                    <div class="overflow-y-auto p-3 sm:p-6 flex-1">
-                        <div class="overflow-x-auto border border-stone-200 rounded-xl shadow-2xs">
-                            <table class="w-full text-left border-collapse min-w-[580px] sm:min-w-full">
-                                <thead class="sticky top-0 z-10">
+                    {{-- Table Area with Inner Scrolling & Sticky Column Headers --}}
+                    <div class="p-3 sm:p-6 flex-1 min-h-0 flex flex-col bg-[#FAF5EE]">
+                        <div class="overflow-auto flex-1 min-h-0 border border-[#DECFC2] rounded-xl shadow-xs bg-[#FAF5EE]">
+                            <table class="w-full text-left border-separate border-spacing-0 min-w-[580px] sm:min-w-full">
+                                <thead>
                                     <tr class="bg-[#382214] text-white text-xs uppercase tracking-wider font-bold">
-                                        <th scope="col" class="py-3 px-3 text-center w-12 sm:w-14">No</th>
-                                        <th scope="col" class="py-3 px-4 min-w-[180px] sm:min-w-[200px]">Indikator Penilaian</th>
-                                        <th scope="col" class="py-3 px-3 text-center w-20 sm:w-24">Bobot (%)</th>
-                                        <th scope="col" class="py-3 px-4 min-w-[220px] sm:min-w-[260px]">Eviden / Bukti Fisik yang Diperlukan</th>
+                                        <th scope="col" class="sticky top-0 z-20 bg-[#382214] py-3.5 px-3 text-center w-12 sm:w-14 border-b border-[#2A180D] shadow-xs">No</th>
+                                        <th scope="col" class="sticky top-0 z-20 bg-[#382214] py-3.5 px-4 min-w-[180px] sm:min-w-[200px] border-b border-[#2A180D] shadow-xs">Indikator Penilaian</th>
+                                        <th scope="col" class="sticky top-0 z-20 bg-[#382214] py-3.5 px-3 text-center w-20 sm:w-24 border-b border-[#2A180D] shadow-xs">Bobot (%)</th>
+                                        <th scope="col" class="sticky top-0 z-20 bg-[#382214] py-3.5 px-4 min-w-[220px] sm:min-w-[260px] border-b border-[#2A180D] shadow-xs">Eviden / Bukti Fisik yang Diperlukan</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-stone-200 text-xs sm:text-sm text-slate-700 bg-white">
-                                    <template x-for="item in currentCategoryIndicators" :key="item.cat + '-' + item.no">
-                                        <tr class="hover:bg-[#FBF9F7] transition-colors">
-                                            <td class="py-3.5 px-3 text-center font-mono font-bold text-stone-500 align-top"
+                                <tbody class="text-xs sm:text-sm text-slate-700">
+                                    <template x-for="(item, itemIdx) in currentCategoryIndicators" :key="item.cat + '-' + item.no">
+                                        <tr :class="itemIdx % 2 === 0 ? 'bg-[#FAF5EE]' : 'bg-[#F3EBE1]'"
+                                            class="hover:bg-[#EAE0D4] transition-colors">
+                                            <td class="py-3.5 px-3 text-center font-mono font-bold text-[#61381E] align-top border-b border-[#DECFC2]/70"
                                                 x-text="item.no < 10 ? '0' + item.no : item.no"></td>
-                                            <td class="py-3.5 px-4 font-semibold text-slate-900 align-top"
+                                            <td class="py-3.5 px-4 font-semibold text-slate-900 align-top border-b border-[#DECFC2]/70"
                                                 x-text="item.name"></td>
-                                            <td class="py-3.5 px-3 text-center align-top">
-                                                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-mono font-bold bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]"
+                                            <td class="py-3.5 px-3 text-center align-top border-b border-[#DECFC2]/70">
+                                                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-mono font-bold bg-[#E3EFE7] text-[#1E5631] border border-[#BFDEC7]"
                                                       x-text="item.points + '%'"></span>
                                             </td>
-                                            <td class="py-3.5 px-4 text-xs text-slate-600 leading-relaxed align-top"
+                                            <td class="py-3.5 px-4 text-xs text-slate-600 leading-relaxed align-top border-b border-[#DECFC2]/70"
                                                 x-text="item.eviden"></td>
                                         </tr>
                                     </template>
                                     <tr x-show="currentCategoryIndicators.length === 0" x-cloak>
-                                        <td colspan="4" class="py-10 text-center text-xs text-stone-500 bg-stone-50">
+                                        <td colspan="4" class="py-10 text-center text-xs text-[#7D5A42] bg-[#FAF5EE]">
                                             Tidak ditemukan indikator yang sesuai dengan kata kunci pencarian.
                                         </td>
                                     </tr>
@@ -432,24 +434,24 @@
                         </div>
                     </div>
 
-                    <div class="px-4 sm:px-7 py-3 sm:py-3.5 bg-stone-50 border-t border-stone-200 flex items-center justify-between gap-2 sm:gap-3 shrink-0 text-xs">
+                    <div class="px-4 sm:px-7 py-3 sm:py-3.5 bg-[#FAF5EE] border-t border-[#E8DDD1] flex items-center justify-between gap-2 sm:gap-3 shrink-0 text-xs">
                         <div class="flex items-center gap-2">
                             <button type="button"
                                     @click="goToPrevCategory()"
-                                    class="px-3.5 py-2.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-slate-700 font-medium transition cursor-pointer min-h-[44px] flex items-center">
+                                    class="px-3.5 py-2.5 rounded-lg border border-[#DECFC2] bg-[#F5EDE4] hover:bg-[#EBE0D3] text-[#61381E] font-medium transition cursor-pointer min-h-[44px] flex items-center shadow-2xs">
                                 <span class="hidden sm:inline">&larr; Bidang Sebelumnya</span>
                                 <span class="sm:hidden">&larr; Sebelumnya</span>
                             </button>
                             <button type="button"
                                     @click="goToNextCategory()"
-                                    class="px-3.5 py-2.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-slate-700 font-medium transition cursor-pointer min-h-[44px] flex items-center">
+                                    class="px-3.5 py-2.5 rounded-lg border border-[#DECFC2] bg-[#F5EDE4] hover:bg-[#EBE0D3] text-[#61381E] font-medium transition cursor-pointer min-h-[44px] flex items-center shadow-2xs">
                                 <span class="hidden sm:inline">Bidang Berikutnya &rarr;</span>
                                 <span class="sm:hidden">Berikutnya &rarr;</span>
                             </button>
                         </div>
 
-                        <span class="text-[11px] text-stone-500 font-medium hidden sm:inline">
-                            Tekan <kbd class="px-1.5 py-0.5 rounded bg-white border border-stone-300 font-mono text-[10px] text-stone-700 shadow-2xs">Esc</kbd> untuk menutup
+                        <span class="text-[11px] text-[#7D5A42] font-medium hidden sm:inline">
+                            Tekan <kbd class="px-1.5 py-0.5 rounded bg-white border border-[#DECFC2] font-mono text-[10px] text-[#61381E] shadow-2xs">Esc</kbd> untuk menutup
                         </span>
                     </div>
 
