@@ -9,7 +9,6 @@
     
     <link rel="shortcut icon" href="{{ asset('images/logo_sauran_transparent.png') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
@@ -1054,8 +1053,8 @@
     <!-- ALPINE COMPONENT CONTROLLER SCRIPT -->
     <!-- ========================================================================= -->
     <script>
-        document.addEventListener('alpine:init', () => {
-            Alpine.data('sauranDashboard', () => ({
+        function sauranDashboard() {
+            return {
                 currentView: '{{ $cform === "entry_eviden" ? "entry_eviden" : "dashboard" }}',
                 cmode: '{{ $cmode ?? "2026_self" }}',
                 userRole: '{{ $userRole ?? "kwarran" }}',
@@ -1080,6 +1079,10 @@
                 toastMessage: '',
                 toastVisible: false,
                 toastTimeout: null,
+
+                init() {
+                    this.initDashboard();
+                },
 
                 initDashboard() {
                     this.recalcCategoryScores();
@@ -1553,8 +1556,16 @@
                         this.toastVisible = false;
                     }, 3500);
                 }
-            }));
-        });
+            };
+        }
+
+        if (window.Alpine) {
+            Alpine.data('sauranDashboard', sauranDashboard);
+        } else {
+            document.addEventListener('alpine:init', () => {
+                Alpine.data('sauranDashboard', sauranDashboard);
+            });
+        }
     </script>
 </body>
 </html>
