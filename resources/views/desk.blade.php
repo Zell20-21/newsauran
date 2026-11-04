@@ -140,7 +140,7 @@
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="h-16 flex items-center justify-between gap-2 sm:gap-4">
                 
-                <!-- Left: Logo, Dashboard Title & Kwarran Active Badge -->
+                <!-- Left: Logo & Dashboard Title -->
                 <div class="flex items-center gap-2 sm:gap-4 min-w-0">
                     <a href="{{ route('desk') }}" class="flex items-center gap-2 shrink-0">
                         <img src="{{ asset('images/logo_sauran_transparent.png') }}" 
@@ -151,15 +151,6 @@
                             SAURAN <span class="hidden sm:inline">Dashboard</span>
                         </span>
                     </a>
-
-                    <!-- Kwarran Active Badge (Menunjukkan Kwarran Aktif Login, bukan pilihan) -->
-                    <div class="min-w-0">
-                        <div style="background-color: #10B981; color: #FFFFFF;"
-                             class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold flex items-center shadow-xs select-none max-w-[145px] xs:max-w-[190px] sm:max-w-[280px]"
-                             title="Kwartir Ranting Aktif Login">
-                            <span class="truncate text-left" x-text="activeKwarran.name">{{ $activeKwarran['name'] ?? 'Kwarran Babakan Madang' }}</span>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Right: Desktop Actions (ENTRY EVIDEN / DASHBOARD, RELOAD DATA, LOGOUT) -->
