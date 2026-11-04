@@ -1,18 +1,17 @@
-# Setup Lingkungan Kerja & Panduan Pengujian Sistem SAURAN
-> **Klasifikasi**: Internal Organisasi (Restricted / Private)  
-> **Aplikasi**: SAURAN (Sistem Analisis Unggulan Ranting)  
-> **Instansi**: Kwartir Cabang Gerakan Pramuka Kabupaten Bogor  
+# Pemasangan Lingkungan Kerja & Prosedur Pengujian SAURAN
+
+Dokumen ini memuat panduan bagi pengembang untuk menjalankan aplikasi pada lingkungan lokal serta tata cara eksekusi pengujian otomatis.
 
 ---
 
-## 1. Prasyarat Sistem & Konfigurasi Laragon
+## 1. Kebutuhan Sistem & Konfigurasi Peladen Lokal
 
-Aplikasi SAURAN berjalan di atas stack **PHP 8.3+**, **Laravel 12**, dan database **MySQL** melalui Laragon di Windows.
+Aplikasi SAURAN membutuhkan lingkungan kerja berbasis **PHP 8.3 ke atas**, kerangka kerja **Laravel 12**, dan peladen basis data **MySQL**.
 
-### A. Konfigurasi Laragon & Apache Alias
-Agar project di folder `E:\Project\newsauran` dapat diakses langsung melalui `http://localhost/newsauran` tanpa perlu virtual host DNS:
+### A. Pengaturan Jalur Akses pada Laragon
+Agar proyek di direktori `E:\Project\newsauran` dapat dibuka langsung melalui alamat `http://localhost/newsauran`:
 
-1. **File Alias Apache** (`C:\laragon\etc\apache2\alias\newsauran.conf`):
+1. Buat atau perbarui berkas alias Apache pada `C:\laragon\etc\apache2\alias\newsauran.conf`:
    ```apache
    Alias /newsauran "E:/Project/newsauran/public/"
 
@@ -24,11 +23,11 @@ Agar project di folder `E:\Project\newsauran` dapat diakses langsung melalui `ht
        Require all granted
    </Directory>
    ```
-2. **Reload Apache**: Klik *Reload* pada Laragon atau restart Apache service.
-3. **URL Akses**: Buka `http://localhost/newsauran` di browser.
+2. Muat ulang (*reload*) peladen Apache melalui menu Laragon.
+3. Buka alamat `http://localhost/newsauran` pada peramban web.
 
-### B. Konfigurasi PATH PHP CLI di Windows
-Jika perintah `php` belum dikenali di terminal PowerShell:
+### B. Pengaturan Variabel Lingkungan PHP CLI di Windows
+Jika perintah `php` belum terdeteksi pada terminal PowerShell, tambahkan jalur biner PHP Laragon:
 ```powershell
 $env:Path = "C:\laragon\bin\php\php-8.3.36-Win32-vs16-x64;" + $env:Path
 php -v
@@ -36,10 +35,10 @@ php -v
 
 ---
 
-## 2. Konfigurasi Lingkungan (`.env`) & Strategi Cache
+## 2. Pengaturan Berkas Lingkungan (`.env`) & Tembolok
 
-### A. Pengaturan Cache File
-Database warisan `saurandb` tidak memiliki tabel `cache`. Oleh karena itu, pengaturan cache Laravel wajib disetel ke driver `file`:
+### A. Driver Tembolok Berkas
+Basis data bawaan `saurandb` tidak menyediakan tabel khusus tembolok. Oleh sebab itu, mekanisme penyimpanan tembolok dan sesi diatur menggunakan penyimpanan berkas (*file storage*):
 
 ```env
 CACHE_STORE=file
@@ -47,56 +46,54 @@ SESSION_DRIVER=file
 QUEUE_CONNECTION=sync
 ```
 
-> [!WARNING]
-> Jangan mengubah `CACHE_STORE=database` kecuali tabel cache Laravel telah dibuat melalui migrasi resmi, karena akan memicu galat `Table 'saurandb.cache' doesn't exist`.
+> [!CAUTION]
+> Hindari mengubah pengaturan menjadi `CACHE_STORE=database`, karena akan memunculkan galat ketiadaan tabel tembolok pada MySQL.
 
-### B. Mekanisme Invalidation Cache Landing Page
-Data master indikator (116 butir) dan kategori (5 bidang) di-cache secara permanen (`Cache::rememberForever`) untuk memastikan respon ultra-cepat (< 1 ms).
+### B. Pembersihan Tembolok Data Indikator
+Daftar 116 butir indikator dan 5 bidang disimpan di dalam tembolok agar pemuatan halaman utama berlangsung seketika.
 
-Jika admin mengubah master data di phpMyAdmin, jalankan invalidasi cache melalui salah satu cara berikut:
-1. **Via Tinker / Controller**:
-   ```php
-   \App\Support\SauranData::clearLandingCache();
-   ```
-2. **Via Artisan Terminal**:
-   ```powershell
-   php artisan cache:clear
-   ```
+Apabila terjadi perubahan data master pada basis data MySQL, bersihkan tembolok melalui perintah:
+```powershell
+php artisan cache:clear
+```
+Atau melalui fungsi pembantu:
+```php
+\App\Support\SauranData::clearLandingCache();
+```
 
 ---
 
-## 3. Eksekusi Pengujian Otomatis (*Test Suite & Acceptance UAT*)
+## 3. Prosedur Pengujian Otomatis
 
-Seluruh logika bisnis dilindungi oleh pengujian regresi otomatis (*Regression & Acceptance Tests*).
+Seluruh fungsionalitas dan keamanan sistem diuji melalui 45 skenario pengujian otomatis.
 
-### A. Menjalankan Seluruh Test Suite
-Gunakan binary PHP 8.3 Laragon:
+### A. Menjalankan Pengujian
+Gunakan biner PHP Laragon di direktori proyek:
 ```powershell
 C:\laragon\bin\php\php-8.3.36-Win32-vs16-x64\php.exe artisan test
 ```
 
-### B. Cakupan Test Suite (45 Skenario, 611 Assertions)
+### B. Rincian Berkas Pengujian
 1. **`tests/Feature/LandingPageTest.php`**:
-   - Memverifikasi render halaman utama, komponen live marquee, drawer instrumen, dan modal login peran ganda.
-   - Menguji validasi form login dalam Bahasa Indonesia.
-   - Menguji keandalan fallback data statis jika MySQL offline.
+   - Memastikan pemuatan halaman depan, tampilan butir instrumen, dan modal login.
+   - Memastikan pesan validasi formulir berbahasa Indonesia yang benar.
+   - Menguji ketersediaan data cadangan ketika koneksi basis data terputus.
 2. **`tests/Feature/DeskTest.php`**:
-   - Menguji otentikasi login Kwartir Ranting via PIN dan Tim Penilai via akun asesor.
-   - Menguji proteksi IDOR: pembatasan kwarran hanya boleh mengedit datanya sendiri.
-   - Menguji penyimpanan nilai dan tautan dokumen eviden.
-3. **`tests/Feature/SauranUatTest.php` (16 Skenario End-to-End Acceptance)**:
-   - **UAT-01 s.d. UAT-04**: Alur Publik (Landing page, drawer butir indikator, responsivitas mobile).
-   - **UAT-05 s.d. UAT-08**: Alur Pengurus Ranting (Login PIN, input evaluasi mandiri, submit tautan eviden, isolasi kwarran).
-   - **UAT-09 s.d. UAT-12**: Alur Tim Penilai (Login Asesor, switching 40 kwarran, verifikasi skor akhir).
-   - **UAT-13 s.d. UAT-16**: Alur Keamanan & Fault Tolerance (SQLi mitigation, rate limiting login, toleransi offline DB).
+   - Menguji proses masuk Kwartir Ranting dengan PIN dan Tim Penilai dengan akun asesor.
+   - Menguji pencegahan manipulasi data antar-ranting.
+   - Menguji penyimpanan angka capaian dan tautan dokumen bukti kegiatan.
+3. **`tests/Feature/SauranUatTest.php` (16 Skenario Pengujian Alur Lengkap)**:
+   - Skenario alur publik (informasi instrumen dan kesesuaian tampilan pada layar ponsel).
+   - Skenario alur Pengurus Ranting (pengisian nilai mandiri dan pengiriman tautan bukti).
+   - Skenario alur Tim Penilai (penilaian verifikasi dan peninjauan 40 kwartir ranting).
+   - Skenario ketahanan sistem (pencegahan injeksi SQL, pembatasan laju masuk, dan pemulihan galat).
 
 ---
 
-## 4. Panduan Kompilasi Aset Frontend (Vite & Tailwind CSS v4)
+## 4. Kompilasi Aset Antarmuka
 
-Jika melakukan perubahan tampilan pada template Blade (`resources/views/`):
+Jika Anda melakukan perubahan kode tata letak atau gaya antarmuka pada berkas Blade (`resources/views/`):
 ```powershell
 npm run build
 ```
-Perintah ini mengompilasi utility class Tailwind ke dalam file bundle produksi `public/build/assets/` secara otomatis.
-
+Perintah ini akan menyusun seluruh kelas gaya antarmuka ke dalam berkas siap pakai di direktori `public/build/assets/`.
