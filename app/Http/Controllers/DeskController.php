@@ -39,7 +39,7 @@ class DeskController extends Controller
         $defaultMode = ($userRole === 'asesor') ? '2026_final' : '2026_self';
         $cmode = ($cform === 'entry_eviden') ? $defaultMode : $request->query('cmode', $defaultMode);
 
-        // Categories structure
+        // Categories structure with master weights from app_md_bidang
         $categories = [
             [
                 'id' => 'organisasi',
@@ -82,6 +82,27 @@ class DeskController extends Controller
                 'weight_label' => '15.00 %',
             ],
         ];
+
+        try {
+            $dbBidangs = DB::table('app_md_bidang')
+                ->where('flag_del', 0)
+                ->orderBy('order_bidang', 'asc')
+                ->get()
+                ->keyBy('code_bidang');
+
+            foreach ($categories as &$cat) {
+                if ($dbBidangs->has($cat['tab_name'])) {
+                    $b = $dbBidangs->get($cat['tab_name']);
+                    $cat['weight'] = (float) $b->bobot_bidang;
+                    $cat['weight_label'] = number_format($b->bobot_bidang, 2) . ' %';
+                    $cat['full_name'] = $b->name_bidang;
+                    $cat['subtitle'] = 'Penilaian ' . $b->name_bidang . ' (Bobot = ' . number_format($b->bobot_bidang, 2) . ' %)';
+                }
+            }
+            unset($cat);
+        } catch (\Throwable $e) {
+            // Keep default definitions if DB fails
+        }
 
         // Fetch indicators data directly from sauran2 data provider using active kwarran identifier
         $kwarranIdentifier = $activeKwarran['id_instansi'] ?? $activeKwarran['id'];

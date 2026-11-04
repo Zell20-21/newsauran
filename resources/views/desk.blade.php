@@ -140,7 +140,7 @@
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="h-16 flex items-center justify-between gap-2 sm:gap-4">
                 
-                <!-- Left: Logo, Dashboard Title & Kwarran Dropdown Pill -->
+                <!-- Left: Logo, Dashboard Title & Kwarran Active Badge -->
                 <div class="flex items-center gap-2 sm:gap-4 min-w-0">
                     <a href="{{ route('desk') }}" class="flex items-center gap-2 shrink-0">
                         <img src="{{ asset('images/logo_sauran_transparent.png') }}" 
@@ -151,6 +151,15 @@
                             SAURAN <span class="hidden sm:inline">Dashboard</span>
                         </span>
                     </a>
+
+                    <!-- Kwarran Active Badge (Menunjukkan Kwarran Aktif Login, bukan pilihan) -->
+                    <div class="min-w-0">
+                        <div style="background-color: #10B981; color: #FFFFFF;"
+                             class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold flex items-center shadow-xs select-none max-w-[145px] xs:max-w-[190px] sm:max-w-[280px]"
+                             title="Kwartir Ranting Aktif Login">
+                            <span class="truncate text-left" x-text="activeKwarran.name">{{ $activeKwarran['name'] ?? 'Kwarran Babakan Madang' }}</span>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Right: Desktop Actions (ENTRY EVIDEN / DASHBOARD, RELOAD DATA, LOGOUT) -->
@@ -509,11 +518,16 @@
                 <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-stone-100">
-                            <h3 class="text-base font-extrabold text-stone-900 tracking-tight uppercase">
+                            <h3 class="text-base font-extrabold text-stone-900 tracking-tight uppercase"
+                                x-text="assessmentType === 'mandiri' ? 'HASIL PENILAIAN MANDIRI' : 'HASIL NILAI AKHIR'">
                                 HASIL NILAI AKHIR
                             </h3>
-                            <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider font-mono">
-                                Profil Seimbang
+                            <span class="text-[11px] font-bold uppercase tracking-wider font-mono px-2 py-0.5 rounded-full border transition-colors"
+                                  :class="assessmentType === 'mandiri' 
+                                      ? 'bg-[#EAF3ED] text-[#1E5631] border-[#C4DFCC]' 
+                                      : 'bg-[#F5EDE4] text-[#61381E] border-[#DECFC2]'"
+                                  x-text="assessmentType === 'mandiri' ? 'Mandiri (Kwartir Ranting)' : 'Verifikasi Tim Asesor'">
+                                {{ $cmode === '2026_final' ? 'Verifikasi Tim Asesor' : 'Mandiri (Kwartir Ranting)' }}
                             </span>
                         </div>
 
@@ -532,47 +546,28 @@
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-stone-100">
+                                    @foreach ($categories as $cat)
                                     <tr class="hover:bg-stone-50/60 transition-colors">
-                                        <td class="p-2.5 text-stone-800 font-semibold uppercase">ORGANISASI</td>
-                                        <td class="p-2.5 text-center font-mono text-stone-500 font-medium">10%</td>
-                                        <td class="p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(categoryScores.organisasi)">
-                                            {{ number_format($initialCategoryScores['organisasi'] ?? 0, 2) }}
+                                        <td class="p-2.5 text-stone-800 font-semibold uppercase">{{ $cat['tab_name'] }}</td>
+                                        <td class="p-2.5 text-center font-mono text-stone-500 font-medium">
+                                            {{ $cat['weight_label'] ?? (number_format($cat['weight'], 2) . ' %') }}
+                                        </td>
+                                        <td class="p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums"
+                                            x-text="formatScore(categoryScores['{{ $cat['id'] }}'])">
+                                            {{ number_format($initialCategoryScores[$cat['id']] ?? 0, 2) }}
                                         </td>
                                     </tr>
-                                    <tr class="hover:bg-stone-50/60 transition-colors">
-                                        <td class="p-2.5 text-stone-800 font-semibold uppercase">KEU-ADM-SAR</td>
-                                        <td class="p-2.5 text-center font-mono text-stone-500 font-medium">30%</td>
-                                        <td class="p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(categoryScores.keuangan)">
-                                            {{ number_format($initialCategoryScores['keuangan'] ?? 0, 2) }}
-                                        </td>
-                                    </tr>
-                                    <tr class="hover:bg-stone-50/60 transition-colors">
-                                        <td class="p-2.5 text-stone-800 font-semibold uppercase">HUMAS-ABDIMAS</td>
-                                        <td class="p-2.5 text-center font-mono text-stone-500 font-medium">20%</td>
-                                        <td class="p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(categoryScores.humas)">
-                                            {{ number_format($initialCategoryScores['humas'] ?? 0, 2) }}
-                                        </td>
-                                    </tr>
-                                    <tr class="hover:bg-stone-50/60 transition-colors">
-                                        <td class="p-2.5 text-stone-800 font-semibold uppercase">PRAMUKA</td>
-                                        <td class="p-2.5 text-center font-mono text-stone-500 font-medium">20%</td>
-                                        <td class="p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(categoryScores.kepramukaan)">
-                                            {{ number_format($initialCategoryScores['kepramukaan'] ?? 0, 2) }}
-                                        </td>
-                                    </tr>
-                                    <tr class="hover:bg-stone-50/60 transition-colors">
-                                        <td class="p-2.5 text-stone-800 font-semibold uppercase">DIKLAT</td>
-                                        <td class="p-2.5 text-center font-mono text-stone-500 font-medium">20%</td>
-                                        <td class="p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(categoryScores.diklat)">
-                                            {{ number_format($initialCategoryScores['diklat'] ?? 0, 2) }}
-                                        </td>
-                                    </tr>
+                                    @endforeach
                                 </tbody>
                                 <tfoot>
                                     <tr class="font-bold bg-stone-100 border-t-2 border-stone-200">
                                         <td class="p-2.5 text-stone-900 uppercase">TOTAL</td>
-                                        <td class="p-2.5 text-center font-mono text-stone-600">100%</td>
-                                        <td class="p-2.5 text-center font-mono font-extrabold text-[#1E5631] text-sm tabular-nums" x-text="formatScore(totalScore)">
+                                        <td class="p-2.5 text-center font-mono text-stone-600">
+                                            {{ number_format(array_sum(array_column($categories, 'weight')), 2) }}%
+                                        </td>
+                                        <td class="p-2.5 text-center font-mono font-extrabold text-sm tabular-nums"
+                                            :class="assessmentType === 'mandiri' ? 'text-[#1E5631]' : 'text-[#61381E]'"
+                                            x-text="formatScore(totalScore)">
                                             {{ number_format(array_sum($initialCategoryScores), 2) }}
                                         </td>
                                     </tr>
@@ -1759,26 +1754,31 @@
                         }
                     });
 
-                    // 2. Spider / Radar Chart (Refined Forest Green styling)
+                    // 2. Spider / Radar Chart (Dynamic Theme Color & Database Sync)
+                    const initialRadarScores = [
+                        parseFloat(this.categoryScores.organisasi) || 0,
+                        parseFloat(this.categoryScores.keuangan) || 0,
+                        parseFloat(this.categoryScores.humas) || 0,
+                        parseFloat(this.categoryScores.kepramukaan) || 0,
+                        parseFloat(this.categoryScores.diklat) || 0
+                    ];
+                    const isMandiri = (this.assessmentType === 'mandiri');
+                    const radarThemeColor = isMandiri ? '#1E5631' : '#61381E';
+                    const radarThemeBg = isMandiri ? 'rgba(30, 86, 49, 0.20)' : 'rgba(97, 56, 30, 0.20)';
+
                     this.radarChart = new Chart(radarCanvas.getContext('2d'), {
                         type: 'radar',
                         data: {
                             labels: ['ORGANISASI', 'KEU-ADM-SAR', 'HUMAS-ABDIMAS', 'PRAMUKA', 'DIKLAT'],
                             datasets: [{
                                 label: this.activeKwarran.name.toUpperCase(),
-                                data: [
-                                    this.categoryScores.organisasi,
-                                    this.categoryScores.keuangan,
-                                    this.categoryScores.humas,
-                                    this.categoryScores.kepramukaan,
-                                    this.categoryScores.diklat
-                                ],
-                                backgroundColor: 'rgba(30, 86, 49, 0.20)',
-                                borderColor: '#1E5631',
-                                pointBackgroundColor: '#1E5631',
+                                data: initialRadarScores,
+                                backgroundColor: radarThemeBg,
+                                borderColor: radarThemeColor,
+                                pointBackgroundColor: radarThemeColor,
                                 pointBorderColor: '#ffffff',
                                 pointHoverBackgroundColor: '#ffffff',
-                                pointHoverBorderColor: '#1E5631',
+                                pointHoverBorderColor: radarThemeColor,
                                 pointRadius: 4,
                                 borderWidth: 2
                             }]
@@ -1789,7 +1789,7 @@
                             scales: {
                                 r: {
                                     min: 0,
-                                    max: Math.max(5.0, Math.max(...Object.values(this.categoryScores))),
+                                    max: Math.max(5.0, ...initialRadarScores),
                                     ticks: { display: false, stepSize: 5 },
                                     grid: { color: '#E7E5E4' },
                                     angleLines: { color: '#E7E5E4' },
@@ -1816,15 +1816,27 @@
                     }
 
                     if (this.radarChart) {
-                        this.radarChart.data.datasets[0].label = this.activeKwarran.name.toUpperCase();
-                        this.radarChart.data.datasets[0].data = [
-                            this.categoryScores.organisasi,
-                            this.categoryScores.keuangan,
-                            this.categoryScores.humas,
-                            this.categoryScores.kepramukaan,
-                            this.categoryScores.diklat
+                        const rScores = [
+                            parseFloat(this.categoryScores.organisasi) || 0,
+                            parseFloat(this.categoryScores.keuangan) || 0,
+                            parseFloat(this.categoryScores.humas) || 0,
+                            parseFloat(this.categoryScores.kepramukaan) || 0,
+                            parseFloat(this.categoryScores.diklat) || 0
                         ];
-                        this.radarChart.options.scales.r.max = Math.max(5.0, Math.max(...Object.values(this.categoryScores)));
+                        const isMandiri = (this.assessmentType === 'mandiri');
+                        const radarThemeColor = isMandiri ? '#1E5631' : '#61381E';
+                        const radarThemeBg = isMandiri ? 'rgba(30, 86, 49, 0.20)' : 'rgba(97, 56, 30, 0.20)';
+
+                        this.radarChart.data.datasets[0].label = this.activeKwarran.name.toUpperCase();
+                        this.radarChart.data.datasets[0].data = rScores;
+                        this.radarChart.data.datasets[0].backgroundColor = radarThemeBg;
+                        this.radarChart.data.datasets[0].borderColor = radarThemeColor;
+                        this.radarChart.data.datasets[0].pointBackgroundColor = radarThemeColor;
+                        this.radarChart.data.datasets[0].pointHoverBorderColor = radarThemeColor;
+
+                        if (this.radarChart.options.scales && this.radarChart.options.scales.r) {
+                            this.radarChart.options.scales.r.max = Math.max(5.0, ...rScores);
+                        }
                         this.radarChart.update();
                     }
                 },
