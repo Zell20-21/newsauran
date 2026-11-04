@@ -354,7 +354,7 @@
                 <div class="max-w-2xl">
                     <span class="text-xs font-bold uppercase tracking-wider text-[#61381E]">Penyelenggara Penilaian</span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
-                        Tim Penilai (Komisi Evaluasi Tergiat)
+                        Tim Penilai
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
                         Susunan tim penilai resmi Kwarcab Gerakan Pramuka Kabupaten Bogor yang bertugas menguji dan memverifikasi dokumen fisik setiap kwartir ranting.
@@ -410,15 +410,14 @@
                                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ ($person['theme'] ?? 'green') === 'green' ? 'bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]' : 'bg-[#F5EDE4] text-[#61381E] border border-[#DECFC2]' }}">
                                                 {{ $person['badge'] ?? $person['role'] }}
                                             </span>
-                                            <span class="block text-[11px] text-stone-500 mt-1 font-medium">
-                                                {{ $person['position'] }}
-                                            </span>
                                         </div>
                                     </div>
 
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#61381E]">
-                                        {{ $person['role'] }}
-                                    </p>
+                                    @if(!empty($person['role']) && $person['role'] !== ($person['badge'] ?? null))
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#61381E]">
+                                            {{ $person['role'] }}
+                                        </p>
+                                    @endif
                                     <h3 class="text-base font-extrabold text-slate-900 group-hover/card:text-[#1E5631] transition-colors leading-snug mt-0.5 line-clamp-1">
                                         {{ $person['name'] }}
                                     </h3>
@@ -478,15 +477,14 @@
                                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ ($person['theme'] ?? 'green') === 'green' ? 'bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]' : 'bg-[#F5EDE4] text-[#61381E] border border-[#DECFC2]' }}">
                                                 {{ $person['badge'] ?? $person['role'] }}
                                             </span>
-                                            <span class="block text-[11px] text-stone-500 mt-1 font-medium">
-                                                {{ $person['position'] }}
-                                            </span>
                                         </div>
                                     </div>
 
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#61381E]">
-                                        {{ $person['role'] }}
-                                    </p>
+                                    @if(!empty($person['role']) && $person['role'] !== ($person['badge'] ?? null))
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#61381E]">
+                                            {{ $person['role'] }}
+                                        </p>
+                                    @endif
                                     <h3 class="text-base font-extrabold text-slate-900 group-hover/card:text-[#1E5631] transition-colors leading-snug mt-0.5 line-clamp-1">
                                         {{ $person['name'] }}
                                     </h3>
@@ -548,15 +546,14 @@
                                     <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ ($person['theme'] ?? 'green') === 'green' ? 'bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]' : 'bg-[#F5EDE4] text-[#61381E] border border-[#DECFC2]' }}">
                                         {{ $person['badge'] ?? $person['role'] }}
                                     </span>
-                                    <span class="block text-[11px] text-stone-500 mt-1 font-medium">
-                                        {{ $person['position'] }}
-                                    </span>
                                 </div>
                             </div>
 
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#61381E]">
-                                {{ $person['role'] }}
-                            </p>
+                            @if(!empty($person['role']) && $person['role'] !== ($person['badge'] ?? null))
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-[#61381E]">
+                                    {{ $person['role'] }}
+                                </p>
+                            @endif
                             <h3 class="text-base font-extrabold text-slate-900 group-hover/card:text-[#1E5631] transition-colors leading-snug mt-0.5">
                                 {{ $person['name'] }}
                             </h3>
@@ -638,7 +635,8 @@
                                       x-text="selectedPerson ? (selectedPerson.badge || selectedPerson.role) : ''"></span>
                                 <h3 id="modal-asesor-title" class="text-base sm:text-lg font-bold text-slate-900 mt-1 leading-snug"
                                     x-text="selectedPerson ? selectedPerson.name : ''"></h3>
-                                <p class="text-xs text-stone-500 font-medium"
+                                <p x-show="selectedPerson && selectedPerson.position && selectedPerson.position !== (selectedPerson.badge || selectedPerson.role)"
+                                   class="text-xs text-stone-500 font-medium"
                                    x-text="selectedPerson ? selectedPerson.position : ''"></p>
                             </div>
                         </div>

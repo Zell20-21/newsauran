@@ -13,7 +13,7 @@ class LandingPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('SAURAN');
         $response->assertSee('Ngukur Prestasi, Nguatkeun Kolaborasi');
-        $response->assertSee('Tim Penilai (Komisi Evaluasi Tergiat)');
+        $response->assertSee('Tim Penilai');
         $response->assertSee('Kwarran Babakan Madang');
         $response->assertSee('Kwarran Tenjolaya');
         $response->assertSee('Masuk ke Sistem SAURAN');
@@ -32,7 +32,7 @@ class LandingPageTest extends TestCase
         $response->assertSee('Indikator Penilaian');
         $response->assertSee('Eviden / Bukti Fisik yang Diperlukan');
         $response->assertSee('Lihat Selengkapnya');
-        $response->assertSee('Pilih Kecamatan Ranting...');
+        $response->assertSee('Pilih Kwartir Ranting...');
         $response->assertSee('animate-marquee-smooth');
         $response->assertSee('Dr. Agus Sarifudin, S.Pd, MM');
         $response->assertSee('Hj. Neni Masithoh Nurbaeti, M.Pd');
@@ -120,5 +120,40 @@ class LandingPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertDontSee('Lupa PIN ranting?');
         $response->assertDontSee('Lihat Kontak Bantuan');
+    }
+
+    public function test_sauran_data_loads_dynamic_indicators_and_categories_with_cache(): void
+    {
+        \App\Support\SauranData::clearLandingCache();
+
+        $categories = \App\Support\SauranData::getCategories();
+        $indicators = \App\Support\SauranData::getIndicators();
+        $kwarrans = \App\Support\SauranData::getKwarranList();
+
+        $this->assertCount(5, $categories);
+        $this->assertCount(116, $indicators);
+        $this->assertCount(40, $kwarrans);
+
+        $this->assertTrue(\Illuminate\Support\Facades\Cache::has('sauran.landing_categories'));
+        $this->assertTrue(\Illuminate\Support\Facades\Cache::has('sauran.landing_indicators'));
+        $this->assertTrue(\Illuminate\Support\Facades\Cache::has('sauran.landing_kwarrans'));
+
+        $first = $indicators[0];
+        $this->assertArrayHasKey('cat', $first);
+        $this->assertArrayHasKey('no', $first);
+        $this->assertArrayHasKey('name', $first);
+        $this->assertArrayHasKey('points', $first);
+        $this->assertArrayHasKey('eviden', $first);
+    }
+
+    public function test_sauran_data_fallback_returns_reliable_static_data(): void
+    {
+        $fallbackCats = \App\Support\SauranData::getFallbackCategories();
+        $fallbackInds = \App\Support\SauranData::getFallbackIndicators();
+        $fallbackKwarrans = \App\Support\SauranData::getFallbackKwarranList();
+
+        $this->assertCount(5, $fallbackCats);
+        $this->assertCount(116, $fallbackInds);
+        $this->assertCount(40, $fallbackKwarrans);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class SauranData
@@ -48,46 +49,61 @@ class SauranData
         ];
     }
 
+    public static function getCategoryIdMap(): array
+    {
+        return [
+            1 => 'organisasi',
+            2 => 'keuangan',
+            3 => 'humas',
+            4 => 'bidang_4',
+            5 => 'bidang_5',
+        ];
+    }
+
     public static function getCategories(): array
     {
         try {
-            $bidangRows = DB::table('app_md_bidang')
-                ->where('flag_del', 0)
-                ->orderBy('order_bidang', 'asc')
-                ->get();
+            return Cache::rememberForever('sauran.landing_categories', function () {
+                $bidangRows = DB::table('app_md_bidang')
+                    ->where('flag_del', 0)
+                    ->orderBy('order_bidang', 'asc')
+                    ->get();
 
-            if ($bidangRows->isNotEmpty()) {
-                $categories = [];
-                $idMap = [
-                    1 => 'organisasi',
-                    2 => 'keuangan',
-                    3 => 'humas',
-                    4 => 'kepramukaan',
-                    5 => 'diklat',
-                ];
-
-                foreach ($bidangRows as $b) {
-                    $indicatorCount = DB::table('app_md_indikator')
-                        ->where('id_bidang', $b->id_bidang)
+                if ($bidangRows->isNotEmpty()) {
+                    $indicatorCounts = DB::table('app_md_indikator')
                         ->where('flag_del', 0)
-                        ->count();
+                        ->groupBy('id_bidang')
+                        ->select('id_bidang', DB::raw('count(*) as total'))
+                        ->pluck('total', 'id_bidang');
 
-                    $categories[] = [
-                        'id' => $idMap[$b->id_bidang] ?? strtolower($b->code_bidang),
-                        'tab_name' => $b->code_bidang,
-                        'number' => (int) $b->order_bidang,
-                        'name' => $b->name_bidang,
-                        'weight' => (float) $b->bobot_bidang,
-                        'total_indicators' => $indicatorCount ?: 25,
-                        'desc' => 'Daftar indikator evaluasi Kwartir Tergiat ' . $b->name_bidang . '.',
-                    ];
+                    $idMap = self::getCategoryIdMap();
+                    $categories = [];
+
+                    foreach ($bidangRows as $b) {
+                        $count = (int) ($indicatorCounts[$b->id_bidang] ?? 0);
+
+                        $categories[] = [
+                            'id' => $idMap[$b->id_bidang] ?? ('bidang_' . $b->id_bidang),
+                            'tab_name' => $b->code_bidang,
+                            'number' => (int) $b->order_bidang,
+                            'name' => $b->name_bidang,
+                            'weight' => (float) $b->bobot_bidang,
+                            'total_indicators' => $count ?: 25,
+                            'desc' => 'Daftar indikator evaluasi Kwartir Tergiat ' . $b->name_bidang . '.',
+                        ];
+                    }
+                    return $categories;
                 }
-                return $categories;
-            }
-        } catch (\Throwable $e) {
-            // Graceful fallback
-        }
 
+                return self::getFallbackCategories();
+            });
+        } catch (\Throwable $e) {
+            return self::getFallbackCategories();
+        }
+    }
+
+    public static function getFallbackCategories(): array
+    {
         return [
             [
                 'id' => 'organisasi',
@@ -133,6 +149,58 @@ class SauranData
     }
 
     public static function getIndicators(): array
+    {
+        try {
+            return Cache::rememberForever('sauran.landing_indicators', function () {
+                $rows = DB::table('app_md_indikator as i')
+                    ->join('app_md_bidang as b', 'i.id_bidang', '=', 'b.id_bidang')
+                    ->where('i.flag_del', 0)
+                    ->where('b.flag_del', 0)
+                    ->orderBy('b.order_bidang', 'asc')
+                    ->orderBy('i.order_indikator', 'asc')
+                    ->select([
+                        'b.id_bidang',
+                        'b.code_bidang',
+                        'i.id_indikator',
+                        'i.order_indikator',
+                        'i.name_indikator',
+                        'i.note_indikator',
+                        'i.bobot_indikator',
+                    ])
+                    ->get();
+
+                if ($rows->isNotEmpty()) {
+                    $idMap = self::getCategoryIdMap();
+                    $indicators = [];
+
+                    foreach ($rows as $row) {
+                        $indicators[] = [
+                            'cat' => $idMap[$row->id_bidang] ?? ('bidang_' . $row->id_bidang),
+                            'no' => (int) $row->order_indikator,
+                            'name' => (string) $row->name_indikator,
+                            'points' => (int) round((float) $row->bobot_indikator),
+                            'eviden' => (string) ($row->note_indikator ?: '-'),
+                        ];
+                    }
+
+                    return $indicators;
+                }
+
+                return self::getFallbackIndicators();
+            });
+        } catch (\Throwable $e) {
+            return self::getFallbackIndicators();
+        }
+    }
+
+    public static function clearLandingCache(): void
+    {
+        Cache::forget('sauran.landing_categories');
+        Cache::forget('sauran.landing_indicators');
+        Cache::forget('sauran.landing_kwarrans');
+    }
+
+    public static function getFallbackIndicators(): array
     {
         return [
             // Bidang Organisasi (25)
@@ -279,45 +347,52 @@ class SauranData
     public static function getKwarranList(): array
     {
         try {
-            $instansiRows = DB::table('app_md_instansi')
-                ->where('cat_instansi', 'KWARRAN')
-                ->where('flag_del', 0)
-                ->orderBy('name_instansi', 'asc')
-                ->get();
+            return Cache::rememberForever('sauran.landing_kwarrans', function () {
+                $instansiRows = DB::table('app_md_instansi')
+                    ->where('cat_instansi', 'KWARRAN')
+                    ->where('flag_del', 0)
+                    ->orderBy('name_instansi', 'asc')
+                    ->get();
 
-            if ($instansiRows->isNotEmpty()) {
-                $zoneMap = [
-                    1 => ['zone' => 'wilayah_1', 'label' => 'Wilayah I (Cibinong Raya)'],
-                    2 => ['zone' => 'wilayah_2', 'label' => 'Wilayah II (Ciawi & Puncak)'],
-                    3 => ['zone' => 'wilayah_3', 'label' => 'Wilayah III (Cileungsi & Jonggol)'],
-                    4 => ['zone' => 'wilayah_4', 'label' => 'Wilayah IV (Leuwiliang & Barat)'],
-                    5 => ['zone' => 'wilayah_5', 'label' => 'Wilayah V (Parung & Utara)'],
-                ];
-
-                $list = [];
-                foreach ($instansiRows as $row) {
-                    $cleanedCode = str_replace(['kwarran_', 'kwarran.'], '', strtolower($row->code_instansi ?: ''));
-                    $formattedName = ucwords(strtolower($row->name_instansi));
-                    $districtName = trim(str_ireplace('kwarran', '', $formattedName));
-                    $zoneInfo = $zoneMap[$row->id_panduwil] ?? ['zone' => 'wilayah_1', 'label' => 'Wilayah I (Cibinong Raya)'];
-
-                    $list[] = [
-                        'id' => 'kwarran.' . ($cleanedCode ?: strtolower(str_replace(' ', '', $districtName))),
-                        'id_instansi' => (int) $row->id_instansi,
-                        'code' => (string) $row->code_instansi,
-                        'name' => $formattedName,
-                        'district' => $districtName,
-                        'zone' => $zoneInfo['zone'],
-                        'zone_label' => $zoneInfo['label'],
-                        'address' => (string) ($row->addr_instansi ?? ''),
+                if ($instansiRows->isNotEmpty()) {
+                    $zoneMap = [
+                        1 => ['zone' => 'wilayah_1', 'label' => 'Wilayah I (Cibinong Raya)'],
+                        2 => ['zone' => 'wilayah_2', 'label' => 'Wilayah II (Ciawi & Puncak)'],
+                        3 => ['zone' => 'wilayah_3', 'label' => 'Wilayah III (Cileungsi & Jonggol)'],
+                        4 => ['zone' => 'wilayah_4', 'label' => 'Wilayah IV (Leuwiliang & Barat)'],
+                        5 => ['zone' => 'wilayah_5', 'label' => 'Wilayah V (Parung & Utara)'],
                     ];
-                }
-                return $list;
-            }
-        } catch (\Throwable $e) {
-            // Graceful fallback to static array
-        }
 
+                    $list = [];
+                    foreach ($instansiRows as $row) {
+                        $cleanedCode = str_replace(['kwarran_', 'kwarran.'], '', strtolower($row->code_instansi ?: ''));
+                        $formattedName = ucwords(strtolower($row->name_instansi));
+                        $districtName = trim(str_ireplace('kwarran', '', $formattedName));
+                        $zoneInfo = $zoneMap[$row->id_panduwil] ?? ['zone' => 'wilayah_1', 'label' => 'Wilayah I (Cibinong Raya)'];
+
+                        $list[] = [
+                            'id' => 'kwarran.' . ($cleanedCode ?: strtolower(str_replace(' ', '', $districtName))),
+                            'id_instansi' => (int) $row->id_instansi,
+                            'code' => (string) $row->code_instansi,
+                            'name' => $formattedName,
+                            'district' => $districtName,
+                            'zone' => $zoneInfo['zone'],
+                            'zone_label' => $zoneInfo['label'],
+                            'address' => (string) ($row->addr_instansi ?? ''),
+                        ];
+                    }
+                    return $list;
+                }
+
+                return self::getFallbackKwarranList();
+            });
+        } catch (\Throwable $e) {
+            return self::getFallbackKwarranList();
+        }
+    }
+
+    public static function getFallbackKwarranList(): array
+    {
         return [
             [
                 'id' => 'kwarran.babakanmadang',
