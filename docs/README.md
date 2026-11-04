@@ -12,4 +12,4 @@ Dokumentasi ini memuat panduan teknis bagi pengelola dan pengembang sistem, menc
    Struktur tabel basis data `saurandb`, relasi instrumen dan penilaian, mekanisme autentikasi peran ganda (Pengurus Ranting dan Tim Penilai), serta pembatasan hak akses data.
 
 2. [**Pemasangan & Pengujian Sistem**](02-operasional/setup-lingkungan-dan-pengujian.md)  
-   Panduan pemasangan lingkungan kerja lokal melalui Laragon, konfigurasi tembolok (*cache*), kompilasi aset antarmuka, dan prosedur pengujian otomatis seluruh skenario aplikasi.
+   Panduan pemasangan lingkungan kerja lokal, konfigurasi tembolok (*cache*), kompilasi aset antarmuka, dan prosedur pengujian otomatis seluruh skenario aplikasi.

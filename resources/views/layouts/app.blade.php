@@ -260,14 +260,14 @@
                  x-transition:leave-end="opacity-0 scale-95 translate-y-2"
                  class="relative bg-white rounded-2xl text-left overflow-hidden shadow-2xl border border-stone-200/90 max-w-md w-full z-10 max-h-[92dvh] flex flex-col ring-1 ring-black/5">
                 
-                <div class="p-5 sm:p-6 pb-0 flex items-start justify-between gap-3 shrink-0">
+                <div class="px-5 pt-5 pb-0 flex items-start justify-between gap-3 shrink-0">
                     <div>
                         <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-snug" id="modal-title">Masuk ke Sistem SAURAN</h3>
                         <p class="text-xs text-stone-500 mt-0.5">Pilih peran Anda untuk masuk ke sistem penilaian</p>
                     </div>
                     <button type="button" 
                             @click="loginModalOpen = false"
-                            class="w-9 h-9 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] cursor-pointer shrink-0 min-h-[36px] min-w-[36px]"
+                            class="w-8 h-8 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] cursor-pointer shrink-0 min-h-[32px] min-w-[32px]"
                             aria-label="Tutup jendela">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -275,30 +275,30 @@
                     </button>
                 </div>
 
-                <div class="px-5 sm:px-6 pt-4 pb-1 shrink-0">
-                    <div class="grid grid-cols-2 gap-1.5 bg-stone-100/90 p-1.5 rounded-xl border border-stone-200/70">
+                <div class="px-5 pt-3 pb-0 shrink-0">
+                    <div class="grid grid-cols-2 gap-1 bg-stone-100/90 p-1 rounded-lg border border-stone-200/70">
                         <button type="button"
                                 @click="activeRole = 'kwarran'"
                                 :class="activeRole === 'kwarran' 
-                                    ? 'bg-white text-[#1E5631] shadow-xs font-bold border border-stone-200/80' 
+                                    ? 'bg-white text-[#1E5631] shadow-2xs font-bold border border-stone-200/80' 
                                     : 'text-stone-600 hover:text-stone-900 font-medium'"
-                                class="py-2.5 px-3 rounded-lg text-xs sm:text-sm text-center transition-all cursor-pointer min-h-[44px] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631]">
+                                class="py-1.5 px-3 rounded-md text-xs text-center transition-all cursor-pointer min-h-[36px] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631]">
                             Pengurus Ranting
                         </button>
                         <button type="button"
                                 @click="activeRole = 'asesor'"
                                 :class="activeRole === 'asesor' 
-                                    ? 'bg-white text-[#784421] shadow-xs font-bold border border-stone-200/80' 
+                                    ? 'bg-white text-[#784421] shadow-2xs font-bold border border-stone-200/80' 
                                     : 'text-stone-600 hover:text-stone-900 font-medium'"
-                                class="py-2.5 px-3 rounded-lg text-xs sm:text-sm text-center transition-all cursor-pointer min-h-[44px] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#784421]">
+                                class="py-1.5 px-3 rounded-md text-xs text-center transition-all cursor-pointer min-h-[36px] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#784421]">
                             Tim Penilai (Asesor)
                         </button>
                     </div>
                 </div>
 
-                <div class="p-5 sm:p-6 pt-3 overflow-y-auto flex-1">
+                <div class="p-5 pt-3.5 overflow-y-auto flex-1">
                     @if(session('login_feedback'))
-                        <div class="mb-4 p-3.5 rounded-xl text-xs sm:text-sm {{ session('login_feedback')['success'] ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-red-50 border border-red-200 text-red-900' }} flex items-start gap-2.5">
+                        <div class="mb-3.5 p-3 rounded-lg text-xs {{ session('login_feedback')['success'] ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-red-50 border border-red-200 text-red-900' }} flex items-start gap-2.5">
                             <svg class="w-4 h-4 {{ session('login_feedback')['success'] ? 'text-emerald-600' : 'text-red-600' }} shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                             </svg>
@@ -309,7 +309,7 @@
                     @endif
 
                     @if($errors->any())
-                        <div class="mb-4 p-3.5 rounded-xl text-xs sm:text-sm bg-red-50 border border-red-200 text-red-900 flex items-start gap-2.5">
+                        <div class="mb-3.5 p-3 rounded-lg text-xs bg-red-50 border border-red-200 text-red-900 flex items-start gap-2.5">
                             <svg class="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                             </svg>
@@ -324,14 +324,14 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('login') }}" method="POST" @submit="isSubmitting = true" class="space-y-4">
+                    <form action="{{ route('login') }}" method="POST" @submit="isSubmitting = true" class="space-y-3.5">
                         @csrf
                         <input type="hidden" name="role" :value="activeRole">
 
                         {{-- Form Pengurus Ranting --}}
-                        <div x-show="activeRole === 'kwarran'" class="space-y-4">
+                        <div x-show="activeRole === 'kwarran'" class="space-y-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">
                                     Kwartir Ranting
                                 </label>
                                 
@@ -339,8 +339,8 @@
                                     <input type="hidden" name="kwarran_id" :value="selectedKwarran" required>
                                     <button type="button" 
                                             @click="kwarranDropdownOpen = !kwarranDropdownOpen"
-                                            class="w-full flex items-center justify-between pl-3 pr-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50/50 text-left text-sm text-slate-800 hover:border-stone-300 hover:bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E5631]/20 focus:border-[#1E5631] transition-all min-h-[44px]">
-                                        <div class="flex items-center gap-2.5 truncate">
+                                            class="w-full flex items-center justify-between pl-3 pr-3.5 py-2 rounded-lg border border-stone-200 bg-stone-50/50 text-left text-xs sm:text-sm text-slate-800 hover:border-stone-300 hover:bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E5631]/20 focus:border-[#1E5631] transition-all min-h-[40px]">
+                                        <div class="flex items-center gap-2 truncate">
                                             <svg class="w-4 h-4 text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -370,7 +370,7 @@
                                             <input type="text" 
                                                    x-model="kwarranSearch"
                                                    placeholder="Cari nama ranting atau kecamatan..." 
-                                                   class="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-stone-200 bg-stone-50/50 focus:bg-white focus:outline-none focus:border-[#1E5631] focus:ring-1 focus:ring-[#1E5631] min-h-[40px]">
+                                                   class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-200 bg-stone-50/50 focus:bg-white focus:outline-none focus:border-[#1E5631] focus:ring-1 focus:ring-[#1E5631] min-h-[36px]">
                                             <svg class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                             </svg>
@@ -380,7 +380,7 @@
                                                 <li>
                                                     <button type="button" 
                                                             @click="selectKwarran(item)"
-                                                            class="w-full text-left px-3 py-2.5 hover:bg-emerald-50/70 hover:text-[#1E5631] rounded-lg transition flex items-center justify-between focus:outline-none focus:bg-emerald-100 min-h-[40px] group">
+                                                            class="w-full text-left px-3 py-2.5 hover:bg-emerald-50/70 hover:text-[#1E5631] rounded-lg transition flex items-center justify-between focus:outline-none focus:bg-emerald-100 min-h-[38px] group">
                                                         <div>
                                                             <span class="font-medium text-slate-800 group-hover:text-[#1E5631]" x-text="item.name"></span>
                                                             <span class="text-[10px] text-stone-400 block sm:inline sm:ml-1.5" x-text="item.zone_label || ''"></span>
@@ -397,15 +397,15 @@
                                         </ul>
                                     </div>
                                 </div>
-                                <p class="text-[11px] text-stone-500 mt-1">Pilih kwartir ranting tempat Anda bertugas.</p>
+                                <p class="text-[11px] text-stone-500 mt-0.5">Pilih kwartir ranting tempat Anda bertugas.</p>
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">
                                     Kode PIN Ranting
                                 </label>
                                 <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                                         </svg>
@@ -414,10 +414,10 @@
                                            name="passcode" 
                                            required
                                            placeholder="Masukkan kode PIN yang diberikan Kwarcab" 
-                                           class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-stone-200 bg-stone-50/50 text-slate-900 placeholder:text-stone-400 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E5631]/20 focus:border-[#1E5631] transition-all min-h-[44px] font-mono tracking-wider placeholder:font-sans placeholder:tracking-normal">
+                                           class="w-full pl-9 pr-10 py-2 rounded-lg border border-stone-200 bg-stone-50/50 text-slate-900 placeholder:text-stone-400 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E5631]/20 focus:border-[#1E5631] transition-all min-h-[40px] font-mono tracking-wider placeholder:font-sans placeholder:tracking-normal">
                                     <button type="button" 
                                             @click="showPassword = !showPassword"
-                                            class="absolute right-0 top-0 bottom-0 px-3 text-stone-400 hover:text-stone-700 focus:outline-none min-h-[44px] min-w-[44px] flex items-center justify-center transition"
+                                            class="absolute right-0 top-0 bottom-0 px-2.5 text-stone-400 hover:text-stone-700 focus:outline-none min-h-[40px] min-w-[40px] flex items-center justify-center transition"
                                             :aria-label="showPassword ? 'Sembunyikan kode PIN' : 'Tampilkan kode PIN'">
                                         <svg x-show="!showPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -432,13 +432,13 @@
                         </div>
 
                         {{-- Form Tim Penilai / Asesor --}}
-                        <div x-show="activeRole === 'asesor'" x-cloak class="space-y-4">
+                        <div x-show="activeRole === 'asesor'" x-cloak class="space-y-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">
                                     Nama Pengguna (Username) Asesor
                                 </label>
                                 <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                                         </svg>
@@ -446,16 +446,16 @@
                                     <input type="text" 
                                            name="username" 
                                            placeholder="Masukkan nama pengguna resmi" 
-                                           class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50/50 text-slate-900 placeholder:text-stone-400 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#784421]/20 focus:border-[#784421] transition-all min-h-[44px]">
+                                           class="w-full pl-9 pr-3 py-2 rounded-lg border border-stone-200 bg-stone-50/50 text-slate-900 placeholder:text-stone-400 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#784421]/20 focus:border-[#784421] transition-all min-h-[40px]">
                                 </div>
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">
                                     Kata Sandi (Password)
                                 </label>
                                 <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                                         </svg>
@@ -463,10 +463,10 @@
                                     <input :type="showPassword ? 'text' : 'password'" 
                                            name="password" 
                                            placeholder="Masukkan kata sandi akun asesor" 
-                                           class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-stone-200 bg-stone-50/50 text-slate-900 placeholder:text-stone-400 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#784421]/20 focus:border-[#784421] transition-all min-h-[44px]">
+                                           class="w-full pl-9 pr-10 py-2 rounded-lg border border-stone-200 bg-stone-50/50 text-slate-900 placeholder:text-stone-400 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#784421]/20 focus:border-[#784421] transition-all min-h-[40px]">
                                     <button type="button" 
                                             @click="showPassword = !showPassword"
-                                            class="absolute right-0 top-0 bottom-0 px-3 text-stone-400 hover:text-stone-700 focus:outline-none min-h-[44px] min-w-[44px] flex items-center justify-center transition"
+                                            class="absolute right-0 top-0 bottom-0 px-2.5 text-stone-400 hover:text-stone-700 focus:outline-none min-h-[40px] min-w-[40px] flex items-center justify-center transition"
                                             :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'">
                                         <svg x-show="!showPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -480,13 +480,13 @@
                             </div>
                         </div>
 
-                        <div class="pt-2">
+                        <div class="pt-1">
                             <button type="submit" 
                                     :disabled="isSubmitting"
                                     :class="activeRole === 'kwarran' 
                                         ? 'bg-[#1E5631] hover:bg-[#164326] active:scale-[0.99] focus:ring-[#1E5631]/25' 
                                         : 'bg-[#784421] hover:bg-[#61381E] active:scale-[0.99] focus:ring-[#784421]/25'"
-                                    class="w-full py-3 px-4 rounded-xl text-white font-bold text-sm shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-4 min-h-[44px]">
+                                    class="w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-4 min-h-[42px]">
                                 <svg x-show="isSubmitting" class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>

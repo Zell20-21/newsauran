@@ -4,40 +4,39 @@ Dokumen ini memuat panduan bagi pengembang untuk menjalankan aplikasi pada lingk
 
 ---
 
-## 1. Kebutuhan Sistem & Konfigurasi Peladen Lokal
+## 1. Kebutuhan Sistem & Menjalankan Aplikasi
 
-Aplikasi SAURAN membutuhkan lingkungan kerja berbasis **PHP 8.3 ke atas**, kerangka kerja **Laravel 12**, dan peladen basis data **MySQL**.
+Aplikasi SAURAN membutuhkan lingkungan kerja berikut:
+* **PHP 8.3** atau versi yang lebih baru (ekstensi: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`)
+* **Composer** (pengelola dependensi PHP)
+* **Node.js & NPM** (pengelola aset antarmuka)
+* Peladen basis data **MySQL**
 
-### A. Pengaturan Jalur Akses pada Laragon
-Agar proyek di direktori `E:\Project\newsauran` dapat dibuka langsung melalui alamat `http://localhost/newsauran`:
-
-1. Buat atau perbarui berkas alias Apache pada `C:\laragon\etc\apache2\alias\newsauran.conf`:
-   ```apache
-   Alias /newsauran "E:/Project/newsauran/public/"
-
-   <Directory "E:/Project/newsauran/public/">
-       Options Indexes FollowSymLinks MultiViews
-       AllowOverride All
-       Order allow,deny
-       Allow from all
-       Require all granted
-   </Directory>
+### A. Persiapan Lingkungan Awal
+1. Salin berkas konfigurasi lingkungan dan buat kunci aplikasi:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
    ```
-2. Muat ulang (*reload*) peladen Apache melalui menu Laragon.
-3. Buka alamat `http://localhost/newsauran` pada peramban web.
+2. Pasang dependensi pustaka:
+   ```bash
+   composer install
+   npm install
+   ```
+3. Pastikan basis data MySQL telah terhubung sesuai kredensial pada berkas `.env`.
 
-### B. Pengaturan Variabel Lingkungan PHP CLI di Windows
-Jika perintah `php` belum terdeteksi pada terminal PowerShell, tambahkan jalur biner PHP Laragon:
-```powershell
-$env:Path = "C:\laragon\bin\php\php-8.3.36-Win32-vs16-x64;" + $env:Path
-php -v
+### B. Menjalankan Peladen Lokal
+Jalankan peladen bawaan Laravel:
+```bash
+php artisan serve
 ```
+Aplikasi dapat diakses melalui alamat `http://localhost:8000` pada peramban web. Jika menggunakan peladen web lokal lain (seperti Apache atau Nginx), arahkan direktori akar *VirtualHost* atau alias ke direktori `public/`.
 
 ---
 
-## 2. Pengaturan Berkas Lingkungan (`.env`) & Tembolok
+## 2. Pengaturan Berkas Lingkungan (`.env`)
 
-### A. Driver Tembolok Berkas
+### A. Driver
 Basis data bawaan `saurandb` tidak menyediakan tabel khusus tembolok. Oleh sebab itu, mekanisme penyimpanan tembolok dan sesi diatur menggunakan penyimpanan berkas (*file storage*):
 
 ```env
@@ -49,7 +48,7 @@ QUEUE_CONNECTION=sync
 > [!CAUTION]
 > Hindari mengubah pengaturan menjadi `CACHE_STORE=database`, karena akan memunculkan galat ketiadaan tabel tembolok pada MySQL.
 
-### B. Pembersihan Tembolok Data Indikator
+### B. Data Indikator
 Daftar 116 butir indikator dan 5 bidang disimpan di dalam tembolok agar pemuatan halaman utama berlangsung seketika.
 
 Apabila terjadi perubahan data master pada basis data MySQL, bersihkan tembolok melalui perintah:
@@ -68,9 +67,9 @@ Atau melalui fungsi pembantu:
 Seluruh fungsionalitas dan keamanan sistem diuji melalui 45 skenario pengujian otomatis.
 
 ### A. Menjalankan Pengujian
-Gunakan biner PHP Laragon di direktori proyek:
-```powershell
-C:\laragon\bin\php\php-8.3.36-Win32-vs16-x64\php.exe artisan test
+Jalankan pengujian melalui antarmuka baris perintah (*CLI*):
+```bash
+php artisan test
 ```
 
 ### B. Rincian Berkas Pengujian

@@ -145,7 +145,7 @@
                     <span class="block text-lg sm:text-xl lg:text-2xl font-normal text-slate-600 mt-0.5">Indikator Penilaian</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
-                    5 bidang penilaian standar Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
+                    Bidang penilaian Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
                 </p>
             </div>
 
