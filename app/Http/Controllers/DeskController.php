@@ -285,16 +285,30 @@ class DeskController extends Controller
                 ], 422);
             }
 
-            $periodeId = 1;
+            $periode = DB::table('app_md_periode')
+                ->where('flag_del', 0)
+                ->orderBy('th_periode', 'desc')
+                ->first();
+            $periodeId = $periode ? (int) $periode->id_periode : 1;
 
             $rawIndicatorId = $validated['indicator_id'];
             $tab = $validated['tab'] ?? $validated['category_id'] ?? null;
+
+            // Map frontend category slugs to database code_bidang
+            $tabAliases = [
+                'organisasi' => 'ORGANISASI',
+                'keuangan' => 'KEU-ADM-SAR',
+                'humas' => 'HUMAS-ABDIMAS',
+                'kepramukaan' => 'PRAMUKA',
+                'diklat' => 'DIKLAT',
+            ];
+            $normalizedTab = $tabAliases[strtolower($tab ?? '')] ?? strtoupper($tab ?? '');
 
             // Parameterized query: zero SQL injection risk
             $indicatorQuery = DB::table('app_md_indikator');
             if ($tab) {
                 $bidangId = DB::table('app_md_bidang')
-                    ->where('code_bidang', strtoupper($tab))
+                    ->where('code_bidang', $normalizedTab)
                     ->orWhere('id_bidang', $tab)
                     ->value('id_bidang');
                 if ($bidangId) {
@@ -307,55 +321,66 @@ class DeskController extends Controller
                     ->orWhere('order_indikator', $rawIndicatorId);
             })->first();
 
-            if ($indicator) {
-                $bobot = (float) $indicator->bobot_indikator;
-
-                $updateData = [
-                    'tgl_data' => now(),
-                ];
-
-                if ($isAsesor) {
-                    $volAsesor = isset($validated['val_jum1']) ? (int) $validated['val_jum1'] : (int) ($validated['volume'] ?? 0);
-                    $updateData['jum_nilai1'] = $volAsesor;
-                    $updateData['val_nilai1'] = ($volAsesor > 0) ? round(($bobot * $volAsesor) / 100, 2) : 0.00;
-                    if (isset($validated['val_note1'])) {
-                        $updateData['note_asesor'] = (string) $validated['val_note1'];
-                    }
-                } else {
-                    $volMandiri = isset($validated['val_jum']) ? (int) $validated['val_jum'] : (int) ($validated['volume'] ?? 0);
-                    $updateData['jum_nilai0'] = $volMandiri;
-                    $updateData['val_nilai0'] = ($volMandiri > 0) ? round(($bobot * $volMandiri) / 100, 2) : 0.00;
-                    if (isset($validated['val_url']) || isset($validated['file_link'])) {
-                        $updateData['url_eviden'] = (string) ($validated['val_url'] ?? $validated['file_link'] ?? '');
-                    }
-                    if (isset($validated['val_note']) || isset($validated['description'])) {
-                        $updateData['note_eviden'] = (string) ($validated['val_note'] ?? $validated['description'] ?? '');
-                    }
-                }
-
-                // 100% Parameterized query bindings
-                DB::table('app_md_penilaian')->updateOrInsert(
-                    [
-                        'id_instansi' => $instansiId,
-                        'id_indikator' => $indicator->id_indikator,
-                        'id_periode' => $periodeId,
-                    ],
-                    array_merge([
-                        'id_bidang' => $indicator->id_bidang,
-                        'id_user' => session('asesor.id') ?? session('kwarran.id_user') ?? 1,
-                        'flag_del' => 0,
-                    ], $updateData)
-                );
+            if (!$indicator) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Indikator penilaian tidak ditemukan.',
+                ], 404);
             }
-        } catch (\Throwable $e) {
-            // Log or handle error gracefully
-        }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Dokumen eviden dan volume indikator berhasil disimpan ke database.',
-            'data' => $validated,
-        ]);
+            $bobot = (float) $indicator->bobot_indikator;
+
+            $updateData = [
+                'tgl_data' => now(),
+            ];
+
+            if ($isAsesor) {
+                $volAsesor = isset($validated['val_jum1']) ? (int) $validated['val_jum1'] : (int) ($validated['volume'] ?? 0);
+                $updateData['jum_nilai1'] = $volAsesor;
+                $updateData['val_nilai1'] = ($volAsesor > 0) ? round(($bobot * $volAsesor) / 100, 2) : 0.00;
+                if (isset($validated['val_note1'])) {
+                    $updateData['note_asesor'] = (string) $validated['val_note1'];
+                }
+            } else {
+                $volMandiri = isset($validated['val_jum']) ? (int) $validated['val_jum'] : (int) ($validated['volume'] ?? 0);
+                $updateData['jum_nilai0'] = $volMandiri;
+                $updateData['val_nilai0'] = ($volMandiri > 0) ? round(($bobot * $volMandiri) / 100, 2) : 0.00;
+                if (isset($validated['val_url']) || isset($validated['file_link'])) {
+                    $updateData['url_eviden'] = (string) ($validated['val_url'] ?? $validated['file_link'] ?? '');
+                }
+                if (isset($validated['val_note']) || isset($validated['description'])) {
+                    $updateData['note_eviden'] = (string) ($validated['val_note'] ?? $validated['description'] ?? '');
+                }
+            }
+
+            // 100% Parameterized query bindings
+            DB::table('app_md_penilaian')->updateOrInsert(
+                [
+                    'id_instansi' => $instansiId,
+                    'id_indikator' => $indicator->id_indikator,
+                    'id_periode' => $periodeId,
+                ],
+                array_merge([
+                    'id_bidang' => $indicator->id_bidang,
+                    'id_user' => session('asesor.id') ?? session('kwarran.id_user') ?? 1,
+                    'flag_del' => 0,
+                ], $updateData)
+            );
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Dokumen eviden dan volume indikator berhasil disimpan ke database.',
+                'data' => array_merge($validated, [
+                    'resolved_indicator_id' => $indicator->id_indikator,
+                    'id_bidang' => $indicator->id_bidang,
+                ]),
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan sistem saat menyimpan data penilaian: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**

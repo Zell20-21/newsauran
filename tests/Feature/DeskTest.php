@@ -442,4 +442,103 @@ class DeskTest extends TestCase
         $response->assertHeader('Cache-Control');
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
+
+    public function test_kwarran_can_submit_eviden_across_all_five_bidang_slugs_resolving_correct_indicators(): void
+    {
+        $bidangMap = [
+            'organisasi' => 1,
+            'keuangan' => 2,
+            'humas' => 3,
+            'kepramukaan' => 4,
+            'diklat' => 5,
+        ];
+
+        foreach ($bidangMap as $slug => $expectedBidangId) {
+            $driveUrl = "https://drive.google.com/test-{$slug}-evidence";
+            $note = "Catatan eviden pengujian bidang {$slug}";
+
+            $response = $this->withSession([
+                'user_role' => 'kwarran',
+                'kwarran' => [
+                    'id' => 'kwarran.babakanmadang',
+                    'id_instansi' => 4,
+                    'name' => 'Kwarran Babakan Madang',
+                ],
+            ])->postJson(route('desk.eviden'), [
+                'tab' => $slug,
+                'indicator_id' => 1, // Order #1 in each category
+                'val_jum' => 100,
+                'val_url' => $driveUrl,
+                'val_note' => $note,
+                'mode' => 'mandiri',
+            ]);
+
+            $response->assertStatus(200);
+            $response->assertJson([
+                'success' => true,
+            ]);
+
+            $this->assertDatabaseHas('app_md_penilaian', [
+                'id_instansi' => 4,
+                'id_bidang' => $expectedBidangId,
+                'jum_nilai0' => 100,
+                'url_eviden' => $driveUrl,
+                'note_eviden' => $note,
+            ]);
+        }
+    }
+
+    public function test_store_eviden_returns_404_for_non_existent_indicator(): void
+    {
+        $response = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => [
+                'id' => 'kwarran.babakanmadang',
+                'id_instansi' => 4,
+                'name' => 'Kwarran Babakan Madang',
+            ],
+        ])->postJson(route('desk.eviden'), [
+            'tab' => 'organisasi',
+            'indicator_id' => 999999,
+            'val_jum' => 100,
+        ]);
+
+        $response->assertStatus(404);
+        $response->assertJson([
+            'success' => false,
+        ]);
+    }
+
+    public function test_asesor_can_verify_and_save_scores_for_any_bidang(): void
+    {
+        $asesorNote = 'Verifikasi berkas keuangan lengkap dan valid';
+
+        $response = $this->withSession([
+            'user_role' => 'asesor',
+            'asesor' => [
+                'id' => 1,
+                'username' => 'asesor.kwarcab',
+                'name' => 'Tim Penilai Kwarcab',
+            ],
+        ])->postJson(route('desk.eviden'), [
+            'mode' => 'asesor',
+            'kwarran_id' => 4,
+            'tab' => 'keuangan',
+            'indicator_id' => 1,
+            'val_jum1' => 85,
+            'val_note1' => $asesorNote,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+        ]);
+
+        $this->assertDatabaseHas('app_md_penilaian', [
+            'id_instansi' => 4,
+            'id_bidang' => 2,
+            'jum_nilai1' => 85,
+            'note_asesor' => $asesorNote,
+        ]);
+    }
 }

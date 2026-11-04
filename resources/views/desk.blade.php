@@ -1566,7 +1566,7 @@
                         },
                         body: JSON.stringify({
                             tab: this.activeTab,
-                            indicator_id: item.no,
+                            indicator_id: item.id_indikator || item.no,
                             val_jum: item.vol_mandiri,
                             val_url: item.url_mandiri,
                             val_note: item.note_mandiri,
@@ -1577,6 +1577,11 @@
                     })
                     .then(res => res.json())
                     .then(data => {
+                        if (!data || !data.success) {
+                            this.showToast((data && data.message) ? data.message : 'Gagal menyimpan data ke peladen.');
+                            return;
+                        }
+
                         if (mode === 'mandiri') {
                             item.status = (item.vol_mandiri > 0 && item.url_mandiri) ? 'Lengkap' : (item.vol_mandiri > 0 ? 'Sebagian' : 'Belum Input');
                         }
@@ -1610,11 +1615,7 @@
                         }
                     })
                     .catch(() => {
-                        this.recalculateScores();
-                        this.showToast('Data tersimpan secara lokal.');
-                        if (typeof callback === 'function') {
-                            callback();
-                        }
+                        this.showToast('Gagal menghubungi peladen. Periksa sambungan jaringan Anda.');
                     })
                     .finally(() => {
                         if (this.savingItemId === saveKey) {
