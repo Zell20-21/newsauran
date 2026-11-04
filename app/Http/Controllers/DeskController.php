@@ -157,18 +157,66 @@ class DeskController extends Controller
             'diklat' => (float) ($deskTabsFinal['DIKLAT']['final'] ?? 0.00),
         ];
 
+        // Retrieve official finalized summary scores from app_md_rekap if available
+        $instansiId = $activeKwarran['id_instansi'] ?? 4;
+        try {
+            $rekapRows = DB::table('app_md_rekap')
+                ->where('id_instansi', $instansiId)
+                ->where('flag_del', 0)
+                ->get()
+                ->keyBy('id_bidang');
+
+            if ($rekapRows->isNotEmpty()) {
+                $bidangKeyMap = [
+                    1 => 'organisasi',
+                    2 => 'keuangan',
+                    3 => 'humas',
+                    4 => 'kepramukaan',
+                    5 => 'diklat',
+                ];
+
+                foreach ($bidangKeyMap as $bId => $key) {
+                    if ($rekapRows->has($bId)) {
+                        $r = $rekapRows->get($bId);
+                        $categoryScoresSelf[$key] = (float) $r->val_nilai0;
+                        $categoryScoresFinal[$key] = (float) $r->val_nilai1;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // Keep calculated scores if rekap query fails
+        }
+
         $isFinal = ($cmode === '2026_final');
         $indicators = $isFinal ? $indicatorsFinal : $indicatorsSelf;
         $initialCategoryScores = $isFinal ? $categoryScoresFinal : $categoryScoresSelf;
+
+        $radarScoresSelf = [
+            (float) ($categoryScoresSelf['organisasi'] ?? 0),
+            (float) ($categoryScoresSelf['keuangan'] ?? 0),
+            (float) ($categoryScoresSelf['humas'] ?? 0),
+            (float) ($categoryScoresSelf['kepramukaan'] ?? 0),
+            (float) ($categoryScoresSelf['diklat'] ?? 0),
+        ];
+
+        $radarScoresFinal = [
+            (float) ($categoryScoresFinal['organisasi'] ?? 0),
+            (float) ($categoryScoresFinal['keuangan'] ?? 0),
+            (float) ($categoryScoresFinal['humas'] ?? 0),
+            (float) ($categoryScoresFinal['kepramukaan'] ?? 0),
+            (float) ($categoryScoresFinal['diklat'] ?? 0),
+        ];
 
         $modesData = [
             'mandiri' => [
                 'indicators' => $indicatorsSelf,
                 'categoryScores' => $categoryScoresSelf,
+                'radarScores' => $radarScoresSelf,
             ],
             'akhir' => [
                 'indicators' => $indicatorsFinal,
                 'categoryScores' => $categoryScoresFinal,
+                'radarScores' => $radarScoresFinal,
             ],
         ];
 

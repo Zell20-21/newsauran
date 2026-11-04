@@ -1265,9 +1265,6 @@
                 modesData: @js($modesData ?? []),
                 evidenData: @js($evidenData),
                 openAccordions: {},
-                
-                barChart: null,
-                radarChart: null,
 
                 toastMessage: '',
                 toastVisible: false,
@@ -1278,8 +1275,6 @@
                 },
 
                 initDashboard() {
-                    this.recalcCategoryScores();
-
                     // Open first accordion item by default in active tab if in entry eviden view
                     if (this.currentEvidenList && this.currentEvidenList[0]) {
                         this.openAccordions[this.currentEvidenList[0].id] = true;
@@ -1291,8 +1286,8 @@
 
                     // Auto resize charts on window resize
                     window.addEventListener('resize', () => {
-                        if (this.barChart) this.barChart.resize();
-                        if (this.radarChart) this.radarChart.resize();
+                        if (window._sauranBarChart) window._sauranBarChart.resize();
+                        if (window._sauranRadarChart) window._sauranRadarChart.resize();
                     });
                 },
 
@@ -1493,7 +1488,6 @@
                     }
 
                     this.showToast('Mode beralih ke ' + (type === 'mandiri' ? 'Penilaian Mandiri (2026)' : 'Penilaian Akhir (2026)'));
-                    this.recalcCategoryScores();
                     this.updateCharts();
                 },
 
@@ -1697,23 +1691,26 @@
                     });
                 },
 
-                initCharts() {
-                    const barCanvas = document.getElementById('barChartCanvas');
-                    const radarCanvas = document.getElementById('radarChartCanvas');
+                renderBarChart() {
+                    const canvas = document.getElementById('barChartCanvas');
+                    if (!canvas || typeof Chart === 'undefined') return;
 
-                    if (!barCanvas || !radarCanvas || typeof Chart === 'undefined') {
-                        return;
+                    if (window._sauranBarChart) {
+                        try { window._sauranBarChart.destroy(); } catch (e) {}
+                        window._sauranBarChart = null;
                     }
 
-                    // 1. Horizontal Bar Chart (NILAI KWARTIR RANTING)
-                    this.barChart = new Chart(barCanvas.getContext('2d'), {
+                    const isMandiri = (this.assessmentType === 'mandiri');
+                    const barColor = isMandiri ? '#1E5631' : '#61381E';
+
+                    window._sauranBarChart = new Chart(canvas.getContext('2d'), {
                         type: 'bar',
                         data: {
                             labels: [this.activeKwarran.name.toUpperCase()],
                             datasets: [{
                                 label: 'Nilai',
                                 data: [this.totalScore],
-                                backgroundColor: this.assessmentType === 'mandiri' ? '#1E5631' : '#61381E',
+                                backgroundColor: barColor,
                                 borderWidth: 1,
                                 borderColor: '#ffffff',
                                 borderRadius: 4,
@@ -1724,6 +1721,7 @@
                             indexAxis: 'y',
                             responsive: true,
                             maintainAspectRatio: false,
+                            animation: { duration: 250 },
                             scales: {
                                 x: {
                                     beginAtZero: true,
@@ -1753,32 +1751,41 @@
                             }
                         }
                     });
+                },
 
-                    // 2. Spider / Radar Chart (Dynamic Theme Color & Database Sync)
-                    const initialRadarScores = [
+                renderRadarChart() {
+                    const canvas = document.getElementById('radarChartCanvas');
+                    if (!canvas || typeof Chart === 'undefined') return;
+
+                    if (window._sauranRadarChart) {
+                        try { window._sauranRadarChart.destroy(); } catch (e) {}
+                        window._sauranRadarChart = null;
+                    }
+
+                    const isMandiri = (this.assessmentType === 'mandiri');
+                    const radarScores = [
                         parseFloat(this.categoryScores.organisasi) || 0,
                         parseFloat(this.categoryScores.keuangan) || 0,
                         parseFloat(this.categoryScores.humas) || 0,
                         parseFloat(this.categoryScores.kepramukaan) || 0,
                         parseFloat(this.categoryScores.diklat) || 0
                     ];
-                    const isMandiri = (this.assessmentType === 'mandiri');
-                    const radarThemeColor = isMandiri ? '#1E5631' : '#61381E';
-                    const radarThemeBg = isMandiri ? 'rgba(30, 86, 49, 0.20)' : 'rgba(97, 56, 30, 0.20)';
+                    const themeColor = isMandiri ? '#1E5631' : '#61381E';
+                    const themeBg = isMandiri ? 'rgba(30, 86, 49, 0.20)' : 'rgba(97, 56, 30, 0.20)';
 
-                    this.radarChart = new Chart(radarCanvas.getContext('2d'), {
+                    window._sauranRadarChart = new Chart(canvas.getContext('2d'), {
                         type: 'radar',
                         data: {
                             labels: ['ORGANISASI', 'KEU-ADM-SAR', 'HUMAS-ABDIMAS', 'PRAMUKA', 'DIKLAT'],
                             datasets: [{
                                 label: this.activeKwarran.name.toUpperCase(),
-                                data: initialRadarScores,
-                                backgroundColor: radarThemeBg,
-                                borderColor: radarThemeColor,
-                                pointBackgroundColor: radarThemeColor,
+                                data: radarScores,
+                                backgroundColor: themeBg,
+                                borderColor: themeColor,
+                                pointBackgroundColor: themeColor,
                                 pointBorderColor: '#ffffff',
                                 pointHoverBackgroundColor: '#ffffff',
-                                pointHoverBorderColor: radarThemeColor,
+                                pointHoverBorderColor: themeColor,
                                 pointRadius: 4,
                                 borderWidth: 2
                             }]
@@ -1786,10 +1793,11 @@
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
+                            animation: { duration: 250 },
                             scales: {
                                 r: {
                                     min: 0,
-                                    max: Math.max(5.0, ...initialRadarScores),
+                                    max: Math.max(5.0, ...radarScores),
                                     ticks: { display: false, stepSize: 5 },
                                     grid: { color: '#E7E5E4' },
                                     angleLines: { color: '#E7E5E4' },
@@ -1806,39 +1814,14 @@
                     });
                 },
 
+                initCharts() {
+                    this.renderBarChart();
+                    this.renderRadarChart();
+                },
+
                 updateCharts() {
-                    if (this.barChart) {
-                        this.barChart.data.labels = [this.activeKwarran.name.toUpperCase()];
-                        this.barChart.data.datasets[0].data = [this.totalScore];
-                        this.barChart.data.datasets[0].backgroundColor = this.assessmentType === 'mandiri' ? '#1E5631' : '#61381E';
-                        this.barChart.options.scales.x.suggestedMax = Math.max(5.0, Math.ceil(this.totalScore));
-                        this.barChart.update();
-                    }
-
-                    if (this.radarChart) {
-                        const rScores = [
-                            parseFloat(this.categoryScores.organisasi) || 0,
-                            parseFloat(this.categoryScores.keuangan) || 0,
-                            parseFloat(this.categoryScores.humas) || 0,
-                            parseFloat(this.categoryScores.kepramukaan) || 0,
-                            parseFloat(this.categoryScores.diklat) || 0
-                        ];
-                        const isMandiri = (this.assessmentType === 'mandiri');
-                        const radarThemeColor = isMandiri ? '#1E5631' : '#61381E';
-                        const radarThemeBg = isMandiri ? 'rgba(30, 86, 49, 0.20)' : 'rgba(97, 56, 30, 0.20)';
-
-                        this.radarChart.data.datasets[0].label = this.activeKwarran.name.toUpperCase();
-                        this.radarChart.data.datasets[0].data = rScores;
-                        this.radarChart.data.datasets[0].backgroundColor = radarThemeBg;
-                        this.radarChart.data.datasets[0].borderColor = radarThemeColor;
-                        this.radarChart.data.datasets[0].pointBackgroundColor = radarThemeColor;
-                        this.radarChart.data.datasets[0].pointHoverBorderColor = radarThemeColor;
-
-                        if (this.radarChart.options.scales && this.radarChart.options.scales.r) {
-                            this.radarChart.options.scales.r.max = Math.max(5.0, ...rScores);
-                        }
-                        this.radarChart.update();
-                    }
+                    this.renderBarChart();
+                    this.renderRadarChart();
                 },
 
                 reloadData() {
