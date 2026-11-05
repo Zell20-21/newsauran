@@ -179,8 +179,8 @@
                             </div>
                         </div>
 
-                        <div style="height: 280px;" class="relative w-full flex items-center justify-center">
-                            <canvas id="barChartCanvas"></canvas>
+                        <div class="relative w-full h-[280px]">
+                            <canvas id="barChartCanvas" class="w-full h-full block"></canvas>
                         </div>
                     </div>
 
@@ -205,8 +205,8 @@
                             </span>
                         </div>
 
-                        <div class="w-full mx-auto" style="height: 200px;">
-                            <canvas id="radarChartCanvas"></canvas>
+                        <div class="relative w-full h-[200px] mx-auto">
+                            <canvas id="radarChartCanvas" class="w-full h-full block"></canvas>
                         </div>
 <div class="overflow-x-auto mt-3">
                             <table class="w-full border-collapse text-xs">

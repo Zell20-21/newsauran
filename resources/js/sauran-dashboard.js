@@ -1,4 +1,4 @@
-﻿import Chart from 'chart.js/auto';
+import Chart from 'chart.js/auto';
 
 export function createSauranDashboard(config) {
     const styles = getComputedStyle(document.documentElement);
@@ -55,6 +55,16 @@ export function createSauranDashboard(config) {
 
             this.$nextTick(() => {
                 this.initCharts();
+            });
+
+            this.$watch('currentView', (view) => {
+                if (view === 'dashboard') {
+                    this.$nextTick(() => {
+                        this.updateCharts();
+                        this.barChart?.resize();
+                        this.radarChart?.resize();
+                    });
+                }
             });
 
             this.resizeHandler = () => {
@@ -342,6 +352,23 @@ export function createSauranDashboard(config) {
         },
 
         recalculateScores() {
+            const isAsesor = (this.userRole === 'asesor');
+            if (this.currentEvidenList && this.indicators[this.activeTab]) {
+                this.currentEvidenList.forEach(item => {
+                    const volVal = isAsesor
+                        ? Math.max(0, Math.min(100, parseInt(item.vol_asesor) || 0))
+                        : Math.max(0, Math.min(100, parseInt(item.vol_mandiri) || 0));
+                    const calcNilai = parseFloat(((item.bobot * volVal) / 100).toFixed(2));
+
+                    const curInd = this.indicators[this.activeTab].find(i => String(i.id) === String(item.id_indikator) || String(i.no) === String(item.no));
+                    if (curInd) {
+                        curInd.volume = volVal;
+                        curInd.nilai = calcNilai;
+                    }
+                });
+                this.recalcCategoryScores();
+            }
+
             this.$nextTick(() => {
                 this.updateCharts();
             });
@@ -363,10 +390,10 @@ export function createSauranDashboard(config) {
                 body: JSON.stringify({
                     tab: this.activeTab,
                     indicator_id: item.id_indikator || item.no,
-                    val_jum: item.vol_mandiri,
+                    val_jum: Math.max(0, Math.min(100, parseInt(item.vol_mandiri) || 0)),
                     val_url: item.url_mandiri,
                     val_note: item.note_mandiri,
-                    val_jum1: item.vol_asesor,
+                    val_jum1: Math.max(0, Math.min(100, parseInt(item.vol_asesor) || 0)),
                     val_note1: item.note_asesor,
                     mode: mode,
                     kwarran_id: this.activeKwarran.id_instansi
@@ -453,15 +480,30 @@ export function createSauranDashboard(config) {
             const canvas = document.getElementById('barChartCanvas');
             if (!canvas || typeof Chart === 'undefined') return;
 
-            this.barChart?.destroy();
-
             const isMandiri = (this.assessmentType === 'mandiri');
             const barColor = isMandiri ? this.chartColors.green : this.chartColors.brown;
+            const kwarranLabel = (this.activeKwarran && this.activeKwarran.name)
+                ? this.activeKwarran.name.toUpperCase()
+                : 'KWARRAN';
+
+            if (this.barChart) {
+                this.barChart.data.labels = [kwarranLabel];
+                this.barChart.data.datasets[0].data = [this.totalScore];
+                this.barChart.data.datasets[0].backgroundColor = barColor;
+                this.barChart.options.scales.x.max = 100;
+                this.barChart.update('none');
+                return;
+            }
+
+            const existing = Chart.getChart(canvas);
+            if (existing) {
+                existing.destroy();
+            }
 
             this.barChart = new Chart(canvas, {
                 type: 'bar',
                 data: {
-                    labels: [this.activeKwarran.name.toUpperCase()],
+                    labels: [kwarranLabel],
                     datasets: [{
                         label: 'Nilai',
                         data: [this.totalScore],
@@ -476,14 +518,15 @@ export function createSauranDashboard(config) {
                     indexAxis: 'y',
                     responsive: true,
                     maintainAspectRatio: false,
-                    animation: { duration: this.chartAnimationDuration },
+                    animation: false,
                     scales: {
                         x: {
                             beginAtZero: true,
-                            suggestedMax: Math.max(5.0, Math.ceil(this.totalScore)),
+                            min: 0,
+                            max: 100,
                             grid: { color: this.chartColors.grid },
                             ticks: {
-                                stepSize: 1,
+                                stepSize: 20,
                                 color: this.chartColors.muted,
                                 font: { size: 11, family: 'Inter' }
                             }
@@ -512,8 +555,6 @@ export function createSauranDashboard(config) {
             const canvas = document.getElementById('radarChartCanvas');
             if (!canvas || typeof Chart === 'undefined') return;
 
-            this.radarChart?.destroy();
-
             const isMandiri = (this.assessmentType === 'mandiri');
             const radarScores = [
                 parseFloat(this.categoryScores.organisasi) || 0,
@@ -524,13 +565,34 @@ export function createSauranDashboard(config) {
             ];
             const themeColor = isMandiri ? this.chartColors.green : this.chartColors.brown;
             const themeBg = isMandiri ? this.chartColors.greenSoft : this.chartColors.brownSoft;
+            const kwarranLabel = (this.activeKwarran && this.activeKwarran.name)
+                ? this.activeKwarran.name.toUpperCase()
+                : 'KWARRAN';
+
+            if (this.radarChart) {
+                this.radarChart.data.labels = this.categories.map(category => category.tab_name);
+                this.radarChart.data.datasets[0].label = kwarranLabel;
+                this.radarChart.data.datasets[0].data = radarScores;
+                this.radarChart.data.datasets[0].backgroundColor = themeBg;
+                this.radarChart.data.datasets[0].borderColor = themeColor;
+                this.radarChart.data.datasets[0].pointBackgroundColor = themeColor;
+                this.radarChart.data.datasets[0].pointHoverBorderColor = themeColor;
+                this.radarChart.options.scales.r.max = Math.max(15, ...radarScores);
+                this.radarChart.update('none');
+                return;
+            }
+
+            const existing = Chart.getChart(canvas);
+            if (existing) {
+                existing.destroy();
+            }
 
             this.radarChart = new Chart(canvas, {
                 type: 'radar',
                 data: {
                     labels: this.categories.map(category => category.tab_name),
                     datasets: [{
-                        label: this.activeKwarran.name.toUpperCase(),
+                        label: kwarranLabel,
                         data: radarScores,
                         backgroundColor: themeBg,
                         borderColor: themeColor,
@@ -545,11 +607,11 @@ export function createSauranDashboard(config) {
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    animation: { duration: this.chartAnimationDuration },
+                    animation: false,
                     scales: {
                         r: {
                             min: 0,
-                            max: Math.max(5.0, ...radarScores),
+                            max: Math.max(15, ...radarScores),
                             ticks: { display: false, stepSize: 5 },
                             grid: { color: this.chartColors.grid },
                             angleLines: { color: this.chartColors.grid },
