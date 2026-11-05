@@ -7,15 +7,19 @@ use App\Models\Bidang;
 use App\Models\Indikator;
 use App\Models\Instansi;
 use App\Models\Periode;
+use App\Support\SauranData;
 use App\Support\SauranFallbackData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class SauranDatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Periode
+        $kwarranPassword = config('sauran.seed_credentials.kwarran_password') ?: Str::password(40);
+        $asesorPassword = config('sauran.seed_credentials.asesor_password') ?: Str::password(40);
         $periode = Periode::withoutGlobalScopes()->find(1);
         if ($periode) {
             $periode->update([
@@ -33,15 +37,15 @@ class SauranDatabaseSeeder extends Seeder
                 'flag_del' => 0,
             ]);
         }
-
-        // 2. Bidang (5 Bidang)
-        $bidangDefinitions = [
-            1 => ['code' => 'ORGANISASI', 'name' => 'Bidang Organisasi', 'weight' => 10.00, 'order' => 1],
-            2 => ['code' => 'KEU-ADM-SAR', 'name' => 'Bidang Keuangan, Administrasi, dan Sarana', 'weight' => 10.00, 'order' => 2],
-            3 => ['code' => 'HUMAS-ABDIMAS', 'name' => 'Bidang Humas dan Abdi Masyarakat', 'weight' => 10.00, 'order' => 3],
-            4 => ['code' => 'PRAMUKA', 'name' => 'Bidang Kepramukaan dan SAKA', 'weight' => 15.00, 'order' => 4],
-            5 => ['code' => 'DIKLAT', 'name' => 'Bidang Pendidikan, Pelatihan Dan Penelitian', 'weight' => 15.00, 'order' => 5],
-        ];
+        $bidangDefinitions = collect(config('sauran.categories', []))
+            ->mapWithKeys(fn (array $category): array => [
+                $category['database_id'] => [
+                    'code' => $category['code'],
+                    'name' => $category['name'],
+                    'weight' => $category['weight'],
+                    'order' => $category['database_id'],
+                ],
+            ]);
 
         foreach ($bidangDefinitions as $id => $b) {
             $bidang = Bidang::withoutGlobalScopes()->find($id);
@@ -66,8 +70,6 @@ class SauranDatabaseSeeder extends Seeder
                 ]);
             }
         }
-
-        // 3. Indikator (116 Butir)
         $indicators = SauranFallbackData::getIndicators();
         $catToBidangId = [
             'organisasi' => 1,
@@ -106,8 +108,6 @@ class SauranDatabaseSeeder extends Seeder
                 ]);
             }
         }
-
-        // 4. Instansi (Kwarcab + 40 Kwarran)
         $kwarcab = Instansi::withoutGlobalScopes()->find(1);
         if ($kwarcab) {
             $kwarcab->update([
@@ -123,7 +123,7 @@ class SauranDatabaseSeeder extends Seeder
                 'cat_instansi' => 'KWARCAB',
                 'id_panduwil' => 1,
                 'code_instansi' => 'kwarcab_bogor',
-                'st_pswd' => md5('kwarcab123'),
+                'st_pswd' => Hash::make($kwarranPassword),
                 'status_aktif' => 'AKTIF',
                 'id_user' => 1,
                 'tgl_data' => now(),
@@ -152,6 +152,7 @@ class SauranDatabaseSeeder extends Seeder
             if ($existing) {
                 $existing->update([
                     'name_instansi' => $k['name'],
+                    'code_instansi' => $code,
                     'comt_instansi' => 'Kwartir Ranting '.$k['district'],
                     'cat_instansi' => 'KWARRAN',
                     'id_panduwil' => $panduwil,
@@ -162,11 +163,12 @@ class SauranDatabaseSeeder extends Seeder
                 Instansi::withoutGlobalScopes()->create([
                     'id_instansi' => $maxId + 1,
                     'name_instansi' => $k['name'],
+                    'code_instansi' => $code,
                     'comt_instansi' => 'Kwartir Ranting '.$k['district'],
                     'cat_instansi' => 'KWARRAN',
                     'id_panduwil' => $panduwil,
                     'addr_instansi' => 'Kantor Kwartir Ranting '.$k['district'].', Kabupaten Bogor',
-                    'st_pswd' => md5('123456'),
+                    'st_pswd' => Hash::make($kwarranPassword),
                     'status_aktif' => 'AKTIF',
                     'id_user' => 1,
                     'tgl_data' => now(),
@@ -174,8 +176,6 @@ class SauranDatabaseSeeder extends Seeder
                 ]);
             }
         }
-
-        // 5. Asesor
         $committee = config('sauran.fallback_committee', []);
         foreach ($committee as $idx => $c) {
             $asesorId = $idx + 1;
@@ -201,30 +201,39 @@ class SauranDatabaseSeeder extends Seeder
             }
         }
 
-        // 6. User Akun Penilai Demo
+        $asesorExists = DB::table('app_md_user')
+            ->where('login_user', 'asesor_tergiat')
+            ->exists();
+        $asesorData = [
+            'name_user' => 'Tim Penilai Kwarcab Tergiat',
+            'gelar_dpn' => '',
+            'gelar_blk' => '',
+            'level_user' => 2,
+            'id_company' => 1,
+            'id_branch' => 1,
+            'nip_user' => '-',
+            'id_golongan' => 1,
+            'telp_user' => '021-8750000',
+            'email_user' => 'asesor@kwarcabbogor.id',
+            'id_jabatan' => 1,
+            'id_instansi' => 1,
+            'id_bidang' => 1,
+            'id_bidangsub' => 1,
+            'comt_user' => 'Akun Asesor Tergiat',
+            'flag_del' => 0,
+            'islogin' => 0,
+        ];
+
+        if (! $asesorExists) {
+            $asesorData['id_user'] = (int) DB::table('app_md_user')->max('id_user') + 1;
+            $asesorData['pswd'] = Hash::make($asesorPassword);
+        }
+
         DB::table('app_md_user')->updateOrInsert(
             ['login_user' => 'asesor_tergiat'],
-            [
-                'id_user' => 101,
-                'name_user' => 'Tim Penilai Kwarcab Tergiat',
-                'gelar_dpn' => '',
-                'gelar_blk' => '',
-                'pswd' => md5('asesor2026'),
-                'level_user' => 2,
-                'id_company' => 1,
-                'id_branch' => 1,
-                'nip_user' => '-',
-                'id_golongan' => 1,
-                'telp_user' => '021-8750000',
-                'email_user' => 'asesor@kwarcabbogor.id',
-                'id_jabatan' => 1,
-                'id_instansi' => 1,
-                'id_bidang' => 1,
-                'id_bidangsub' => 1,
-                'comt_user' => 'Akun Asesor Tergiat',
-                'flag_del' => 0,
-                'islogin' => 0,
-            ]
+            $asesorData,
         );
+
+        SauranData::clearLandingCache();
     }
 }

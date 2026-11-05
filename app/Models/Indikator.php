@@ -2,26 +2,41 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\Concerns\HasActiveFlag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Indikator extends Model
 {
+    use HasActiveFlag;
+
     protected $table = 'app_md_indikator';
 
     protected $primaryKey = 'id_indikator';
 
     public $timestamps = false;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'id_indikator',
+        'id_bidang',
+        'order_indikator',
+        'name_indikator',
+        'note_indikator',
+        'bobot_indikator',
+        'id_user',
+        'tgl_data',
+        'flag_del',
+    ];
 
-    protected static function booted(): void
+    protected function casts(): array
     {
-        static::addGlobalScope('active', function (Builder $builder) {
-            $builder->where('flag_del', 0);
-        });
+        return [
+            'order_indikator' => 'integer',
+            'bobot_indikator' => 'decimal:2',
+            'tgl_data' => 'datetime',
+            'flag_del' => 'boolean',
+        ];
     }
 
     public function bidang(): BelongsTo

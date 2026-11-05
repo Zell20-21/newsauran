@@ -45,6 +45,52 @@ return [
         5 => 'bidang_5',
     ],
 
+    'categories' => [
+        'organisasi' => [
+            'database_id' => 1,
+            'code' => 'ORGANISASI',
+            'name' => 'Bidang Organisasi',
+            'weight' => 10.0,
+        ],
+        'keuangan' => [
+            'database_id' => 2,
+            'code' => 'KEU-ADM-SAR',
+            'name' => 'Bidang Keuangan, Administrasi, dan Sarana',
+            'weight' => 10.0,
+        ],
+        'humas' => [
+            'database_id' => 3,
+            'code' => 'HUMAS-ABDIMAS',
+            'name' => 'Bidang Humas dan Abdi Masyarakat',
+            'weight' => 10.0,
+        ],
+        'kepramukaan' => [
+            'database_id' => 4,
+            'code' => 'PRAMUKA',
+            'name' => 'Bidang Kegiatan Kepramukaan dan Satuan Karya',
+            'weight' => 15.0,
+        ],
+        'diklat' => [
+            'database_id' => 5,
+            'code' => 'DIKLAT',
+            'name' => 'Bidang Pendidikan, Pelatihan dan Penelitian',
+            'weight' => 15.0,
+        ],
+    ],
+
+    'zone_by_panduwil' => [
+        1 => ['id' => 'wilayah_1', 'label' => 'Wilayah I (Cibinong Raya)'],
+        2 => ['id' => 'wilayah_2', 'label' => 'Wilayah II (Ciawi & Puncak)'],
+        3 => ['id' => 'wilayah_3', 'label' => 'Wilayah III (Cileungsi & Jonggol)'],
+        4 => ['id' => 'wilayah_4', 'label' => 'Wilayah IV (Leuwiliang & Barat)'],
+        5 => ['id' => 'wilayah_5', 'label' => 'Wilayah V (Parung & Utara)'],
+    ],
+
+    'seed_credentials' => [
+        'kwarran_password' => env('SAURAN_SEED_KWARRAN_PASSWORD'),
+        'asesor_password' => env('SAURAN_SEED_ASESOR_PASSWORD'),
+    ],
+
     'zones' => [
         ['id' => 'all', 'name' => 'Semua Wilayah', 'count' => 40],
         ['id' => 'wilayah_1', 'name' => 'Wilayah I (Cibinong Raya)', 'count' => 5],

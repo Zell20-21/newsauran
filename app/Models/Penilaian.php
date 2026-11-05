@@ -2,25 +2,48 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\Concerns\HasActiveFlag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Penilaian extends Model
 {
+    use HasActiveFlag;
+
     protected $table = 'app_md_penilaian';
 
     protected $primaryKey = 'id_penilaian';
 
     public $timestamps = false;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'id_penilaian',
+        'id_periode',
+        'id_instansi',
+        'id_bidang',
+        'id_indikator',
+        'url_eviden',
+        'note_eviden',
+        'jum_nilai0',
+        'val_nilai0',
+        'jum_nilai1',
+        'val_nilai1',
+        'note_asesor',
+        'id_user',
+        'tgl_data',
+        'flag_del',
+    ];
 
-    protected static function booted(): void
+    protected function casts(): array
     {
-        static::addGlobalScope('active', function (Builder $builder) {
-            $builder->where('flag_del', 0);
-        });
+        return [
+            'jum_nilai0' => 'integer',
+            'val_nilai0' => 'decimal:2',
+            'jum_nilai1' => 'integer',
+            'val_nilai1' => 'decimal:2',
+            'tgl_data' => 'datetime',
+            'flag_del' => 'boolean',
+        ];
     }
 
     public function instansi(): BelongsTo

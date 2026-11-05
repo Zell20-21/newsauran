@@ -2,25 +2,36 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\Concerns\HasActiveFlag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Periode extends Model
 {
+    use HasActiveFlag;
+
     protected $table = 'app_md_periode';
 
     protected $primaryKey = 'id_periode';
 
     public $timestamps = false;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'id_periode',
+        'name_periode',
+        'th_periode',
+        'id_user',
+        'tgl_data',
+        'flag_del',
+    ];
 
-    protected static function booted(): void
+    protected function casts(): array
     {
-        static::addGlobalScope('active', function (Builder $builder) {
-            $builder->where('flag_del', 0);
-        });
+        return [
+            'th_periode' => 'integer',
+            'tgl_data' => 'datetime',
+            'flag_del' => 'boolean',
+        ];
     }
 
     public function penilaians(): HasMany

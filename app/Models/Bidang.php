@@ -2,25 +2,39 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\Concerns\HasActiveFlag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Bidang extends Model
 {
+    use HasActiveFlag;
+
     protected $table = 'app_md_bidang';
 
     protected $primaryKey = 'id_bidang';
 
     public $timestamps = false;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'id_bidang',
+        'name_bidang',
+        'code_bidang',
+        'bobot_bidang',
+        'order_bidang',
+        'id_user',
+        'tgl_data',
+        'flag_del',
+    ];
 
-    protected static function booted(): void
+    protected function casts(): array
     {
-        static::addGlobalScope('active', function (Builder $builder) {
-            $builder->where('flag_del', 0);
-        });
+        return [
+            'bobot_bidang' => 'decimal:2',
+            'order_bidang' => 'integer',
+            'tgl_data' => 'datetime',
+            'flag_del' => 'boolean',
+        ];
     }
 
     public function indikators(): HasMany
