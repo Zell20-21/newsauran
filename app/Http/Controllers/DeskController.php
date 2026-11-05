@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreEvidenRequest;
 use App\Support\SauranData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class DeskController extends Controller
             ?? (session()->has('asesor') ? 'asesor' : (session()->has('kwarran') ? 'kwarran' : 'guest'));
 
         // Prevent IDOR: Kwarran users are strictly bound to their own kwarran ID
-        if ($userRole === 'kwarran' && !empty($sessionKwarran['id'])) {
+        if ($userRole === 'kwarran' && ! empty($sessionKwarran['id'])) {
             $selectedKwarranId = $sessionKwarran['id'];
         } else {
             $selectedKwarranId = $request->query('kwarran', $sessionKwarran['id'] ?? $sessionKwarran['id_instansi'] ?? 'kwarran.babakanmadang');
@@ -94,9 +95,9 @@ class DeskController extends Controller
                 if ($dbBidangs->has($cat['tab_name'])) {
                     $b = $dbBidangs->get($cat['tab_name']);
                     $cat['weight'] = (float) $b->bobot_bidang;
-                    $cat['weight_label'] = number_format($b->bobot_bidang, 2) . ' %';
+                    $cat['weight_label'] = number_format($b->bobot_bidang, 2).' %';
                     $cat['full_name'] = $b->name_bidang;
-                    $cat['subtitle'] = 'Penilaian ' . $b->name_bidang . ' (Bobot = ' . number_format($b->bobot_bidang, 2) . ' %)';
+                    $cat['subtitle'] = 'Penilaian '.$b->name_bidang.' (Bobot = '.number_format($b->bobot_bidang, 2).' %)';
                 }
             }
             unset($cat);
@@ -224,48 +225,18 @@ class DeskController extends Controller
     /**
      * Handle submission of supporting evidence from the Entry Eviden modal.
      */
-    public function storeEviden(Request $request): JsonResponse
+    public function storeEviden(StoreEvidenRequest $request): JsonResponse
     {
-        // Enforce Authentication: reject unauthenticated mutations
-        if (!session()->has('kwarran') && !session()->has('asesor')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Sesi Anda telah berakhir atau belum terautentikasi. Silakan masuk terlebih dahulu.',
-            ], 401);
-        }
-
-        $validated = $request->validate([
-            'category_id' => 'nullable|string',
-            'indicator_id' => 'required',
-            'volume' => 'nullable|numeric|min:0',
-            'description' => 'nullable|string|max:1000',
-            'file_link' => 'nullable|string|max:500',
-            'tab' => 'nullable|string',
-            'val_jum' => 'nullable',
-            'val_url' => 'nullable|string|max:500',
-            'val_note' => 'nullable|string|max:1000',
-            'val_jum1' => 'nullable',
-            'val_note1' => 'nullable|string|max:1000',
-            'mode' => 'nullable|string',
-        ]);
-
+        $validated = $request->validated();
         $mode = $validated['mode'] ?? 'mandiri';
         $isAsesor = ($mode === 'asesor' || $mode === 'akhir');
-
-        // Enforce Authorization: prevent Kwarran from self-approving as Asesor
-        if ($isAsesor && session('user_role') !== 'asesor') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Akses ditolak. Hanya Tim Penilai (Asesor) yang berhak memverifikasi nilai indikator.',
-            ], 403);
-        }
 
         try {
             $sessionKwarran = session('kwarran');
             $instansiId = $sessionKwarran['id_instansi'] ?? null;
 
             // If assessor is evaluating, allow targeted kwarran from session/request
-            if ($isAsesor && !$instansiId) {
+            if ($isAsesor && ! $instansiId) {
                 $targetId = $request->input('kwarran_id') ?? $request->query('kwarran');
                 if ($targetId) {
                     $instansiRecord = DB::table('app_md_instansi')
@@ -278,7 +249,7 @@ class DeskController extends Controller
                 }
             }
 
-            if (!$instansiId) {
+            if (! $instansiId) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Instansi Kwartir Ranting tidak valid.',
@@ -321,7 +292,7 @@ class DeskController extends Controller
                     ->orWhere('order_indikator', $rawIndicatorId);
             })->first();
 
-            if (!$indicator) {
+            if (! $indicator) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Indikator penilaian tidak ditemukan.',
@@ -355,19 +326,39 @@ class DeskController extends Controller
                 }
             }
 
-            // 100% Parameterized query bindings
-            DB::table('app_md_penilaian')->updateOrInsert(
-                [
+            // 100% Parameterized query bindings with safe PK generation
+            $existingPenilaian = DB::table('app_md_penilaian')
+                ->where('id_instansi', $instansiId)
+                ->where('id_indikator', $indicator->id_indikator)
+                ->where('id_periode', $periodeId)
+                ->first();
+
+            $basePayload = array_merge([
+                'id_bidang' => $indicator->id_bidang,
+                'id_user' => session('asesor.id') ?? session('kwarran.id_user') ?? 1,
+                'flag_del' => 0,
+            ], $updateData);
+
+            if ($existingPenilaian) {
+                DB::table('app_md_penilaian')
+                    ->where('id_penilaian', $existingPenilaian->id_penilaian)
+                    ->update($basePayload);
+            } else {
+                $maxId = (int) DB::table('app_md_penilaian')->max('id_penilaian');
+                DB::table('app_md_penilaian')->insert(array_merge([
+                    'id_penilaian' => $maxId + 1,
                     'id_instansi' => $instansiId,
                     'id_indikator' => $indicator->id_indikator,
                     'id_periode' => $periodeId,
-                ],
-                array_merge([
-                    'id_bidang' => $indicator->id_bidang,
-                    'id_user' => session('asesor.id') ?? session('kwarran.id_user') ?? 1,
-                    'flag_del' => 0,
-                ], $updateData)
-            );
+                    'jum_nilai0' => 0,
+                    'val_nilai0' => 0.00,
+                    'jum_nilai1' => 0,
+                    'val_nilai1' => 0.00,
+                    'url_eviden' => '',
+                    'note_eviden' => '',
+                    'note_asesor' => '',
+                ], $basePayload));
+            }
 
             return response()->json([
                 'success' => true,
@@ -380,7 +371,7 @@ class DeskController extends Controller
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan sistem saat menyimpan data penilaian: ' . $e->getMessage(),
+                'message' => 'Terjadi kesalahan sistem saat menyimpan data penilaian: '.$e->getMessage(),
             ], 500);
         }
     }

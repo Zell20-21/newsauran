@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
 use App\Support\SauranData;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class HomeController extends Controller
@@ -22,28 +22,19 @@ class HomeController extends Controller
         ]);
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
         $role = $request->input('role', 'kwarran');
+        $validated = $request->validated();
 
         if ($role === 'asesor') {
-            $validated = $request->validate([
-                'username' => 'required|string|min:3',
-                'password' => 'required|string|min:4',
-            ], [
-                'username.required' => 'Nama pengguna wajib diisi.',
-                'username.min' => 'Nama pengguna minimal :min karakter.',
-                'password.required' => 'Kata sandi wajib diisi.',
-                'password.min' => 'Kata sandi minimal :min karakter.',
-            ]);
-
             $user = null;
             try {
                 // Parameterized query: zero SQL injection risk
                 $user = DB::table('app_md_user')
                     ->where(function ($q) use ($validated) {
                         $q->where('login_user', $validated['username'])
-                          ->orWhere('name_user', $validated['username']);
+                            ->orWhere('name_user', $validated['username']);
                     })
                     ->where('flag_del', 0)
                     ->whereIn('level_user', [1, 2, 3, 4])
@@ -54,11 +45,11 @@ class HomeController extends Controller
 
             $passHash = md5($validated['password']);
             $isPassValid = $user && (
-                $user->pswd === $passHash 
+                $user->pswd === $passHash
                 || $user->pswd === $validated['password']
             );
 
-            if (!$isPassValid) {
+            if (! $isPassValid) {
                 return back()->withInput()->with('login_feedback', [
                     'success' => false,
                     'message' => 'Nama pengguna atau kata sandi penilai tidak sesuai.',
@@ -78,22 +69,13 @@ class HomeController extends Controller
                 ],
                 'login_feedback' => [
                     'success' => true,
-                    'message' => 'Berhasil masuk sebagai Tim Penilai (' . $user->name_user . ').',
+                    'message' => 'Berhasil masuk sebagai Tim Penilai ('.$user->name_user.').',
                     'role' => 'asesor',
                 ],
             ]);
 
             return redirect()->route('desk', ['cmode' => '2026_final']);
         }
-
-        $validated = $request->validate([
-            'kwarran_id' => 'required',
-            'passcode' => 'required|string|min:3',
-        ], [
-            'kwarran_id.required' => 'Kwartir Ranting wajib dipilih.',
-            'passcode.required' => 'Kode PIN/Passcode wajib diisi.',
-            'passcode.min' => 'Kode PIN/Passcode minimal :min karakter.',
-        ]);
 
         $rawKwarranId = $validated['kwarran_id'];
         $cleanedCode = str_replace(['kwarran.', 'kwarran_'], '', strtolower($rawKwarranId));
@@ -105,8 +87,8 @@ class HomeController extends Controller
             $instansi = DB::table('app_md_instansi')
                 ->where(function ($q) use ($rawKwarranId, $cleanedCode) {
                     $q->where('id_instansi', $rawKwarranId)
-                      ->orWhere('code_instansi', 'kwarran_' . $cleanedCode)
-                      ->orWhere('code_instansi', $rawKwarranId);
+                        ->orWhere('code_instansi', 'kwarran_'.$cleanedCode)
+                        ->orWhere('code_instansi', $rawKwarranId);
                 })
                 ->where('cat_instansi', 'KWARRAN')
                 ->where('flag_del', 0)
@@ -122,7 +104,7 @@ class HomeController extends Controller
             // DB error handling
         }
 
-        if (!$instansi) {
+        if (! $instansi) {
             return back()->withInput()->with('login_feedback', [
                 'success' => false,
                 'message' => 'Kwartir Ranting tidak ditemukan dalam sistem.',
@@ -135,7 +117,7 @@ class HomeController extends Controller
             || ($validated['passcode'] === $instansi->st_pswd)
             || ($userKwarran && ($passHash === $userKwarran->pswd || $validated['passcode'] === $userKwarran->pswd));
 
-        if (!$isValid) {
+        if (! $isValid) {
             return back()->withInput()->with('login_feedback', [
                 'success' => false,
                 'message' => 'Kode PIN/Passcode Kwartir Ranting tidak sesuai.',
@@ -146,7 +128,7 @@ class HomeController extends Controller
         $request->session()->regenerate();
 
         $kwarranName = ucwords(strtolower($instansi->name_instansi));
-        $kwarranKey = 'kwarran.' . str_replace('kwarran_', '', strtolower($instansi->code_instansi));
+        $kwarranKey = 'kwarran.'.str_replace('kwarran_', '', strtolower($instansi->code_instansi));
 
         session([
             'user_role' => 'kwarran',
@@ -159,7 +141,7 @@ class HomeController extends Controller
             ],
             'login_feedback' => [
                 'success' => true,
-                'message' => 'Berhasil masuk ke Dashboard SAURAN: ' . $kwarranName,
+                'message' => 'Berhasil masuk ke Dashboard SAURAN: '.$kwarranName,
                 'role' => 'kwarran',
             ],
         ]);
