@@ -1,98 +1,73 @@
-# Pemasangan Lingkungan Kerja & Prosedur Pengujian SAURAN
+# Lingkungan Kerja dan Pengujian SAURAN
 
-Dokumen ini memuat panduan bagi pengembang untuk menjalankan aplikasi pada lingkungan lokal serta tata cara eksekusi pengujian otomatis.
+## Kebutuhan
 
----
+- PHP 8.3 atau lebih baru
+- Composer 2
+- Node.js dan npm
+- MySQL atau MariaDB untuk aplikasi
+- SQLite untuk pengujian otomatis
 
-## 1. Kebutuhan Sistem & Menjalankan Aplikasi
+## Persiapan
 
-Aplikasi SAURAN membutuhkan lingkungan kerja berikut:
-* **PHP 8.3** atau versi yang lebih baru (ekstensi: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`)
-* **Composer** (pengelola dependensi PHP)
-* **Node.js & NPM** (pengelola aset antarmuka)
-* Peladen basis data **MySQL**
-
-### A. Persiapan Lingkungan Awal
-1. Salin berkas konfigurasi lingkungan dan buat kunci aplikasi:
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-2. Pasang dependensi pustaka:
-   ```bash
-   composer install
-   npm install
-   ```
-3. Pastikan basis data MySQL telah terhubung sesuai kredensial pada berkas `.env`.
-
-### B. Menjalankan Peladen Lokal
-Jalankan peladen bawaan Laravel:
 ```bash
-php artisan serve
-```
-Aplikasi dapat diakses melalui alamat `http://localhost:8000` pada peramban web. Jika menggunakan peladen web lokal lain (seperti Apache atau Nginx), arahkan direktori akar *VirtualHost* atau alias ke direktori `public/`.
-
----
-
-## 2. Pengaturan Berkas Lingkungan (`.env`)
-
-### A. Driver
-Basis data bawaan `saurandb` tidak menyediakan tabel khusus tembolok. Oleh sebab itu, mekanisme penyimpanan tembolok dan sesi diatur menggunakan penyimpanan berkas (*file storage*):
-
-```env
-CACHE_STORE=file
-SESSION_DRIVER=file
-QUEUE_CONNECTION=sync
-```
-
-> [!CAUTION]
-> Hindari mengubah pengaturan menjadi `CACHE_STORE=database`, karena akan memunculkan galat ketiadaan tabel tembolok pada MySQL.
-
-### B. Data Indikator
-Daftar 116 butir indikator dan 5 bidang disimpan di dalam tembolok agar pemuatan halaman utama berlangsung seketika.
-
-Apabila terjadi perubahan data master pada basis data MySQL, bersihkan tembolok melalui perintah:
-```powershell
-php artisan cache:clear
-```
-Atau melalui fungsi pembantu:
-```php
-\App\Support\SauranData::clearLandingCache();
-```
-
----
-
-## 3. Prosedur Pengujian Otomatis
-
-Seluruh fungsionalitas dan keamanan sistem diuji melalui 45 skenario pengujian otomatis.
-
-### A. Menjalankan Pengujian
-Jalankan pengujian melalui antarmuka baris perintah (*CLI*):
-```bash
-php artisan test
-```
-
-### B. Rincian Berkas Pengujian
-1. **`tests/Feature/LandingPageTest.php`**:
-   - Memastikan pemuatan halaman depan, tampilan butir instrumen, dan modal login.
-   - Memastikan pesan validasi formulir berbahasa Indonesia yang benar.
-   - Menguji ketersediaan data cadangan ketika koneksi basis data terputus.
-2. **`tests/Feature/DeskTest.php`**:
-   - Menguji proses masuk Kwartir Ranting dengan PIN dan Tim Penilai dengan akun asesor.
-   - Menguji pencegahan manipulasi data antar-ranting.
-   - Menguji penyimpanan angka capaian dan tautan dokumen bukti kegiatan.
-3. **`tests/Feature/SauranUatTest.php` (16 Skenario Pengujian Alur Lengkap)**:
-   - Skenario alur publik (informasi instrumen dan kesesuaian tampilan pada layar ponsel).
-   - Skenario alur Pengurus Ranting (pengisian nilai mandiri dan pengiriman tautan bukti).
-   - Skenario alur Tim Penilai (penilaian verifikasi dan peninjauan 40 kwartir ranting).
-   - Skenario ketahanan sistem (pencegahan injeksi SQL, pembatasan laju masuk, dan pemulihan galat).
-
----
-
-## 4. Kompilasi Aset Antarmuka
-
-Jika Anda melakukan perubahan kode tata letak atau gaya antarmuka pada berkas Blade (`resources/views/`):
-```powershell
+composer install
+npm install
+php artisan key:generate
+php artisan migrate
 npm run build
 ```
-Perintah ini akan menyusun seluruh kelas gaya antarmuka ke dalam berkas siap pakai di direktori `public/build/assets/`.
+
+Laragon dapat melayani aplikasi tanpa `php artisan serve`. Arahkan akar situs ke folder `public`.
+
+## Konfigurasi
+
+Atur koneksi MySQL dalam `.env`, lalu isi kredensial awal hanya ketika seeder perlu membuat akun baru:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=db_sauran
+DB_USERNAME=root
+DB_PASSWORD=
+
+SAURAN_SEED_KWARRAN_PASSWORD=
+SAURAN_SEED_ASESOR_PASSWORD=
+```
+
+Jika nilai kredensial seeder kosong, seeder membuat kata sandi acak untuk baris baru. Seeder tidak menimpa hash akun asesor yang sudah ada.
+
+## Tembolok Data Publik
+
+Kategori, indikator, dan daftar ranting pada halaman publik disimpan selama 15 menit. Seeder membersihkan kunci terkait setelah mengubah data master. Pembersihan manual:
+
+```bash
+php artisan cache:clear
+```
+
+Dasbor privat tidak memakai data contoh ketika basis data gagal.
+
+## Pengujian
+
+`phpunit.xml` memaksa koneksi SQLite dalam memori. Tes tidak membaca atau menulis basis data MySQL Laragon.
+
+```bash
+php artisan test --compact
+php artisan test --compact --order-by=random
+```
+
+Kumpulan tes memakai `RefreshDatabase` dan `SauranDatabaseSeeder`. Setiap tes berjalan di dalam transaksi yang dibatalkan setelah selesai.
+
+Pemeriksaan lain:
+
+```bash
+php vendor/bin/pint --test
+composer audit
+npm audit
+npm run build
+```
+
+## Migrasi
+
+Migrasi `add_unique_assessment_key_to_app_md_penilaian_table` memerlukan data tanpa duplikasi pada kombinasi instansi, indikator, dan periode. Periksa dan selesaikan duplikasi sebelum menjalankan migrasi pada lingkungan lain.

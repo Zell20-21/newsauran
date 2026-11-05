@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Support\SauranData;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class LandingPageTest extends TestCase
@@ -78,7 +80,7 @@ class LandingPageTest extends TestCase
     {
         $response = $this->post('/login', [
             'role' => 'asesor',
-            'username' => 'asesor.kwarcab',
+            'username' => 'asesor_tergiat',
             'password' => 'secret123',
         ]);
 
@@ -124,19 +126,19 @@ class LandingPageTest extends TestCase
 
     public function test_sauran_data_loads_dynamic_indicators_and_categories_with_cache(): void
     {
-        \App\Support\SauranData::clearLandingCache();
+        SauranData::clearLandingCache();
 
-        $categories = \App\Support\SauranData::getCategories();
-        $indicators = \App\Support\SauranData::getIndicators();
-        $kwarrans = \App\Support\SauranData::getKwarranList();
+        $categories = SauranData::getCategories();
+        $indicators = SauranData::getIndicators();
+        $kwarrans = SauranData::getKwarranList();
 
         $this->assertCount(5, $categories);
         $this->assertCount(116, $indicators);
         $this->assertCount(40, $kwarrans);
 
-        $this->assertTrue(\Illuminate\Support\Facades\Cache::has('sauran.landing_categories'));
-        $this->assertTrue(\Illuminate\Support\Facades\Cache::has('sauran.landing_indicators'));
-        $this->assertTrue(\Illuminate\Support\Facades\Cache::has('sauran.landing_kwarrans'));
+        $this->assertTrue(Cache::has('sauran.landing_categories'));
+        $this->assertTrue(Cache::has('sauran.landing_indicators'));
+        $this->assertTrue(Cache::has('sauran.landing_kwarrans'));
 
         $first = $indicators[0];
         $this->assertArrayHasKey('cat', $first);
@@ -148,9 +150,9 @@ class LandingPageTest extends TestCase
 
     public function test_sauran_data_fallback_returns_reliable_static_data(): void
     {
-        $fallbackCats = \App\Support\SauranData::getFallbackCategories();
-        $fallbackInds = \App\Support\SauranData::getFallbackIndicators();
-        $fallbackKwarrans = \App\Support\SauranData::getFallbackKwarranList();
+        $fallbackCats = SauranData::getFallbackCategories();
+        $fallbackInds = SauranData::getFallbackIndicators();
+        $fallbackKwarrans = SauranData::getFallbackKwarranList();
 
         $this->assertCount(5, $fallbackCats);
         $this->assertCount(116, $fallbackInds);

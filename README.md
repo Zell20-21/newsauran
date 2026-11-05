@@ -22,18 +22,19 @@ SAURAN adalah platform evaluasi dan penilaian terpadu Kwartir Ranting Tergiat se
 - **Keamanan dan Resiliensi**:
   - Proteksi IDOR (Insecure Direct Object References) antar-ranting.
   - Proteksi Session Fixation dan Rate Limiting (10 percobaan per menit).
-  - Sanitasi input dan parameterisasi kueri SQL penuh.
-  - Sistem hybrid caching dengan fallback ketersediaan tinggi saat koneksi database terputus.
+  - Validasi masukan, pengikatan parameter kueri, dan pengodean keluaran Blade.
+  - Transaksi atomik dan kunci unik untuk mencegah penilaian ganda.
+  - Dasbor gagal aman ketika basis data tidak tersedia; data contoh tidak menggantikan data penilaian.
 
 ---
 
 ## Stack Teknologi
 
-- **Backend**: Laravel 11 (PHP 8.3+)
+- **Backend**: Laravel 13 (PHP 8.3+)
 - **Database**: MySQL 8.0 / MariaDB
 - **Frontend**: Blade Components, Tailwind CSS v4, Alpine.js
 - **Visualisasi Data**: Chart.js (Radar dan Bar Chart)
-- **Testing Suite**: PHPUnit / Pest Test Runner (55 Feature dan Unit tests)
+- **Pengujian**: PHPUnit 12 (70 tes fitur dan unit)
 
 ---
 
@@ -67,6 +68,9 @@ DB_PORT=3306
 DB_DATABASE=saurandb
 DB_USERNAME=root
 DB_PASSWORD=
+
+SAURAN_SEED_KWARRAN_PASSWORD=<kata-sandi-awal-ranting>
+SAURAN_SEED_ASESOR_PASSWORD=<kata-sandi-awal-asesor>
 ```
 
 ### 4. Kompilasi Aset dan Server Lokal
@@ -80,7 +84,7 @@ Akses portal melalui peramban pada `http://127.0.0.1:8000`.
 
 ## Pengujian Otomatis
 
-Menjalankan seluruh 55 pengujian otomatis (backend, boundary verification, dan security boundaries):
+Menjalankan seluruh 70 pengujian otomatis pada SQLite dalam memori:
 
 ```bash
 php artisan test

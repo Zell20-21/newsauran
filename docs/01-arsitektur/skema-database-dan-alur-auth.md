@@ -1,130 +1,92 @@
-# Skema Basis Data & Alur Autentikasi SAURAN
+# Arsitektur, Skema Data, dan Autentikasi SAURAN
 
-Dokumen ini menjelaskan struktur penyimpanan data pada basis data `saurandb`, hubungan antar-tabel evaluasi, serta alur masuk dan pembatasan hak akses untuk Pengurus Ranting dan Tim Penilai.
+## Batas Aplikasi
 
----
+Permintaan HTTP diterjemahkan oleh controller, sedangkan operasi aplikasi berada dalam kelas `Actions`:
 
-## 1. Hubungan Antar-Tabel Data
-
-Sistem SAURAN menggunakan basis data relasional MySQL dengan nama `saurandb`. Seluruh proses baca dan tulis data memanfaatkan kueri terparameterisasi (*parameterized query*) untuk mencegah celah injeksi SQL.
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                        DIAGRAM RELASI DATA INTI                        │
-├────────────────────────────────────────────────────────────────────────┤
-│                                                                        │
-│   [app_md_bidang]                                                      │
-│        │ 1                                                             │
-│        │ (satu bidang memiliki banyak indikator)                       │
-│        ▼ *                                                             │
-│   [app_md_indikator] ──┐                                               │
-│                        │ *                                             │
-│   [app_md_instansi]  ──┼──► [app_md_penilaian] ◄── [app_md_user]       │
-│   (40 Kwartir Ranting) │          ▲                                    │
-│                        │          │ (Menyimpan nilai mandiri,          │
-│                        │          │  nilai verifikasi, & tautan bukti) │
-│                        └──────────┘                                    │
-│                                                                        │
-└────────────────────────────────────────────────────────────────────────┘
+```text
+app/
+├── Actions/
+│   ├── Assessment/
+│   │   ├── BuildDashboardData.php
+│   │   └── SaveEvidence.php
+│   └── Authentication/
+│       └── AuthenticateSauranAccount.php
+├── Http/
+│   ├── Controllers/
+│   │   ├── AuthSessionController.php
+│   │   ├── DashboardController.php
+│   │   ├── EvidenceController.php
+│   │   └── LandingPageController.php
+│   └── Requests/
+└── Models/
 ```
 
----
+- `LandingPageController` membaca konten publik melalui `SauranData`.
+- `AuthSessionController` membuat dan menghapus sesi.
+- `DashboardController` meminta satu model tampilan dari `BuildDashboardData`.
+- `EvidenceController` mengembalikan JSON dan Problem Details untuk galat.
+- `SaveEvidence` memvalidasi target, bidang, indikator, dan periode sebelum menulis secara atomik.
 
-## 2. Struktur Tabel Utama
+Basis data merupakan dependensi wajib untuk autentikasi dan dasbor privat. Gangguan basis data menghasilkan status `503`; nilai atau eviden contoh tidak ditampilkan.
 
-### A. Data Kwartir Ranting (`app_md_instansi`)
-Menyimpan data identitas 40 Kwartir Ranting di Kabupaten Bogor beserta Kwartir Cabang.
+## Relasi Data
 
-| Nama Kolom | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_instansi` | `INT (Kunci Utama, Otomatis)` | Nomor pengenal unik instansi. |
-| `code_instansi` | `VARCHAR(64)` | Kode instansi (contoh: `kwarran_babakanmadang`). |
-| `name_instansi` | `VARCHAR(255)`| Nama resmi kwartir ranting. |
-| `district` | `VARCHAR(128)`| Nama kecamatan wilayah ranting. |
-| `zone` | `VARCHAR(32)` | Kode pembagian wilayah (`wilayah_1` s.d. `wilayah_4`). |
-| `zone_label` | `VARCHAR(128)`| Nama zona wilayah (contoh: *Wilayah IV (Leuwiliang & Barat)*). |
-| `address` | `TEXT` | Alamat kantor sekretariat kwartir ranting. |
-| `passcode` | `VARCHAR(64)` | Kode sandi atau PIN 6 digit untuk masuk ke sistem. |
-| `flag_del` | `TINYINT(1)` | Penanda hapus (`0` = aktif, `1` = terhapus). |
-
-### B. Data Bidang Penilaian (`app_md_bidang`)
-Menyimpan 5 bidang penilaian evaluasi Kwartir Tergiat beserta bobot nilainya.
-
-| Nama Kolom | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_bidang` | `INT (Kunci Utama, Otomatis)` | Nomor urut unik bidang (1 s.d. 5). |
-| `code_bidang`| `VARCHAR(32)` | Kode bidang (`ORGANISASI`, `KEU-ADM-SAR`, `HUMAS-ABDIMAS`, `PRAMUKA`, `DIKLAT`). |
-| `name_bidang`| `VARCHAR(255)`| Nama lengkap bidang penilaian. |
-| `bobot_bidang`| `DECIMAL(5,2)`| Nilai bobot bidang dalam persen (misal: `10.00`, `15.00`). |
-| `order_bidang`| `INT` | Urutan tampilan bidang pada sistem. |
-| `flag_del` | `TINYINT(1)` | Penanda hapus (`0` = aktif, `1` = terhapus). |
-
-### C. Data Indikator & Syarat Bukti Fisik (`app_md_indikator`)
-Menyimpan 116 butir instrumen penilaian dan rincian dokumen bukti fisik (eviden) yang wajib disiapkan.
-
-| Nama Kolom | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_indikator` | `INT (Kunci Utama, Otomatis)` | Nomor pengenal unik butir instrumen. |
-| `id_bidang` | `INT (Kunci Asing)` | Terhubung ke nomor bidang pada `app_md_bidang`. |
-| `order_indikator`| `INT` | Urutan penomoran butir di dalam bidang terkait. |
-| `name_indikator` | `TEXT` | Uraian butir penilaian kinerja. |
-| `bobot_indikator`| `DECIMAL(5,2)` | Nilai persentase bobot butir indikator. |
-| `note_indikator` | `TEXT` | Penjelasan berkas dokumen atau bukti fisik yang dibutuhkan. |
-| `flag_del` | `TINYINT(1)` | Penanda hapus (`0` = aktif, `1` = terhapus). |
-
-### D. Data Hasil Penilaian & Berkas Bukti (`app_md_penilaian`)
-Menyimpan hasil pengisian evaluasi mandiri oleh kwartir ranting dan hasil penilaian verifikasi oleh penilai.
-
-| Nama Kolom | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_penilaian` | `INT (Kunci Utama, Otomatis)` | Nomor pengenal data penilaian. |
-| `id_instansi` | `INT (Kunci Asing)` | Terhubung ke data kwartir ranting pada `app_md_instansi`. |
-| `id_indikator` | `INT (Kunci Asing)` | Terhubung ke data butir pada `app_md_indikator`. |
-| `id_bidang` | `INT (Kunci Asing)` | Terhubung ke data bidang pada `app_md_bidang`. |
-| `id_periode` | `INT` | Nomor periode penilaian yang sedang berjalan. |
-| `jum_nilai0` | `INT` | Jumlah volume capaian yang diisi mandiri oleh ranting. |
-| `val_nilai0` | `DECIMAL(5,2)` | Nilai skor mandiri = `(bobot * volume mandiri) / 100`. |
-| `url_eviden` | `TEXT` | Tautan berkas bukti kegiatan (Google Drive atau dokumen). |
-| `note_eviden` | `TEXT` | Catatan penjelasan bukti dari pengurus ranting. |
-| `jum_nilai1` | `INT` | Jumlah volume hasil verifikasi oleh tim penilai. |
-| `val_nilai1` | `DECIMAL(5,2)` | Nilai skor akhir penilai = `(bobot * volume penilai) / 100`. |
-| `note_asesor` | `TEXT` | Catatan masukan atau verifikasi dari tim penilai. |
-| `tgl_data` | `DATETIME` | Waktu pencatatan atau perubahan nilai terakhir. |
-
-### E. Data Akun Pengguna & Tim Penilai (`app_md_user` & `app_md_asesor`)
-* **`app_md_user`**: Menyimpan data akun penilai dan pengelola (`login_user`, `name_user`, `password_user`, `level_user`).
-* **`app_md_asesor`**: Menyimpan profil resmi tim penilai Komisi Evaluasi Tergiat (`name_asesor`, `jab_asesor`, `note_asesor`).
-
----
-
-## 3. Alur Autentikasi & Pembagian Hak Akses
-
-Sistem SAURAN menerapkan dua jalur masuk dengan hak akses yang terpisah secara tegas:
-
-```
-                     ┌──────────────────┐
-                     │   Pilihan Peran  │
-                     └────────┬─────────┘
-                              │
-             ┌────────────────┴────────────────┐
-             ▼                                 ▼
-     [Pengurus Ranting]              [Tim Penilai (Asesor)]
-             │                                 │
-     Pilih Ranting & PIN              Nama Pengguna & Sandi
-             │                                 │
-     Pemeriksaan pada                  Pemeriksaan pada
-     tabel app_md_instansi             tabel app_md_user
-             │                                 │
-             ▼                                 ▼
-     Sesi Terbuka:                     Sesi Terbuka:
-     Akses terkunci hanya pada         Dapat meninjau & menilai
-     data ranting bersangkutan         seluruh 40 ranting
+```text
+app_md_instansi ─┐
+app_md_periode ──┼── app_md_penilaian
+app_md_bidang ───┤          │
+app_md_indikator ┘          └── app_md_user
 ```
 
-### Perlindungan Keamanan Data
-1. **Pembatasan Akses Antar-Ranting**:
-   Pengguna dengan peran Pengurus Ranting dikunci pada nomor instansi asalnya melalui sesi peladen. Upaya pengubahan parameter pada peramban secara otomatis diabaikan oleh sistem.
-2. **Pencegahan Tebak Sandi Massal**:
-   Jalur masuk dibatasi maksimal 10 kali percobaan dalam kurun 1 menit per alamat IP untuk mencegah upaya pembobolan PIN.
-3. **Penyimpanan Nilai Aman**:
-   Setiap perubahan nilai dicatat bersama nomor identitas akun pengubah dan waktu penyimpanan pada tabel `app_md_penilaian`.
+Tabel utama:
+
+| Tabel | Fungsi |
+|---|---|
+| `app_md_instansi` | Identitas Kwarcab dan Kwartir Ranting, status aktif, kode, serta hash PIN. |
+| `app_md_bidang` | Lima bidang penilaian dan bobotnya. |
+| `app_md_indikator` | Indikator, urutan, bobot, dan syarat eviden. |
+| `app_md_periode` | Periode penilaian aktif. |
+| `app_md_penilaian` | Nilai mandiri, nilai asesor, tautan eviden, dan catatan. |
+| `app_md_user` | Akun asesor dan pengelola. |
+| `app_md_asesor` | Profil anggota tim penilai. |
+
+Kombinasi berikut unik pada `app_md_penilaian`:
+
+```text
+(id_instansi, id_indikator, id_periode)
+```
+
+Batasan tersebut mendukung operasi pembaruan idempoten dan mencegah dua baris untuk satu penilaian.
+
+## Alur Autentikasi
+
+### Pengurus Ranting
+
+1. Pengguna memilih ranting dan memasukkan PIN.
+2. `LoginRequest` memvalidasi bentuk masukan.
+3. `AuthenticateSauranAccount` mencari instansi `KWARRAN` yang aktif.
+4. Hash diverifikasi melalui hasher Laravel.
+5. Sesi menyimpan `id_instansi`; parameter ranting dari URL tidak dapat mengganti batas sesi tersebut.
+
+### Asesor
+
+1. Pengguna memasukkan nama pengguna dan kata sandi.
+2. Akun harus aktif dan memiliki tingkat pengguna yang diizinkan.
+3. Sesi menyimpan identitas asesor.
+4. Setiap penyimpanan wajib mengirim `kwarran_id` aktif; tidak ada target bawaan.
+
+Hash MD5 lama hanya diterima sebagai jalur migrasi satu kali. Setelah login berhasil, nilai langsung diganti dengan bcrypt. Kata sandi teks polos ditolak.
+
+## Penulisan Eviden
+
+`SaveEvidence` menjalankan urutan berikut dalam transaksi:
+
+1. Menentukan instansi dari sesi ranting atau target asesor.
+2. Memastikan instansi merupakan `KWARRAN` aktif.
+3. Mengambil periode terbaru yang aktif.
+4. Memastikan indikator termasuk dalam bidang yang dikirim.
+5. Menghitung nilai dari bobot dan volume.
+6. Menjalankan `upsert` berdasarkan kunci unik penilaian.
+
+Permintaan ranting hanya memperbarui kolom mandiri. Permintaan asesor hanya memperbarui kolom verifikasi.
