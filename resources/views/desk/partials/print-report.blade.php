@@ -1,11 +1,7 @@
         <div class="print-only w-full font-sans text-slate-900">
-            
-            <!-- ========================================== -->
-            <!-- HALAMAN 1: KOP RESMI, REKAPITULASI & PENGESAHAN -->
-            <!-- ========================================== -->
-            <div class="print-page pb-2">
-                <!-- Kop Surat Resmi Standar Gerakan Pramuka -->
-                <div class="pb-2">
+
+<div class="print-page pb-2">
+<div class="pb-2">
                     <div class="flex items-center gap-4">
                         <img src="{{ asset('images/logo_sauran_transparent.png') }}" 
                              alt="Logo Pramuka" 
@@ -28,12 +24,9 @@
                         <div class="w-14 shrink-0"></div>
                     </div>
                 </div>
-                <!-- Garis Ganda Standar Kop Surat Resmi (Thick / Thin) -->
-                <div class="border-b-2 border-black"></div>
+<div class="border-b-2 border-black"></div>
                 <div class="border-b border-black mt-[1.5px] mb-3.5"></div>
-
-                <!-- Judul Dokumen Hasil Penilaian -->
-                <div class="mb-3 text-center">
+<div class="mb-3 text-center">
                     <h3 class="text-xs font-black uppercase text-black tracking-wider">
                         LEMBAR HASIL EVALUASI PENILAIAN KWARTIR RANTING TERGIAT
                     </h3>
@@ -45,9 +38,7 @@
                         Dokumen Rekapitulasi Induk &bull; Lembar 1 dari 6
                     </p>
                 </div>
-
-                <!-- Metadata Kwartir Ranting -->
-                <table class="w-full text-[9px] mb-3 border border-slate-300 rounded bg-slate-50/50">
+<table class="w-full text-[9px] mb-3 border border-slate-300 rounded bg-slate-50/50">
                     <tbody>
                         <tr>
                             <td class="py-1 px-3 w-[18%] text-stone-500 font-medium">Kwartir Ranting</td>
@@ -75,9 +66,7 @@
                         </tr>
                     </tbody>
                 </table>
-
-                <!-- Tabel Rekapitulasi 5 Bidang Resmi -->
-                @php
+@php
                     $grandTotal = 0;
                     foreach ($categories as $catItem) {
                         $rSum = array_sum(array_column($indicators[$catItem['id']] ?? [], 'nilai'));
@@ -122,17 +111,13 @@
                         </tbody>
                     </table>
                 </div>
-
-                <!-- Info Catatan Resmi -->
-                <div class="p-2.5 bg-slate-50 border border-slate-300 rounded text-[9px] space-y-1 text-slate-700 leading-relaxed mb-3">
+<div class="p-2.5 bg-slate-50 border border-slate-300 rounded text-[9px] space-y-1 text-slate-700 leading-relaxed mb-3">
                     <p class="font-bold text-black">Catatan & Keterangan Hasil Evaluasi:</p>
                     <p>1. Rekapitulasi di atas merangkum <strong>seluruh hasil evaluasi 5 (lima) bidang</strong> Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.</p>
                     <p>2. Rincian seluruh indikator per bidang (Nomor, Indikator, Bobot %, Capaian Volume, dan Nilai) termuat lengkap pada lembar-lembar Lampiran terlampir.</p>
                     <p>3. Nilai Akhir Bidang dihitung dengan rumus: <code class="bg-white px-1 py-0.5 border border-slate-200 rounded font-semibold text-black">Total Skor Mentah Bidang &times; (Bobot Bidang / 100)</code>.</p>
                 </div>
-
-                <!-- Kolom Tanda Tangan Resmi Pengesahan di Halaman 1 -->
-                <div class="avoid-break pt-2 border-t border-slate-400">
+<div class="avoid-break pt-2 border-t border-slate-400">
                     <div class="text-right text-[9.5px] text-black mb-2 font-medium">
                         Kabupaten Bogor, <span x-text="currentDateFormatted">{{ date('d F Y') }}</span>
                     </div>
@@ -157,21 +142,15 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Footer Halaman 1 -->
-                <div class="mt-3 pt-1 border-t border-slate-200 flex items-center justify-between text-[7.5px] text-stone-500 font-mono">
+<div class="mt-3 pt-1 border-t border-slate-200 flex items-center justify-between text-[7.5px] text-stone-500 font-mono">
                     <span>SAURAN &bull; Sistem Analisis Unggulan Ranting Kwarcab Kabupaten Bogor</span>
                     <span>Tercetak: <span x-text="currentDateFormatted">{{ date('d/m/Y') }}</span></span>
                 </div>
             </div>
 
-            <!-- ========================================================================= -->
-            <!-- HALAMAN 2 - 6: LAMPIRAN RINCIAN LENGKAP SEMUA INDIKATOR DARI 5 BIDANG     -->
-            <!-- ========================================================================= -->
-            @foreach ($categories as $catIdx => $c)
+@foreach ($categories as $catIdx => $c)
             <div class="page-break pt-3 pb-3">
-                <!-- Header Lampiran Tiap Bidang -->
-                <div class="pb-1.5 mb-2 border-b-2 border-black flex items-center justify-between text-[9px]">
+<div class="pb-1.5 mb-2 border-b-2 border-black flex items-center justify-between text-[9px]">
                     <div>
                         <h4 class="font-black uppercase text-black tracking-wider text-[10px]">
                             LAMPIRAN {{ $catIdx + 1 }} : RINCIAN {{ strtoupper($c['full_name']) }}
@@ -188,9 +167,7 @@
                         </span>
                     </div>
                 </div>
-
-                <!-- Tabel Rincian Indikator Bidang Ini (Kompak, Presisi 1 Halaman) -->
-                <div class="border border-black overflow-hidden">
+<div class="border border-black overflow-hidden">
                     <table class="w-full text-[8.5px] leading-tight border-collapse">
                         <thead>
                             <tr class="font-bold uppercase text-[8px] tracking-wider bg-slate-100 text-black border-b border-black">
@@ -227,8 +204,7 @@
                                 </td>
                             </tr>
                             @endforeach
-                            <!-- Subtotal Skor Mentah Bidang -->
-                            <tr class="bg-slate-100 font-bold border-t-2 border-black">
+<tr class="bg-slate-100 font-bold border-t-2 border-black">
                                 <td colspan="4" class="py-1.5 px-2 text-right text-[8.5px] uppercase tracking-wider text-black border-r border-black">
                                     Jumlah Skor Mentah {{ $c['full_name'] }}
                                 </td>
@@ -236,8 +212,7 @@
                                     {{ number_format(array_sum(array_column($indicators[$c['id']] ?? [], 'nilai')), 2) }}
                                 </td>
                             </tr>
-                            <!-- Nilai Akhir Terbobot Bidang -->
-                            @php
+@php
                                 $subRaw = array_sum(array_column($indicators[$c['id']] ?? [], 'nilai'));
                                 $subWeight = (float) ($c['weight'] ?? 10);
                                 $subFinal = ($subRaw * $subWeight) / 100.0;
@@ -253,9 +228,7 @@
                         </tbody>
                     </table>
                 </div>
-
-                <!-- Footer Kecil Dokumen Lampiran -->
-                <div class="mt-1 flex items-center justify-between text-[7.5px] text-stone-500 font-mono">
+<div class="mt-1 flex items-center justify-between text-[7.5px] text-stone-500 font-mono">
                     <span>SAURAN &bull; Sistem Analisis Unggulan Ranting Kwarcab Kabupaten Bogor</span>
                     <span>Tercetak: <span x-text="currentDateFormatted">{{ date('d/m/Y') }}</span></span>
                 </div>

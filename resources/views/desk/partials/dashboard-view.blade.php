@@ -1,41 +1,32 @@
         <div x-show="currentView === 'dashboard'" x-cloak class="space-y-6 no-print screen-only">
-            
-            <!-- Executive Hero Card -->
-            <section class="screen-only bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-6 mb-6">
+<section class="screen-only bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-6 mb-6">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                    <!-- Left: Identity, Title & Context -->
-                    <div>
+<div>
                         <span class="sr-only">EVALUASI KWARRAN TERGIAT</span>
                         <div class="text-xs text-stone-500 font-semibold mb-1">Kwartir Cabang Kabupaten Bogor</div>
-                        <h2 class="text-xl sm:text-2xl font-black text-[#1E5631] tracking-tight uppercase" x-text="activeKwarran.name">
+                        <h2 class="text-xl sm:text-2xl font-black text-sauran-green tracking-tight uppercase" x-text="activeKwarran.name">
                             {{ $activeKwarran['name'] ?? 'KWARRAN BABAKAN MADANG' }}
                         </h2>
                         <p class="text-xs text-stone-500 mt-1">
                             Sistem Terpadu Penilaian Mandiri & Verifikasi Asesor Lapangan
                         </p>
                     </div>
-
-                    <!-- Right: Assessment Mode Switcher -->
-                    <div class="flex items-center gap-3 self-stretch lg:self-auto justify-end">
-                        <!-- Mode Segmented Switcher -->
-                        <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold">
-                            <!-- Penilaian Mandiri Button -->
-                            <button type="button"
+<div class="flex items-center gap-3 self-stretch lg:self-auto justify-end">
+<div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold">
+<button type="button"
                                     @click="setAssessmentType('mandiri')"
                                     class="px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2 font-bold select-none"
                                     :class="assessmentType === 'mandiri' 
-                                        ? 'bg-[#1E5631] text-white shadow-xs' 
+                                        ? 'bg-sauran-green text-white shadow-xs' 
                                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
                                 <span class="w-2 h-2 rounded-full" :class="assessmentType === 'mandiri' ? 'bg-emerald-400' : 'bg-transparent'"></span>
                                 <span>Penilaian Mandiri</span>
                             </button>
-
-                            <!-- Penilaian Akhir Button -->
-                            <button type="button"
+<button type="button"
                                     @click="setAssessmentType('akhir')"
                                     class="px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2 font-bold select-none"
                                     :class="assessmentType === 'akhir' 
-                                        ? 'bg-[#382214] text-white shadow-xs' 
+                                        ? 'bg-sauran-brown-dark text-white shadow-xs' 
                                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
                                 <span class="w-2 h-2 rounded-full" :class="assessmentType === 'akhir' ? 'bg-amber-400' : 'bg-transparent'"></span>
                                 <span>Penilaian Akhir</span>
@@ -44,19 +35,15 @@
                     </div>
                 </div>
             </section>
-
-            <!-- Section 1: Executive KPI Scoreboard (4-Card Grid) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 screen-only">
-                
-                <!-- KPI Card 1: Total Skor Aktif -->
-                <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 screen-only">
+<div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">TOTAL SKOR SAAT INI</span>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border"
                                   :class="assessmentType === 'mandiri' 
-                                      ? 'bg-[#EAF3ED] text-[#1E5631] border-[#C4DFCC]' 
-                                      : 'bg-[#F5EDE4] text-[#61381E] border-[#DECFC2]'"
+                                      ? 'bg-emerald-50 text-sauran-green border-emerald-200' 
+                                      : 'bg-amber-50 text-sauran-brown border-amber-200'"
                                   x-text="assessmentType === 'mandiri' ? 'Mandiri' : 'Asesor Akhir'">
                             </span>
                         </div>
@@ -70,9 +57,9 @@
                     </div>
                     <div class="mt-4 pt-3 border-t border-stone-100">
                         <div class="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
-                            <div class="h-full rounded-full transition-all duration-500"
-                                 :class="assessmentType === 'mandiri' ? 'bg-[#1E5631]' : 'bg-[#61381E]'"
-                                 :style="'width: ' + Math.min(100, Math.max(2, totalScore)) + '%'"></div>
+                            <div class="h-full w-full origin-left rounded-full transition-transform duration-500 motion-reduce:transition-none"
+                                  :class="assessmentType === 'mandiri' ? 'bg-sauran-green' : 'bg-sauran-brown'"
+                                  :style="'transform: scaleX(' + (Math.min(100, Math.max(2, totalScore)) / 100) + ')' "></div>
                         </div>
                         <div class="flex items-center justify-between text-[11px] text-stone-500 mt-2">
                             <span>Akumulasi 5 Bidang</span>
@@ -80,13 +67,11 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- KPI Card 2: Kelengkapan Eviden Keseluruhan -->
-                <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">KELENGKAPAN EVIDEN</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-[#EAF3ED] text-[#1E5631] border border-[#C4DFCC]"
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-emerald-50 text-sauran-green border border-emerald-200"
                                   x-text="allEvidenProgress.percent + '% Lengkap'">
                             </span>
                         </div>
@@ -102,8 +87,8 @@
                     </div>
                     <div class="mt-4 pt-3 border-t border-stone-100">
                         <div class="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
-                            <div class="bg-[#1E5631] h-full rounded-full transition-all duration-500"
-                                 :style="'width: ' + allEvidenProgress.percent + '%'"></div>
+                            <div class="bg-sauran-green h-full w-full origin-left rounded-full transition-transform duration-500 motion-reduce:transition-none"
+                                  :style="'transform: scaleX(' + (allEvidenProgress.percent / 100) + ')' "></div>
                         </div>
                         <div class="flex items-center justify-between text-[11px] text-stone-500 mt-2">
                             <span>Status Pengisian</span>
@@ -111,9 +96,7 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- KPI Card 3: Komparasi Mandiri vs Asesor -->
-                <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">KOMPARASI PENILAIAN</span>
@@ -124,13 +107,13 @@
                         <div class="space-y-1.5 mt-2">
                             <div class="flex items-center justify-between text-xs">
                                 <span class="text-stone-600 font-medium flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-[#1E5631]"></span> Mandiri:
+                                    <span class="w-2 h-2 rounded-full bg-sauran-green"></span> Mandiri:
                                 </span>
                                 <span class="font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(totalScoreMandiri)">0.00</span>
                             </div>
                             <div class="flex items-center justify-between text-xs">
                                 <span class="text-stone-600 font-medium flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-[#61381E]"></span> Asesor:
+                                    <span class="w-2 h-2 rounded-full bg-sauran-brown"></span> Asesor:
                                 </span>
                                 <span class="font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(totalScoreAkhir)">0.00</span>
                             </div>
@@ -140,15 +123,13 @@
                         <span class="text-stone-500 text-[11px]">Selisih (Gap):</span>
                         <span class="font-mono font-bold px-2 py-0.5 rounded-md text-[11px]"
                               :class="(totalScoreAkhir - totalScoreMandiri) >= 0 
-                                  ? 'bg-[#EAF3ED] text-[#1E5631]' 
+                                  ? 'bg-emerald-50 text-sauran-green' 
                                   : 'bg-amber-50 text-amber-800'"
                               x-text="((totalScoreAkhir - totalScoreMandiri) >= 0 ? '+' : '') + formatScore(totalScoreAkhir - totalScoreMandiri) + ' Poin'">
                         </span>
                     </div>
                 </div>
-
-                <!-- KPI Card 4: Bidang Unggulan -->
-                <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">BIDANG UNGGULAN</span>
@@ -162,7 +143,7 @@
                             </div>
                             <div class="flex items-baseline gap-1 text-xs text-stone-500 mt-0.5">
                                 <span>Capaian:</span>
-                                <span class="font-mono font-extrabold text-[#1E5631] text-sm tabular-nums" x-text="formatScore(topBidang.score) + ' Poin'">
+                                <span class="font-mono font-extrabold text-sauran-green text-sm tabular-nums" x-text="formatScore(topBidang.score) + ' Poin'">
                                     5.00 Poin
                                 </span>
                             </div>
@@ -171,7 +152,7 @@
                     <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
                         <button type="button"
                                 @click="setActiveTab(topBidang.id); scrollToAspek()"
-                                class="text-xs font-bold text-[#1E5631] hover:text-[#164225] hover:underline cursor-pointer inline-flex items-center gap-1">
+                                class="text-xs font-bold text-sauran-green hover:text-sauran-green-dark hover:underline cursor-pointer inline-flex items-center gap-1">
                             <span>Lihat Rincian</span>
                             <span>&rarr;</span>
                         </button>
@@ -180,12 +161,8 @@
                 </div>
 
             </div>
-
-            <!-- Section 2: Charts & Comparative Matrix Side by Side -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 mb-8 screen-only">
-                
-                <!-- Left: Nilai Kwartir Ranting (Horizontal Bar Chart) -->
-                <div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 mb-8 screen-only">
+<div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-100">
                             <div>
@@ -197,7 +174,7 @@
                                 </p>
                             </div>
                             <div class="flex items-center gap-2 text-xs">
-                                <span class="w-3.5 h-3 bg-[#1E5631] rounded-xs inline-block"></span>
+                                <span class="w-3.5 h-3 bg-sauran-green rounded-xs inline-block"></span>
                                 <span class="font-semibold text-stone-700 text-xs">Nilai</span>
                             </div>
                         </div>
@@ -212,9 +189,7 @@
                         <span class="font-mono text-[11px] font-semibold text-stone-600 uppercase" x-text="activeKwarran.name">KWARRAN BABAKAN MADANG</span>
                     </div>
                 </div>
-
-                <!-- Right: Radar Chart & Comparative Matrix Table (5 Cols) -->
-                <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-stone-100">
                             <h3 class="text-base font-extrabold text-stone-900 tracking-tight uppercase"
@@ -223,8 +198,8 @@
                             </h3>
                             <span class="text-[11px] font-bold uppercase tracking-wider font-mono px-2 py-0.5 rounded-full border transition-colors"
                                   :class="assessmentType === 'mandiri' 
-                                      ? 'bg-[#EAF3ED] text-[#1E5631] border-[#C4DFCC]' 
-                                      : 'bg-[#F5EDE4] text-[#61381E] border-[#DECFC2]'"
+                                      ? 'bg-emerald-50 text-sauran-green border-emerald-200' 
+                                      : 'bg-amber-50 text-sauran-brown border-amber-200'"
                                   x-text="assessmentType === 'mandiri' ? 'Mandiri (Kwartir Ranting)' : 'Verifikasi Tim Asesor'">
                                 {{ $cmode === '2026_final' ? 'Verifikasi Tim Asesor' : 'Mandiri (Kwartir Ranting)' }}
                             </span>
@@ -233,12 +208,10 @@
                         <div class="w-full mx-auto" style="height: 200px;">
                             <canvas id="radarChartCanvas"></canvas>
                         </div>
-
-                        <!-- 5-Bidang Matrix Table -->
-                        <div class="overflow-x-auto mt-3">
+<div class="overflow-x-auto mt-3">
                             <table class="w-full border-collapse text-xs">
                                 <thead>
-                                    <tr class="bg-[#382214] text-white">
+                                    <tr class="bg-sauran-brown-dark text-white">
                                         <th class="p-2.5 text-left font-bold uppercase tracking-wider rounded-l-lg">BIDANG PENILAIAN</th>
                                         <th class="p-2.5 text-center font-bold uppercase tracking-wider w-16">BOBOT</th>
                                         <th class="p-2.5 text-center font-bold uppercase tracking-wider w-20 rounded-r-lg">NILAI</th>
@@ -265,7 +238,7 @@
                                             {{ number_format(array_sum(array_column($categories, 'weight')), 2) }}%
                                         </td>
                                         <td class="p-2.5 text-center font-mono font-extrabold text-sm tabular-nums"
-                                            :class="assessmentType === 'mandiri' ? 'text-[#1E5631]' : 'text-[#61381E]'"
+                                            :class="assessmentType === 'mandiri' ? 'text-sauran-green' : 'text-sauran-brown'"
                                             x-text="formatScore(totalScore)">
                                             {{ number_format(array_sum($initialCategoryScores), 2) }}
                                         </td>
@@ -277,24 +250,20 @@
                 </div>
 
             </div>
-
-            <!-- Section 3: Nilai Indikator Per Bidang (Tabs & Modern Table) -->
-            <section class="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs mb-8 screen-only" id="aspekSection">
+<section class="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs mb-8 screen-only" id="aspekSection">
                 <div class="mb-6 pb-4 border-b border-stone-100">
                     <h2 class="text-lg sm:text-xl font-extrabold text-stone-900 tracking-tight uppercase">
                         NILAI INDIKATOR PER BIDANG
                     </h2>
                     <p class="font-mono text-stone-500 italic text-xs sm:text-sm mt-0.5" x-text="currentCategorySubtitle"></p>
                 </div>
-
-                <!-- Tab Buttons (ORGANISASI, KEU-ADM-SAR, HUMAS-ABDIMAS, PRAMUKA, DIKLAT) -->
-                <div class="bg-stone-100 p-1.5 rounded-xl border border-stone-200 mb-6 flex flex-wrap gap-1.5 overflow-x-auto no-scrollbar" id="tabContainer">
+<div class="bg-stone-100 p-1.5 rounded-xl border border-stone-200 mb-6 flex flex-wrap gap-1.5 overflow-x-auto no-scrollbar" id="tabContainer">
                     <template x-for="cat in categories" :key="cat.id">
                         <button type="button" 
                                 @click="setActiveTab(cat.id)"
                                 class="flex-1 py-2.5 px-3 text-xs font-bold rounded-lg transition cursor-pointer text-center min-h-[38px] shrink-0 min-w-[120px] flex items-center justify-center gap-2 select-none"
                                 :class="activeTab === cat.id 
-                                    ? 'bg-[#1E5631] text-white shadow-xs' 
+                                    ? 'bg-sauran-green text-white shadow-xs' 
                                     : 'bg-white/70 text-stone-700 hover:text-stone-900 hover:bg-white border border-stone-200/50'">
                             <span x-text="cat.tab_name"></span>
                             <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-normal"
@@ -304,11 +273,9 @@
                         </button>
                     </template>
                 </div>
-
-                <!-- Tab Table Container -->
-                <div class="overflow-x-auto rounded-xl border border-stone-200">
+<div class="overflow-x-auto rounded-xl border border-stone-200">
                     <table class="min-w-full text-sm text-left border-collapse">
-                        <thead class="text-xs uppercase bg-[#382214] text-white">
+                        <thead class="text-xs uppercase bg-sauran-brown-dark text-white">
                             <tr>
                                 <th class="px-4 py-3.5 w-14 text-center font-bold">#</th>
                                 <th class="px-4 py-3.5 font-bold">Indikator Penilaian</th>
@@ -329,7 +296,7 @@
                                         0
                                     </td>
                                     <td class="px-4 py-3.5 text-right font-mono font-bold text-xs sm:text-sm tabular-nums"
-                                        :class="ind.nilai > 0 ? 'text-[#1E5631]' : 'text-stone-400'"
+                                        :class="ind.nilai > 0 ? 'text-sauran-green' : 'text-stone-400'"
                                         x-text="formatScore(ind.nilai)">
                                     </td>
                                 </tr>
@@ -340,22 +307,20 @@
                                 <td class="px-4 py-3" colspan="4">Subtotal Nilai Mentah Indikator</td>
                                 <td class="px-4 py-3 text-right font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(currentCategoryRawTotal)">0.00</td>
                             </tr>
-                            <tr class="font-extrabold bg-[#FAF8F5]">
+                            <tr class="font-extrabold bg-stone-50">
                                 <td class="px-4 py-3.5 text-stone-900" colspan="4">
                                     <span>Nilai Akhir Berbobot Bidang Ini</span>
                                     <span class="font-normal text-xs text-stone-500 ml-1.5">(Subtotal x Bobot Bidang)</span>
                                 </td>
-                                <td class="px-4 py-3.5 text-right font-mono font-black text-[#1E5631] text-base tabular-nums" x-text="formatScore(currentCategoryFinalScore)">0.00</td>
+                                <td class="px-4 py-3.5 text-right font-mono font-black text-sauran-green text-base tabular-nums" x-text="formatScore(currentCategoryFinalScore)">0.00</td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
             </section>
-
-            <!-- Bottom Action Hub (Export PDF & Kembali ke Atas / Dashboard) -->
-            <div class="max-w-7xl mx-auto w-full px-4 mb-8 flex flex-col items-center justify-center gap-3 no-print screen-only">
+<div class="max-w-7xl mx-auto w-full px-4 mb-8 flex flex-col items-center justify-center gap-3 no-print screen-only">
                 <button type="button" @click="exportPdf()"
-                        class="w-full sm:w-auto px-8 py-3 bg-[#1E5631] hover:bg-[#164225] text-white rounded-xl shadow-xs hover:shadow-md font-bold cursor-pointer transition text-sm inline-flex items-center justify-center gap-2">
+                        class="w-full sm:w-auto px-8 py-3 bg-sauran-green hover:bg-sauran-green-dark text-white rounded-xl shadow-xs hover:shadow-md font-bold cursor-pointer transition text-sm inline-flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                     </svg>
@@ -370,9 +335,7 @@
                     <span>Kembali ke Atas Dashboard</span>
                 </button>
             </div>
-
-            <!-- Footer -->
-            <footer class="py-6 text-center text-xs text-stone-500 no-print screen-only border-t border-stone-200/60 mt-12">
+<footer class="py-6 text-center text-xs text-stone-500 no-print screen-only border-t border-stone-200/60 mt-12">
                 <div class="font-medium text-stone-600">Bidang Komunikasi, Media dan Teknologi Informasi.</div>
                 <div>Kwartir Cabang Gerakan Pramuka Kabupaten Bogor &copy; {{ date('Y') }}</div>
             </footer>

@@ -6,8 +6,8 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 
                 <div class="lg:col-span-7 space-y-6 sm:space-y-7 pt-1">
-                    <div class="border-l-2 border-[#1E5631] pl-3">
-                        <p class="text-xs font-bold uppercase tracking-wider text-[#61381E]">
+                    <div class="border-l-2 border-sauran-green pl-3">
+                        <p class="text-xs font-bold uppercase tracking-wider text-sauran-brown">
                             Kwartir Cabang Gerakan Pramuka Kabupaten Bogor Â· PH-2530
                         </p>
                     </div>
@@ -17,13 +17,13 @@
                     </h1>
 
                     <p class="text-slate-600 text-sm sm:text-base lg:text-lg leading-relaxed max-w-2xl">
-                        Sistem Analisis Unggulan Ranting (<strong class="font-semibold text-slate-800">SAURAN</strong>) mendukung penilaian Kwartir Ranting Tergiat se-Kabupaten Bogor dengan semangat <em class="italic font-medium text-[#61381E]">Ngukur Prestasi, Nguatkeun Kolaborasi</em>. Pengurus dapat meninjau syarat berkas pada indikator dan mengunggah dokumen bukti kegiatan secara terstruktur.
+                        Sistem Analisis Unggulan Ranting (<strong class="font-semibold text-slate-800">SAURAN</strong>) mendukung penilaian Kwartir Ranting Tergiat se-Kabupaten Bogor dengan semangat <em class="italic font-medium text-sauran-brown">Ngukur Prestasi, Nguatkeun Kolaborasi</em>. Pengurus dapat meninjau syarat berkas pada indikator dan mengunggah dokumen bukti kegiatan secara terstruktur.
                     </p>
 
                     <div class="pt-2">
                         @if(session()->has('kwarran') || session()->has('asesor'))
                             <a href="{{ route('desk') }}"
-                               class="w-full sm:w-auto px-6 py-3.5 rounded-lg text-sm font-bold text-white bg-[#1E5631] hover:bg-[#164326] transition shadow-xs text-center justify-center min-h-[44px] inline-flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] focus-visible:ring-offset-2">
+                               class="w-full sm:w-auto px-6 py-3.5 rounded-lg text-sm font-bold text-white bg-sauran-green hover:bg-sauran-green-dark transition-colors text-center justify-center min-h-11 inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauran-green">
                                 <span>Buka Dashboard {{ session()->has('asesor') ? 'Asesor' : 'Ranting' }}</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -32,7 +32,7 @@
                         @else
                             <button type="button" 
                                     @click="loginModalOpen = true"
-                                    class="w-full sm:w-auto px-6 py-3.5 rounded-lg text-sm font-semibold text-white bg-[#1E5631] hover:bg-[#164326] transition cursor-pointer shadow-xs text-center justify-center min-h-[44px] inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5631] focus-visible:ring-offset-2">
+                                    class="w-full sm:w-auto px-6 py-3.5 rounded-lg text-sm font-semibold text-white bg-sauran-green hover:bg-sauran-green-dark transition-colors cursor-pointer text-center justify-center min-h-11 inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauran-green">
                                 Masuk Akun Ranting
                             </button>
                         @endif
@@ -42,7 +42,7 @@
                 <div class="lg:col-span-5">
                     <div class="border border-stone-300 rounded-lg bg-white overflow-hidden shadow-2xs">
                         
-                        <div class="bg-[#382214] px-5 py-3.5">
+                        <div class="bg-sauran-brown-dark px-5 py-3.5">
                             <h2 class="text-sm font-bold text-white tracking-tight">Bidang Penilaian</h2>
                         </div>
 
@@ -56,15 +56,15 @@
                                               x-text="cat.name"></span>
                                     </div>
                                     <div class="flex items-center gap-3 shrink-0 text-xs font-mono">
-                                        <span class="font-bold text-[#1E5631] text-right" x-text="cat.weight + '%'"></span>
+                                        <span class="font-bold text-sauran-green text-right" x-text="cat.weight + '%'"></span>
                                     </div>
                                 </div>
                             </template>
                         </div>
 
-                        <div class="px-5 py-3 bg-[#FAF8F5] border-t border-stone-200 flex items-center justify-end text-xs">
+                        <div class="px-5 py-3 bg-stone-50 border-t border-stone-200 flex items-center justify-end text-xs">
                             <a href="#instrumen"
-                               class="font-semibold text-[#61381E] hover:text-[#382214] hover:underline cursor-pointer">
+                               class="font-semibold text-sauran-brown hover:text-sauran-brown-dark hover:underline cursor-pointer">
                                 Lihat Selengkapnya &rarr;
                             </a>
                         </div>

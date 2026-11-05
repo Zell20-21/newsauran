@@ -20,6 +20,43 @@
     --color-scout-tan-light: #F7EFE8;
 
     --color-canvas-bg: #F8FAFC;
+    --color-dashboard: #E0ECE1;
+    --color-sauran-green: #1E5631;
+    --color-sauran-green-dark: #164326;
+    --color-sauran-brown: #61381E;
+    --color-sauran-brown-alt: #784421;
+    --color-sauran-brown-dark: #382214;
+    --color-sauran-brown-hover: #4D2C17;
+    --color-sauran-brown-deep: #2D1A0F;
+    --color-sauran-brown-border: #3E2415;
+    --color-sauran-teal: #007A87;
+    --color-sauran-orange: #C2410C;
+    --color-chart-grid: #E7E5E4;
+    --color-chart-muted: #78716C;
+    --color-chart-text: #1C1917;
+}
+
+:root {
+    --chart-green-soft: rgb(30 86 49 / 20%);
+    --chart-brown-soft: rgb(97 56 30 / 20%);
+    --chart-canvas: #FFFFFF;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.print-only {
+    display: none !important;
 }
 
 /* Fallback aksesibilitas: jika pengguna mematikan animasi, tampilkan seluruh
@@ -35,9 +72,6 @@
     }
 }
 
-/* ==========================================================================
-   Smooth Marquee Animation (Modern React-style Infinite Moving Cards)
-   ========================================================================== */
 @keyframes marquee-scroll {
     from {
         transform: translate3d(0, 0, 0);
@@ -59,7 +93,6 @@
     animation-play-state: paused !important;
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -76,4 +109,57 @@
 
 ::-webkit-scrollbar-thumb:hover {
     background: #94A3B8;
+}
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 12mm 14mm;
+    }
+
+    body {
+        background: white !important;
+        color: #0F172A !important;
+        font-size: 11px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    header,
+    .no-print,
+    .screen-only,
+    button,
+    input,
+    select,
+    textarea,
+    .dropdown-menu {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .print-full {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .page-break {
+        break-before: page !important;
+    }
+
+    .avoid-break,
+    tr {
+        break-inside: avoid !important;
+    }
+
+    thead {
+        display: table-header-group;
+    }
 }
