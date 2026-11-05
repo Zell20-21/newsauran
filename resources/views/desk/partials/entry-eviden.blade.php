@@ -151,19 +151,28 @@
 
                                             <div class="space-y-3.5 text-xs">
                                                 <div>
-                                                    <label class="block font-semibold text-slate-700 mb-1">Volume / Frekuensi</label>
+                                                    <div class="flex items-center justify-between mb-1">
+                                                        <label class="block font-semibold text-slate-700">Volume / Frekuensi</label>
+                                                        <span class="text-[10px] font-mono font-semibold text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded border border-stone-200">Maks. 100</span>
+                                                    </div>
                                                      <input type="number"
                                                            min="0"
-                                                           max="1000000"
+                                                           max="100"
                                                            step="1"
                                                            x-model.number="item.vol_mandiri"
-                                                           @input="recalculateScores()"
+                                                           @input="if (item.vol_mandiri > 100) item.vol_mandiri = 100; if (item.vol_mandiri < 0) item.vol_mandiri = 0; recalculateScores()"
+                                                           @change="if (item.vol_mandiri > 100) item.vol_mandiri = 100; if (item.vol_mandiri < 0) item.vol_mandiri = 0; recalculateScores()"
+                                                           @blur="if (item.vol_mandiri > 100) item.vol_mandiri = 100; if (item.vol_mandiri < 0) item.vol_mandiri = 0; recalculateScores()"
                                                            :disabled="userRole === 'asesor'"
                                                            :class="userRole !== 'asesor' 
                                                                ? 'bg-white border-stone-300 focus:border-sauran-green focus:ring-2 focus:ring-sauran-green/20 text-slate-900 cursor-text' 
                                                                : 'bg-stone-100 border-stone-200 text-stone-600 cursor-not-allowed select-none font-semibold'"
                                                            class="w-full p-2.5 border rounded-lg outline-none transition font-mono font-medium"
-                                                           placeholder="Volume angka...">
+                                                           placeholder="0 - 100">
+                                                    <div class="mt-1 flex items-center justify-between text-[11px] font-mono text-stone-500">
+                                                        <span>Nilai terhitung: <strong class="text-sauran-green font-bold" x-text="((item.bobot * (parseInt(item.vol_mandiri) || 0)) / 100).toFixed(2)">0.00</strong> poin</span>
+                                                        <span class="text-stone-400">Bobot: <span x-text="item.bobot"></span>%</span>
+                                                    </div>
                                                 </div>
 
                                                 <div>
@@ -249,19 +258,28 @@
 
                                             <div class="space-y-3.5 text-xs">
                                                 <div>
-                                                    <label class="block font-semibold text-slate-700 mb-1">Volume / Frekuensi Terverifikasi</label>
+                                                    <div class="flex items-center justify-between mb-1">
+                                                        <label class="block font-semibold text-slate-700">Volume / Frekuensi Terverifikasi</label>
+                                                        <span class="text-[10px] font-mono font-semibold text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded border border-stone-200">Maks. 100</span>
+                                                    </div>
                                                      <input type="number"
                                                            min="0"
-                                                           max="1000000"
+                                                           max="100"
                                                            step="1"
                                                            x-model.number="item.vol_asesor"
-                                                           @input="recalculateScores()"
+                                                           @input="if (item.vol_asesor > 100) item.vol_asesor = 100; if (item.vol_asesor < 0) item.vol_asesor = 0; recalculateScores()"
+                                                           @change="if (item.vol_asesor > 100) item.vol_asesor = 100; if (item.vol_asesor < 0) item.vol_asesor = 0; recalculateScores()"
+                                                           @blur="if (item.vol_asesor > 100) item.vol_asesor = 100; if (item.vol_asesor < 0) item.vol_asesor = 0; recalculateScores()"
                                                            :disabled="userRole !== 'asesor'"
                                                            :class="userRole === 'asesor' 
                                                                ? 'bg-white border-stone-300 focus:border-sauran-brown focus:ring-2 focus:ring-sauran-brown/20 text-slate-900 cursor-text' 
                                                                : 'bg-stone-100 border-stone-200 text-stone-500 cursor-not-allowed select-none font-semibold'"
                                                            class="w-full p-2.5 border rounded-lg outline-none transition font-mono font-medium"
-                                                           placeholder="Volume hasil verifikasi...">
+                                                           placeholder="0 - 100">
+                                                    <div class="mt-1 flex items-center justify-between text-[11px] font-mono text-stone-500">
+                                                        <span>Nilai terverifikasi: <strong class="text-sauran-brown font-bold" x-text="((item.bobot * (parseInt(item.vol_asesor) || 0)) / 100).toFixed(2)">0.00</strong> poin</span>
+                                                        <span class="text-stone-400">Bobot: <span x-text="item.bobot"></span>%</span>
+                                                    </div>
                                                 </div>
 
                                                 <div>

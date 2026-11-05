@@ -22,6 +22,30 @@ class AssessmentIntegrityTest extends TestCase
         $response->assertJsonValidationErrors(['val_jum']);
     }
 
+    public function test_store_eviden_rejects_volume_greater_than_100_for_both_mandiri_and_asesor(): void
+    {
+        $kwarranResponse = $this->withSession($this->kwarranSession())->postJson(route('desk.eviden'), [
+            'indicator_id' => $this->indicatorId('ORGANISASI'),
+            'tab' => 'organisasi',
+            'mode' => 'mandiri',
+            'val_jum' => 101,
+        ]);
+
+        $kwarranResponse->assertUnprocessable();
+        $kwarranResponse->assertJsonValidationErrors(['val_jum']);
+
+        $asesorResponse = $this->withSession($this->asesorSession())->postJson(route('desk.eviden'), [
+            'indicator_id' => $this->indicatorId('ORGANISASI'),
+            'kwarran_id' => $this->kwarranId(),
+            'tab' => 'organisasi',
+            'mode' => 'akhir',
+            'val_jum1' => 150,
+        ]);
+
+        $asesorResponse->assertUnprocessable();
+        $asesorResponse->assertJsonValidationErrors(['val_jum1']);
+    }
+
     public function test_asesor_evidence_is_saved_for_the_selected_kwarran(): void
     {
         $targetId = $this->kwarranId('kwarran_bojonggede');

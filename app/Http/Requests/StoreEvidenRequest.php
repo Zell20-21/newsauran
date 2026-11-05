@@ -38,14 +38,14 @@ class StoreEvidenRequest extends FormRequest
         return [
             'category_id' => ['nullable', 'string', Rule::in($tabs)],
             'indicator_id' => ['required', 'integer', 'min:1'],
-            'volume' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'volume' => ['nullable', 'integer', 'min:0', 'max:100'],
             'description' => ['nullable', 'string', 'max:300'],
             'file_link' => ['nullable', 'url:http,https', 'max:300'],
             'tab' => ['required', 'string', Rule::in($tabs)],
-            'val_jum' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'val_jum' => ['nullable', 'integer', 'min:0', 'max:100'],
             'val_url' => ['nullable', 'url:http,https', 'max:300'],
             'val_note' => ['nullable', 'string', 'max:300'],
-            'val_jum1' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'val_jum1' => ['nullable', 'integer', 'min:0', 'max:100'],
             'val_note1' => ['nullable', 'string', 'max:300'],
             'mode' => ['required', 'string', Rule::in(['mandiri', 'asesor', 'akhir'])],
             'kwarran_id' => [
@@ -54,6 +54,19 @@ class StoreEvidenRequest extends FormRequest
                 'integer',
                 'min:1',
             ],
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'volume.max' => 'Volume / frekuensi maksimal bernilai 100.',
+            'volume.min' => 'Volume / frekuensi minimal bernilai 0.',
+            'val_jum.max' => 'Volume mandiri maksimal bernilai 100.',
+            'val_jum.min' => 'Volume mandiri minimal bernilai 0.',
+            'val_jum1.max' => 'Volume terverifikasi asesor maksimal bernilai 100.',
+            'val_jum1.min' => 'Volume terverifikasi asesor minimal bernilai 0.',
         ];
     }
 

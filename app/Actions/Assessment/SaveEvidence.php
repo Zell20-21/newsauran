@@ -30,9 +30,10 @@ class SaveEvidence
         }
 
         [$bidang, $indicator] = $this->resolveIndicator($data);
-        $volume = (int) ($isAsesor
+        $rawVolume = (int) ($isAsesor
             ? ($data['val_jum1'] ?? $data['volume'] ?? 0)
             : ($data['val_jum'] ?? $data['volume'] ?? 0));
+        $volume = max(0, min(100, $rawVolume));
         $score = $volume > 0
             ? round(((float) $indicator->bobot_indikator * $volume) / 100, 2)
             : 0.0;
