@@ -174,7 +174,8 @@
                                 </p>
                             </div>
                             <div class="flex items-center gap-2 text-xs">
-                                <span class="w-3.5 h-3 bg-sauran-green rounded-xs inline-block"></span>
+                                <span class="w-3.5 h-3 rounded-xs inline-block transition-colors"
+                                      :class="assessmentType === 'mandiri' ? 'bg-sauran-green' : 'bg-sauran-brown'"></span>
                                 <span class="font-semibold text-stone-700 text-xs">Nilai</span>
                             </div>
                         </div>
