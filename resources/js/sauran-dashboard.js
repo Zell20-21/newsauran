@@ -1,5 +1,8 @@
 import Chart from 'chart.js/auto';
 
+let barChartInstance = null;
+let radarChartInstance = null;
+
 export function createSauranDashboard(config) {
     const styles = getComputedStyle(document.documentElement);
     const color = token => styles.getPropertyValue(token).trim();
@@ -22,8 +25,6 @@ export function createSauranDashboard(config) {
         modesData: config.modesData || {},
         evidenData: config.evidenData,
         openAccordions: {},
-        barChart: null,
-        radarChart: null,
         resizeHandler: null,
         initialized: false,
         chartColors: {
@@ -61,15 +62,15 @@ export function createSauranDashboard(config) {
                 if (view === 'dashboard') {
                     this.$nextTick(() => {
                         this.updateCharts();
-                        this.barChart?.resize();
-                        this.radarChart?.resize();
+                        barChartInstance?.resize();
+                        radarChartInstance?.resize();
                     });
                 }
             });
 
             this.resizeHandler = () => {
-                this.barChart?.resize();
-                this.radarChart?.resize();
+                barChartInstance?.resize();
+                radarChartInstance?.resize();
             };
             window.addEventListener('resize', this.resizeHandler);
         },
@@ -78,13 +79,13 @@ export function createSauranDashboard(config) {
             if (this.resizeHandler) {
                 window.removeEventListener('resize', this.resizeHandler);
             }
-            if (this.barChart) {
-                this.barChart.destroy();
-                this.barChart = null;
+            if (barChartInstance) {
+                barChartInstance.destroy();
+                barChartInstance = null;
             }
-            if (this.radarChart) {
-                this.radarChart.destroy();
-                this.radarChart = null;
+            if (radarChartInstance) {
+                radarChartInstance.destroy();
+                radarChartInstance = null;
             }
         },
 
@@ -480,27 +481,22 @@ export function createSauranDashboard(config) {
             const canvas = document.getElementById('barChartCanvas');
             if (!canvas || typeof Chart === 'undefined') return;
 
+            if (barChartInstance) {
+                barChartInstance.destroy();
+                barChartInstance = null;
+            }
+            const existing = Chart.getChart(canvas);
+            if (existing) {
+                existing.destroy();
+            }
+
             const isMandiri = (this.assessmentType === 'mandiri');
             const barColor = isMandiri ? this.chartColors.green : this.chartColors.brown;
             const kwarranLabel = (this.activeKwarran && this.activeKwarran.name)
                 ? this.activeKwarran.name.toUpperCase()
                 : 'KWARRAN';
 
-            if (this.barChart) {
-                this.barChart.data.labels = [kwarranLabel];
-                this.barChart.data.datasets[0].data = [this.totalScore];
-                this.barChart.data.datasets[0].backgroundColor = barColor;
-                this.barChart.options.scales.x.max = 100;
-                this.barChart.update('none');
-                return;
-            }
-
-            const existing = Chart.getChart(canvas);
-            if (existing) {
-                existing.destroy();
-            }
-
-            this.barChart = new Chart(canvas, {
+            barChartInstance = new Chart(canvas, {
                 type: 'bar',
                 data: {
                     labels: [kwarranLabel],
@@ -555,39 +551,24 @@ export function createSauranDashboard(config) {
             const canvas = document.getElementById('radarChartCanvas');
             if (!canvas || typeof Chart === 'undefined') return;
 
+            if (radarChartInstance) {
+                radarChartInstance.destroy();
+                radarChartInstance = null;
+            }
+            const existing = Chart.getChart(canvas);
+            if (existing) {
+                existing.destroy();
+            }
+
             const isMandiri = (this.assessmentType === 'mandiri');
-            const radarScores = [
-                parseFloat(this.categoryScores.organisasi) || 0,
-                parseFloat(this.categoryScores.keuangan) || 0,
-                parseFloat(this.categoryScores.humas) || 0,
-                parseFloat(this.categoryScores.kepramukaan) || 0,
-                parseFloat(this.categoryScores.diklat) || 0
-            ];
+            const radarScores = this.categories.map(category => parseFloat(this.categoryScores[category.id]) || 0);
             const themeColor = isMandiri ? this.chartColors.green : this.chartColors.brown;
             const themeBg = isMandiri ? this.chartColors.greenSoft : this.chartColors.brownSoft;
             const kwarranLabel = (this.activeKwarran && this.activeKwarran.name)
                 ? this.activeKwarran.name.toUpperCase()
                 : 'KWARRAN';
 
-            if (this.radarChart) {
-                this.radarChart.data.labels = this.categories.map(category => category.tab_name);
-                this.radarChart.data.datasets[0].label = kwarranLabel;
-                this.radarChart.data.datasets[0].data = radarScores;
-                this.radarChart.data.datasets[0].backgroundColor = themeBg;
-                this.radarChart.data.datasets[0].borderColor = themeColor;
-                this.radarChart.data.datasets[0].pointBackgroundColor = themeColor;
-                this.radarChart.data.datasets[0].pointHoverBorderColor = themeColor;
-                this.radarChart.options.scales.r.max = Math.max(15, ...radarScores);
-                this.radarChart.update('none');
-                return;
-            }
-
-            const existing = Chart.getChart(canvas);
-            if (existing) {
-                existing.destroy();
-            }
-
-            this.radarChart = new Chart(canvas, {
+            radarChartInstance = new Chart(canvas, {
                 type: 'radar',
                 data: {
                     labels: this.categories.map(category => category.tab_name),
