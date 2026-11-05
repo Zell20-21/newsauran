@@ -408,4 +408,18 @@ class DeskTest extends TestCase
             'note_asesor' => $asesorNote,
         ]);
     }
+
+    public function test_desk_page_defaults_to_first_category_tab_organisasi(): void
+    {
+        $response = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => [
+                'id' => 'kwarran.babakanmadang',
+                'name' => 'Kwarran Babakan Madang',
+            ],
+        ])->get('/desk?cform=entry_eviden');
+
+        $response->assertStatus(200);
+        $response->assertViewHas('defaultTab', 'organisasi');
+    }
 }

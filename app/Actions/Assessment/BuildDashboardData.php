@@ -115,9 +115,7 @@ class BuildDashboardData
                     'radarScores' => array_values($scoresFinal),
                 ],
             ],
-            'defaultTab' => array_key_exists('keuangan', $indicatorsSelf)
-                ? 'keuangan'
-                : array_key_first($indicatorsSelf),
+            'defaultTab' => $categories[0]['id'] ?? array_key_first($indicatorsSelf) ?? 'organisasi',
             'assessmentYear' => (int) $periode->th_periode,
             'kwarran' => $activeKwarran,
             'cmode' => $mode,
