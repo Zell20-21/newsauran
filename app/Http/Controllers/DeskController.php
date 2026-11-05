@@ -272,7 +272,7 @@ class DeskController extends Controller
                         ->where('code_instansi', $targetId)
                         ->orWhere('id_instansi', $targetId)
                         ->first();
-                    $instansiId = $instansiRecord ? (int) $instansiRecord->id_instansi : 4;
+                    $instansiId = $instansiRecord ? (int) $instansiRecord->id_instansi : null;
                 } else {
                     $instansiId = 4;
                 }
@@ -339,7 +339,8 @@ class DeskController extends Controller
                 $updateData['jum_nilai1'] = $volAsesor;
                 $updateData['val_nilai1'] = ($volAsesor > 0) ? round(($bobot * $volAsesor) / 100, 2) : 0.00;
                 if (isset($validated['val_note1'])) {
-                    $updateData['note_asesor'] = (string) $validated['val_note1'];
+                    $rawNote1 = (string) $validated['val_note1'];
+                    $updateData['note_asesor'] = (string) preg_replace('/[\x{10000}-\x{10FFFF}]/u', '', $rawNote1);
                 }
             } else {
                 $volMandiri = isset($validated['val_jum']) ? (int) $validated['val_jum'] : (int) ($validated['volume'] ?? 0);
@@ -349,7 +350,8 @@ class DeskController extends Controller
                     $updateData['url_eviden'] = (string) ($validated['val_url'] ?? $validated['file_link'] ?? '');
                 }
                 if (isset($validated['val_note']) || isset($validated['description'])) {
-                    $updateData['note_eviden'] = (string) ($validated['val_note'] ?? $validated['description'] ?? '');
+                    $rawNote0 = (string) ($validated['val_note'] ?? $validated['description'] ?? '');
+                    $updateData['note_eviden'] = (string) preg_replace('/[\x{10000}-\x{10FFFF}]/u', '', $rawNote0);
                 }
             }
 
