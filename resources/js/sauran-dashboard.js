@@ -40,6 +40,7 @@ export function createSauranDashboard(config) {
         chartAnimationDuration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250,
 
         toastMessage: '',
+        toastType: 'success',
         toastVisible: false,
         toastTimeout: null,
 
@@ -122,7 +123,7 @@ export function createSauranDashboard(config) {
                 if (isAsesor) {
                     return (parseInt(item.vol_asesor) > 0) || (item.note_asesor && item.note_asesor.trim().length > 0);
                 } else {
-                    return (parseInt(item.vol_mandiri) > 0) || (item.url_mandiri && item.url_mandiri.trim().length > 0);
+                    return (parseInt(item.vol_mandiri) > 0) && Boolean(item.url_mandiri && item.url_mandiri.trim().length > 0);
                 }
             }).length;
             const unfilled = total - filled;
@@ -138,7 +139,7 @@ export function createSauranDashboard(config) {
                     if (isAsesor) {
                         return !(parseInt(item.vol_asesor) > 0) && !(item.note_asesor && item.note_asesor.trim().length > 0);
                     } else {
-                        return !(parseInt(item.vol_mandiri) > 0) && !(item.url_mandiri && item.url_mandiri.trim().length > 0);
+                        return !(parseInt(item.vol_mandiri) > 0 && item.url_mandiri && item.url_mandiri.trim().length > 0);
                     }
                 });
             }
@@ -147,7 +148,7 @@ export function createSauranDashboard(config) {
                     if (isAsesor) {
                         return (parseInt(item.vol_asesor) > 0) || (item.note_asesor && item.note_asesor.trim().length > 0);
                     } else {
-                        return (parseInt(item.vol_mandiri) > 0) || (item.url_mandiri && item.url_mandiri.trim().length > 0);
+                        return (parseInt(item.vol_mandiri) > 0) && Boolean(item.url_mandiri && item.url_mandiri.trim().length > 0);
                     }
                 });
             }
@@ -216,7 +217,7 @@ export function createSauranDashboard(config) {
                                     filled++;
                                 }
                             } else {
-                                if ((parseInt(item.vol_mandiri) > 0) || (item.url_mandiri && item.url_mandiri.trim().length > 0)) {
+                                if ((parseInt(item.vol_mandiri) > 0) && (item.url_mandiri && item.url_mandiri.trim().length > 0)) {
                                     filled++;
                                 }
                             }
@@ -299,18 +300,26 @@ export function createSauranDashboard(config) {
         },
 
         getItemStatusLabel(item) {
-            const hasAsesor = (parseInt(item.vol_asesor) > 0) || (item.note_asesor && item.note_asesor.trim().length > 0);
-            const hasMandiri = (parseInt(item.vol_mandiri) > 0) || (item.url_mandiri && item.url_mandiri.trim().length > 0);
-            if (hasAsesor) return 'Terverifikasi';
-            if (hasMandiri) return 'Sudah Diisi';
+            if (this.userRole === 'asesor') {
+                const hasAsesor = (parseInt(item.vol_asesor) > 0) || (item.note_asesor && item.note_asesor.trim().length > 0);
+                return hasAsesor ? 'Terverifikasi' : 'Belum Diverifikasi';
+            }
+            const hasVol = (parseInt(item.vol_mandiri) > 0);
+            const hasUrl = Boolean(item.url_mandiri && item.url_mandiri.trim().length > 0);
+            if (hasVol && hasUrl) return 'Sudah Diisi';
+            if (hasVol || hasUrl) return 'Belum Lengkap';
             return 'Belum Diisi';
         },
 
         getItemStatusBadgeClass(item) {
-            const hasAsesor = (parseInt(item.vol_asesor) > 0) || (item.note_asesor && item.note_asesor.trim().length > 0);
-            const hasMandiri = (parseInt(item.vol_mandiri) > 0) || (item.url_mandiri && item.url_mandiri.trim().length > 0);
-            if (hasAsesor) return 'bg-amber-50 text-sauran-brown border-amber-200';
-            if (hasMandiri) return 'bg-emerald-50 text-sauran-green border-emerald-200';
+            if (this.userRole === 'asesor') {
+                const hasAsesor = (parseInt(item.vol_asesor) > 0) || (item.note_asesor && item.note_asesor.trim().length > 0);
+                return hasAsesor ? 'bg-amber-50 text-sauran-brown border-amber-200' : 'bg-stone-100 text-stone-600 border-stone-200';
+            }
+            const hasVol = (parseInt(item.vol_mandiri) > 0);
+            const hasUrl = Boolean(item.url_mandiri && item.url_mandiri.trim().length > 0);
+            if (hasVol && hasUrl) return 'bg-emerald-50 text-sauran-green border-emerald-200';
+            if (hasVol || hasUrl) return 'bg-amber-50 text-amber-700 border-amber-200';
             return 'bg-stone-100 text-stone-600 border-stone-200';
         },
 
@@ -347,7 +356,7 @@ export function createSauranDashboard(config) {
                 document.execCommand('copy');
                 cb();
             } catch (err) {
-                this.showToast('Gagal menyalin link');
+                this.showToast('Gagal menyalin link', 'error');
             }
             document.body.removeChild(el);
         },
@@ -376,6 +385,50 @@ export function createSauranDashboard(config) {
         },
 
         saveEvidenItem(item, mode, callback = null) {
+            if (mode === 'mandiri') {
+                const rawVol = item.vol_mandiri;
+                const vol = parseInt(rawVol);
+                let url = (item.url_mandiri || '').trim();
+
+                if (url && !/^https?:\/\//i.test(url)) {
+                    url = 'https://' + url;
+                    item.url_mandiri = url;
+                }
+
+                const isVolEmpty = (rawVol === null || rawVol === undefined || rawVol === '' || isNaN(vol) || vol <= 0);
+                const isUrlEmpty = !url;
+
+                if (isVolEmpty && isUrlEmpty) {
+                    this.showToast('Data eviden belum diisi. Masukkan volume (1 - 100) dan tautan Google Drive eviden terlebih dahulu.', 'warning');
+                    return;
+                }
+
+                if (isVolEmpty) {
+                    this.showToast('Volume / frekuensi harus diisi dengan angka antara 1 sampai 100.', 'warning');
+                    return;
+                }
+
+                if (isUrlEmpty) {
+                    this.showToast('Mohon masukkan tautan (link Google Drive) bukti dokumen eviden.', 'warning');
+                    return;
+                }
+
+                if (!/^https?:\/\/.+/i.test(url)) {
+                    this.showToast('Tautan bukti eviden harus diawali dengan http:// atau https://', 'warning');
+                    return;
+                }
+            } else if (mode === 'akhir') {
+                const volAsesor = parseInt(item.vol_asesor);
+                const noteAsesor = (item.note_asesor || '').trim();
+                const isVolEmpty = (item.vol_asesor === null || item.vol_asesor === undefined || item.vol_asesor === '' || isNaN(volAsesor) || volAsesor < 0);
+                const isNoteEmpty = !noteAsesor;
+
+                if (isVolEmpty && isNoteEmpty) {
+                    this.showToast('Mohon masukkan volume evaluasi (0 - 100) atau catatan verifikasi asesor.', 'warning');
+                    return;
+                }
+            }
+
             const saveKey = item.id + '-' + mode;
             this.savingItemId = saveKey;
             const tokenEl = document.querySelector('meta[name="csrf-token"]');
@@ -400,10 +453,12 @@ export function createSauranDashboard(config) {
                     kwarran_id: this.activeKwarran.id_instansi
                 })
             })
-            .then(res => res.json())
-            .then(data => {
-                if (!data || !data.success) {
-                    this.showToast((data && data.message) ? data.message : 'Gagal menyimpan data ke peladen.');
+            .then(async res => {
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || !data.success) {
+                    const firstError = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                    const errorDetail = data?.detail || data?.message || firstError || 'Gagal menyimpan data ke basis data.';
+                    this.showToast(errorDetail, 'error');
                     return;
                 }
 
@@ -433,13 +488,13 @@ export function createSauranDashboard(config) {
                 }
 
                 this.recalculateScores();
-                this.showToast('Data eviden berhasil disimpan!');
+                this.showToast('Data eviden berhasil disimpan!', 'success');
                 if (typeof callback === 'function') {
                     callback();
                 }
             })
             .catch(() => {
-                this.showToast('Gagal menghubungi peladen. Periksa sambungan jaringan Anda.');
+                this.showToast('Gagal menghubungi peladen. Periksa sambungan jaringan Anda.', 'error');
             })
             .finally(() => {
                 if (this.savingItemId === saveKey) {
@@ -627,8 +682,9 @@ export function createSauranDashboard(config) {
             window.print();
         },
 
-        showToast(msg) {
+        showToast(msg, type = 'success') {
             this.toastMessage = msg;
+            this.toastType = type;
             this.toastVisible = true;
             clearTimeout(this.toastTimeout);
             this.toastTimeout = setTimeout(() => {

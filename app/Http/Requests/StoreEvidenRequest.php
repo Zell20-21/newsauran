@@ -12,8 +12,28 @@ class StoreEvidenRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
+        $merges = [];
+
         if (! $this->has('mode')) {
-            $this->merge(['mode' => 'mandiri']);
+            $merges['mode'] = 'mandiri';
+        }
+
+        if ($this->filled('val_url')) {
+            $url = trim((string) $this->input('val_url'));
+            if ($url !== '' && ! preg_match('#^https?://#i', $url)) {
+                $merges['val_url'] = 'https://'.$url;
+            }
+        }
+
+        if ($this->filled('file_link')) {
+            $link = trim((string) $this->input('file_link'));
+            if ($link !== '' && ! preg_match('#^https?://#i', $link)) {
+                $merges['file_link'] = 'https://'.$link;
+            }
+        }
+
+        if ($merges !== []) {
+            $this->merge($merges);
         }
     }
 
