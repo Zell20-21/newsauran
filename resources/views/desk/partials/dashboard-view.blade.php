@@ -1,21 +1,21 @@
-        <div x-show="currentView === 'dashboard'" x-cloak class="space-y-6 no-print screen-only">
-<section class="screen-only bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-6 mb-6">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div x-show="currentView === 'dashboard'" x-cloak class="space-y-5 sm:space-y-6 no-print screen-only">
+<section class="screen-only bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-5 lg:p-6 mb-5 sm:mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 <div>
                         <span class="sr-only">EVALUASI KWARRAN TERGIAT</span>
                         <div class="text-xs text-stone-500 font-semibold mb-1">Kwartir Cabang Kabupaten Bogor</div>
                         <h2 class="text-xl sm:text-2xl font-black text-sauran-green tracking-tight uppercase" x-text="activeKwarran.name">
                             {{ $activeKwarran['name'] ?? 'KWARRAN BABAKAN MADANG' }}
                         </h2>
-                        <p class="text-xs text-stone-500 mt-1">
+                        <p class="text-xs text-stone-500 mt-0.5">
                             Sistem Terpadu Penilaian Mandiri & Verifikasi Asesor Lapangan
                         </p>
                     </div>
-<div class="flex items-center gap-3 self-stretch lg:self-auto justify-end">
+<div class="flex items-center gap-3 self-stretch md:self-auto justify-end">
 <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold">
 <button type="button"
                                     @click="setAssessmentType('mandiri')"
-                                    class="px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2 font-bold select-none"
+                                    class="px-3 sm:px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2 font-bold select-none text-xs"
                                     :class="assessmentType === 'mandiri' 
                                         ? 'bg-sauran-green text-white shadow-xs' 
                                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -24,7 +24,7 @@
                             </button>
 <button type="button"
                                     @click="setAssessmentType('akhir')"
-                                    class="px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2 font-bold select-none"
+                                    class="px-3 sm:px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2 font-bold select-none text-xs"
                                     :class="assessmentType === 'akhir' 
                                         ? 'bg-sauran-brown-dark text-white shadow-xs' 
                                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -35,8 +35,8 @@
                     </div>
                 </div>
             </section>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 screen-only">
-<div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-5 sm:mb-6 screen-only">
+<div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">TOTAL SKOR SAAT INI</span>
@@ -48,7 +48,7 @@
                             </span>
                         </div>
                         <div class="flex items-baseline gap-2 mt-1">
-                            <span class="text-3xl sm:text-4xl font-extrabold font-mono text-stone-900 tracking-tight tabular-nums"
+                            <span class="text-2xl sm:text-3xl xl:text-4xl font-extrabold font-mono text-stone-900 tracking-tight tabular-nums"
                                   x-text="formatScore(totalScore)">
                                 {{ number_format($initialCategoryScores['organisasi'] ?? 0, 2) }}
                             </span>
@@ -67,7 +67,7 @@
                         </div>
                     </div>
                 </div>
-<div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">KELENGKAPAN EVIDEN</span>
@@ -76,7 +76,7 @@
                             </span>
                         </div>
                         <div class="flex items-baseline gap-2 mt-1">
-                            <span class="text-3xl sm:text-4xl font-extrabold font-mono text-stone-900 tracking-tight tabular-nums"
+                            <span class="text-2xl sm:text-3xl xl:text-4xl font-extrabold font-mono text-stone-900 tracking-tight tabular-nums"
                                   x-text="allEvidenProgress.filled">
                                 0
                             </span>
@@ -96,7 +96,7 @@
                         </div>
                     </div>
                 </div>
-<div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">KOMPARASI PENILAIAN</span>
@@ -129,7 +129,7 @@
                         </span>
                     </div>
                 </div>
-<div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">BIDANG UNGGULAN</span>
@@ -138,7 +138,7 @@
                             </span>
                         </div>
                         <div class="mt-1">
-                            <div class="text-lg font-black text-stone-900 tracking-tight truncate uppercase" x-text="topBidang.name">
+                            <div class="text-base sm:text-lg font-black text-stone-900 tracking-tight truncate uppercase" x-text="topBidang.name">
                                 ORGANISASI
                             </div>
                             <div class="flex items-baseline gap-1 text-xs text-stone-500 mt-0.5">
@@ -161,12 +161,12 @@
                 </div>
 
             </div>
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 mb-8 screen-only">
-<div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 mb-6 sm:mb-8 screen-only">
+<div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-100">
+                        <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-stone-100">
                             <div>
-                                <h3 class="text-base sm:text-lg font-extrabold text-stone-900 tracking-tight uppercase">
+                                <h3 class="text-sm sm:text-base lg:text-lg font-extrabold text-stone-900 tracking-tight uppercase">
                                     NILAI KWARTIR RANTING
                                 </h3>
                                 <p class="text-xs text-stone-500">
@@ -180,52 +180,52 @@
                             </div>
                         </div>
 
-                        <div class="relative w-full h-[280px]">
+                        <div class="relative w-full h-[260px] sm:h-[280px]">
                             <canvas id="barChartCanvas" class="w-full h-full block"></canvas>
                         </div>
                     </div>
 
                     <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
                         <span>Skor Terhitung: <strong class="text-stone-800 font-mono font-bold" x-text="formatScore(totalScore)">5.00</strong> Poin</span>
-                        <span class="font-mono text-[11px] font-semibold text-stone-600 uppercase" x-text="activeKwarran.name">KWARRAN BABAKAN MADANG</span>
+                        <span class="font-mono text-[11px] font-semibold text-stone-600 uppercase truncate max-w-[200px]" x-text="activeKwarran.name">KWARRAN BABAKAN MADANG</span>
                     </div>
                 </div>
-<div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-stone-100">
-                            <h3 class="text-base font-extrabold text-stone-900 tracking-tight uppercase"
+                            <h3 class="text-sm sm:text-base lg:text-lg font-extrabold text-stone-900 tracking-tight uppercase"
                                 x-text="assessmentType === 'mandiri' ? 'HASIL PENILAIAN MANDIRI' : 'HASIL NILAI AKHIR'">
                                 HASIL NILAI AKHIR
                             </h3>
-                            <span class="text-[11px] font-bold uppercase tracking-wider font-mono px-2 py-0.5 rounded-full border transition-colors"
+                            <span class="text-[11px] font-bold uppercase tracking-wider font-mono px-2 py-0.5 rounded-full border transition-colors shrink-0"
                                   :class="assessmentType === 'mandiri' 
                                       ? 'bg-emerald-50 text-sauran-green border-emerald-200' 
                                       : 'bg-amber-50 text-sauran-brown border-amber-200'"
-                                  x-text="assessmentType === 'mandiri' ? 'Mandiri (Kwartir Ranting)' : 'Verifikasi Tim Asesor'">
-                                {{ $cmode === '2026_final' ? 'Verifikasi Tim Asesor' : 'Mandiri (Kwartir Ranting)' }}
+                                  x-text="assessmentType === 'mandiri' ? 'Mandiri' : 'Tim Asesor'">
+                                {{ $cmode === '2026_final' ? 'Tim Asesor' : 'Mandiri' }}
                             </span>
                         </div>
 
-                        <div class="relative w-full h-[200px] mx-auto">
+                        <div class="relative w-full h-[190px] sm:h-[200px] mx-auto">
                             <canvas id="radarChartCanvas" class="w-full h-full block"></canvas>
                         </div>
 <div class="overflow-x-auto mt-3">
                             <table class="w-full border-collapse text-xs">
                                 <thead>
                                     <tr class="bg-sauran-brown-dark text-white">
-                                        <th class="p-2.5 text-left font-bold uppercase tracking-wider rounded-l-lg">BIDANG PENILAIAN</th>
-                                        <th class="p-2.5 text-center font-bold uppercase tracking-wider w-16">BOBOT</th>
-                                        <th class="p-2.5 text-center font-bold uppercase tracking-wider w-20 rounded-r-lg">NILAI</th>
+                                        <th class="p-2 sm:p-2.5 text-left font-bold uppercase tracking-wider rounded-l-lg">BIDANG PENILAIAN</th>
+                                        <th class="p-2 sm:p-2.5 text-center font-bold uppercase tracking-wider w-16">BOBOT</th>
+                                        <th class="p-2 sm:p-2.5 text-center font-bold uppercase tracking-wider w-20 rounded-r-lg">NILAI</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-stone-100">
                                     @foreach ($categories as $cat)
                                     <tr class="hover:bg-stone-50/60 transition-colors">
-                                        <td class="p-2.5 text-stone-800 font-semibold uppercase">{{ $cat['tab_name'] }}</td>
-                                        <td class="p-2.5 text-center font-mono text-stone-500 font-medium">
+                                        <td class="p-2 sm:p-2.5 text-stone-800 font-semibold uppercase">{{ $cat['tab_name'] }}</td>
+                                        <td class="p-2 sm:p-2.5 text-center font-mono text-stone-500 font-medium">
                                             {{ $cat['weight_label'] ?? (number_format($cat['weight'], 2) . ' %') }}
                                         </td>
-                                        <td class="p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums"
+                                        <td class="p-2 sm:p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums"
                                             x-text="formatScore(categoryScores['{{ $cat['id'] }}'])">
                                             {{ number_format($initialCategoryScores[$cat['id']] ?? 0, 2) }}
                                         </td>
@@ -234,14 +234,14 @@
                                 </tbody>
                                 <tfoot>
                                     <tr class="font-bold bg-stone-100 border-t-2 border-stone-200">
-                                        <td class="p-2.5 text-stone-900 uppercase">TOTAL</td>
-                                        <td class="p-2.5 text-center font-mono text-stone-600">
+                                        <td class="p-2 sm:p-2.5 text-stone-900 uppercase">TOTAL</td>
+                                        <td class="p-2 sm:p-2.5 text-center font-mono text-stone-600">
                                             {{ number_format(array_sum(array_column($categories, 'weight')), 2) }}%
                                         </td>
-                                        <td class="p-2.5 text-center font-mono font-extrabold text-sm tabular-nums"
+                                        <td class="p-2 sm:p-2.5 text-center font-mono font-extrabold text-xs sm:text-sm tabular-nums"
                                             :class="assessmentType === 'mandiri' ? 'text-sauran-green' : 'text-sauran-brown'"
                                             x-text="formatScore(totalScore)">
-                                            {{ number_format(array_sum($initialCategoryScores), 2) }}
+                                            {{ number_format($initialCategoryScores['total'] ?? 0, 2) }}
                                         </td>
                                     </tr>
                                 </tfoot>
@@ -251,18 +251,18 @@
                 </div>
 
             </div>
-<section class="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs mb-8 screen-only" id="aspekSection">
-                <div class="mb-6 pb-4 border-b border-stone-100">
-                    <h2 class="text-lg sm:text-xl font-extrabold text-stone-900 tracking-tight uppercase">
+<section class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 shadow-xs mb-6 sm:mb-8 screen-only" id="aspekSection">
+                <div class="mb-4 sm:mb-5 pb-3 sm:pb-4 border-b border-stone-100">
+                    <h2 class="text-base sm:text-lg lg:text-xl font-extrabold text-stone-900 tracking-tight uppercase">
                         NILAI INDIKATOR PER BIDANG
                     </h2>
                     <p class="font-mono text-stone-500 italic text-xs sm:text-sm mt-0.5" x-text="currentCategorySubtitle"></p>
                 </div>
-<div class="bg-stone-100 p-1.5 rounded-xl border border-stone-200 mb-6 flex flex-wrap gap-1.5 overflow-x-auto no-scrollbar" id="tabContainer">
+<div class="bg-stone-100 p-1.5 rounded-xl border border-stone-200 mb-4 sm:mb-6 grid grid-cols-2 sm:grid-cols-5 gap-1.5" id="tabContainer">
                     <template x-for="cat in categories" :key="cat.id">
                         <button type="button" 
                                 @click="setActiveTab(cat.id)"
-                                class="flex-1 py-2.5 px-3 text-xs font-bold rounded-lg transition cursor-pointer text-center min-h-[38px] shrink-0 min-w-[120px] flex items-center justify-center gap-2 select-none"
+                                class="w-full py-2 sm:py-2.5 px-2 sm:px-3 text-xs font-bold rounded-lg transition cursor-pointer text-center min-h-[38px] flex items-center justify-center gap-1.5 select-none"
                                 :class="activeTab === cat.id 
                                     ? 'bg-sauran-green text-white shadow-xs' 
                                     : 'bg-white/70 text-stone-700 hover:text-stone-900 hover:bg-white border border-stone-200/50'">
@@ -278,25 +278,25 @@
                     <table class="min-w-full text-sm text-left border-collapse">
                         <thead class="text-xs uppercase bg-sauran-brown-dark text-white">
                             <tr>
-                                <th class="px-4 py-3.5 w-14 text-center font-bold">#</th>
-                                <th class="px-4 py-3.5 font-bold">Indikator Penilaian</th>
-                                <th class="px-4 py-3.5 text-center w-24 font-bold">Bobot</th>
-                                <th class="px-4 py-3.5 text-center w-36 font-bold">Volume / Frekuensi</th>
-                                <th class="px-4 py-3.5 text-right w-28 font-bold">Nilai Bobot</th>
+                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 w-12 sm:w-14 text-center font-bold">#</th>
+                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 font-bold">Indikator Penilaian</th>
+                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-center w-20 sm:w-24 font-bold">Bobot</th>
+                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-center w-32 sm:w-36 font-bold">Volume / Frekuensi</th>
+                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-right w-24 sm:w-28 font-bold">Nilai Bobot</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-stone-100 text-stone-700">
                             <template x-for="(ind, idx) in currentIndicators" :key="ind.no">
                                 <tr class="hover:bg-stone-50 transition-colors"
                                     :class="idx % 2 === 0 ? 'bg-white' : 'bg-stone-50/40'">
-                                    <td class="px-4 py-3.5 text-center font-mono text-xs text-stone-500" x-text="ind.no"></td>
-                                    <td class="px-4 py-3.5 font-medium text-stone-900 text-xs sm:text-sm" x-text="cleanIndicatorName(ind.name)"></td>
-                                    <td class="px-4 py-3.5 text-center font-mono text-xs text-stone-600" x-text="ind.bobot + '%'"></td>
-                                    <td class="px-4 py-3.5 text-center font-mono font-bold text-xs sm:text-sm text-stone-800"
+                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono text-xs text-stone-500" x-text="ind.no"></td>
+                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 font-medium text-stone-900 text-xs sm:text-sm" x-text="cleanIndicatorName(ind.name)"></td>
+                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono text-xs text-stone-600" x-text="ind.bobot + '%'"></td>
+                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono font-bold text-xs sm:text-sm text-stone-800"
                                         x-text="ind.volume">
                                         0
                                     </td>
-                                    <td class="px-4 py-3.5 text-right font-mono font-bold text-xs sm:text-sm tabular-nums"
+                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-right font-mono font-bold text-xs sm:text-sm tabular-nums"
                                         :class="ind.nilai > 0 ? 'text-sauran-green' : 'text-stone-400'"
                                         x-text="formatScore(ind.nilai)">
                                     </td>
@@ -305,21 +305,21 @@
                         </tbody>
                         <tfoot class="border-t-2 border-stone-200 bg-stone-50 text-stone-800 text-xs sm:text-sm">
                             <tr class="font-semibold border-b border-stone-200">
-                                <td class="px-4 py-3" colspan="4">Subtotal Nilai Mentah Indikator</td>
-                                <td class="px-4 py-3 text-right font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(currentCategoryRawTotal)">0.00</td>
+                                <td class="px-3 sm:px-4 py-2.5 sm:py-3" colspan="4">Subtotal Nilai Mentah Indikator</td>
+                                <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-right font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(currentCategoryRawTotal)">0.00</td>
                             </tr>
                             <tr class="font-extrabold bg-stone-50">
-                                <td class="px-4 py-3.5 text-stone-900" colspan="4">
+                                <td class="px-3 sm:px-4 py-3 sm:py-3.5 text-stone-900" colspan="4">
                                     <span>Nilai Akhir Berbobot Bidang Ini</span>
                                     <span class="font-normal text-xs text-stone-500 ml-1.5">(Subtotal x Bobot Bidang)</span>
                                 </td>
-                                <td class="px-4 py-3.5 text-right font-mono font-black text-sauran-green text-base tabular-nums" x-text="formatScore(currentCategoryFinalScore)">0.00</td>
+                                <td class="px-3 sm:px-4 py-3 sm:py-3.5 text-right font-mono font-black text-sauran-green text-base tabular-nums" x-text="formatScore(currentCategoryFinalScore)">0.00</td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
             </section>
-<div class="max-w-7xl mx-auto w-full px-4 mb-8 flex flex-col items-center justify-center gap-3 no-print screen-only">
+<div class="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full px-4 mb-6 sm:mb-8 flex flex-col items-center justify-center gap-3 no-print screen-only">
                 <button type="button" @click="exportPdf()"
                         class="w-full sm:w-auto px-8 py-3 bg-sauran-green hover:bg-sauran-green-dark text-white rounded-xl shadow-xs hover:shadow-md font-bold cursor-pointer transition text-sm inline-flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -337,7 +337,7 @@
                 </button>
             </div>
             <!-- Footer -->
-            <footer class="py-6 text-center text-xs text-stone-500 no-print screen-only border-t border-stone-300/60 mt-12">
+            <footer class="py-5 sm:py-6 text-center text-xs text-stone-500 no-print screen-only border-t border-stone-300/60 mt-8 sm:mt-12">
                 <div class="font-medium text-stone-600">Bidang Komunikasi, Media dan Teknologi Informasi.</div>
                 <div>Kwartir Cabang Gerakan Pramuka Kabupaten Bogor &copy; {{ date('Y') }}</div>
             </footer>

@@ -36,7 +36,7 @@
 
     @include('desk.partials.header')
 
-    <main class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6 print-full grow w-full">
+    <main class="relative z-10 max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 print-full grow w-full">
         @include('desk.partials.dashboard-view')
         @include('desk.partials.entry-eviden')
         @include('desk.partials.print-report')
