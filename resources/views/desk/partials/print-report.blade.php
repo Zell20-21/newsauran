@@ -3,10 +3,9 @@
 <div class="print-page pb-2">
 <div class="pb-2">
                     <div class="flex items-center gap-4">
-                        <img src="{{ asset('images/logo_sauran_transparent.png') }}" 
+                        <img src="{{ asset('images/logo_sauran.png') }}" 
                              alt="Logo Pramuka" 
-                             class="h-14 w-14 object-contain shrink-0"
-                             onerror="this.src='{{ asset('images/logo_sauran.png') }}'">
+                             class="h-14 w-14 object-contain shrink-0">
                         <div class="grow text-center">
                             <h1 class="text-xs font-black uppercase tracking-wider text-black leading-tight">
                                 GERAKAN PRAMUKA KWARTIR CABANG KABUPATEN BOGOR

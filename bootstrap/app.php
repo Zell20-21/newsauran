@@ -18,10 +18,6 @@ return Application::configure(basePath: dirname(__DIR__))
             SetSecurityHeaders::class,
         ]);
 
-        $middleware->web(append: [
-            SetSecurityHeaders::class,
-        ]);
-
         $middleware->alias([
             'sauran.auth' => EnsureSauranAuthenticated::class,
         ]);

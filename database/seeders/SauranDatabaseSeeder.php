@@ -150,14 +150,18 @@ class SauranDatabaseSeeder extends Seeder
                 ->first();
 
             if ($existing) {
-                $existing->update([
+                $payload = [
                     'name_instansi' => $k['name'],
                     'code_instansi' => $code,
                     'comt_instansi' => 'Kwartir Ranting '.$k['district'],
                     'cat_instansi' => 'KWARRAN',
                     'id_panduwil' => $panduwil,
                     'flag_del' => 0,
-                ]);
+                ];
+                if (! empty($kwarranPassword)) {
+                    $payload['st_pswd'] = Hash::make($kwarranPassword);
+                }
+                $existing->update($payload);
             } else {
                 $maxId = (int) Instansi::withoutGlobalScopes()->max('id_instansi');
                 Instansi::withoutGlobalScopes()->create([

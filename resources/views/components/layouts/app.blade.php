@@ -13,7 +13,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
 </head>
-<body class="bg-stone-50 text-slate-800 font-sans antialiased min-h-dvh overflow-x-clip selection:bg-sauran-green selection:text-white"
+<body class="bg-[#EFE8D8] text-stone-900 font-sans antialiased min-h-dvh overflow-x-clip selection:bg-sauran-card selection:text-white"
       x-data="{
           loginModalOpen: {{ (session('login_feedback') && !session('login_feedback')['success']) || $errors->any() ? 'true' : 'false' }},
           activeRole: @js(session('login_feedback')['role'] ?? 'kwarran'),
@@ -28,6 +28,12 @@
           toastMessage: @js(session('toast') ?? ''),
           showToast: {{ session('toast') ? 'true' : 'false' }},
           toastTimeout: null,
+          init() {
+              if (this.selectedKwarran && this.kwarrans.length) {
+                  const match = this.kwarrans.find(k => k.id === this.selectedKwarran);
+                  if (match) this.selectedKwarranName = match.name;
+              }
+          },
           notify(msg) {
               this.toastMessage = msg;
               this.showToast = true;

@@ -14,7 +14,7 @@
                 </div>
             </div>
 <div class="bg-white rounded-2xl shadow-2xs border border-stone-200 p-4 sm:p-6">
-<div class="overflow-x-auto no-scrollbar flex sm:grid sm:grid-cols-5 rounded-xl p-1.5 mb-6 gap-1 bg-sauran-brown-dark shadow-inner" id="tabContainerEviden">
+<div class="overflow-x-auto no-scrollbar flex sm:grid sm:grid-cols-5 rounded-xl p-1.5 mb-6 gap-1 bg-[#7C481E] shadow-inner" id="tabContainerEviden">
                     <template x-for="cat in categories" :key="cat.id">
                         <button type="button"
                                 @click="setActiveTab(cat.id)"

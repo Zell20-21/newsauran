@@ -17,12 +17,7 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
-        "@cloudflare/kumo": "^2.16.0",
-        "@phosphor-icons/react": "^2.1.10",
-        "@vitejs/plugin-react": "^6.1.2",
         "alpinejs": "^3.17.5",
-        "chart.js": "^4.4.7",
-        "react": "^19.3.1",
-        "react-dom": "^19.3.1"
+        "chart.js": "^4.4.7"
     }
 }
