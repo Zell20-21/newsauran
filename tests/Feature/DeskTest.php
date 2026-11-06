@@ -31,6 +31,10 @@ class DeskTest extends TestCase
         $response->assertSee('Penyebaran Informasi');
         $response->assertSee('Export To PDF');
         $response->assertSee('5.00');
+        $response->assertSee('bg-sauran-gradient', false);
+        $response->assertSee('linear-gradient(180deg, #CFD9D0 0%, #DEE0D5 100%)', false);
+        $response->assertSee('Tunas Kelapa Watermark Silhouette', false);
+        $response->assertDontSee('style="background-color: #E0ECE1;"', false);
     }
 
     public function test_desk_page_renders_penilaian_mandiri_data_accurately(): void
@@ -57,6 +61,10 @@ class DeskTest extends TestCase
         $response->assertSee('Penyebaran Informasi');
         $response->assertSee('Export To PDF');
         $response->assertSee('5.00');
+        $response->assertSee('bg-sauran-gradient', false);
+        $response->assertSee('linear-gradient(180deg, #CFD9D0 0%, #DEE0D5 100%)', false);
+        $response->assertSee('Tunas Kelapa Watermark Silhouette', false);
+        $response->assertDontSee('style="background-color: #E0ECE1;"', false);
     }
 
     public function test_desk_page_renders_penilaian_akhir_data_accurately(): void

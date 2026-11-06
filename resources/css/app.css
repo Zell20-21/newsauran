@@ -21,6 +21,8 @@
 
     --color-canvas-bg: #F8FAFC;
     --color-dashboard: #E0ECE1;
+    --color-dashboard-top: #CFD9D0;
+    --color-dashboard-bottom: #DEE0D5;
     --color-sauran-green: #1E5631;
     --color-sauran-green-dark: #164326;
     --color-sauran-brown: #61381E;
@@ -44,6 +46,10 @@
 
 [x-cloak] {
     display: none !important;
+}
+
+.bg-sauran-gradient {
+    background: linear-gradient(180deg, #CFD9D0 0%, #DEE0D5 100%) fixed;
 }
 
 .no-scrollbar {

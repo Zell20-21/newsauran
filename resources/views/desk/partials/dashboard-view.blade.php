@@ -336,7 +336,8 @@
                     <span>Kembali ke Atas Dashboard</span>
                 </button>
             </div>
-<footer class="py-6 text-center text-xs text-stone-500 no-print screen-only border-t border-stone-200/60 mt-12">
+            <!-- Footer -->
+            <footer class="py-6 text-center text-xs text-stone-500 no-print screen-only border-t border-stone-300/60 mt-12">
                 <div class="font-medium text-stone-600">Bidang Komunikasi, Media dan Teknologi Informasi.</div>
                 <div>Kwartir Cabang Gerakan Pramuka Kabupaten Bogor &copy; {{ date('Y') }}</div>
             </footer>

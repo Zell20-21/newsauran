@@ -24,11 +24,19 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-dashboard text-slate-800 font-sans antialiased min-h-dvh selection:bg-scout-primary selection:text-white flex flex-col overflow-x-clip"
+<body class="bg-sauran-gradient text-slate-800 font-sans antialiased min-h-dvh selection:bg-scout-primary selection:text-white flex flex-col overflow-x-clip relative"
+      style="background: linear-gradient(180deg, #CFD9D0 0%, #DEE0D5 100%) fixed;"
       x-data="sauranDashboard">
+    <!-- Gerakan Pramuka Tunas Kelapa Watermark Silhouette -->
+    <div class="fixed bottom-0 left-0 pointer-events-none select-none z-0 overflow-hidden leading-none print:hidden no-print" aria-hidden="true">
+        <svg class="h-44 sm:h-56 md:h-64 lg:h-72 w-auto text-sauran-green opacity-15" viewBox="0 0 2035 4351" fill="currentColor">
+            <path d="M1771 3584c248,-221 217,-508 116,-867 -145,-517 42,-580 90,-1125 87,-981 -237,-819 -281,-1593 -355,451 23,1056 -119,1399 -84,-229 -47,-540 -247,-769 70,383 -215,633 9,1110 248,527 518,1079 365,1534 -127,-358 -389,-671 -780,-618 -536,72 -659,473 -924,693 222,267 171,664 625,838 418,160 898,39 1069,-437 56,118 59,322 124,457 66,136 177,204 218,73 -192,-194 -145,-457 -264,-696z"/>
+        </svg>
+    </div>
+
     @include('desk.partials.header')
 
-    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6 print-full grow w-full">
+    <main class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6 print-full grow w-full">
         @include('desk.partials.dashboard-view')
         @include('desk.partials.entry-eviden')
         @include('desk.partials.print-report')
