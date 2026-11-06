@@ -12,7 +12,51 @@ class SauranData
 {
     public static function getMetadata(): array
     {
-        return config('sauran.metadata');
+        $metadata = config('sauran.metadata');
+        $metadata['year'] = self::getActiveYear();
+
+        return $metadata;
+    }
+
+    public static function getActivePeriod(): ?array
+    {
+        try {
+            $cached = Cache::get('sauran.landing_period');
+
+            if ($cached instanceof \__PHP_Incomplete_Class || is_object($cached)) {
+                Cache::forget('sauran.landing_period');
+                $cached = null;
+            }
+
+            if (is_array($cached)) {
+                return $cached;
+            }
+
+            return Cache::remember('sauran.landing_period', now()->addMinutes(15), function () {
+                $record = DB::table('app_md_periode')
+                    ->where('flag_del', 0)
+                    ->orderByDesc('th_periode')
+                    ->orderByDesc('id_periode')
+                    ->first();
+
+                return $record ? (array) $record : null;
+            });
+        } catch (Throwable $exception) {
+            self::logFallback('period', $exception);
+
+            return null;
+        }
+    }
+
+    public static function getActiveYear(): int
+    {
+        $periode = self::getActivePeriod();
+
+        if (is_array($periode) && isset($periode['th_periode']) && is_numeric($periode['th_periode'])) {
+            return (int) $periode['th_periode'];
+        }
+
+        return (int) date('Y');
     }
 
     public static function getWorkflow(): array
@@ -52,6 +96,7 @@ class SauranData
 
     public static function clearLandingCache(): void
     {
+        Cache::forget('sauran.landing_period');
         Cache::forget('sauran.landing_categories');
         Cache::forget('sauran.landing_indicators');
         Cache::forget('sauran.landing_kwarrans');

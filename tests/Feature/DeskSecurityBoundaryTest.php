@@ -119,4 +119,33 @@ class DeskSecurityBoundaryTest extends TestCase
         $this->assertNotEmpty($postLoginSessionId);
         $this->assertNotEquals($initialSessionId, $postLoginSessionId, 'Session ID was not regenerated upon successful login.');
     }
+
+    public function test_global_responses_include_baseline_security_headers(): void
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    }
+
+    public function test_login_input_reflection_safely_escapes_x_data_against_alpine_injection(): void
+    {
+        $payload = "canary'-alert(1)-'";
+        $response = $this->from('/')->post('/login', [
+            'role' => 'kwarran',
+            'kwarran_id' => $payload,
+            'passcode' => 'wrong_passcode',
+        ]);
+
+        $response->assertRedirect('/');
+        $follow = $this->get('/');
+        $follow->assertStatus(200);
+
+        // Verify JSON string encoding safely escapes single quotes for Alpine.js x-data
+        $content = $follow->getContent();
+        $this->assertStringNotContainsString("selectedKwarran: 'canary&#039;", $content);
+        $this->assertStringContainsString("selectedKwarran: 'canary\\u0027-alert(1)-\\u0027'", $content);
+    }
 }

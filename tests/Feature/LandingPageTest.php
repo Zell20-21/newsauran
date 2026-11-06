@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Support\SauranData;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class LandingPageTest extends TestCase
@@ -157,5 +158,34 @@ class LandingPageTest extends TestCase
         $this->assertCount(5, $fallbackCats);
         $this->assertCount(116, $fallbackInds);
         $this->assertCount(40, $fallbackKwarrans);
+    }
+
+    public function test_landing_page_renders_active_assessment_period_dynamically_from_database(): void
+    {
+        SauranData::clearLandingCache();
+        DB::table('app_md_periode')->where('flag_del', 0)->update(['th_periode' => 2027]);
+
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('Periode Penilaian 2027');
+    }
+
+    public function test_active_period_cache_is_safe_under_disabled_serializable_classes(): void
+    {
+        SauranData::clearLandingCache();
+        config(['cache.serializable_classes' => false]);
+
+        $year = SauranData::getActiveYear();
+        $this->assertIsInt($year);
+        $this->assertGreaterThanOrEqual(2020, $year);
+
+        $cachedPeriod = Cache::get('sauran.landing_period');
+        $this->assertIsArray($cachedPeriod);
+        $this->assertArrayHasKey('th_periode', $cachedPeriod);
+
+        // Simulate reading again from cache
+        $secondRead = SauranData::getActiveYear();
+        $this->assertSame($year, $secondRead);
     }
 }

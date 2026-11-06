@@ -16,16 +16,16 @@
 <body class="bg-stone-50 text-slate-800 font-sans antialiased min-h-dvh overflow-x-clip selection:bg-sauran-green selection:text-white"
       x-data="{
           loginModalOpen: {{ (session('login_feedback') && !session('login_feedback')['success']) || $errors->any() ? 'true' : 'false' }},
-          activeRole: '{{ session('login_feedback')['role'] ?? 'kwarran' }}',
+          activeRole: @js(session('login_feedback')['role'] ?? 'kwarran'),
           kwarranSearch: '',
-          selectedKwarran: '{{ old('kwarran_id', '') }}',
+          selectedKwarran: @js(old('kwarran_id', '')),
           selectedKwarranName: '',
           kwarranDropdownOpen: false,
           mobileMenuOpen: false,
           showPassword: false,
           isSubmitting: false,
           kwarrans: @js($kwarranList ?? []),
-          toastMessage: '{{ session('toast') ?? '' }}',
+          toastMessage: @js(session('toast') ?? ''),
           showToast: {{ session('toast') ? 'true' : 'false' }},
           toastTimeout: null,
           notify(msg) {

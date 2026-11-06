@@ -18,6 +18,7 @@ class LandingPageController extends Controller
             'zones' => SauranData::getZones(),
             'committee' => SauranData::getCommittee(),
             'faqs' => SauranData::getFaqs(),
+            'assessmentYear' => SauranData::getActiveYear(),
         ]);
     }
 }

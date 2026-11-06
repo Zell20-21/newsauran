@@ -1,6 +1,5 @@
-<section id="komisi" class="py-10 sm:py-16 bg-stone-50 border-b border-stone-200 overflow-hidden"
+<section id="komisi" class="scroll-mt-20 py-10 sm:py-16 bg-stone-50 border-b border-stone-200 overflow-hidden"
          x-data="{
-             viewMode: 'marquee',
              members: @js($committee ?? []),
              selectedPerson: null,
              openDetail(index) { this.selectedPerson = this.members[index] || null },
@@ -8,32 +7,15 @@
          }"
          @keydown.escape.window="closeDetail()">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div class="max-w-2xl">
-                <p class="text-xs font-bold uppercase tracking-wider text-sauran-brown">Penyelenggara penilaian</p>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Tim Penilai</h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                    Tim Kwarcab Kabupaten Bogor yang memeriksa dan memverifikasi dokumen setiap kwartir ranting.
-                </p>
-            </div>
-
-            <div class="inline-flex p-0.5 bg-stone-200/70 rounded-lg text-xs font-semibold shrink-0 self-start sm:self-auto">
-                <button type="button"
-                        @click="viewMode = 'marquee'"
-                        :class="viewMode === 'marquee' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-stone-600 hover:text-stone-900'"
-                        class="px-3 py-1.5 rounded-md transition-colors cursor-pointer min-h-11 flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauran-green">
-                    Berjalan
-                </button>
-                <button type="button"
-                        @click="viewMode = 'grid'"
-                        :class="viewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-stone-600 hover:text-stone-900'"
-                        class="px-3 py-1.5 rounded-md transition-colors cursor-pointer min-h-11 flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauran-green">
-                    Kisi
-                </button>
-            </div>
+        <div class="max-w-2xl mb-8">
+            <p class="text-xs font-bold uppercase tracking-wider text-sauran-brown">Penyelenggara penilaian</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Tim Penilai</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                Tim Kwarcab Kabupaten Bogor yang memeriksa dan memverifikasi dokumen setiap kwartir ranting.
+            </p>
         </div>
 
-        <div x-show="viewMode === 'marquee'" class="relative w-full overflow-hidden group">
+        <div class="relative w-full overflow-hidden group">
             <div class="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-24 bg-gradient-to-r from-stone-50 via-stone-50/80 to-transparent z-10"></div>
             <div class="pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-24 bg-gradient-to-l from-stone-50 via-stone-50/80 to-transparent z-10"></div>
 
@@ -49,12 +31,6 @@
                     @endforeach
                 </div>
             </div>
-        </div>
-
-        <div x-show="viewMode === 'grid'" x-cloak class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-2">
-            @foreach($committee as $index => $person)
-                <x-committee-card :person="$person" :index="$index" class="w-full" />
-            @endforeach
         </div>
     </div>
 
