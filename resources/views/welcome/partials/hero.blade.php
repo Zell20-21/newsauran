@@ -48,24 +48,19 @@
 
                     <div class="divide-y divide-stone-100">
                         @foreach($categories as $cat)
-                            <button type="button"
-                                    @click="$dispatch('open-category', '{{ $cat['id'] }}')"
-                                    class="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-amber-50/60 transition-colors cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauran-brown">
+                            <div class="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left">
                                 <div class="flex items-baseline gap-2.5 min-w-0">
-                                    <span class="text-xs font-mono font-semibold text-stone-400 group-hover:text-sauran-brown">
+                                    <span class="text-xs font-mono font-semibold text-stone-400">
                                         0{{ $cat['number'] ?? $loop->iteration }}
                                     </span>
-                                    <span class="text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-sauran-brown truncate">
+                                    <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">
                                         {{ $cat['name'] }}
                                     </span>
                                 </div>
-                                <div class="shrink-0 text-xs font-mono font-bold text-sauran-green flex items-center gap-1.5">
+                                <div class="shrink-0 text-xs font-mono font-bold text-sauran-green">
                                     <span>{{ $cat['weight'] }}%</span>
-                                    <svg class="w-3.5 h-3.5 text-stone-300 group-hover:text-sauran-brown group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                    </svg>
                                 </div>
-                            </button>
+                            </div>
                         @endforeach
                     </div>
 
