@@ -160,7 +160,7 @@
     {{-- ========================================================================= --}}
     {{-- MAIN WRAPPER (Khaki Background #F6F1E8) --}}
     {{-- ========================================================================= --}}
-    <main class="flex-grow max-w-[1520px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 relative z-10 space-y-6">
+    <main class="flex-grow max-w-[1520px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-5 relative z-10 space-y-4">
 
         {{-- Toast Feedback Notification --}}
         <div x-show="toast.visible" 
@@ -170,10 +170,10 @@
              x-transition:leave="transition ease-in duration-200"
              x-transition:leave-start="opacity-100 translate-y-0"
              x-transition:leave-end="opacity-0 translate-y-3"
-             class="fixed bottom-6 right-6 z-50 bg-[#361C0A] text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-[#9D6638] flex items-center gap-3"
+             class="fixed bottom-6 right-6 z-50 bg-[#361C0A] text-white px-4 py-2.5 rounded-xl shadow-xl border border-[#9D6638] flex items-center gap-2.5"
              style="display: none;">
-            <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
             </div>
@@ -181,90 +181,90 @@
         </div>
 
         {{-- ========================================================================= --}}
-        {{-- TOP STATS CARDS (Simpel, Bersih, Coklat #9D6638 & Logic Reaktif) --}}
+        {{-- TOP STATS CARDS (Simpel, Ringkas, Card Coklat #9D6638 & Logic Reaktif) --}}
         {{-- ========================================================================= --}}
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             
             {{-- Card 1: Total Bobot Terpenuhi --}}
-            <div class="bg-[#9D6638] text-white p-5 rounded-2xl border border-[#865127] shadow-sm flex flex-col justify-between hover:shadow-md transition">
+            <div class="bg-[#9D6638] text-white p-3 sm:p-3.5 rounded-xl border border-[#865127] shadow-2xs hover:shadow-xs transition flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold text-[#FFD8B3] uppercase tracking-wider">TOTAL BOBOT TERPENUHI</span>
-                        <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-amber-200 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                        <span class="text-[10px] sm:text-[11px] font-bold text-[#FFD8B3] uppercase tracking-wider truncate">TOTAL BOBOT TERPENUHI</span>
+                        <span class="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center text-amber-200 shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </span>
                     </div>
-                    <div class="mt-2.5 mb-2 flex items-baseline gap-1.5">
-                        <span class="text-3xl font-black text-white tracking-tight" x-text="activeKwarran.total_bobot ?? statCards.bobot.current">880</span>
-                        <span class="text-xs text-[#FFD8B3]">/ 1.000 Poin</span>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-xl sm:text-2xl font-black text-white tracking-tight" x-text="activeKwarran.total_bobot ?? statCards.bobot.current">880</span>
+                        <span class="text-[10px] sm:text-[11px] text-[#FFD8B3]">/ 1.000 Poin</span>
                     </div>
                 </div>
-                <div class="pt-2.5 border-t border-[#865127] flex items-center justify-between text-xs">
-                    <span class="text-[#FFD8B3]">Standar Akreditasi: 750</span>
-                    <span class="font-bold text-[#E2F0D9]" 
+                <div class="mt-2 pt-1.5 border-t border-white/15 flex items-center justify-between text-[10px] sm:text-[11px]">
+                    <span class="text-[#FFD8B3]/90">Std: 750</span>
+                    <span class="font-bold text-[#E2F0D9] truncate ml-1" 
                           x-text="(activeKwarran.total_bobot ?? 880) >= 750 ? '+' + ((activeKwarran.total_bobot ?? 880) - 750) + ' Poin Surplus' : ((activeKwarran.total_bobot ?? 880) - 750) + ' Pts'">+130 Poin Surplus</span>
                 </div>
             </div>
 
             {{-- Card 2: Verifikasi Asesor --}}
-            <div class="bg-[#9D6638] text-white p-5 rounded-2xl border border-[#865127] shadow-sm flex flex-col justify-between hover:shadow-md transition">
+            <div class="bg-[#9D6638] text-white p-3 sm:p-3.5 rounded-xl border border-[#865127] shadow-2xs hover:shadow-xs transition flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold text-[#FFD8B3] uppercase tracking-wider">VERIFIKASI ASESOR</span>
-                        <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-emerald-200 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                        <span class="text-[10px] sm:text-[11px] font-bold text-[#FFD8B3] uppercase tracking-wider truncate">VERIFIKASI ASESOR</span>
+                        <span class="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center text-emerald-200 shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                         </span>
                     </div>
-                    <div class="mt-2.5 mb-2 flex items-baseline gap-1.5">
-                        <span class="text-3xl font-black text-white tracking-tight" x-text="activeKwarran.verifikasi ? activeKwarran.verifikasi.approved : statCards.verifikasi.approved">18</span>
-                        <span class="text-xs text-[#FFD8B3]">Disetujui</span>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-xl sm:text-2xl font-black text-white tracking-tight" x-text="activeKwarran.verifikasi ? activeKwarran.verifikasi.approved : statCards.verifikasi.approved">18</span>
+                        <span class="text-[10px] sm:text-[11px] text-[#FFD8B3]">Disetujui</span>
                     </div>
                 </div>
-                <div class="pt-2.5 border-t border-[#865127] flex items-center justify-between text-xs">
-                    <span class="text-[#FFD8B3]" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 18) + ' Sah &bull; ' + (activeKwarran.verifikasi ? activeKwarran.verifikasi.revisi : 2) + ' Revisi'">18 Sah &bull; 2 Revisi</span>
-                    <span class="font-bold text-amber-200" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.menunggu : 1) + ' Menunggu'">1 Menunggu</span>
+                <div class="mt-2 pt-1.5 border-t border-white/15 flex items-center justify-between text-[10px] sm:text-[11px]">
+                    <span class="text-[#FFD8B3]/90 truncate" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 18) + ' Sah &bull; ' + (activeKwarran.verifikasi ? activeKwarran.verifikasi.revisi : 2) + ' Rev'">18 Sah &bull; 2 Revisi</span>
+                    <span class="font-bold text-amber-200 shrink-0 ml-1" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.menunggu : 1) + ' Menunggu'">1 Menunggu</span>
                 </div>
             </div>
 
             {{-- Card 3: Dokumen Terhubung --}}
-            <div class="bg-[#9D6638] text-white p-5 rounded-2xl border border-[#865127] shadow-sm flex flex-col justify-between hover:shadow-md transition">
+            <div class="bg-[#9D6638] text-white p-3 sm:p-3.5 rounded-xl border border-[#865127] shadow-2xs hover:shadow-xs transition flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold text-[#FFD8B3] uppercase tracking-wider">DOKUMEN TERHUBUNG</span>
-                        <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-sky-200 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                        <span class="text-[10px] sm:text-[11px] font-bold text-[#FFD8B3] uppercase tracking-wider truncate">DOKUMEN TERHUBUNG</span>
+                        <span class="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center text-sky-200 shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
                         </span>
                     </div>
-                    <div class="mt-2.5 mb-2 flex items-baseline gap-1.5">
-                        <span class="text-3xl font-black text-white tracking-tight" x-text="activeKwarran.documents ? activeKwarran.documents.folders : '21'">21</span>
-                        <span class="text-xs text-[#FFD8B3]">Folder Sync</span>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-xl sm:text-2xl font-black text-white tracking-tight" x-text="activeKwarran.documents ? activeKwarran.documents.folders : '21'">21</span>
+                        <span class="text-[10px] sm:text-[11px] text-[#FFD8B3]">Folder Sync</span>
                     </div>
                 </div>
-                <div class="pt-2.5 border-t border-[#865127] flex items-center justify-between text-xs">
-                    <span class="flex items-center gap-1.5 text-[#E2F0D9] text-[11px] font-medium">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Google Drive API Aktif
+                <div class="mt-2 pt-1.5 border-t border-white/15 flex items-center justify-between text-[10px] sm:text-[11px]">
+                    <span class="flex items-center gap-1 text-[#E2F0D9] font-medium truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shrink-0"></span> GDrive Aktif
                     </span>
-                    <span class="text-[#FFD8B3] text-[10px]" x-text="activeKwarran.documents ? activeKwarran.documents.last_sync : 'Sinkron 12m lalu'">Sinkron 12m lalu</span>
+                    <span class="text-[#FFD8B3]/90 text-[10px] shrink-0 ml-1" x-text="activeKwarran.documents ? activeKwarran.documents.last_sync : 'Sinkron 12m lalu'">Sinkron 12m lalu</span>
                 </div>
             </div>
 
             {{-- Card 4: Peringkat Sementara --}}
-            <div class="bg-[#9D6638] text-white p-5 rounded-2xl border border-[#865127] shadow-sm flex flex-col justify-between hover:shadow-md transition">
+            <div class="bg-[#9D6638] text-white p-3 sm:p-3.5 rounded-xl border border-[#865127] shadow-2xs hover:shadow-xs transition flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold text-[#FFD8B3] uppercase tracking-wider">PERINGKAT SEMENTARA</span>
-                        <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-amber-300 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                    <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                        <span class="text-[10px] sm:text-[11px] font-bold text-[#FFD8B3] uppercase tracking-wider truncate">PERINGKAT SEMENTARA</span>
+                        <span class="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center text-amber-300 shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
                         </span>
                     </div>
-                    <div class="mt-2.5 mb-2 flex items-baseline gap-1.5">
-                        <span class="text-3xl font-black text-white tracking-tight" x-text="'#' + (activeKwarran.rank ?? 2)">#2</span>
-                        <span class="text-xs font-bold text-[#FFD8B3]" x-text="activeKwarran.predikat_short ?? 'Tergiat Madya'">Tergiat Madya</span>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-xl sm:text-2xl font-black text-white tracking-tight" x-text="'#' + (activeKwarran.rank ?? 2)">#2</span>
+                        <span class="text-[10px] sm:text-[11px] font-bold text-[#FFD8B3] truncate" x-text="activeKwarran.predikat_short ?? 'Tergiat Madya'">Tergiat Madya</span>
                     </div>
                 </div>
-                <div class="pt-2.5 border-t border-[#865127] flex items-center justify-between text-xs">
-                    <span class="text-[#FFD8B3]" x-text="(activeKwarran.zone_badge ?? 'Zona Emas') + ' &bull; ' + (activeKwarran.wilayah ?? 'Wilayah V')">Zona Emas &bull; Wilayah V</span>
-                    <span class="font-bold text-amber-200" x-text="activeKwarran.rank === 1 ? 'Peringkat Teratas' : ('Selisih dgn Kwarran #1: ' + (activeKwarran.gap_to_first ?? 15) + ' Pts')">Selisih dgn Kwarran #1: 15 Pts</span>
+                <div class="mt-2 pt-1.5 border-t border-white/15 flex items-center justify-between text-[10px] sm:text-[11px]">
+                    <span class="text-[#FFD8B3]/90 truncate" x-text="(activeKwarran.zone_badge ?? 'Zona Emas') + ' &bull; ' + (activeKwarran.wilayah ?? 'Wilayah V')">Zona Emas &bull; Wilayah V</span>
+                    <span class="font-bold text-amber-200 shrink-0 ml-1" x-text="activeKwarran.rank === 1 ? 'Peringkat 1' : ('Selisih: ' + (activeKwarran.gap_to_first ?? 15) + ' Pts')">Selisih dgn Kwarran #1: 15 Pts</span>
                 </div>
             </div>
 
@@ -273,30 +273,30 @@
         {{-- ========================================================================= --}}
         {{-- KWARRAN SELECTION BAR (Simpel & Reaktif) --}}
         {{-- ========================================================================= --}}
-        <section class="bg-white p-4 rounded-2xl border border-[#DFCEB7] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-3">
+        <section class="bg-white p-3 sm:p-3.5 rounded-xl border border-[#DFCEB7] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-[#7A6455] uppercase tracking-wider">Kwartir Ranting:</span>
                     <div class="relative">
                         <select x-model="selectedKwarranName" 
                                 @change="onKwarranChange($event.target.value)"
-                                class="appearance-none bg-[#F6F1E8] border border-[#DFCEB7] rounded-xl pl-3 pr-8 py-2 text-xs font-bold text-[#361C0A] focus:outline-none focus:border-[#9D6638] cursor-pointer">
+                                class="appearance-none bg-[#F6F1E8] border border-[#DFCEB7] rounded-lg pl-2.5 pr-7 py-1.5 text-xs font-bold text-[#361C0A] focus:outline-none focus:border-[#9D6638] cursor-pointer">
                             @foreach($allKwarrans as $k)
                                 <option value="{{ $k['name'] }}">{{ $k['id'] ?? '01' }} - {{ $k['name'] }}</option>
                             @endforeach
                         </select>
                         <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-[#7A6455]">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </div>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2 text-xs">
-                    <span class="px-2.5 py-1 rounded-lg bg-[#E2F0D9] text-[#2D6A2E] font-bold border border-[#C5E1B5]">
+                    <span class="px-2 py-0.5 rounded-md bg-[#E2F0D9] text-[#2D6A2E] font-bold border border-[#C5E1B5] text-[11px]">
                         Progres Eviden: <span x-text="(activeKwarran.progress_filled ?? 21) + '/' + (activeKwarran.progress_total ?? 25) + ' Butir (' + (activeKwarran.progress_percent ?? 84) + '%)'">21/25 Butir (84%)</span>
                     </span>
-                    <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold border border-rose-200">
-                        Batas Submit: <span x-text="activeKwarran.deadline ?? '4 Hari Lagi'">4 Hari Lagi</span>
+                    <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-bold border border-rose-200 text-[11px]">
+                        Batas: <span x-text="activeKwarran.deadline ?? '4 Hari Lagi'">4 Hari Lagi</span>
                     </span>
                 </div>
             </div>
@@ -304,14 +304,14 @@
             <div class="flex items-center gap-2 shrink-0">
                 <button type="button" 
                         @click="showNotificationToast('Ringkasan berkas sedang diunduh...')"
-                        class="px-3.5 py-2 rounded-xl bg-[#EDE3D3] hover:bg-[#DFCEB7] text-[#6B4E38] font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        class="px-3 py-1.5 rounded-lg bg-[#EDE3D3] hover:bg-[#DFCEB7] text-[#6B4E38] font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                     <span>Unduh Ringkasan</span>
                 </button>
                 <button type="button" 
                         @click="showNotificationToast('Semua eviden ranting telah dikirim ke sidang verifikasi asesor!')"
-                        class="px-4 py-2 rounded-xl bg-[#9D6638] hover:bg-[#865127] text-white font-bold text-xs transition shadow-xs flex items-center gap-1.5 cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        class="px-3.5 py-1.5 rounded-lg bg-[#9D6638] hover:bg-[#865127] text-white font-bold text-xs transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                     <span>Kirim Semua Eviden</span>
                 </button>
             </div>
@@ -320,23 +320,23 @@
         {{-- ========================================================================= --}}
         {{-- TAB 1: DASHBOARD EVALUASI (Interactive Bar & Radar Chart) --}}
         {{-- ========================================================================= --}}
-        <section x-show="activeNavTab === 'dashboard'" class="space-y-6">
+        <section x-show="activeNavTab === 'dashboard'" class="space-y-4">
             
             {{-- Mode Selector --}}
-            <div class="bg-white p-4 rounded-2xl border border-[#DFCEB7] flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
+            <div class="bg-white p-3 sm:p-3.5 rounded-xl border border-[#DFCEB7] shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
                     <span class="text-xs font-bold text-[#7A6455] uppercase tracking-wider">Mode Evaluasi:</span>
-                    <div class="inline-flex p-1 bg-[#EDE3D3] rounded-xl border border-[#DFCEB7] text-xs font-bold gap-1">
+                    <div class="inline-flex p-0.5 bg-[#EDE3D3] rounded-lg border border-[#DFCEB7] text-xs font-bold gap-1">
                         <button type="button" 
                                 @click="dashboardMode = '2026_self'"
                                 :class="dashboardMode === '2026_self' ? 'bg-[#9D6638] text-white shadow-xs' : 'text-[#6B4E38] hover:text-[#361C0A]'"
-                                class="px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                class="px-2.5 py-1 rounded-md transition cursor-pointer text-xs">
                             Penilaian Mandiri (2026)
                         </button>
                         <button type="button" 
                                 @click="dashboardMode = '2026_final'"
                                 :class="dashboardMode === '2026_final' ? 'bg-[#9D6638] text-white shadow-xs' : 'text-[#6B4E38] hover:text-[#361C0A]'"
-                                class="px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                class="px-2.5 py-1 rounded-md transition cursor-pointer text-xs">
                             Penilaian Akhir (2026)
                         </button>
                     </div>
@@ -345,39 +345,39 @@
                 <div class="flex items-center gap-2">
                     <button type="button" 
                             @click="window.print()" 
-                            class="px-3.5 py-1.5 bg-[#9D6638] text-white rounded-xl text-xs font-bold hover:bg-[#865127] transition flex items-center gap-1.5 cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                            class="px-3 py-1.5 bg-[#9D6638] text-white rounded-lg text-xs font-bold hover:bg-[#865127] transition flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                         <span>Cetak / Ekspor PDF</span>
                     </button>
                 </div>
             </div>
 
             {{-- 2-Column Chart Layout --}}
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 
                 {{-- Left: Bar Chart 40 Kwarran --}}
-                <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-[#DFCEB7] shadow-xs">
-                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#DFCEB7]">
+                <div class="lg:col-span-7 bg-white p-4 sm:p-5 rounded-xl border border-[#DFCEB7] shadow-2xs">
+                    <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[#DFCEB7]">
                         <div>
-                            <h3 class="text-sm font-black text-[#361C0A] uppercase tracking-wide">NILAI KWARTIR RANTING</h3>
-                            <p class="text-xs text-[#7A6455]">Grafik Akumulasi Capaian 40 Kwartir Ranting se-Kabupaten Bogor</p>
+                            <h3 class="text-xs sm:text-sm font-black text-[#361C0A] uppercase tracking-wide">NILAI KWARTIR RANTING</h3>
+                            <p class="text-[11px] text-[#7A6455]">Grafik Akumulasi Capaian 40 Kwartir Ranting se-Kabupaten Bogor</p>
                         </div>
-                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#E2F0D9] text-[#2D6A2E]" x-text="dashboardMode === '2026_final' ? 'Tim Asesor' : 'Mandiri'">Tim Asesor</span>
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#E2F0D9] text-[#2D6A2E]" x-text="dashboardMode === '2026_final' ? 'Tim Asesor' : 'Mandiri'">Tim Asesor</span>
                     </div>
 
                     {{-- Scrollable Bar List (40 Kwarrans) --}}
-                    <div class="space-y-2.5 max-h-[560px] overflow-y-auto pr-2">
+                    <div class="space-y-2 max-h-[480px] overflow-y-auto pr-2">
                         @foreach($leaderboard as $k)
-                            <div class="p-2.5 rounded-xl hover:bg-[#F6F1E8] transition border border-transparent hover:border-[#DFCEB7] cursor-pointer"
+                            <div class="p-2 rounded-lg hover:bg-[#F6F1E8] transition border border-transparent hover:border-[#DFCEB7] cursor-pointer"
                                  @click="onKwarranChange('{{ $k['name'] }}')">
                                 <div class="flex items-center justify-between text-xs font-bold mb-1">
                                     <span class="text-[#361C0A] flex items-center gap-1.5">
-                                        <span class="w-5 h-5 rounded-md bg-[#EDE3D3] text-[#6B4E38] inline-flex items-center justify-center text-[10px]">{{ $k['rank'] }}</span>
-                                        <span>{{ $k['name'] }}</span>
+                                        <span class="w-4.5 h-4.5 rounded bg-[#EDE3D3] text-[#6B4E38] inline-flex items-center justify-center text-[10px]">{{ $k['rank'] }}</span>
+                                        <span class="text-[11px] sm:text-xs">{{ $k['name'] }}</span>
                                     </span>
-                                    <span class="text-[#9D6638] font-black">{{ number_format($k['skor_total'], 2) }} Poin</span>
+                                    <span class="text-[#9D6638] font-black text-xs">{{ number_format($k['skor_total'], 2) }} Pts</span>
                                 </div>
-                                <div class="w-full bg-[#EDE3D3] h-2 rounded-full overflow-hidden">
+                                <div class="w-full bg-[#EDE3D3] h-1.5 rounded-full overflow-hidden">
                                     <div class="bg-[#9D6638] h-full rounded-full transition-all duration-500" style="width: {{ min(100, ((float)$k['skor_total'] / 85.0) * 100) }}%"></div>
                                 </div>
                             </div>
@@ -386,21 +386,21 @@
                 </div>
 
                 {{-- Right: Radar Profil & Detail Capaian --}}
-                <div class="lg:col-span-5 space-y-6">
+                <div class="lg:col-span-5 space-y-4">
                     
                     {{-- Radar Chart Card (Coklat Accent) --}}
-                    <div class="bg-white p-6 rounded-2xl border border-[#DFCEB7] shadow-xs">
-                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#DFCEB7]">
+                    <div class="bg-white p-4 sm:p-5 rounded-xl border border-[#DFCEB7] shadow-2xs">
+                        <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[#DFCEB7]">
                             <div>
-                                <h3 class="text-sm font-black text-[#361C0A] uppercase tracking-wide">HASIL NILAI EVALUASI</h3>
-                                <p class="text-xs text-[#7A6455]" x-text="'Profil Capaian: ' + activeKwarran.name">Profil Capaian: Kwarran Babakan Madang</p>
+                                <h3 class="text-xs sm:text-sm font-black text-[#361C0A] uppercase tracking-wide">HASIL NILAI EVALUASI</h3>
+                                <p class="text-[11px] text-[#7A6455]" x-text="'Profil: ' + activeKwarran.name">Profil Capaian: Kwarran Babakan Madang</p>
                             </div>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E2F0D9] text-[#2D6A2E]" x-text="activeKwarran.wilayah">Wilayah V</span>
                         </div>
 
                         {{-- Radar SVG Visualizer --}}
-                        <div class="py-4 flex justify-center">
-                            <svg class="w-64 h-64" viewBox="0 0 200 200">
+                        <div class="py-2 flex justify-center">
+                            <svg class="w-52 h-52 sm:w-56 sm:h-56" viewBox="0 0 200 200">
                                 {{-- Polygon Grid Rings --}}
                                 <polygon points="100,25 171,48 144,128 56,128 29,48" fill="none" stroke="#E3D7C5" stroke-width="1" />
                                 <polygon points="100,50 147,65 129,119 71,119 53,65" fill="none" stroke="#E3D7C5" stroke-width="1" />
@@ -433,38 +433,38 @@
                         </div>
 
                         {{-- Score Breakdown Table (Sesuai 100% dengan Kwarran Terpilih) --}}
-                        <div class="mt-4 border border-[#DFCEB7] rounded-xl overflow-hidden text-xs">
+                        <div class="mt-3 border border-[#DFCEB7] rounded-lg overflow-hidden text-xs">
                             <table class="w-full text-left">
                                 <thead class="bg-[#9D6638] text-white font-bold">
                                     <tr>
-                                        <th class="px-3.5 py-2">BIDANG PENILAIAN</th>
-                                        <th class="px-3.5 py-2 text-right">NILAI CAPAIAN</th>
+                                        <th class="px-3 py-1.5 text-[11px]">BIDANG PENILAIAN</th>
+                                        <th class="px-3 py-1.5 text-right text-[11px]">NILAI</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-[#DFCEB7] bg-white">
+                                <tbody class="divide-y divide-[#DFCEB7] bg-white text-[11px]">
                                     <tr>
-                                        <td class="px-3.5 py-2 text-[#361C0A] font-medium">1. Bidang Organisasi (10%)</td>
-                                        <td class="px-3.5 py-2 text-right font-bold text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.organisasi : 8.80).toFixed(2)">8.80</td>
+                                        <td class="px-3 py-1.5 text-[#361C0A] font-medium">1. Bidang Organisasi (10%)</td>
+                                        <td class="px-3 py-1.5 text-right font-bold text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.organisasi : 8.80).toFixed(2)">8.80</td>
                                     </tr>
                                     <tr class="bg-[#F6F1E8]/50">
-                                        <td class="px-3.5 py-2 text-[#361C0A] font-medium">2. Keu, Adm & Sarpras (25%)</td>
-                                        <td class="px-3.5 py-2 text-right font-bold text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.keuangan : 22.50).toFixed(2)">22.50</td>
+                                        <td class="px-3 py-1.5 text-[#361C0A] font-medium">2. Keu, Adm & Sarpras (25%)</td>
+                                        <td class="px-3 py-1.5 text-right font-bold text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.keuangan : 22.50).toFixed(2)">22.50</td>
                                     </tr>
                                     <tr>
-                                        <td class="px-3.5 py-2 text-[#361C0A] font-medium">3. Humas & Abdimas (20%)</td>
-                                        <td class="px-3.5 py-2 text-right font-bold text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.humas : 14.80).toFixed(2)">14.80</td>
+                                        <td class="px-3 py-1.5 text-[#361C0A] font-medium">3. Humas & Abdimas (20%)</td>
+                                        <td class="px-3 py-1.5 text-right font-bold text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.humas : 14.80).toFixed(2)">14.80</td>
                                     </tr>
                                     <tr class="bg-[#F6F1E8]/50">
-                                        <td class="px-3.5 py-2 text-[#361C0A] font-medium">4. Bina Muda & Pramuka (20%)</td>
-                                        <td class="px-3.5 py-2 text-right font-bold text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.pramuka : 16.40).toFixed(2)">16.40</td>
+                                        <td class="px-3 py-1.5 text-[#361C0A] font-medium">4. Bina Muda & Pramuka (20%)</td>
+                                        <td class="px-3 py-1.5 text-right font-bold text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.pramuka : 16.40).toFixed(2)">16.40</td>
                                     </tr>
                                     <tr>
-                                        <td class="px-3.5 py-2 text-[#361C0A] font-medium">5. Diklat & Litbang (15%)</td>
-                                        <td class="px-3.5 py-2 text-right font-bold text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.diklat : 12.75).toFixed(2)">12.75</td>
+                                        <td class="px-3 py-1.5 text-[#361C0A] font-medium">5. Diklat & Litbang (15%)</td>
+                                        <td class="px-3 py-1.5 text-right font-bold text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.diklat : 12.75).toFixed(2)">12.75</td>
                                     </tr>
                                     <tr class="bg-[#EDE3D3] font-bold text-[#361C0A]">
-                                        <td class="px-3.5 py-2.5">SKOR KUMULATIF AKHIR</td>
-                                        <td class="px-3.5 py-2.5 text-right text-sm text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.total : 75.25).toFixed(2)">75.25</td>
+                                        <td class="px-3 py-1.5">SKOR KUMULATIF AKHIR</td>
+                                        <td class="px-3 py-1.5 text-right text-xs text-[#9D6638]" x-text="(activeKwarran.scores ? activeKwarran.scores.total : 75.25).toFixed(2)">75.25</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -480,15 +480,15 @@
         {{-- ========================================================================= --}}
         {{-- TAB 2: INPUT DATA EVIDEN (Entry Eviden) --}}
         {{-- ========================================================================= --}}
-        <section x-show="activeNavTab === 'input_eviden'" class="space-y-6">
+        <section x-show="activeNavTab === 'input_eviden'" class="space-y-4">
 
             {{-- 5 Category Pills (Warna Coklat #9D6638) --}}
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                 <template x-for="cat in categories" :key="cat.id">
                     <button type="button" 
                             @click="activeCategory = cat.id"
-                            :class="activeCategory === cat.id ? 'bg-[#9D6638] text-white shadow-md border-[#865127]' : 'bg-white text-[#6B4E38] hover:bg-[#F6F1E8] border-[#DFCEB7]'"
-                            class="p-3.5 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between min-h-[72px]">
+                            :class="activeCategory === cat.id ? 'bg-[#9D6638] text-white shadow-xs border-[#865127]' : 'bg-white text-[#6B4E38] hover:bg-[#F6F1E8] border-[#DFCEB7]'"
+                            class="p-2.5 sm:p-3 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between min-h-[58px]">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-xs font-bold leading-tight" x-text="cat.name"></span>
                             <span class="text-[10px] font-black px-1.5 py-0.5 rounded-md" 
@@ -501,36 +501,36 @@
             </div>
 
             {{-- Filter & Count Bar --}}
-            <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs">
                 <div class="flex items-center gap-1.5">
-                    <span class="px-3 py-1.5 rounded-lg bg-[#9D6638] text-white font-bold">Semua (25)</span>
-                    <span class="px-3 py-1.5 rounded-lg bg-white text-[#6B4E38] border border-[#DFCEB7] font-medium">Terisi (21)</span>
-                    <span class="px-3 py-1.5 rounded-lg bg-white text-[#6B4E38] border border-[#DFCEB7] font-medium">Belum (2)</span>
-                    <span class="px-3 py-1.5 rounded-lg bg-white text-[#6B4E38] border border-[#DFCEB7] font-medium">Revisi (2)</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-[#9D6638] text-white font-bold text-xs">Semua (25)</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white text-[#6B4E38] border border-[#DFCEB7] font-medium text-xs">Terisi (21)</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white text-[#6B4E38] border border-[#DFCEB7] font-medium text-xs">Belum (2)</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white text-[#6B4E38] border border-[#DFCEB7] font-medium text-xs">Revisi (2)</span>
                 </div>
-                <div class="text-[#7A6455] font-medium">
+                <div class="text-[#7A6455] text-xs font-medium">
                     Menampilkan 25 Indikator Evaluasi Aktif
                 </div>
             </div>
 
             {{-- Master Indicator List with Interactive Accordion & Detail Editor --}}
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 
                 {{-- Left Side: Indicators List (Accordion / Selectable) --}}
-                <div class="lg:col-span-5 space-y-3 max-h-[720px] overflow-y-auto pr-1">
+                <div class="lg:col-span-5 space-y-2.5 max-h-[700px] overflow-y-auto pr-1">
                     <template x-for="item in currentIndicators" :key="item.no">
                         <div @click="selectedIndicator = item"
                              :class="selectedIndicator.no === item.no ? 'border-[#9D6638] ring-2 ring-[#9D6638]/20 bg-white' : 'border-[#DFCEB7] bg-white hover:border-[#9D6638]/50'"
-                             class="p-4 rounded-2xl border transition shadow-2xs cursor-pointer">
+                             class="p-3 rounded-xl border transition shadow-2xs cursor-pointer">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex items-center gap-2">
-                                    <span class="w-6 h-6 rounded-lg bg-[#EDE3D3] text-[#6B4E38] text-xs font-bold flex items-center justify-center shrink-0" x-text="item.code"></span>
+                                    <span class="w-5 h-5 rounded-md bg-[#EDE3D3] text-[#6B4E38] text-[11px] font-bold flex items-center justify-center shrink-0" x-text="item.code"></span>
                                     <h4 class="text-xs font-bold text-[#361C0A]" x-text="item.name"></h4>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" :class="item.status_class" x-text="item.status_label"></span>
                             </div>
-                            <p class="text-[11px] text-[#7A6455] mt-1.5 line-clamp-1" x-text="item.eviden"></p>
-                            <div class="mt-2.5 pt-2 border-t border-[#DFCEB7]/60 flex items-center justify-between text-[10px] text-[#7A6455]">
+                            <p class="text-[11px] text-[#7A6455] mt-1 line-clamp-1" x-text="item.eviden"></p>
+                            <div class="mt-2 pt-1.5 border-t border-[#DFCEB7]/60 flex items-center justify-between text-[10px] text-[#7A6455]">
                                 <span>Bobot: <strong class="text-[#361C0A]" x-text="item.bobot + ' Poin'"></strong></span>
                                 <span class="text-emerald-700 font-bold" x-text="'Volume: ' + item.volume + '/' + item.target_min"></span>
                             </div>
@@ -539,42 +539,42 @@
                 </div>
 
                 {{-- Right Side: Active Indicator Form & Evaluator View (Card Coklat Header) --}}
-                <div class="lg:col-span-7 bg-white rounded-2xl border border-[#DFCEB7] shadow-xs overflow-hidden">
+                <div class="lg:col-span-7 bg-white rounded-xl border border-[#DFCEB7] shadow-2xs overflow-hidden">
                     
                     {{-- Header Card Coklat --}}
-                    <div class="bg-[#9D6638] text-white p-5 border-b border-[#865127]">
+                    <div class="bg-[#9D6638] text-white p-3.5 sm:p-4 border-b border-[#865127]">
                         <div class="flex items-start justify-between gap-3">
                             <div>
                                 <span class="text-[10px] font-black uppercase tracking-wider text-[#FFD8B3]">INSTRUMEN UTAMA EVALUASI</span>
-                                <h3 class="text-base font-black tracking-tight mt-0.5" x-text="selectedIndicator.full_name ?? selectedIndicator.name"></h3>
+                                <h3 class="text-sm sm:text-base font-black tracking-tight mt-0.5" x-text="selectedIndicator.full_name ?? selectedIndicator.name"></h3>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-amber-200 border border-white/20 text-xs font-bold" x-text="'Bobot: ' + selectedIndicator.bobot + ' Poin'"></span>
-                                <span class="px-2.5 py-1 rounded-lg bg-[#E2F0D9] text-[#2D6A2E] text-xs font-bold" x-text="selectedIndicator.status_label"></span>
+                                <span class="px-2 py-0.5 rounded-md bg-white/10 text-amber-200 border border-white/20 text-[11px] font-bold" x-text="'Bobot: ' + selectedIndicator.bobot + ' Poin'"></span>
+                                <span class="px-2 py-0.5 rounded-md bg-[#E2F0D9] text-[#2D6A2E] text-[11px] font-bold" x-text="selectedIndicator.status_label"></span>
                             </div>
                         </div>
                     </div>
 
                     {{-- Form Body --}}
-                    <div class="p-6 space-y-5">
+                    <div class="p-4 sm:p-5 space-y-4">
                         
                         {{-- Rule standard alert --}}
-                        <div class="p-4 rounded-xl bg-[#F6F1E8] border border-[#DFCEB7] text-xs text-[#6B4E38] space-y-1">
+                        <div class="p-3 rounded-lg bg-[#F6F1E8] border border-[#DFCEB7] text-xs text-[#6B4E38] space-y-1">
                             <div class="font-bold text-[#361C0A] flex items-center gap-1.5">
-                                <svg class="w-4 h-4 text-[#9D6638]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <svg class="w-3.5 h-3.5 text-[#9D6638]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 <span>Ketentuan Eviden Standar SAURAN 2026:</span>
                             </div>
-                            <p class="leading-relaxed" x-text="selectedIndicator.standard_rule ?? 'Meliputi berkas fisik terverifikasi, dokumen PDF sah bertanda tangan, dan tautan Google Drive resmi.'"></p>
+                            <p class="leading-relaxed text-[11px]" x-text="selectedIndicator.standard_rule ?? 'Meliputi berkas fisik terverifikasi, dokumen PDF sah bertanda tangan, dan tautan Google Drive resmi.'"></p>
                         </div>
 
                         {{-- Volume counter --}}
                         <div>
-                            <label class="block text-xs font-bold text-[#361C0A] mb-1.5">Volume / Frekuensi Pelaksanaan</label>
+                            <label class="block text-xs font-bold text-[#361C0A] mb-1">Volume / Frekuensi Pelaksanaan</label>
                             <div class="flex items-center gap-3">
-                                <div class="inline-flex items-center border border-[#DFCEB7] rounded-xl bg-[#F6F1E8] overflow-hidden">
-                                    <button type="button" @click="if(selectedIndicator.volume > 0) selectedIndicator.volume -= 5" class="px-3 py-2 text-stone-600 hover:bg-[#DFCEB7] font-bold cursor-pointer">-</button>
-                                    <input type="number" x-model.number="selectedIndicator.volume" class="w-20 text-center text-sm font-black bg-white py-2 focus:outline-none">
-                                    <button type="button" @click="selectedIndicator.volume += 5" class="px-3 py-2 text-stone-600 hover:bg-[#DFCEB7] font-bold cursor-pointer">+</button>
+                                <div class="inline-flex items-center border border-[#DFCEB7] rounded-lg bg-[#F6F1E8] overflow-hidden">
+                                    <button type="button" @click="if(selectedIndicator.volume > 0) selectedIndicator.volume -= 5" class="px-2.5 py-1.5 text-stone-600 hover:bg-[#DFCEB7] font-bold cursor-pointer">-</button>
+                                    <input type="number" x-model.number="selectedIndicator.volume" class="w-16 text-center text-xs font-black bg-white py-1.5 focus:outline-none">
+                                    <button type="button" @click="selectedIndicator.volume += 5" class="px-2.5 py-1.5 text-stone-600 hover:bg-[#DFCEB7] font-bold cursor-pointer">+</button>
                                 </div>
                                 <div class="text-xs">
                                     <span class="text-[#7A6455]">Target Min: <strong class="text-[#361C0A]" x-text="selectedIndicator.target_min">80</strong></span>
@@ -585,7 +585,7 @@
 
                         {{-- Google Drive URL --}}
                         <div>
-                            <div class="flex items-center justify-between mb-1.5">
+                            <div class="flex items-center justify-between mb-1">
                                 <label class="text-xs font-bold text-[#361C0A]">Tautan Dokumen Pendukung (Google Drive / Cloud Folder)</label>
                                 <span class="text-[10px] text-emerald-700 font-bold" x-text="selectedIndicator.drive_permission ?? 'Izin: Terbuka (Viewer)'"></span>
                             </div>
@@ -593,10 +593,10 @@
                                 <input type="url" 
                                        x-model="selectedIndicator.drive_url"
                                        placeholder="https://drive.google.com/drive/folders/..." 
-                                       class="flex-grow text-xs bg-[#F6F1E8] border border-[#DFCEB7] rounded-xl px-3.5 py-2.5 text-[#361C0A] placeholder-stone-400 focus:outline-none focus:bg-white focus:border-[#9D6638]">
+                                       class="flex-grow text-xs bg-[#F6F1E8] border border-[#DFCEB7] rounded-lg px-3 py-2 text-[#361C0A] placeholder-stone-400 focus:outline-none focus:bg-white focus:border-[#9D6638]">
                                 <a :href="selectedIndicator.drive_url || '#'" 
                                    target="_blank"
-                                   class="px-3 py-2 rounded-xl bg-[#EDE3D3] hover:bg-[#DFCEB7] text-[#6B4E38] font-bold text-xs transition flex items-center gap-1 shrink-0">
+                                   class="px-3 py-2 rounded-lg bg-[#EDE3D3] hover:bg-[#DFCEB7] text-[#6B4E38] font-bold text-xs transition flex items-center gap-1 shrink-0">
                                     <span>Buka Tautan</span>
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                 </a>
@@ -605,51 +605,51 @@
 
                         {{-- Notes textarea --}}
                         <div>
-                            <label class="block text-xs font-bold text-[#361C0A] mb-1.5">Keterangan & Catatan Pengantar Ranting</label>
+                            <label class="block text-xs font-bold text-[#361C0A] mb-1">Keterangan & Catatan Pengantar Ranting</label>
                             <textarea rows="3" 
                                       x-model="selectedIndicator.notes"
                                       placeholder="Uraikan rincian nomor surat, dokumen pendukung, dan kelengkapan berkas..."
-                                      class="w-full text-xs bg-[#F6F1E8] border border-[#DFCEB7] rounded-xl p-3 text-[#361C0A] placeholder-stone-400 focus:outline-none focus:bg-white focus:border-[#9D6638]"></textarea>
+                                      class="w-full text-xs bg-[#F6F1E8] border border-[#DFCEB7] rounded-lg p-2.5 text-[#361C0A] placeholder-stone-400 focus:outline-none focus:bg-white focus:border-[#9D6638]"></textarea>
                         </div>
 
                         {{-- Evaluator Result Box (Matching screenshot 1 & live system) --}}
-                        <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/60 space-y-3">
-                            <div class="flex items-center justify-between text-xs font-bold border-b border-amber-200/80 pb-2">
-                                <span class="text-amber-900 uppercase flex items-center gap-1.5">
-                                    <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                        <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/60 space-y-2.5">
+                            <div class="flex items-center justify-between text-xs font-bold border-b border-amber-200/80 pb-1.5">
+                                <span class="text-amber-900 uppercase flex items-center gap-1.5 text-[11px]">
+                                    <svg class="w-3.5 h-3.5 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                                     <span>HASIL EVALUASI & CATATAN TIM ASESOR KWARCAB</span>
                                 </span>
-                                <span class="text-[11px] text-amber-800" x-text="selectedIndicator.evaluator ? selectedIndicator.evaluator.validator : 'Divalidasi oleh: Tim Asesor Kwarcab'"></span>
+                                <span class="text-[10px] text-amber-800" x-text="selectedIndicator.evaluator ? selectedIndicator.evaluator.validator : 'Divalidasi oleh: Tim Asesor Kwarcab'"></span>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                                <div class="p-2.5 rounded-lg bg-white border border-amber-200">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                                <div class="p-2 rounded-lg bg-white border border-amber-200">
                                     <div class="text-[10px] text-stone-500 uppercase">Volume Diakui Asesor</div>
-                                    <div class="font-bold text-[#361C0A]" x-text="selectedIndicator.evaluator ? selectedIndicator.evaluator.volume_diakui : '95 dari 100 diajukan'"></div>
+                                    <div class="font-bold text-[#361C0A] text-xs" x-text="selectedIndicator.evaluator ? selectedIndicator.evaluator.volume_diakui : '95 dari 100 diajukan'"></div>
                                 </div>
-                                <div class="p-2.5 rounded-lg bg-white border border-amber-200">
+                                <div class="p-2 rounded-lg bg-white border border-amber-200">
                                     <div class="text-[10px] text-stone-500 uppercase">Skor Poin Final</div>
-                                    <div class="font-black text-[#9D6638]" x-text="selectedIndicator.evaluator ? selectedIndicator.evaluator.skor_final : '47.5 / 50 Poin'"></div>
+                                    <div class="font-black text-[#9D6638] text-xs" x-text="selectedIndicator.evaluator ? selectedIndicator.evaluator.skor_final : '47.5 / 50 Poin'"></div>
                                 </div>
-                                <div class="p-2.5 rounded-lg bg-white border border-amber-200">
+                                <div class="p-2 rounded-lg bg-white border border-amber-200">
                                     <div class="text-[10px] text-stone-500 uppercase">Status Pengesahan</div>
-                                    <div class="font-bold text-emerald-700" x-text="selectedIndicator.evaluator ? selectedIndicator.evaluator.status_pengesahan : 'Sah Berita Acara'"></div>
+                                    <div class="font-bold text-emerald-700 text-xs" x-text="selectedIndicator.evaluator ? selectedIndicator.evaluator.status_pengesahan : 'Sah Berita Acara'"></div>
                                 </div>
                             </div>
-                            <div class="text-xs text-stone-600 bg-white p-3 rounded-lg border border-amber-200" x-text="selectedIndicator.evaluator ? selectedIndicator.evaluator.review : 'Format berkas lengkap dan teratur. Nilai telah dikalibrasi sesuai bukti fisik riil.'"></div>
+                            <div class="text-[11px] text-stone-600 bg-white p-2.5 rounded-lg border border-amber-200" x-text="selectedIndicator.evaluator ? selectedIndicator.evaluator.review : 'Format berkas lengkap dan teratur. Nilai telah dikalibrasi sesuai bukti fisik riil.'"></div>
                         </div>
 
                         {{-- Action Buttons --}}
-                        <div class="pt-2 flex items-center justify-between gap-3">
+                        <div class="pt-1 flex items-center justify-between gap-3">
                             <div class="flex items-center gap-2">
                                 <button type="button" 
                                         @click="saveIndicator()" 
-                                        class="px-5 py-2.5 rounded-xl bg-[#9D6638] hover:bg-[#865127] text-white font-bold text-xs transition shadow-sm cursor-pointer flex items-center gap-1.5">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                                        class="px-4 py-2 rounded-lg bg-[#9D6638] hover:bg-[#865127] text-white font-bold text-xs transition shadow-2xs cursor-pointer flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
                                     <span>Simpan Perubahan</span>
                                 </button>
                                 <button type="button" 
                                         @click="showNotificationToast('Tautan Google Drive berhasil diuji & valid!')"
-                                        class="px-3.5 py-2.5 rounded-xl bg-[#EDE3D3] hover:bg-[#DFCEB7] text-[#6B4E38] font-bold text-xs transition cursor-pointer">
+                                        class="px-3 py-2 rounded-lg bg-[#EDE3D3] hover:bg-[#DFCEB7] text-[#6B4E38] font-bold text-xs transition cursor-pointer">
                                     Uji Tautan Drive
                                 </button>
                             </div>
@@ -671,16 +671,16 @@
         {{-- ========================================================================= --}}
         {{-- TAB 3: VERIFIKASI ASESOR --}}
         {{-- ========================================================================= --}}
-        <section x-show="activeNavTab === 'verifikasi'" class="space-y-6">
+        <section x-show="activeNavTab === 'verifikasi'" class="space-y-4">
             
-            <div class="bg-white p-5 rounded-2xl border border-[#DFCEB7] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-[#DFCEB7] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
-                    <h3 class="text-sm font-black text-[#361C0A] uppercase tracking-wide">LEMBAR VERIFIKASI TIM ASESOR</h3>
-                    <p class="text-xs text-[#7A6455]">Validasi bukti eviden fisik & digital Kwartir Ranting untuk penetapan skor akhir sidang pleno.</p>
+                    <h3 class="text-xs sm:text-sm font-black text-[#361C0A] uppercase tracking-wide">LEMBAR VERIFIKASI TIM ASESOR</h3>
+                    <p class="text-[11px] text-[#7A6455]">Validasi bukti eviden fisik & digital Kwartir Ranting untuk penetapan skor akhir sidang pleno.</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="px-3 py-1.5 rounded-lg bg-[#E2F0D9] text-[#2D6A2E] text-xs font-bold">Mode Verifikasi Aktif</span>
-                    <button type="button" @click="saveAsesorVerification()" class="px-4 py-2 bg-[#9D6638] hover:bg-[#865127] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer">
+                    <span class="px-2.5 py-1 rounded-md bg-[#E2F0D9] text-[#2D6A2E] text-[11px] font-bold">Mode Verifikasi Aktif</span>
+                    <button type="button" @click="saveAsesorVerification()" class="px-3.5 py-1.5 bg-[#9D6638] hover:bg-[#865127] text-white rounded-lg text-xs font-bold transition shadow-2xs cursor-pointer">
                         Simpan Semua Nilai Asesor
                     </button>
                 </div>
@@ -692,7 +692,7 @@
                     <button type="button" 
                             @click="activeCategory = cat.id"
                             :class="activeCategory === cat.id ? 'bg-[#9D6638] text-white' : 'bg-white text-[#6B4E38] border border-[#DFCEB7]'"
-                            class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer">
                         <span x-text="cat.name"></span>
                         <span class="ml-1 opacity-75" x-text="'(' + cat.weight_label + ')'"></span>
                     </button>
@@ -700,7 +700,7 @@
             </div>
 
             {{-- Verification Table per Indicator --}}
-            <div class="bg-white rounded-2xl border border-[#DFCEB7] shadow-xs overflow-hidden">
+            <div class="bg-white rounded-xl border border-[#DFCEB7] shadow-2xs overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead class="bg-[#9D6638] text-white font-bold">
@@ -764,45 +764,45 @@
         {{-- ========================================================================= --}}
         {{-- TAB 4: MASTER DATA APLIKASI (Matching live system database) --}}
         {{-- ========================================================================= --}}
-        <section x-show="activeNavTab === 'master_data'" class="space-y-6">
+        <section x-show="activeNavTab === 'master_data'" class="space-y-4">
 
-            <div class="bg-white p-5 rounded-2xl border border-[#DFCEB7] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-[#DFCEB7] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h3 class="text-sm font-black text-[#361C0A] uppercase tracking-wide">MASTER DATA APLIKASI SAURAN</h3>
-                    <p class="text-xs text-[#7A6455]">Kelola data acuan instrumen, bidang penilaian, penugasan wilayah asesor, dan konfigurasi sistem.</p>
+                    <h3 class="text-xs sm:text-sm font-black text-[#361C0A] uppercase tracking-wide">MASTER DATA APLIKASI SAURAN</h3>
+                    <p class="text-[11px] text-[#7A6455]">Kelola data acuan instrumen, bidang penilaian, penugasan wilayah asesor, dan konfigurasi sistem.</p>
                 </div>
                 
                 {{-- Master Sub Tabs --}}
-                <div class="inline-flex p-1 bg-[#EDE3D3] rounded-xl border border-[#DFCEB7] text-xs font-bold gap-1">
+                <div class="inline-flex p-0.5 bg-[#EDE3D3] rounded-lg border border-[#DFCEB7] text-xs font-bold gap-1">
                     <button type="button" 
                             @click="masterSubTab = 'bidang'"
                             :class="masterSubTab === 'bidang' ? 'bg-[#9D6638] text-white shadow-xs' : 'text-[#6B4E38] hover:text-[#361C0A]'"
-                            class="px-3 py-1.5 rounded-lg transition cursor-pointer">
+                            class="px-2.5 py-1 rounded-md transition cursor-pointer text-xs">
                         BIDANG
                     </button>
                     <button type="button" 
                             @click="masterSubTab = 'indikator'"
                             :class="masterSubTab === 'indikator' ? 'bg-[#9D6638] text-white shadow-xs' : 'text-[#6B4E38] hover:text-[#361C0A]'"
-                            class="px-3 py-1.5 rounded-lg transition cursor-pointer">
+                            class="px-2.5 py-1 rounded-md transition cursor-pointer text-xs">
                         INDIKATOR (117)
                     </button>
                     <button type="button" 
                             @click="masterSubTab = 'asesor'"
                             :class="masterSubTab === 'asesor' ? 'bg-[#9D6638] text-white shadow-xs' : 'text-[#6B4E38] hover:text-[#361C0A]'"
-                            class="px-3 py-1.5 rounded-lg transition cursor-pointer">
+                            class="px-2.5 py-1 rounded-md transition cursor-pointer text-xs">
                         ASESOR (10)
                     </button>
                     <button type="button" 
                             @click="masterSubTab = 'config'"
                             :class="masterSubTab === 'config' ? 'bg-[#9D6638] text-white shadow-xs' : 'text-[#6B4E38] hover:text-[#361C0A]'"
-                            class="px-3 py-1.5 rounded-lg transition cursor-pointer">
+                            class="px-2.5 py-1 rounded-md transition cursor-pointer text-xs">
                         CONFIG
                     </button>
                 </div>
             </div>
 
             {{-- 1. Sub-Tab BIDANG --}}
-            <div x-show="masterSubTab === 'bidang'" class="bg-white rounded-2xl border border-[#DFCEB7] shadow-xs overflow-hidden">
+            <div x-show="masterSubTab === 'bidang'" class="bg-white rounded-xl border border-[#DFCEB7] shadow-2xs overflow-hidden">
                 <table class="w-full text-left text-xs">
                     <thead class="bg-[#9D6638] text-white font-bold">
                         <tr>
@@ -983,69 +983,69 @@
         {{-- ========================================================================= --}}
         {{-- TAB 5: REKAPITULASI NILAI & PERINGKAT --}}
         {{-- ========================================================================= --}}
-        <section x-show="activeNavTab === 'rekapitulasi'" class="space-y-6">
+        <section x-show="activeNavTab === 'rekapitulasi'" class="space-y-4">
 
-            {{-- Top 3 Kwarran Tergiat (Simpel, Bersih, Card Coklat #9D6638) --}}
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {{-- Top 3 Kwarran Tergiat (Simpel, Ringkas, Card Coklat #9D6638) --}}
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                 
                 {{-- #2 Madya --}}
-                <div class="bg-[#9D6638] text-white p-6 rounded-2xl border border-[#865127] shadow-sm flex flex-col justify-between order-2 md:order-1 cursor-pointer hover:border-white/40 transition"
+                <div class="bg-[#9D6638] text-white p-3.5 sm:p-4 rounded-xl border border-[#865127] shadow-2xs flex flex-col justify-between order-2 md:order-1 cursor-pointer hover:border-white/40 transition"
                      @click="onKwarranChange('Kwarran Babakan Madang')">
                     <div>
-                        <div class="flex items-center justify-between text-xs font-bold text-[#FFD8B3] mb-2">
-                            <span>#2 MADYA</span>
+                        <div class="flex items-center justify-between text-xs font-bold text-[#FFD8B3] mb-1.5">
+                            <span class="text-[11px]">#2 MADYA</span>
                             <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px]">Wilayah V</span>
                         </div>
-                        <h4 class="text-xl font-black text-white tracking-tight">Kwarran Babakan Madang</h4>
-                        <p class="text-xs text-[#FFD8B3] mt-1">Gudep Terakreditasi: 38 Sekolah</p>
+                        <h4 class="text-base sm:text-lg font-black text-white tracking-tight">Kwarran Babakan Madang</h4>
+                        <p class="text-[11px] text-[#FFD8B3] mt-0.5">Gudep Terakreditasi: 38 Sekolah</p>
                     </div>
-                    <div class="mt-5 pt-3 border-t border-[#865127] flex items-baseline justify-between">
-                        <span class="text-3xl font-black text-white">75.25</span>
-                        <span class="px-2.5 py-1 rounded-lg font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">Tergiat Madya (A)</span>
+                    <div class="mt-3 pt-2 border-t border-white/20 flex items-baseline justify-between">
+                        <span class="text-2xl font-black text-white">75.25</span>
+                        <span class="px-2 py-0.5 rounded-md font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">Tergiat Madya (A)</span>
                     </div>
                 </div>
 
                 {{-- #1 Tergiat Utama --}}
-                <div class="bg-[#865127] text-white p-6 rounded-2xl border-2 border-amber-300 shadow-md flex flex-col justify-between order-1 md:order-2 cursor-pointer hover:border-amber-200 transition"
+                <div class="bg-[#865127] text-white p-3.5 sm:p-4 rounded-xl border-2 border-amber-300 shadow-xs flex flex-col justify-between order-1 md:order-2 cursor-pointer hover:border-amber-200 transition"
                      @click="onKwarranChange('Kwarran Rumpin')">
                     <div>
-                        <div class="flex items-center justify-between text-xs font-black text-amber-300 mb-2">
-                            <span class="flex items-center gap-1.5">
-                                <svg class="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <div class="flex items-center justify-between text-xs font-black text-amber-300 mb-1.5">
+                            <span class="flex items-center gap-1.5 text-[11px]">
+                                <svg class="w-3.5 h-3.5 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                 <span>TERGIAT UTAMA</span>
                             </span>
                             <span class="px-2 py-0.5 rounded-full bg-amber-300/30 text-amber-200 text-[10px] font-bold">Wilayah I</span>
                         </div>
-                        <h4 class="text-2xl font-black text-white tracking-tight">Kwarran Rumpin</h4>
-                        <p class="text-xs text-amber-200/90 mt-1">Piala Bergilir Ka Kwarcab &bull; 42 Gudep</p>
+                        <h4 class="text-base sm:text-xl font-black text-white tracking-tight">Kwarran Rumpin</h4>
+                        <p class="text-[11px] text-amber-200/90 mt-0.5">Piala Bergilir Ka Kwarcab &bull; 42 Gudep</p>
                     </div>
-                    <div class="mt-5 pt-3 border-t border-amber-300/30 flex items-baseline justify-between">
-                        <span class="text-3xl font-black text-amber-300">84.70</span>
-                        <span class="px-3 py-1 rounded-lg font-black bg-emerald-400 text-slate-900 text-xs">Tergiat Utama (A)</span>
+                    <div class="mt-3 pt-2 border-t border-amber-300/30 flex items-baseline justify-between">
+                        <span class="text-2xl font-black text-amber-300">84.70</span>
+                        <span class="px-2.5 py-0.5 rounded-md font-black bg-emerald-400 text-slate-900 text-xs">Tergiat Utama (A)</span>
                     </div>
                 </div>
 
                 {{-- #3 Pratama --}}
-                <div class="bg-[#9D6638] text-white p-6 rounded-2xl border border-[#865127] shadow-sm flex flex-col justify-between order-3 cursor-pointer hover:border-white/40 transition"
+                <div class="bg-[#9D6638] text-white p-3.5 sm:p-4 rounded-xl border border-[#865127] shadow-2xs flex flex-col justify-between order-3 cursor-pointer hover:border-white/40 transition"
                      @click="onKwarranChange('Kwarran Ciawi')">
                     <div>
-                        <div class="flex items-center justify-between text-xs font-bold text-[#FFD8B3] mb-2">
-                            <span>#3 PRATAMA</span>
+                        <div class="flex items-center justify-between text-xs font-bold text-[#FFD8B3] mb-1.5">
+                            <span class="text-[11px]">#3 PRATAMA</span>
                             <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px]">Wilayah III</span>
                         </div>
-                        <h4 class="text-xl font-black text-white tracking-tight">Kwarran Ciawi</h4>
-                        <p class="text-xs text-[#FFD8B3] mt-1">Gudep Terakreditasi: 35 Sekolah</p>
+                        <h4 class="text-base sm:text-lg font-black text-white tracking-tight">Kwarran Ciawi</h4>
+                        <p class="text-[11px] text-[#FFD8B3] mt-0.5">Gudep Terakreditasi: 35 Sekolah</p>
                     </div>
-                    <div class="mt-5 pt-3 border-t border-[#865127] flex items-baseline justify-between">
-                        <span class="text-3xl font-black text-white">71.70</span>
-                        <span class="px-2.5 py-1 rounded-lg font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">Tergiat Pratama (A)</span>
+                    <div class="mt-3 pt-2 border-t border-white/20 flex items-baseline justify-between">
+                        <span class="text-2xl font-black text-white">71.70</span>
+                        <span class="px-2 py-0.5 rounded-md font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">Tergiat Pratama (A)</span>
                     </div>
                 </div>
 
             </div>
 
             {{-- Rekapitulasi Header Info --}}
-            <div class="bg-white p-4 rounded-2xl border border-[#DFCEB7] shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="bg-white p-3 sm:p-3.5 rounded-xl border border-[#DFCEB7] shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div class="font-bold text-[#361C0A] flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span>Top 3 Kwarran Tergiat & Analisis Radar Profil Kwarran se-Kabupaten Bogor</span>
