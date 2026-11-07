@@ -105,7 +105,7 @@ class DeskTest extends TestCase
         $response->assertSessionHas('login_feedback');
     }
 
-    public function test_asesor_login_redirects_to_desk(): void
+    public function test_asesor_login_redirects_to_admin(): void
     {
         $response = $this->post('/login', [
             'role' => 'asesor',
@@ -113,7 +113,7 @@ class DeskTest extends TestCase
             'password' => 'secret123',
         ]);
 
-        $response->assertRedirect(route('desk', ['cmode' => '2026_final']));
+        $response->assertRedirect(route('admin'));
         $response->assertSessionHas('asesor');
         $response->assertSessionHas('user_role', 'asesor');
     }

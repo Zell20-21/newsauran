@@ -51,7 +51,7 @@ class AuthSessionController extends Controller
         ]);
 
         return $role === 'asesor'
-            ? redirect()->route('desk', ['cmode' => '2026_final'])
+            ? redirect()->route('admin')
             : redirect()->route('desk');
     }
 

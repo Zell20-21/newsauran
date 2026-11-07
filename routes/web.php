@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvidenceController;
@@ -8,6 +9,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingPageController::class)->name('home');
 Route::post('/login', [AuthSessionController::class, 'store'])->name('login')->middleware('throttle:10,1');
+
+Route::get('/admin', AdminController::class)->name('admin');
+Route::get('/admin/{tab}', AdminController::class)->name('admin.tab');
 
 Route::middleware('sauran.auth')->group(function () {
     Route::get('/desk', DashboardController::class)->name('desk');

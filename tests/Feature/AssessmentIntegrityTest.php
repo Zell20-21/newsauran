@@ -145,7 +145,7 @@ class AssessmentIntegrityTest extends TestCase
             'password' => 'legacy-secret',
         ]);
 
-        $response->assertRedirect(route('desk', ['cmode' => '2026_final']));
+        $response->assertRedirect(route('admin'));
         $storedHash = DB::table('app_md_user')
             ->where('login_user', 'asesor_tergiat')
             ->value('pswd');
