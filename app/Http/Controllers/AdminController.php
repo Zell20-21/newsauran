@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Support\SauranData;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -16,25 +15,25 @@ class AdminController extends Controller
             $activeTab = 'input_eviden';
         }
 
-        // 40 Kwartir Ranting list
+        // 40 Kwartir Ranting raw list
         $allKwarrans = SauranData::getKwarranList();
         if (empty($allKwarrans)) {
             $allKwarrans = SauranData::getFallbackKwarranList();
         }
 
-        // 5 Official Bidang (Matching live system & database)
+        // 5 Official Assessment Categories
         $categories = $this->getCategories();
 
-        // Active Kwarran (default: Babakan Madang)
-        $selectedKwarranQuery = $request->query('kwarran', '01.01 - Kwarran Babakan Madang');
-        $activeKwarran = $this->resolveActiveKwarran($allKwarrans, $selectedKwarranQuery);
+        // 40 Kwarran complete leaderboard dataset (Single Source of Truth)
+        $leaderboard = $this->buildLeaderboard($allKwarrans);
+
+        // Active Kwarran (default: Babakan Madang, or from query/selection)
+        $selectedKwarranQuery = $request->query('kwarran', 'Kwarran Babakan Madang');
+        $activeKwarran = $this->resolveActiveKwarran($leaderboard, $selectedKwarranQuery);
 
         // Indicators for all 5 categories (117 total)
         $indicatorsByCategory = $this->getIndicatorsGroupedByCategory();
         $indicators = $indicatorsByCategory['organisasi'] ?? [];
-
-        // Leaderboard Matrix Data matching Screenshot & Live System
-        $leaderboard = $this->buildLeaderboard($allKwarrans);
 
         // Top 3 Kwarran Tergiat
         $top3 = [
@@ -42,7 +41,7 @@ class AdminController extends Controller
                 'rank' => 1,
                 'title' => 'TERGIAT UTAMA',
                 'name' => 'Kwarran Rumpin',
-                'score' => '34.20',
+                'score' => '84.70',
                 'badge' => 'Piala Bergilir Ka Kwarcab',
                 'gudep' => 42,
                 'wilayah' => 'Wilayah I',
@@ -51,7 +50,7 @@ class AdminController extends Controller
                 'rank' => 2,
                 'title' => '#2 MADYA',
                 'name' => 'Kwarran Babakan Madang',
-                'score' => '31.80',
+                'score' => '75.25',
                 'badge' => 'Akreditasi A',
                 'gudep' => 38,
                 'wilayah' => 'Wilayah V',
@@ -60,44 +59,46 @@ class AdminController extends Controller
                 'rank' => 3,
                 'title' => '#3 PRATAMA',
                 'name' => 'Kwarran Ciawi',
-                'score' => '29.40',
+                'score' => '71.70',
                 'badge' => 'Akreditasi A',
                 'gudep' => 35,
                 'wilayah' => 'Wilayah III',
             ],
         ];
 
-        // Summary Stat Cards
+        // Summary Stat Cards mapped to Active Kwarran
         $statCards = [
             'bobot' => [
-                'current' => 880,
+                'current' => $activeKwarran['total_bobot'] ?? 880,
                 'max' => 1000,
                 'label' => 'TOTAL BOBOT TERPENUHI',
                 'standard' => 750,
-                'surplus' => '+130 Poin Surplus',
+                'surplus' => (($activeKwarran['total_bobot'] ?? 880) >= 750) 
+                    ? '+' . (($activeKwarran['total_bobot'] ?? 880) - 750) . ' Poin Surplus' 
+                    : '-' . (750 - ($activeKwarran['total_bobot'] ?? 880)) . ' Poin Defisit',
             ],
             'verifikasi' => [
-                'approved' => 18,
+                'approved' => $activeKwarran['verifikasi']['approved'] ?? 18,
                 'label' => 'VERIFIKASI ASESOR',
-                'sah' => 18,
-                'revisi' => 2,
-                'menunggu' => 1,
+                'sah' => $activeKwarran['verifikasi']['sah'] ?? 18,
+                'revisi' => $activeKwarran['verifikasi']['revisi'] ?? 2,
+                'menunggu' => $activeKwarran['verifikasi']['menunggu'] ?? 1,
             ],
             'sync' => [
-                'folders' => '21 Folder Sync',
+                'folders' => ($activeKwarran['documents']['folders'] ?? 21) . ' Folder Sync',
                 'label' => 'DOKUMEN TERHUBUNG',
                 'api_status' => 'Google Drive API Aktif',
-                'last_sync' => 'Sinkron 12m lalu',
+                'last_sync' => $activeKwarran['documents']['last_sync'] ?? 'Sinkron 12m lalu',
             ],
             'rank' => [
-                'current' => '#2 Tergiat',
+                'current' => '#' . ($activeKwarran['rank'] ?? 2) . ' ' . ($activeKwarran['predikat_short'] ?? 'Tergiat'),
                 'label' => 'PERINGKAT SEMENTARA',
-                'gap' => 'Selisih dgn Kwarran #1: 15 Pts',
-                'zone' => 'Zona Emas',
+                'gap' => 'Selisih dgn Kwarran #1: ' . ($activeKwarran['gap_to_first'] ?? 15) . ' Pts',
+                'zone' => $activeKwarran['zone_badge'] ?? 'Zona Emas',
             ],
         ];
 
-        // Master Data (Matching live system & database)
+        // Master Data
         $masterData = $this->getMasterData();
 
         // Active indicator detail
@@ -169,8 +170,8 @@ class AdminController extends Controller
                 'id' => 'keuangan',
                 'name' => 'Keu-Adm-Sarpras',
                 'code' => 'KEU-ADM',
-                'weight' => 10,
-                'weight_label' => '10%',
+                'weight' => 25,
+                'weight_label' => '25%',
                 'icon' => 'building',
                 'count' => 25,
             ],
@@ -178,8 +179,8 @@ class AdminController extends Controller
                 'id' => 'humas',
                 'name' => 'Humas & Abdimas',
                 'code' => 'HUMAS',
-                'weight' => 10,
-                'weight_label' => '10%',
+                'weight' => 20,
+                'weight_label' => '20%',
                 'icon' => 'megaphone',
                 'count' => 21,
             ],
@@ -187,8 +188,8 @@ class AdminController extends Controller
                 'id' => 'pramuka',
                 'name' => 'Bina Muda & Pramuka',
                 'code' => 'PRAMUKA',
-                'weight' => 15,
-                'weight_label' => '15%',
+                'weight' => 20,
+                'weight_label' => '20%',
                 'icon' => 'users',
                 'count' => 22,
             ],
@@ -205,214 +206,359 @@ class AdminController extends Controller
     }
 
     /**
-     * Resolve active Kwarran data
+     * Resolve active Kwarran data from the unified leaderboard
      *
-     * @param array<int, array<string, mixed>> $allKwarrans
+     * @param array<int, array<string, mixed>> $leaderboard
      * @param string $query
      * @return array<string, mixed>
      */
-    private function resolveActiveKwarran(array $allKwarrans, string $query): array
+    private function resolveActiveKwarran(array $leaderboard, string $query): array
     {
-        $defaultName = 'Kwarran Babakan Madang';
-        $matched = null;
-
-        foreach ($allKwarrans as $k) {
-            if (stripos($query, $k['name']) !== false || stripos($k['name'], $query) !== false) {
-                $matched = $k;
-                break;
+        foreach ($leaderboard as $k) {
+            if (stripos($k['name'], $query) !== false || stripos($query, $k['name']) !== false) {
+                return $k;
             }
         }
 
-        if (!$matched && !empty($allKwarrans)) {
-            $matched = $allKwarrans[0];
+        // Default to Babakan Madang (Rank 2) or first
+        foreach ($leaderboard as $k) {
+            if (stripos($k['name'], 'Babakan Madang') !== false) {
+                return $k;
+            }
         }
 
-        return [
-            'code' => $matched['id'] ?? '01.01',
-            'name' => $matched['name'] ?? $defaultName,
-            'full_label' => ($matched['id'] ?? '01.01') . ' - ' . ($matched['name'] ?? $defaultName),
-            'district' => $matched['district'] ?? 'Babakan Madang',
-            'wilayah' => $matched['zone_label'] ?? 'Wilayah V',
-            'progress_filled' => 21,
-            'progress_total' => 25,
-            'progress_percent' => 84,
-            'deadline' => '4 Hari Lagi',
-            'scores' => [
-                'organisasi' => 8.80,
-                'keuangan' => 22.50,
-                'humas' => 14.80,
-                'pramuka' => 16.40,
-                'diklat' => 12.75,
-                'total' => 75.25,
-            ],
-            'radar_percents' => [
-                'organisasi' => 88,
-                'keuangan' => 90,
-                'humas' => 74,
-                'pramuka' => 82,
-                'diklat' => 85,
-            ],
-        ];
+        return $leaderboard[0] ?? [];
     }
 
     /**
-     * Build 40 Kwarran leaderboard with accurate matrix scores
+     * Build 40 Kwarran unified dataset with mathematically consistent scores,
+     * verification statuses, and ranking.
      *
      * @param array<int, array<string, mixed>> $kwarrans
      * @return array<int, array<string, mixed>>
      */
     private function buildLeaderboard(array $kwarrans): array
     {
-        $benchmark = [
-            [
-                'rank' => 1,
+        // Benchmarks for Top Kwarrans
+        $topBenchmarks = [
+            1 => [
                 'name' => 'Kwarran Rumpin',
-                'gudep_info' => 'Gudep Terakreditasi: 42 Sekolah',
                 'wilayah' => 'Wilayah I',
-                'organisasi' => 9.20,
-                'keuangan' => 24.10,
-                'humas' => 18.50,
-                'pramuka' => 18.80,
-                'diklat' => 14.10,
-                'skor_total' => 34.20,
+                'gudep_count' => 42,
+                'org' => 9.20,
+                'keu' => 24.10,
+                'hum' => 18.50,
+                'pram' => 18.80,
+                'dik' => 14.10,
+                'total_bobot' => 880,
                 'predikat' => 'Tergiat Utama (A)',
+                'predikat_short' => 'Tergiat Utama',
                 'badge_class' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'zone_badge' => 'Zona Emas',
+                'gap' => 0,
+                'filled' => 24,
+                'sah' => 23,
+                'revisi' => 1,
+                'menunggu' => 1,
+                'folders' => 24,
+                'last_sync' => 'Sinkron 5m lalu',
             ],
-            [
-                'rank' => 2,
+            2 => [
                 'name' => 'Kwarran Babakan Madang',
-                'gudep_info' => 'Gudep Terakreditasi: 38 Sekolah',
                 'wilayah' => 'Wilayah V',
-                'organisasi' => 8.80,
-                'keuangan' => 22.50,
-                'humas' => 17.20,
-                'pramuka' => 17.80,
-                'diklat' => 13.50,
-                'skor_total' => 31.80,
+                'gudep_count' => 38,
+                'org' => 8.80,
+                'keu' => 22.50,
+                'hum' => 14.80,
+                'pram' => 16.40,
+                'dik' => 12.75,
+                'total_bobot' => 880,
                 'predikat' => 'Tergiat Madya (A)',
+                'predikat_short' => 'Tergiat Madya',
                 'badge_class' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'zone_badge' => 'Zona Emas',
+                'gap' => 15,
+                'filled' => 21,
+                'sah' => 18,
+                'revisi' => 2,
+                'menunggu' => 1,
+                'folders' => 21,
+                'last_sync' => 'Sinkron 12m lalu',
             ],
-            [
-                'rank' => 3,
+            3 => [
                 'name' => 'Kwarran Ciawi',
-                'gudep_info' => 'Gudep Terakreditasi: 35 Sekolah',
                 'wilayah' => 'Wilayah III',
-                'organisasi' => 8.40,
-                'keuangan' => 21.80,
-                'humas' => 16.90,
-                'pramuka' => 17.10,
-                'diklat' => 13.00,
-                'skor_total' => 29.40,
+                'gudep_count' => 35,
+                'org' => 8.40,
+                'keu' => 21.80,
+                'hum' => 14.20,
+                'pram' => 15.50,
+                'dik' => 11.80,
+                'total_bobot' => 815,
                 'predikat' => 'Tergiat Pratama (A)',
+                'predikat_short' => 'Tergiat Pratama',
                 'badge_class' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'zone_badge' => 'Zona Emas',
+                'gap' => 25,
+                'filled' => 20,
+                'sah' => 17,
+                'revisi' => 3,
+                'menunggu' => 2,
+                'folders' => 19,
+                'last_sync' => 'Sinkron 15m lalu',
             ],
-            [
-                'rank' => 4,
+            4 => [
                 'name' => 'Kwarran Cibinong',
-                'gudep_info' => 'Gudep Terakreditasi: 51 Sekolah',
                 'wilayah' => 'Wilayah I',
-                'organisasi' => 8.10,
-                'keuangan' => 21.00,
-                'humas' => 16.40,
-                'pramuka' => 16.80,
-                'diklat' => 12.50,
-                'skor_total' => 28.20,
+                'gudep_count' => 51,
+                'org' => 8.10,
+                'keu' => 21.00,
+                'hum' => 13.80,
+                'pram' => 14.90,
+                'dik' => 11.20,
+                'total_bobot' => 785,
                 'predikat' => 'Akreditasi A',
+                'predikat_short' => 'Akreditasi A',
                 'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'zone_badge' => 'Zona Emas',
+                'gap' => 35,
+                'filled' => 19,
+                'sah' => 16,
+                'revisi' => 4,
+                'menunggu' => 1,
+                'folders' => 18,
+                'last_sync' => 'Sinkron 20m lalu',
             ],
-            [
-                'rank' => 5,
+            5 => [
                 'name' => 'Kwarran Citeureup',
-                'gudep_info' => 'Gudep Terakreditasi: 33 Sekolah',
                 'wilayah' => 'Wilayah I',
-                'organisasi' => 8.00,
-                'keuangan' => 20.50,
-                'humas' => 16.10,
-                'pramuka' => 16.20,
-                'diklat' => 12.10,
-                'skor_total' => 27.40,
+                'gudep_count' => 33,
+                'org' => 8.00,
+                'keu' => 20.50,
+                'hum' => 13.50,
+                'pram' => 14.50,
+                'dik' => 11.00,
+                'total_bobot' => 765,
                 'predikat' => 'Akreditasi A',
+                'predikat_short' => 'Akreditasi A',
                 'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'zone_badge' => 'Zona Perak',
+                'gap' => 40,
+                'filled' => 19,
+                'sah' => 16,
+                'revisi' => 3,
+                'menunggu' => 2,
+                'folders' => 17,
+                'last_sync' => 'Sinkron 25m lalu',
             ],
-            [
-                'rank' => 6,
+            6 => [
                 'name' => 'Kwarran Cileungsi',
-                'gudep_info' => 'Gudep Terakreditasi: 47 Sekolah',
                 'wilayah' => 'Wilayah II',
-                'organisasi' => 7.90,
-                'keuangan' => 19.80,
-                'humas' => 15.90,
-                'pramuka' => 15.70,
-                'diklat' => 11.80,
-                'skor_total' => 26.60,
+                'gudep_count' => 47,
+                'org' => 7.90,
+                'keu' => 19.80,
+                'hum' => 13.20,
+                'pram' => 14.20,
+                'dik' => 10.80,
+                'total_bobot' => 745,
                 'predikat' => 'Akreditasi A',
+                'predikat_short' => 'Akreditasi A',
                 'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'zone_badge' => 'Zona Perak',
+                'gap' => 45,
+                'filled' => 18,
+                'sah' => 15,
+                'revisi' => 4,
+                'menunggu' => 2,
+                'folders' => 16,
+                'last_sync' => 'Sinkron 30m lalu',
             ],
-            [
-                'rank' => 7,
+            7 => [
                 'name' => 'Kwarran Bojong Gede',
-                'gudep_info' => 'Gudep Terakreditasi: 29 Sekolah',
                 'wilayah' => 'Wilayah I',
-                'organisasi' => 7.50,
-                'keuangan' => 19.20,
-                'humas' => 15.20,
-                'pramuka' => 15.10,
-                'diklat' => 11.40,
-                'skor_total' => 25.10,
+                'gudep_count' => 29,
+                'org' => 7.50,
+                'keu' => 19.20,
+                'hum' => 12.80,
+                'pram' => 13.80,
+                'dik' => 10.50,
+                'total_bobot' => 725,
                 'predikat' => 'Akreditasi A',
+                'predikat_short' => 'Akreditasi A',
                 'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'zone_badge' => 'Zona Perak',
+                'gap' => 50,
+                'filled' => 17,
+                'sah' => 14,
+                'revisi' => 4,
+                'menunggu' => 3,
+                'folders' => 15,
+                'last_sync' => 'Sinkron 35m lalu',
             ],
-            [
-                'rank' => 8,
+            8 => [
                 'name' => 'Kwarran Gunung Putri',
-                'gudep_info' => 'Gudep Terakreditasi: 39 Sekolah',
                 'wilayah' => 'Wilayah II',
-                'organisasi' => 7.40,
-                'keuangan' => 18.90,
-                'humas' => 14.80,
-                'pramuka' => 14.90,
-                'diklat' => 11.00,
-                'skor_total' => 24.50,
+                'gudep_count' => 39,
+                'org' => 7.40,
+                'keu' => 18.90,
+                'hum' => 12.50,
+                'pram' => 13.50,
+                'dik' => 10.20,
+                'total_bobot' => 705,
                 'predikat' => 'Akreditasi B',
+                'predikat_short' => 'Akreditasi B',
                 'badge_class' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'zone_badge' => 'Zona Perak',
+                'gap' => 55,
+                'filled' => 17,
+                'sah' => 13,
+                'revisi' => 5,
+                'menunggu' => 2,
+                'folders' => 14,
+                'last_sync' => 'Sinkron 40m lalu',
             ],
         ];
 
-        $usedNames = array_column($benchmark, 'name');
-        $rank = 9;
+        $leaderboard = [];
+        $usedNames = [];
 
+        // Build top 8
+        foreach ($topBenchmarks as $rank => $item) {
+            $total = round($item['org'] + $item['keu'] + $item['hum'] + $item['pram'] + $item['dik'], 2);
+            $usedNames[] = $item['name'];
+
+            $leaderboard[] = [
+                'rank' => $rank,
+                'id' => str_pad((string)$rank, 2, '0', STR_PAD_LEFT) . '.' . str_pad((string)$rank, 2, '0', STR_PAD_LEFT),
+                'name' => $item['name'],
+                'district' => trim(str_replace('Kwarran', '', $item['name'])),
+                'wilayah' => $item['wilayah'],
+                'gudep_info' => 'Gudep Terakreditasi: ' . $item['gudep_count'] . ' Sekolah',
+                'total_bobot' => $item['total_bobot'],
+                'scores' => [
+                    'organisasi' => $item['org'],
+                    'keuangan' => $item['keu'],
+                    'humas' => $item['hum'],
+                    'pramuka' => $item['pram'],
+                    'diklat' => $item['dik'],
+                    'total' => $total,
+                ],
+                'skor_total' => $total,
+                'predikat' => $item['predikat'],
+                'predikat_short' => $item['predikat_short'],
+                'badge_class' => $item['badge_class'],
+                'zone_badge' => $item['zone_badge'],
+                'gap_to_first' => $item['gap'],
+                'progress' => [
+                    'filled' => $item['filled'],
+                    'total' => 25,
+                    'percent' => round(($item['filled'] / 25) * 100),
+                ],
+                'progress_filled' => $item['filled'],
+                'progress_total' => 25,
+                'progress_percent' => round(($item['filled'] / 25) * 100),
+                'deadline' => '4 Hari Lagi',
+                'verifikasi' => [
+                    'approved' => $item['sah'],
+                    'sah' => $item['sah'],
+                    'revisi' => $item['revisi'],
+                    'menunggu' => $item['menunggu'],
+                ],
+                'documents' => [
+                    'folders' => $item['folders'],
+                    'status' => 'Google Drive API Aktif',
+                    'last_sync' => $item['last_sync'],
+                ],
+                'radar_percents' => [
+                    'organisasi' => round(($item['org'] / 10.0) * 100),
+                    'keuangan' => round(($item['keu'] / 25.0) * 100),
+                    'humas' => round(($item['hum'] / 20.0) * 100),
+                    'pramuka' => round(($item['pram'] / 20.0) * 100),
+                    'diklat' => round(($item['dik'] / 15.0) * 100),
+                ],
+            ];
+        }
+
+        // Fill remaining Kwarrans (9 to 40)
+        $rank = 9;
         foreach ($kwarrans as $k) {
             $name = $k['name'];
             if (in_array($name, $usedNames, true)) {
                 continue;
             }
 
-            $factor = max(0.45, 1 - ($rank * 0.015));
-            $org = round(8.0 * $factor, 2);
-            $keu = round(20.0 * $factor, 2);
-            $hum = round(16.0 * $factor, 2);
-            $pram = round(16.0 * $factor, 2);
-            $dik = round(12.0 * $factor, 2);
-            $total = round(($org + $keu + $hum + $pram + $dik) * 0.35, 2);
+            $factor = max(0.48, 1 - ($rank * 0.014));
+            $org = round(7.2 * $factor, 2);
+            $keu = round(18.5 * $factor, 2);
+            $hum = round(12.0 * $factor, 2);
+            $pram = round(13.2 * $factor, 2);
+            $dik = round(9.8 * $factor, 2);
+            $total = round($org + $keu + $hum + $pram + $dik, 2);
+            $totalBobot = round($total * 10);
 
-            $predikat = $total >= 25.0 ? 'Akreditasi A' : ($total >= 18.0 ? 'Akreditasi B' : 'Akreditasi C');
-            $badgeClass = $total >= 25.0 
+            $predikat = $total >= 60.0 ? 'Akreditasi A' : ($total >= 50.0 ? 'Akreditasi B' : 'Akreditasi C');
+            $predikatShort = $predikat;
+            $badgeClass = $total >= 60.0 
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
-                : ($total >= 18.0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-stone-100 text-stone-700 border-stone-200');
+                : ($total >= 50.0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-stone-100 text-stone-700 border-stone-200');
 
-            $benchmark[] = [
+            $zoneBadge = $rank <= 15 ? 'Zona Perak' : 'Zona Perunggu';
+            $gap = round(84.70 - $total, 1);
+            $filled = max(10, round(21 * $factor));
+            $sah = max(8, round(16 * $factor));
+            $revisi = max(1, round(5 * (1 - $factor)));
+            $menunggu = max(0, round(3 * (1 - $factor)));
+            $folders = max(8, round(18 * $factor));
+
+            $leaderboard[] = [
                 'rank' => $rank,
+                'id' => str_pad((string)$rank, 2, '0', STR_PAD_LEFT) . '.' . str_pad((string)$rank, 2, '0', STR_PAD_LEFT),
                 'name' => $name,
-                'gudep_info' => 'Gudep Terakreditasi: ' . (20 + ($rank % 15)) . ' Sekolah',
+                'district' => $k['district'] ?? trim(str_replace('Kwarran', '', $name)),
                 'wilayah' => $k['zone_label'] ?? 'Wilayah IV',
-                'organisasi' => $org,
-                'keuangan' => $keu,
-                'humas' => $hum,
-                'pramuka' => $pram,
-                'diklat' => $dik,
+                'gudep_info' => 'Gudep Terakreditasi: ' . (20 + ($rank % 16)) . ' Sekolah',
+                'total_bobot' => $totalBobot,
+                'scores' => [
+                    'organisasi' => $org,
+                    'keuangan' => $keu,
+                    'humas' => $hum,
+                    'pramuka' => $pram,
+                    'diklat' => $dik,
+                    'total' => $total,
+                ],
                 'skor_total' => $total,
                 'predikat' => $predikat,
+                'predikat_short' => $predikatShort,
                 'badge_class' => $badgeClass,
+                'zone_badge' => $zoneBadge,
+                'gap_to_first' => $gap,
+                'progress' => [
+                    'filled' => $filled,
+                    'total' => 25,
+                    'percent' => round(($filled / 25) * 100),
+                ],
+                'progress_filled' => $filled,
+                'progress_total' => 25,
+                'progress_percent' => round(($filled / 25) * 100),
+                'deadline' => '4 Hari Lagi',
+                'verifikasi' => [
+                    'approved' => $sah,
+                    'sah' => $sah,
+                    'revisi' => $revisi,
+                    'menunggu' => $menunggu,
+                ],
+                'documents' => [
+                    'folders' => $folders,
+                    'status' => 'Google Drive API Aktif',
+                    'last_sync' => 'Sinkron ' . (15 + $rank) . 'm lalu',
+                ],
+                'radar_percents' => [
+                    'organisasi' => round(($org / 10.0) * 100),
+                    'keuangan' => round(($keu / 25.0) * 100),
+                    'humas' => round(($hum / 20.0) * 100),
+                    'pramuka' => round(($pram / 20.0) * 100),
+                    'diklat' => round(($dik / 15.0) * 100),
+                ],
             ];
 
             $rank++;
@@ -421,7 +567,7 @@ class AdminController extends Controller
             }
         }
 
-        return $benchmark;
+        return $leaderboard;
     }
 
     /**
