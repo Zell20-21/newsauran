@@ -120,7 +120,7 @@
                     <div class="flex items-center gap-2.5 pl-2 border-l border-white/20">
                         <div class="text-right hidden sm:block">
                             <div class="text-xs font-bold text-white" x-text="user.name">Kak H. Supriyadi</div>
-                            <div class="text-[10px] text-[#FFD8B3] font-medium" x-text="user.role">Admin Kwarcab / Tim Asesor</div>
+                            <div class="text-[10px] text-[#FFD8B3] font-medium" x-text="user.role">Admin Kwarcab</div>
                         </div>
                         <div class="w-9 h-9 rounded-full bg-white text-[#9D6638] flex items-center justify-center font-black text-xs shadow-xs shrink-0" x-text="user.initials ?? 'HS'">
                             HS

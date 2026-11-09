@@ -86,6 +86,6 @@ class AdminPageTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Admin Kwarcab');
-        $response->assertSee('Admin Kwarcab / Tim Asesor');
+        $response->assertSee('Admin Kwarcab');
     }
 }

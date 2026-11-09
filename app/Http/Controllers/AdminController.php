@@ -107,7 +107,7 @@ class AdminController extends Controller
         // Authenticated user session
         $sessionAsesor = $request->session()->get('asesor');
         $userName = !empty($sessionAsesor['name']) ? (string) $sessionAsesor['name'] : 'Kak H. Supriyadi';
-        $userRole = 'Admin Kwarcab / Tim Asesor';
+        $userRole = 'Admin Kwarcab';
 
         $initials = 'HS';
         if (!empty($sessionAsesor['name'])) {
