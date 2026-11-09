@@ -3,14 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Support\SauranData;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminController extends Controller
 {
-    public function __invoke(Request $request, ?string $tab = null): View
+    public function __invoke(Request $request, ?string $tab = null): View|RedirectResponse
     {
+        if ($request->session()->get('user_role') === 'kwarran') {
+            return redirect()->route('desk')->with('toast', 'Akses ke Panel Admin hanya untuk Administrator & Tim Penilai.');
+        }
+
         $activeTab = $tab ?? $request->query('tab', 'input_eviden');
         if (! in_array($activeTab, ['dashboard', 'input_eviden', 'verifikasi', 'master_data', 'rekapitulasi'], true)) {
             $activeTab = 'input_eviden';
@@ -36,34 +41,41 @@ class AdminController extends Controller
         $indicatorsByCategory = $this->getIndicatorsGroupedByCategory($activeKwarran['id_instansi'] ?? null);
         $indicators = $indicatorsByCategory['organisasi'] ?? [];
 
-        // Top 3 Kwarran Tergiat
+        // Top 3 Kwarran Tergiat derived dynamically from unified Leaderboard
+        $r1 = $leaderboard[0] ?? null;
+        $r2 = $leaderboard[1] ?? null;
+        $r3 = $leaderboard[2] ?? null;
+
         $top3 = [
             'rank1' => [
                 'rank' => 1,
                 'title' => 'TERGIAT UTAMA',
-                'name' => 'Kwarran Rumpin',
-                'score' => '84.70',
+                'name' => $r1['name'] ?? 'Kwarran Rumpin',
+                'score' => number_format((float) ($r1['skor_total'] ?? 84.70), 2),
                 'badge' => 'Piala Bergilir Ka Kwarcab',
-                'gudep' => 42,
-                'wilayah' => 'Wilayah I',
+                'predikat' => $r1['predikat'] ?? 'Tergiat Utama (A)',
+                'gudep_info' => $r1['gudep_info'] ?? 'Piala Bergilir Ka Kwarcab • 42 Gudep',
+                'wilayah' => $r1['wilayah'] ?? 'Wilayah I',
             ],
             'rank2' => [
                 'rank' => 2,
                 'title' => '#2 MADYA',
-                'name' => 'Kwarran Babakan Madang',
-                'score' => '75.25',
-                'badge' => 'Akreditasi A',
-                'gudep' => 38,
-                'wilayah' => 'Wilayah V',
+                'name' => $r2['name'] ?? 'Kwarran Babakan Madang',
+                'score' => number_format((float) ($r2['skor_total'] ?? 75.25), 2),
+                'badge' => $r2['predikat'] ?? 'Akreditasi A',
+                'predikat' => $r2['predikat'] ?? 'Tergiat Madya (A)',
+                'gudep_info' => $r2['gudep_info'] ?? 'Gudep Terakreditasi: 38 Sekolah',
+                'wilayah' => $r2['wilayah'] ?? 'Wilayah V',
             ],
             'rank3' => [
                 'rank' => 3,
                 'title' => '#3 PRATAMA',
-                'name' => 'Kwarran Ciawi',
-                'score' => '71.70',
-                'badge' => 'Akreditasi A',
-                'gudep' => 35,
-                'wilayah' => 'Wilayah III',
+                'name' => $r3['name'] ?? 'Kwarran Ciawi',
+                'score' => number_format((float) ($r3['skor_total'] ?? 71.70), 2),
+                'badge' => $r3['predikat'] ?? 'Akreditasi A',
+                'predikat' => $r3['predikat'] ?? 'Tergiat Pratama (A)',
+                'gudep_info' => $r3['gudep_info'] ?? 'Gudep Terakreditasi: 35 Sekolah',
+                'wilayah' => $r3['wilayah'] ?? 'Wilayah III',
             ],
         ];
 
@@ -239,6 +251,19 @@ class AdminController extends Controller
      */
     private function buildLeaderboard(array $kwarrans): array
     {
+        // Live DB aggregation for verification and filled progress per Kwarran
+        $dbStats = DB::table('app_md_penilaian')
+            ->where('flag_del', 0)
+            ->groupBy('id_instansi')
+            ->select([
+                'id_instansi',
+                DB::raw('count(case when (jum_nilai0 > 0 or (url_eviden is not null and url_eviden != "")) then 1 end) as db_filled'),
+                DB::raw('count(case when (val_nilai1 > 0 or jum_nilai1 > 0) then 1 end) as db_sah'),
+                DB::raw('count(case when ((note_asesor is not null and note_asesor != "") and val_nilai1 = 0 and jum_nilai1 = 0) then 1 end) as db_revisi'),
+            ])
+            ->get()
+            ->keyBy('id_instansi');
+
         // Benchmarks for Top Kwarrans
         $topBenchmarks = [
             1 => [
@@ -436,10 +461,28 @@ class AdminController extends Controller
                     || strcasecmp(trim($kDist), $cleanItemName) === 0;
             });
 
+            $instId = $matchKwarran['id_instansi'] ?? null;
+            $filled = $item['filled'];
+            $sah = $item['sah'];
+            $revisi = $item['revisi'];
+            $menunggu = $item['menunggu'];
+            $folders = $item['folders'];
+
+            if ($instId && $dbStats->has($instId)) {
+                $stat = $dbStats->get($instId);
+                if ($stat && ($stat->db_filled > 0 || $stat->db_sah > 0)) {
+                    $filled = (int) $stat->db_filled;
+                    $sah = (int) $stat->db_sah;
+                    $revisi = (int) $stat->db_revisi;
+                    $menunggu = max(0, $filled - $sah - $revisi);
+                    $folders = max(1, $filled);
+                }
+            }
+
             $leaderboard[] = [
                 'rank' => $rank,
                 'id' => str_pad((string) $rank, 2, '0', STR_PAD_LEFT).'.'.str_pad((string) $rank, 2, '0', STR_PAD_LEFT),
-                'id_instansi' => $matchKwarran['id_instansi'] ?? null,
+                'id_instansi' => $instId,
                 'name' => $item['name'],
                 'district' => trim(str_replace('Kwarran', '', $item['name'])),
                 'wilayah' => $item['wilayah'],
@@ -460,22 +503,22 @@ class AdminController extends Controller
                 'zone_badge' => $item['zone_badge'],
                 'gap_to_first' => $item['gap'],
                 'progress' => [
-                    'filled' => $item['filled'],
+                    'filled' => $filled,
                     'total' => 25,
-                    'percent' => round(($item['filled'] / 25) * 100),
+                    'percent' => round(($filled / 25) * 100),
                 ],
-                'progress_filled' => $item['filled'],
+                'progress_filled' => $filled,
                 'progress_total' => 25,
-                'progress_percent' => round(($item['filled'] / 25) * 100),
+                'progress_percent' => round(($filled / 25) * 100),
                 'deadline' => '4 Hari Lagi',
                 'verifikasi' => [
-                    'approved' => $item['sah'],
-                    'sah' => $item['sah'],
-                    'revisi' => $item['revisi'],
-                    'menunggu' => $item['menunggu'],
+                    'approved' => $sah,
+                    'sah' => $sah,
+                    'revisi' => $revisi,
+                    'menunggu' => $menunggu,
                 ],
                 'documents' => [
-                    'folders' => $item['folders'],
+                    'folders' => $folders,
                     'status' => 'Google Drive API Aktif',
                     'last_sync' => $item['last_sync'],
                 ],
@@ -520,10 +563,22 @@ class AdminController extends Controller
             $menunggu = max(0, round(3 * (1 - $factor)));
             $folders = max(8, round(18 * $factor));
 
+            $instId = $k['id_instansi'] ?? null;
+            if ($instId && $dbStats->has($instId)) {
+                $stat = $dbStats->get($instId);
+                if ($stat && ($stat->db_filled > 0 || $stat->db_sah > 0)) {
+                    $filled = (int) $stat->db_filled;
+                    $sah = (int) $stat->db_sah;
+                    $revisi = (int) $stat->db_revisi;
+                    $menunggu = max(0, $filled - $sah - $revisi);
+                    $folders = max(1, $filled);
+                }
+            }
+
             $leaderboard[] = [
                 'rank' => $rank,
                 'id' => str_pad((string) $rank, 2, '0', STR_PAD_LEFT).'.'.str_pad((string) $rank, 2, '0', STR_PAD_LEFT),
-                'id_instansi' => $k['id_instansi'] ?? null,
+                'id_instansi' => $instId,
                 'name' => $name,
                 'district' => $k['district'] ?? trim(str_replace('Kwarran', '', $name)),
                 'wilayah' => $k['zone_label'] ?? 'Wilayah IV',
@@ -589,14 +644,19 @@ class AdminController extends Controller
      */
     private function getMasterData(): array
     {
-        // 1. Bidang
-        $bidangs = [
-            ['id' => 1, 'code' => 'ORGANISASI', 'name' => 'Bidang Organisasi', 'bobot' => '10.00', 'order' => 1],
-            ['id' => 2, 'code' => 'KEU-ADM-SAR', 'name' => 'Bidang Keuangan, Administrasi, dan Sarana', 'bobot' => '10.00', 'order' => 2],
-            ['id' => 3, 'code' => 'HUMAS-ABDIMAS', 'name' => 'Bidang Humas dan Abdi Masyarakat', 'bobot' => '10.00', 'order' => 3],
-            ['id' => 4, 'code' => 'PRAMUKA', 'name' => 'Bidang Kegiatan Kepramukaan dan SAKA', 'bobot' => '15.00', 'order' => 4],
-            ['id' => 5, 'code' => 'DIKLAT', 'name' => 'Bidang Pendidikan, Pelatihan dan Penelitian', 'bobot' => '15.00', 'order' => 5],
-        ];
+        // 1. Bidang from app_md_bidang
+        $bidangs = DB::table('app_md_bidang')
+            ->where('flag_del', 0)
+            ->orderBy('order_bidang')
+            ->get()
+            ->map(fn ($b): array => [
+                'id' => (int) $b->id_bidang,
+                'code' => (string) $b->code_bidang,
+                'name' => (string) $b->name_bidang,
+                'bobot' => number_format((float) $b->bobot_bidang, 2),
+                'order' => (int) $b->order_bidang,
+            ])
+            ->all();
 
         // 2. Asesors (10 Territory Penugasan + 5 Komisi Inti)
         $asesorTerritories = [
@@ -612,22 +672,30 @@ class AdminController extends Controller
             ['id' => 10, 'name' => 'Asesor #10', 'wilayah' => 'Wilayah Penugasan X', 'kwarrans' => 'KWARRAN TAMANSARI, TANJUNGSARI, TENJO, TENJOLAYA'],
         ];
 
-        $komisiInti = [
-            ['id' => 1, 'name' => 'Dr. Agus Sarifudin, S.Pd, MM', 'jabatan' => 'Andalan Ex. Officio', 'tugas' => 'Bertanggung jawab atas objektivitas, legitimasi sidang pleno verifikator, serta pengesahan peringkat kwartir ranting tergiat se-Kabupaten Bogor.'],
-            ['id' => 2, 'name' => 'Andriansyah, S.Pd', 'jabatan' => 'Sekretaris Komisi Evaluasi Tergiat', 'tugas' => 'Mengkoordinasikan registrasi 40 kwartir ranting, pemantauan batas waktu berkas, dan penyusunan lembar rekapitulasi nilai akhir.'],
-            ['id' => 3, 'name' => 'Zaenuddin, S.Pd.I', 'jabatan' => 'Instrumen, Standarisasi dan Data Tergiat', 'tugas' => 'Bertanggung jawab dalam standarisasi instrumen evaluasi, ketepatan pembobotan butir, serta integrasi data Kwartir Tergiat.'],
-            ['id' => 4, 'name' => 'Astuti Adawiyah, S.Pd', 'jabatan' => 'Evaluasi Kinerja Kwartir dan Cabang', 'tugas' => 'Fokus pada validasi tata kelola organisasi, persuratan administrasi kantor, transparansi kas keuangan, dan kelaikan kantor sekretariat.'],
-            ['id' => 5, 'name' => 'Hj. Neni Masithoh Nurbaeti, M.Pd', 'jabatan' => 'Evaluasi Kinerja dan Akselerasi Kwartir Tergiat', 'tugas' => 'Fokus pada evaluasi program akselerasi kegiatan kepramukaan, pembinaan bakti abdi masyarakat, dan jenjang kursus pelatihan pembina.'],
-        ];
+        // 5 Komisi Inti from app_md_asesor
+        $komisiInti = DB::table('app_md_asesor')
+            ->where('flag_del', 0)
+            ->orderBy('id_asesor')
+            ->get()
+            ->map(fn ($a): array => [
+                'id' => (int) $a->id_asesor,
+                'name' => (string) $a->name_asesor,
+                'jabatan' => (string) $a->jab_asesor,
+                'tugas' => (string) $a->note_asesor,
+            ])
+            ->all();
 
-        // 3. Configs
+        // 3. Configs from app_md_periode
+        $periode = DB::table('app_md_periode')->where('flag_del', 0)->first();
+        $thPeriode = $periode?->th_periode ?? '2026';
+
         $configs = [
             ['id' => 1, 'code' => 'ENTRY_MODE', 'name' => 'Mode Entry Eviden', 'value' => '1', 'status' => 'Aktif (Terbuka)'],
             ['id' => 2, 'code' => 'VERIFIKASI_MODE', 'name' => 'Mode Verifikasi Asesor', 'value' => '1', 'status' => 'Aktif (Terbuka)'],
-            ['id' => 3, 'code' => 'TH_PERIODE', 'name' => 'Tahun Periode Evaluasi', 'value' => '2026', 'status' => 'Periode Aktif'],
+            ['id' => 3, 'code' => 'TH_PERIODE', 'name' => 'Tahun Periode Evaluasi', 'value' => (string) $thPeriode, 'status' => 'Periode Aktif'],
         ];
 
-        // 4. Sample indikators for master table view
+        // 4. Indikators for master table view
         $allIndikatorsTable = $this->getAllIndikatorsFlat();
 
         return [

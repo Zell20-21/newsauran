@@ -164,4 +164,33 @@ class AdminPageTest extends TestCase
             'note_asesor' => 'Verifikasi fisik valid dari asesor admin',
         ]);
     }
+
+    public function test_kwarran_cannot_see_panel_admin_in_desk_header(): void
+    {
+        $response = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => [
+                'id' => 'kwarran.babakanmadang',
+                'id_instansi' => 4,
+                'name' => 'Kwarran Babakan Madang',
+            ],
+        ])->get('/desk');
+
+        $response->assertStatus(200);
+        $response->assertDontSee('PANEL ADMIN');
+    }
+
+    public function test_kwarran_is_redirected_away_from_admin_page(): void
+    {
+        $response = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => [
+                'id' => 'kwarran.babakanmadang',
+                'id_instansi' => 4,
+                'name' => 'Kwarran Babakan Madang',
+            ],
+        ])->get('/admin');
+
+        $response->assertRedirect(route('desk'));
+    }
 }

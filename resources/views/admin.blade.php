@@ -991,55 +991,55 @@
                 
                 {{-- #2 Madya --}}
                 <div class="bg-[#9D6638] text-white p-3.5 sm:p-4 rounded-xl border border-[#865127] shadow-2xs flex flex-col justify-between order-2 md:order-1 cursor-pointer hover:border-white/40 transition"
-                     @click="onKwarranChange('Kwarran Babakan Madang')">
+                     @click="onKwarranChange('{{ $top3['rank2']['name'] ?? 'Kwarran Babakan Madang' }}')">
                     <div>
                         <div class="flex items-center justify-between text-xs font-bold text-[#FFD8B3] mb-1.5">
-                            <span class="text-[11px]">#2 MADYA</span>
-                            <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px]">Wilayah V</span>
+                            <span class="text-[11px]">{{ $top3['rank2']['title'] ?? '#2 MADYA' }}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px]">{{ $top3['rank2']['wilayah'] ?? 'Wilayah V' }}</span>
                         </div>
-                        <h4 class="text-base sm:text-lg font-black text-white tracking-tight">Kwarran Babakan Madang</h4>
-                        <p class="text-[11px] text-[#FFD8B3] mt-0.5">Gudep Terakreditasi: 38 Sekolah</p>
+                        <h4 class="text-base sm:text-lg font-black text-white tracking-tight">{{ $top3['rank2']['name'] ?? 'Kwarran Babakan Madang' }}</h4>
+                        <p class="text-[11px] text-[#FFD8B3] mt-0.5">{{ $top3['rank2']['gudep_info'] ?? 'Gudep Terakreditasi: 38 Sekolah' }}</p>
                     </div>
                     <div class="mt-3 pt-2 border-t border-white/20 flex items-baseline justify-between">
-                        <span class="text-2xl font-black text-white">75.25</span>
-                        <span class="px-2 py-0.5 rounded-md font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">Tergiat Madya (A)</span>
+                        <span class="text-2xl font-black text-white">{{ $top3['rank2']['score'] ?? '75.25' }}</span>
+                        <span class="px-2 py-0.5 rounded-md font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">{{ $top3['rank2']['predikat'] ?? 'Tergiat Madya (A)' }}</span>
                     </div>
                 </div>
 
                 {{-- #1 Tergiat Utama --}}
                 <div class="bg-[#865127] text-white p-3.5 sm:p-4 rounded-xl border-2 border-amber-300 shadow-xs flex flex-col justify-between order-1 md:order-2 cursor-pointer hover:border-amber-200 transition"
-                     @click="onKwarranChange('Kwarran Rumpin')">
+                     @click="onKwarranChange('{{ $top3['rank1']['name'] ?? 'Kwarran Rumpin' }}')">
                     <div>
                         <div class="flex items-center justify-between text-xs font-black text-amber-300 mb-1.5">
                             <span class="flex items-center gap-1.5 text-[11px]">
                                 <svg class="w-3.5 h-3.5 text-amber-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                <span>TERGIAT UTAMA</span>
+                                <span>{{ $top3['rank1']['title'] ?? 'TERGIAT UTAMA' }}</span>
                             </span>
-                            <span class="px-2 py-0.5 rounded-full bg-amber-300/30 text-amber-200 text-[10px] font-bold">Wilayah I</span>
+                            <span class="px-2 py-0.5 rounded-full bg-amber-300/30 text-amber-200 text-[10px] font-bold">{{ $top3['rank1']['wilayah'] ?? 'Wilayah I' }}</span>
                         </div>
-                        <h4 class="text-base sm:text-xl font-black text-white tracking-tight">Kwarran Rumpin</h4>
-                        <p class="text-[11px] text-amber-200/90 mt-0.5">Piala Bergilir Ka Kwarcab &bull; 42 Gudep</p>
+                        <h4 class="text-base sm:text-xl font-black text-white tracking-tight">{{ $top3['rank1']['name'] ?? 'Kwarran Rumpin' }}</h4>
+                        <p class="text-[11px] text-amber-200/90 mt-0.5">{{ $top3['rank1']['gudep_info'] ?? 'Piala Bergilir Ka Kwarcab • 42 Gudep' }}</p>
                     </div>
                     <div class="mt-3 pt-2 border-t border-amber-300/30 flex items-baseline justify-between">
-                        <span class="text-2xl font-black text-amber-300">84.70</span>
-                        <span class="px-2.5 py-0.5 rounded-md font-black bg-emerald-400 text-slate-900 text-xs">Tergiat Utama (A)</span>
+                        <span class="text-2xl font-black text-amber-300">{{ $top3['rank1']['score'] ?? '84.70' }}</span>
+                        <span class="px-2.5 py-0.5 rounded-md font-black bg-emerald-400 text-slate-900 text-xs">{{ $top3['rank1']['predikat'] ?? 'Tergiat Utama (A)' }}</span>
                     </div>
                 </div>
 
                 {{-- #3 Pratama --}}
                 <div class="bg-[#9D6638] text-white p-3.5 sm:p-4 rounded-xl border border-[#865127] shadow-2xs flex flex-col justify-between order-3 cursor-pointer hover:border-white/40 transition"
-                     @click="onKwarranChange('Kwarran Ciawi')">
+                     @click="onKwarranChange('{{ $top3['rank3']['name'] ?? 'Kwarran Ciawi' }}')">
                     <div>
                         <div class="flex items-center justify-between text-xs font-bold text-[#FFD8B3] mb-1.5">
-                            <span class="text-[11px]">#3 PRATAMA</span>
-                            <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px]">Wilayah III</span>
+                            <span class="text-[11px]">{{ $top3['rank3']['title'] ?? '#3 PRATAMA' }}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px]">{{ $top3['rank3']['wilayah'] ?? 'Wilayah III' }}</span>
                         </div>
-                        <h4 class="text-base sm:text-lg font-black text-white tracking-tight">Kwarran Ciawi</h4>
-                        <p class="text-[11px] text-[#FFD8B3] mt-0.5">Gudep Terakreditasi: 35 Sekolah</p>
+                        <h4 class="text-base sm:text-lg font-black text-white tracking-tight">{{ $top3['rank3']['name'] ?? 'Kwarran Ciawi' }}</h4>
+                        <p class="text-[11px] text-[#FFD8B3] mt-0.5">{{ $top3['rank3']['gudep_info'] ?? 'Gudep Terakreditasi: 35 Sekolah' }}</p>
                     </div>
                     <div class="mt-3 pt-2 border-t border-white/20 flex items-baseline justify-between">
-                        <span class="text-2xl font-black text-white">71.70</span>
-                        <span class="px-2 py-0.5 rounded-md font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">Tergiat Pratama (A)</span>
+                        <span class="text-2xl font-black text-white">{{ $top3['rank3']['score'] ?? '71.70' }}</span>
+                        <span class="px-2 py-0.5 rounded-md font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">{{ $top3['rank3']['predikat'] ?? 'Tergiat Pratama (A)' }}</span>
                     </div>
                 </div>
 
