@@ -25,6 +25,22 @@
           showPassword: false,
           isSubmitting: false,
           kwarrans: @js($kwarranList ?? []),
+          captchaSvg: '',
+          captchaLoading: false,
+          async refreshCaptcha() {
+              this.captchaLoading = true;
+              try {
+                  const res = await fetch('{{ route('captcha.refresh') }}');
+                  const data = await res.json();
+                  if (data && data.svg) {
+                      this.captchaSvg = data.svg;
+                  }
+              } catch (e) {
+                  console.error('Failed to load captcha', e);
+              } finally {
+                  this.captchaLoading = false;
+              }
+          },
           toastMessage: @js(session('toast') ?? ''),
           showToast: {{ session('toast') ? 'true' : 'false' }},
           toastTimeout: null,
@@ -33,6 +49,7 @@
                   const match = this.kwarrans.find(k => k.id === this.selectedKwarran);
                   if (match) this.selectedKwarranName = match.name;
               }
+              this.refreshCaptcha();
           },
           notify(msg) {
               this.toastMessage = msg;

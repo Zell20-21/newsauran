@@ -19,26 +19,17 @@
                     Sistem Analisis Unggulan Ranting (<strong class="font-bold text-[#2B1607]">SAURAN</strong>) mendukung penilaian Kwartir Ranting Tergiat se-Kabupaten Bogor dengan semangat <em class="italic font-semibold text-[#824D23]">Ngukur Prestasi, Nguatkeun Kolaborasi</em>. Pengurus dapat meninjau syarat berkas pada indikator dan mengunggah dokumen bukti kegiatan secara terstruktur.
                 </p>
 
-                <div class="pt-1">
-                    @if(session()->has('kwarran') || session()->has('asesor'))
+                @if(session()->has('kwarran') || session()->has('asesor'))
+                    <div class="pt-1">
                         <a href="{{ route('desk') }}"
-                           class="w-full sm:w-auto px-7 py-3.5 rounded-xl text-sm font-bold text-white bg-sauran-green hover:bg-sauran-green-dark transition-all text-center justify-center min-h-11 inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauran-green shadow-md hover:shadow-lg">
+                           class="w-full sm:w-auto px-7 py-3.5 rounded-xl text-sm font-bold text-white bg-[#065F46] hover:bg-[#044E39] transition-all text-center justify-center min-h-11 inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#065F46] shadow-md hover:shadow-lg">
                             <span>Buka Dashboard {{ session()->has('asesor') ? 'Asesor' : 'Ranting' }}</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                             </svg>
                         </a>
-                    @else
-                        <button type="button" 
-                                @click="loginModalOpen = true"
-                                class="w-full sm:w-auto px-7 py-3.5 rounded-xl text-sm font-bold text-white bg-[#9D6638] hover:bg-[#865127] border border-[#B67A47]/60 transition-all cursor-pointer text-center justify-center min-h-11 inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638] shadow-md hover:shadow-lg hover:-translate-y-0.5">
-                            <span>Masuk Akun Ranting</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                            </svg>
-                        </button>
-                    @endif
-                </div>
+                    </div>
+                @endif
             </div>
 
             {{-- Sisi Kanan: Panel Rekapitulasi Bidang Penilaian --}}

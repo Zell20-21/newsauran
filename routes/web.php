@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthSessionController;
+use App\Http\Controllers\CaptchaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvidenceController;
 use App\Http\Controllers\LandingPageController;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingPageController::class)->name('home');
 Route::post('/login', [AuthSessionController::class, 'store'])->name('login')->middleware('throttle:10,1');
+Route::get('/captcha/refresh', [CaptchaController::class, 'refresh'])->name('captcha.refresh')->middleware('throttle:30,1');
 
 Route::get('/admin', AdminController::class)->name('admin');
 Route::get('/admin/{tab}', AdminController::class)->name('admin.tab');

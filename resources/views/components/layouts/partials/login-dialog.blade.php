@@ -247,6 +247,47 @@
                             </div>
                         </div>
 
+                        {{-- Field CAPTCHA Verifikasi Keamanan --}}
+                        <div class="pt-1 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <label for="login-captcha" class="block text-xs font-semibold text-slate-700">
+                                    Kode Keamanan (Captcha)
+                                </label>
+                                <button type="button" 
+                                        @click="refreshCaptcha()" 
+                                        class="text-[11px] text-[#9D6638] hover:text-[#7C481E] font-medium flex items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]"
+                                        title="Muat ulang kode keamanan">
+                                    <svg class="w-3.5 h-3.5 transition-transform" :class="captchaLoading ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                    </svg>
+                                    <span>Muat Ulang</span>
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 items-center">
+                                <div class="h-11 rounded-lg border border-[#DFCEB7] bg-[#F6F1E8] flex items-center justify-center overflow-hidden p-1 select-none">
+                                    <template x-if="captchaSvg">
+                                        <div class="w-full h-full flex items-center justify-center" x-html="captchaSvg"></div>
+                                    </template>
+                                    <template x-if="!captchaSvg && captchaLoading">
+                                        <span class="text-xs text-stone-400">Memuat kode...</span>
+                                    </template>
+                                    <template x-if="!captchaSvg && !captchaLoading">
+                                        <button type="button" @click="refreshCaptcha()" class="text-xs text-[#9D6638] underline">Klik muat captcha</button>
+                                    </template>
+                                </div>
+                                <div>
+                                    <input id="login-captcha" 
+                                           type="text" 
+                                           name="captcha" 
+                                           required 
+                                           autocomplete="off"
+                                           placeholder="Ketik 5 kode di samping" 
+                                           class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-stone-50/50 text-slate-900 placeholder:text-stone-400 text-xs sm:text-sm focus:bg-white transition-[color,background-color,border-color,box-shadow,transform,opacity] min-h-11 font-mono uppercase tracking-widest text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]">
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="pt-1">
                             <button type="submit" 
                                     :disabled="isSubmitting"

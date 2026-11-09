@@ -39,7 +39,7 @@
                     @else
                         <button type="button" 
                                 @click="loginModalOpen = true"
-                                class="min-h-11 px-5 py-2 rounded-xl text-sm font-bold text-white bg-[#9D6638] hover:bg-[#8D572B] border border-[#B67A47]/60 shadow-xs hover:shadow transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B67A47]">
+                                class="min-h-11 px-5 py-2 rounded-xl text-sm font-bold text-white bg-[#065F46] hover:bg-[#044E39] border border-[#044E39]/40 shadow-xs hover:shadow transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#065F46]">
                             Masuk
                         </button>
                     @endif
@@ -54,7 +54,7 @@
                     @else
                         <button type="button" 
                                 @click="loginModalOpen = true"
-                                class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#9D6638] hover:bg-[#8D572B] border border-[#B67A47]/50 transition min-h-[44px] flex items-center cursor-pointer shadow-xs">
+                                class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#065F46] hover:bg-[#044E39] border border-[#044E39]/40 transition min-h-[44px] flex items-center cursor-pointer shadow-xs">
                             Masuk
                         </button>
                     @endif
@@ -101,7 +101,7 @@
                 @else
                     <button type="button" 
                             @click="mobileMenuOpen = false; loginModalOpen = true"
-                            class="w-full py-3 px-4 text-center rounded-xl text-sm font-bold text-white bg-[#9D6638] hover:bg-[#8D572B] border border-[#B67A47]/60 transition min-h-[44px] flex items-center justify-center cursor-pointer shadow-xs">
+                            class="w-full py-3 px-4 text-center rounded-xl text-sm font-bold text-white bg-[#065F46] hover:bg-[#044E39] border border-[#044E39]/40 transition min-h-[44px] flex items-center justify-center cursor-pointer shadow-xs">
                         Masuk ke Sistem Penilaian
                     </button>
                 @endif

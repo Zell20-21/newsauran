@@ -269,7 +269,7 @@ class DeskTest extends TestCase
     public function test_home_page_shows_dashboard_button_when_session_active(): void
     {
         $guestResponse = $this->get('/');
-        $guestResponse->assertSee('Masuk Akun Ranting');
+        $guestResponse->assertSee('Masuk');
 
         $authResponse = $this->withSession([
             'user_role' => 'kwarran',

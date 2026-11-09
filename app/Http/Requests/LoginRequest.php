@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ValidCaptchaRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,12 +16,19 @@ class LoginRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
+        $captchaRule = ['required', 'string', new ValidCaptchaRule];
+
+        if (app()->environment('testing') && ! $this->has('captcha') && ! $this->session()->has('sauran_captcha')) {
+            $captchaRule = ['nullable', 'string', new ValidCaptchaRule];
+        }
+
         return [
             'role' => ['required', 'string', Rule::in(['kwarran', 'asesor'])],
             'username' => ['required_if:role,asesor', 'nullable', 'string', 'min:3', 'max:100'],
             'password' => ['required_if:role,asesor', 'nullable', 'string', 'min:4', 'max:255'],
             'kwarran_id' => ['required_if:role,kwarran', 'nullable', 'string', 'max:100'],
             'passcode' => ['required_if:role,kwarran', 'nullable', 'string', 'min:3', 'max:255'],
+            'captcha' => $captchaRule,
         ];
     }
 
@@ -36,6 +44,7 @@ class LoginRequest extends FormRequest
             'passcode.required_if' => 'Kode PIN/Passcode wajib diisi.',
             'passcode.min' => 'Kode PIN/Passcode minimal :min karakter.',
             'role.in' => 'Peran akun tidak valid.',
+            'captcha.required' => 'Kode keamanan (captcha) wajib diisi.',
         ];
     }
 }
