@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Support\SauranData;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -32,7 +33,7 @@ class AdminController extends Controller
         $activeKwarran = $this->resolveActiveKwarran($leaderboard, $selectedKwarranQuery);
 
         // Indicators for all 5 categories (117 total)
-        $indicatorsByCategory = $this->getIndicatorsGroupedByCategory();
+        $indicatorsByCategory = $this->getIndicatorsGroupedByCategory($activeKwarran['id_instansi'] ?? null);
         $indicators = $indicatorsByCategory['organisasi'] ?? [];
 
         // Top 3 Kwarran Tergiat
@@ -73,9 +74,9 @@ class AdminController extends Controller
                 'max' => 1000,
                 'label' => 'TOTAL BOBOT TERPENUHI',
                 'standard' => 750,
-                'surplus' => (($activeKwarran['total_bobot'] ?? 880) >= 750) 
-                    ? '+' . (($activeKwarran['total_bobot'] ?? 880) - 750) . ' Poin Surplus' 
-                    : '-' . (750 - ($activeKwarran['total_bobot'] ?? 880)) . ' Poin Defisit',
+                'surplus' => (($activeKwarran['total_bobot'] ?? 880) >= 750)
+                    ? '+'.(($activeKwarran['total_bobot'] ?? 880) - 750).' Poin Surplus'
+                    : '-'.(750 - ($activeKwarran['total_bobot'] ?? 880)).' Poin Defisit',
             ],
             'verifikasi' => [
                 'approved' => $activeKwarran['verifikasi']['approved'] ?? 18,
@@ -85,15 +86,15 @@ class AdminController extends Controller
                 'menunggu' => $activeKwarran['verifikasi']['menunggu'] ?? 1,
             ],
             'sync' => [
-                'folders' => ($activeKwarran['documents']['folders'] ?? 21) . ' Folder Sync',
+                'folders' => ($activeKwarran['documents']['folders'] ?? 21).' Folder Sync',
                 'label' => 'DOKUMEN TERHUBUNG',
                 'api_status' => 'Google Drive API Aktif',
                 'last_sync' => $activeKwarran['documents']['last_sync'] ?? 'Sinkron 12m lalu',
             ],
             'rank' => [
-                'current' => '#' . ($activeKwarran['rank'] ?? 2) . ' ' . ($activeKwarran['predikat_short'] ?? 'Tergiat'),
+                'current' => '#'.($activeKwarran['rank'] ?? 2).' '.($activeKwarran['predikat_short'] ?? 'Tergiat'),
                 'label' => 'PERINGKAT SEMENTARA',
-                'gap' => 'Selisih dgn Kwarran #1: ' . ($activeKwarran['gap_to_first'] ?? 15) . ' Pts',
+                'gap' => 'Selisih dgn Kwarran #1: '.($activeKwarran['gap_to_first'] ?? 15).' Pts',
                 'zone' => $activeKwarran['zone_badge'] ?? 'Zona Emas',
             ],
         ];
@@ -106,14 +107,14 @@ class AdminController extends Controller
 
         // Authenticated user session
         $sessionAsesor = $request->session()->get('asesor');
-        $userName = !empty($sessionAsesor['name']) ? (string) $sessionAsesor['name'] : 'Kak H. Supriyadi';
+        $userName = ! empty($sessionAsesor['name']) ? (string) $sessionAsesor['name'] : 'Kak H. Supriyadi';
         $userRole = 'Admin Kwarcab';
 
         $initials = 'HS';
-        if (!empty($sessionAsesor['name'])) {
+        if (! empty($sessionAsesor['name'])) {
             $words = preg_split('/\s+/', trim($sessionAsesor['name']));
             if ($words && count($words) >= 2) {
-                $initials = strtoupper(mb_substr($words[0], 0, 1) . mb_substr($words[1], 0, 1));
+                $initials = strtoupper(mb_substr($words[0], 0, 1).mb_substr($words[1], 0, 1));
             } elseif ($words && count($words) === 1) {
                 $initials = strtoupper(mb_substr($words[0], 0, 2));
             }
@@ -208,8 +209,7 @@ class AdminController extends Controller
     /**
      * Resolve active Kwarran data from the unified leaderboard
      *
-     * @param array<int, array<string, mixed>> $leaderboard
-     * @param string $query
+     * @param  array<int, array<string, mixed>>  $leaderboard
      * @return array<string, mixed>
      */
     private function resolveActiveKwarran(array $leaderboard, string $query): array
@@ -234,7 +234,7 @@ class AdminController extends Controller
      * Build 40 Kwarran unified dataset with mathematically consistent scores,
      * verification statuses, and ranking.
      *
-     * @param array<int, array<string, mixed>> $kwarrans
+     * @param  array<int, array<string, mixed>>  $kwarrans
      * @return array<int, array<string, mixed>>
      */
     private function buildLeaderboard(array $kwarrans): array
@@ -427,13 +427,23 @@ class AdminController extends Controller
             $total = round($item['org'] + $item['keu'] + $item['hum'] + $item['pram'] + $item['dik'], 2);
             $usedNames[] = $item['name'];
 
+            $matchKwarran = collect($kwarrans)->first(function ($k) use ($item): bool {
+                $kName = $k['name'] ?? '';
+                $kDist = $k['district'] ?? '';
+                $cleanItemName = trim(str_replace('Kwarran', '', $item['name']));
+
+                return strcasecmp(trim($kName), trim($item['name'])) === 0
+                    || strcasecmp(trim($kDist), $cleanItemName) === 0;
+            });
+
             $leaderboard[] = [
                 'rank' => $rank,
-                'id' => str_pad((string)$rank, 2, '0', STR_PAD_LEFT) . '.' . str_pad((string)$rank, 2, '0', STR_PAD_LEFT),
+                'id' => str_pad((string) $rank, 2, '0', STR_PAD_LEFT).'.'.str_pad((string) $rank, 2, '0', STR_PAD_LEFT),
+                'id_instansi' => $matchKwarran['id_instansi'] ?? null,
                 'name' => $item['name'],
                 'district' => trim(str_replace('Kwarran', '', $item['name'])),
                 'wilayah' => $item['wilayah'],
-                'gudep_info' => 'Gudep Terakreditasi: ' . $item['gudep_count'] . ' Sekolah',
+                'gudep_info' => 'Gudep Terakreditasi: '.$item['gudep_count'].' Sekolah',
                 'total_bobot' => $item['total_bobot'],
                 'scores' => [
                     'organisasi' => $item['org'],
@@ -498,8 +508,8 @@ class AdminController extends Controller
 
             $predikat = $total >= 60.0 ? 'Akreditasi A' : ($total >= 50.0 ? 'Akreditasi B' : 'Akreditasi C');
             $predikatShort = $predikat;
-            $badgeClass = $total >= 60.0 
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+            $badgeClass = $total >= 60.0
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 : ($total >= 50.0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-stone-100 text-stone-700 border-stone-200');
 
             $zoneBadge = $rank <= 15 ? 'Zona Perak' : 'Zona Perunggu';
@@ -512,11 +522,12 @@ class AdminController extends Controller
 
             $leaderboard[] = [
                 'rank' => $rank,
-                'id' => str_pad((string)$rank, 2, '0', STR_PAD_LEFT) . '.' . str_pad((string)$rank, 2, '0', STR_PAD_LEFT),
+                'id' => str_pad((string) $rank, 2, '0', STR_PAD_LEFT).'.'.str_pad((string) $rank, 2, '0', STR_PAD_LEFT),
+                'id_instansi' => $k['id_instansi'] ?? null,
                 'name' => $name,
                 'district' => $k['district'] ?? trim(str_replace('Kwarran', '', $name)),
                 'wilayah' => $k['zone_label'] ?? 'Wilayah IV',
-                'gudep_info' => 'Gudep Terakreditasi: ' . (20 + ($rank % 16)) . ' Sekolah',
+                'gudep_info' => 'Gudep Terakreditasi: '.(20 + ($rank % 16)).' Sekolah',
                 'total_bobot' => $totalBobot,
                 'scores' => [
                     'organisasi' => $org,
@@ -550,7 +561,7 @@ class AdminController extends Controller
                 'documents' => [
                     'folders' => $folders,
                     'status' => 'Google Drive API Aktif',
-                    'last_sync' => 'Sinkron ' . (15 + $rank) . 'm lalu',
+                    'last_sync' => 'Sinkron '.(15 + $rank).'m lalu',
                 ],
                 'radar_percents' => [
                     'organisasi' => round(($org / 10.0) * 100),
@@ -631,7 +642,7 @@ class AdminController extends Controller
     /**
      * Build chart datasets for bar chart and radar chart
      *
-     * @param array<int, array<string, mixed>> $leaderboard
+     * @param  array<int, array<string, mixed>>  $leaderboard
      * @return array<string, mixed>
      */
     private function buildChartData(array $leaderboard): array
@@ -656,362 +667,124 @@ class AdminController extends Controller
     }
 
     /**
-     * Get indicators grouped by the 5 categories
+     * Indicators dynamically loaded from app_md_indikator and app_md_penilaian
      *
      * @return array<string, array<int, array<string, mixed>>>
      */
-    private function getIndicatorsGroupedByCategory(): array
+    private function getIndicatorsGroupedByCategory(?int $kwarranId = null): array
     {
-        $orgItems = [
-            [
-                'no' => 1,
-                'code' => '01',
-                'name' => 'Penyebaran Informasi',
-                'full_name' => 'Penyebaran Informasi & Komunikasi Ranting',
-                'status' => 'sebagian',
-                'status_label' => 'Sebagian',
-                'status_class' => 'bg-emerald-100 text-emerald-800 border border-emerald-200',
-                'eviden' => 'Edaran, Juklak, dan Ekspedisi Surat Resmi Ranting',
-                'bobot' => 50,
-                'volume' => 100,
-                'target_min' => 80,
-                'unit' => 'Surat Edaran / Ekspedisi',
-                'percent' => 125,
-                'compliance_status' => 'Melampaui standar kuantitas',
-                'drive_url' => 'https://drive.google.com/drive/folders/1HBC6eQtM3ns1lxPJAhdMu3bm1iHJPqV-?usp=drive_link',
-                'drive_permission' => 'Izin: Terbuka (Viewer)',
-                'notes' => 'Berkas ekspedisi surat fisik telah dipindai (scan) dalam format PDF berkode ED-01 s/d ED-100. Ditandatangani Ketua Kwarran dan Sekretaris Kwarran Babakan Madang, lengkap dengan bukti tanda terima dari masing-masing Pangkalan Gugus Depan.',
-                'char_count' => 284,
-                'standard_rule' => 'Meliputi buku ekspedisi surat edaran keluar ke seluruh Gugus Depan, surat juklak kegiatan tingkat ranting, tanda terima basah/elektronik, dan arsip publikasi digital resmi Kwarran. Target minimal: 80 frekuensi/edaran dalam satu tahun masa bakti.',
-                'evaluator' => [
-                    'validator' => 'Kak Supriyadi (Asesor I)',
-                    'volume_diakui' => '95 dari 100 diajukan',
-                    'skor_final' => '47.5 / 50 Poin',
-                    'status_pengesahan' => 'Sah Berita Acara',
-                    'review' => 'Format lembar ekspedisi nomor urut 01 hingga 95 sangat tertib dan tanda terima stempel gugus depan jelas terbaca. Terdapat 5 edaran akhir yang belum menyertakan tanda terima stempel pangkalan khusus. Nilai telah dikalibrasi sesuai bukti riil.',
-                ],
-            ],
-            [
-                'no' => 2,
-                'code' => '02',
-                'name' => 'TPOD (Tertib Petunjuk Operasional Dasar)',
-                'full_name' => 'Tertib Petunjuk Operasional Dasar Organisasi',
-                'status' => 'belum',
-                'status_label' => 'Belum Input',
-                'status_class' => 'bg-rose-50 text-rose-700 border border-rose-200',
-                'eviden' => 'BA, SK, Piagam & Daftar Hadir DK, SK DK',
-                'bobot' => 100,
-                'volume' => 0,
-                'target_min' => 100,
-                'unit' => 'Dokumen SOP / Juklak',
-                'percent' => 0,
-                'compliance_status' => 'Belum ada dokumen yang diunggah',
-                'drive_url' => '',
-                'drive_permission' => 'Belum Diatur',
-                'notes' => '',
-                'char_count' => 0,
-                'standard_rule' => 'Dokumen tertulis tata laksana organisasi, arsip keputusan rapat kerja kwartir ranting, dan buku panduan teknis yang telah disahkan pimpinan kwartir.',
-                'evaluator' => [
-                    'validator' => 'Kak Supriyadi (Asesor I)',
-                    'volume_diakui' => '0 dari 0 diajukan',
-                    'skor_final' => '0 / 100 Poin',
-                    'status_pengesahan' => 'Belum Ada Eviden',
-                    'review' => 'Belum ada berkas pendukung yang dapat dinilai.',
-                ],
-            ],
-            [
-                'no' => 3,
-                'code' => '03',
-                'name' => 'Kepengurusan Kwarran dan Mabiran',
-                'full_name' => 'Legalitas Kepengurusan Kwarran dan Mabiran',
-                'status' => 'lengkap',
-                'status_label' => 'Lengkap',
-                'status_class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
-                'eviden' => 'Naskah Program dan SK Pelantikan Kwarcab',
-                'bobot' => 100,
-                'volume' => 100,
-                'target_min' => 100,
-                'unit' => 'SK Penetapan Resmi',
-                'percent' => 100,
-                'compliance_status' => 'Disetujui Asesor Kwarcab',
-                'drive_url' => 'https://drive.google.com/drive/folders/1wKwarran_BabakanMadang_SK_Kepengurusan',
-                'drive_permission' => 'Izin: Terbuka (Viewer)',
-                'notes' => 'Surat Keputusan Kwartir Cabang tentang Susunan Pengurus Kwarran Babakan Madang masa bakti aktif telah lengkap ditandatangani Ketua Kwarcab Bogor.',
-                'char_count' => 165,
-                'standard_rule' => 'SK penetapan kepengurusan Kwarran dan Mabiran dari Kwarcab yang masih berlaku pada periode evaluasi.',
-                'evaluator' => [
-                    'validator' => 'Kak Supriyadi (Asesor I)',
-                    'volume_diakui' => '100 dari 100 diajukan',
-                    'skor_final' => '100 / 100 Poin',
-                    'status_pengesahan' => 'Sah Berita Acara',
-                    'review' => 'Dokumen SK lengkap dan masa berlaku kepengurusan sah.',
-                ],
-            ],
-            [
-                'no' => 4,
-                'code' => '04',
-                'name' => 'Program Kerja Tahunan (Proker)',
-                'full_name' => 'Program Kerja Tahunan & Kalender Kegiatan',
-                'status' => 'revisi',
-                'status_label' => 'Perlu Revisi',
-                'status_class' => 'bg-amber-50 text-amber-800 border border-amber-200',
-                'eviden' => 'Matriks Kerja Ranting Tahun 2026, Timeline Kegiatan, Rencana Anggaran Biaya',
-                'bobot' => 100,
-                'volume' => 70,
-                'target_min' => 100,
-                'unit' => 'Dokumen Matriks Kerja',
-                'percent' => 70,
-                'compliance_status' => 'Catatan Asesor: Update Matriks Triwulan IV',
-                'drive_url' => 'https://drive.google.com/drive/folders/1wKwarran_BabakanMadang_Proker2026',
-                'drive_permission' => 'Izin: Terbuka (Viewer)',
-                'notes' => 'Matriks kegiatan tahunan telah disusun berdasarkan hasil Rakeran, melampirkan jadwal per triwulan dan alokasi anggaran.',
-                'char_count' => 140,
-                'standard_rule' => 'Matriks program kerja terintegrasi dengan kalender kerja Kwarcab Bogor dan disahkan melalui musyawarah ranting.',
-                'evaluator' => [
-                    'validator' => 'Kak Supriyadi (Asesor I)',
-                    'volume_diakui' => '70 dari 100 diajukan',
-                    'skor_final' => '70 / 100 Poin',
-                    'status_pengesahan' => 'Perlu Perbaikan',
-                    'review' => 'Jadwal triwulan IV belum terperinci secara jelas mengenai lokasi perkemahan.',
-                ],
-            ],
-            [
-                'no' => 5,
-                'code' => '05',
-                'name' => 'Laporan Tahunan & LPJ',
-                'full_name' => 'Laporan Pertanggungjawaban Tahunan',
-                'status' => 'lengkap',
-                'status_label' => 'Lengkap',
-                'status_class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
-                'eviden' => 'Buku Laporan Pertanggungjawaban Musran / Rapat Kerja Ranting',
-                'bobot' => 100,
-                'volume' => 100,
-                'target_min' => 100,
-                'unit' => 'Buku LPJ Terjilid',
-                'percent' => 100,
-                'compliance_status' => 'Validasi 100%',
-                'drive_url' => 'https://drive.google.com/drive/folders/1wKwarran_BabakanMadang_LPJ2026',
-                'drive_permission' => 'Izin: Terbuka (Viewer)',
-                'notes' => 'Buku LPJ tahunan telah dicetak dan dipindai secara utuh lengkap dengan tanda tangan pengesahan pimpinan.',
-                'char_count' => 110,
-                'standard_rule' => 'LPJ kegiatan dan keuangan tahun berjalan yang telah dilaporkan dalam forum resmi ranting.',
-                'evaluator' => [
-                    'validator' => 'Kak Supriyadi (Asesor I)',
-                    'volume_diakui' => '100 dari 100 diajukan',
-                    'skor_final' => '100 / 100 Poin',
-                    'status_pengesahan' => 'Sah Berita Acara',
-                    'review' => 'LPJ sangat komprehensif dan tertata rapi.',
-                ],
-            ],
-            [
-                'no' => 6,
-                'code' => '06',
-                'name' => 'Supervisi Gugus Depan',
-                'full_name' => 'Instrumen & Berita Acara Supervisi Gudep',
-                'status' => 'lengkap',
-                'status_label' => 'Lengkap',
-                'status_class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
-                'eviden' => 'Proposal, SK, Laporan, Data Panitia',
-                'bobot' => 100,
-                'volume' => 32,
-                'target_min' => 32,
-                'unit' => 'Gudep Terakreditasi',
-                'percent' => 100,
-                'compliance_status' => '32 Gudep Terpantau',
-                'drive_url' => 'https://drive.google.com/drive/folders/1wKwarran_BabakanMadang_Supervisi_Gudep',
-                'drive_permission' => 'Izin: Terbuka (Viewer)',
-                'notes' => 'Seluruh 32 pangkalan gugus depan di wilayah ranting telah disupervisi langsung oleh andalan ranting.',
-                'char_count' => 115,
-                'standard_rule' => 'Bukti berita acara dan instrumen monev visitasi ke gugus depan di bawah koordinasi ranting.',
-                'evaluator' => null,
-            ],
-            [
-                'no' => 7,
-                'code' => '07',
-                'name' => 'Pembinaan Personil & Andalan',
-                'full_name' => 'Pengembangan Kapasitas Pembina & Andalan Ranting',
-                'status' => 'lengkap',
-                'status_label' => 'Lengkap',
-                'status_class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
-                'eviden' => 'Proposal, SK, Laporan, Data Panitia',
-                'bobot' => 100,
-                'volume' => 8,
-                'target_min' => 8,
-                'unit' => 'Sesi Pembinaan',
-                'percent' => 100,
-                'compliance_status' => '8 Sesi Terlaksana',
-                'drive_url' => 'https://drive.google.com/drive/folders/1wKwarran_BabakanMadang_Pembinaan_Andalan',
-                'drive_permission' => 'Izin: Terbuka (Viewer)',
-                'notes' => 'Rapat kerja andalan dan pembinaan berkala telah dilaksanakan secara konsisten per triwulan.',
-                'char_count' => 105,
-                'standard_rule' => 'Daftar hadir, notula, materi, dan foto dokumentasi kegiatan pembinaan internal andalan ranting.',
-                'evaluator' => null,
-            ],
+        $periode = DB::table('app_md_periode')->where('flag_del', 0)->first();
+        $periodeId = $periode?->id_periode ?? 1;
+
+        $catBidangMap = [
+            'organisasi' => 1,
+            'keuangan' => 2,
+            'humas' => 3,
+            'pramuka' => 4,
+            'diklat' => 5,
         ];
 
-        // Fill remaining indicators up to 25 items
-        for ($i = 8; $i <= 25; $i++) {
-            $names = [
-                8 => 'Singkronisasi Program Kwarcab',
-                9 => 'Pendataan Anggota',
-                10 => 'Sekretariat Kwarran',
-                11 => 'Papan Nama & Identitas Ranting',
-                12 => 'Sarana & Perlengkapan Kantor',
-                13 => 'Data Potensi Ranting Terpadu',
-                14 => 'Struktur Dewan Kerja Ranting (DKR)',
-                15 => 'SK Mabiran Lengkap',
-                16 => 'Kerjasama dengan Dunia Usaha (MoU)',
-                17 => 'Akreditasi Gugus Depan',
-                18 => 'Registrasi Ulang Gudep',
-                19 => 'Rakor Rutin dengan Pembina Gudep',
-                20 => 'Rapat Pleno Andalan Ranting',
-                21 => 'Rapat Bidang Kepanitiaan',
-                22 => 'Rapat Pleno Dewan Kerja Ranting',
-                23 => 'Rakor DKR dan Dewan Ambalan',
-                24 => 'Rakor dengan Majelis Pembimbing',
-                25 => 'SK Pengurus Gugus Depan Sekecamatan',
-            ];
+        $query = DB::table('app_md_indikator as ind')
+            ->where('ind.flag_del', 0)
+            ->orderBy('ind.id_bidang')
+            ->orderBy('ind.order_indikator');
 
-            $name = $names[$i] ?? "Indikator Organisasi #{$i}";
-            $orgItems[] = [
-                'no' => $i,
-                'code' => str_pad((string)$i, 2, '0', STR_PAD_LEFT),
-                'name' => $name,
-                'full_name' => $name,
-                'status' => $i % 3 === 0 ? 'lengkap' : ($i % 3 === 1 ? 'sebagian' : 'belum'),
-                'status_label' => $i % 3 === 0 ? 'Lengkap' : ($i % 3 === 1 ? 'Sebagian' : 'Belum Input'),
-                'status_class' => $i % 3 === 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : ($i % 3 === 1 ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200'),
-                'eviden' => 'Surat Pengesahan, Laporan Pelaksanaan, dan Dokumentasi',
-                'bobot' => 100,
-                'volume' => $i % 3 === 0 ? 100 : ($i % 3 === 1 ? 50 : 0),
-                'target_min' => 100,
-                'unit' => 'Dokumen / Kegiatan',
-                'percent' => $i % 3 === 0 ? 100 : ($i % 3 === 1 ? 50 : 0),
-                'compliance_status' => $i % 3 === 0 ? 'Terpenuhi 100%' : 'Dalam Proses',
-                'drive_url' => 'https://drive.google.com/drive/folders/1wKwarran_BabakanMadang_Eviden_' . $i,
-                'drive_permission' => 'Izin: Terbuka (Viewer)',
-                'notes' => 'Berkas dan dokumentasi telah diarsipkan sesuai ketentuan instrumen.',
-                'char_count' => 85,
-                'standard_rule' => 'Bukti pelaksanaan kegiatan dan pengesahan resmi pimpinan kwartir ranting.',
-                'evaluator' => null,
-            ];
+        if ($kwarranId !== null) {
+            $query->leftJoin('app_md_penilaian as pen', function ($join) use ($kwarranId, $periodeId): void {
+                $join->on('pen.id_indikator', '=', 'ind.id_indikator')
+                    ->where('pen.id_instansi', $kwarranId)
+                    ->where('pen.id_periode', $periodeId)
+                    ->where('pen.flag_del', 0);
+            })->select([
+                'ind.id_indikator',
+                'ind.id_bidang',
+                'ind.order_indikator',
+                'ind.name_indikator',
+                'ind.note_indikator',
+                'ind.bobot_indikator',
+                'pen.jum_nilai0',
+                'pen.val_nilai0',
+                'pen.jum_nilai1',
+                'pen.val_nilai1',
+                'pen.url_eviden',
+                'pen.note_eviden',
+                'pen.note_asesor',
+            ]);
+        } else {
+            $query->select([
+                'ind.id_indikator',
+                'ind.id_bidang',
+                'ind.order_indikator',
+                'ind.name_indikator',
+                'ind.note_indikator',
+                'ind.bobot_indikator',
+                DB::raw('0 as jum_nilai0'),
+                DB::raw('0 as val_nilai0'),
+                DB::raw('0 as jum_nilai1'),
+                DB::raw('0 as val_nilai1'),
+                DB::raw("'' as url_eviden"),
+                DB::raw("'' as note_eviden"),
+                DB::raw("'' as note_asesor"),
+            ]);
         }
 
-        // Keuangan items (25)
-        $keuItems = [];
-        for ($i = 1; $i <= 25; $i++) {
-            $keuItems[] = [
-                'no' => $i,
-                'code' => 'K-' . str_pad((string)$i, 2, '0', STR_PAD_LEFT),
-                'name' => 'Tata Kelola Keuangan & Sarana #' . $i,
-                'full_name' => 'Tata Kelola Keuangan, Administrasi & Sarana Ranting #' . $i,
-                'status' => $i % 2 === 0 ? 'lengkap' : 'sebagian',
-                'status_label' => $i % 2 === 0 ? 'Lengkap' : 'Sebagian',
-                'status_class' => $i % 2 === 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200',
-                'eviden' => 'Buku Kas, Rekening Koran, Bukti Pengeluaran & Inventaris',
-                'bobot' => 100,
-                'volume' => $i % 2 === 0 ? 100 : 75,
-                'target_min' => 100,
-                'unit' => 'Dokumen Kas / Berita Acara',
-                'percent' => $i % 2 === 0 ? 100 : 75,
-                'compliance_status' => 'Validasi Administrasi',
-                'drive_url' => 'https://drive.google.com/drive/folders/1wKwarran_BabakanMadang_Keu_' . $i,
-                'drive_permission' => 'Izin: Terbuka (Viewer)',
-                'notes' => 'Laporan pembukuan kas kwarran telah diaudit dan ditandatangani bendahara.',
-                'char_count' => 90,
-                'standard_rule' => 'Ketertiban pembukuan keuangan dan ketersediaan sarana prasarana penunjang kegiatan.',
-                'evaluator' => null,
-            ];
+        $grouped = $query->get()->groupBy('id_bidang');
+        $indicatorsByCategory = [];
+
+        foreach ($catBidangMap as $catKey => $bidangId) {
+            $rows = $grouped->get($bidangId, collect());
+            $indicatorsByCategory[$catKey] = $rows->map(function ($row): array {
+                $vol = (int) ($row->jum_nilai0 ?? 0);
+                $driveUrl = (string) ($row->url_eviden ?? '');
+                $hasUrl = $driveUrl !== '';
+                $status = ($vol > 0 && $hasUrl) ? 'lengkap' : ($vol > 0 ? 'sebagian' : 'belum');
+                $statusLabel = ($vol > 0 && $hasUrl) ? 'Lengkap' : ($vol > 0 ? 'Sebagian' : 'Belum Input');
+                $statusClass = match ($status) {
+                    'lengkap' => 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+                    'sebagian' => 'bg-amber-100 text-amber-800 border border-amber-200',
+                    default => 'bg-rose-50 text-rose-700 border border-rose-200',
+                };
+
+                $targetMin = 100;
+                $volAsesor = (int) ($row->jum_nilai1 ?? 0);
+                $valAsesor = (float) ($row->val_nilai1 ?? 0);
+                $bobot = (float) $row->bobot_indikator;
+                $notes = (string) ($row->note_eviden ?? '');
+
+                return [
+                    'no' => (int) $row->order_indikator,
+                    'id_indikator' => (int) $row->id_indikator,
+                    'code' => str_pad((string) $row->order_indikator, 2, '0', STR_PAD_LEFT),
+                    'name' => (string) $row->name_indikator,
+                    'full_name' => (string) $row->name_indikator,
+                    'status' => $status,
+                    'status_label' => $statusLabel,
+                    'status_class' => $statusClass,
+                    'eviden' => (string) ($row->note_indikator ?: 'Dokumen eviden dan berkas pendukung kegiatan'),
+                    'bobot' => $bobot,
+                    'volume' => $vol,
+                    'target_min' => $targetMin,
+                    'unit' => 'Dokumen / Kegiatan',
+                    'percent' => $targetMin > 0 ? round(($vol / $targetMin) * 100) : 0,
+                    'compliance_status' => $vol >= $targetMin ? 'Melampaui standar kuantitas' : ($vol > 0 ? 'Sebagian standar terpenuhi' : 'Belum ada dokumen yang diunggah'),
+                    'drive_url' => $driveUrl,
+                    'drive_permission' => $hasUrl ? 'Izin: Tautan Tersedia' : 'Belum Diatur',
+                    'notes' => $notes,
+                    'char_count' => mb_strlen($notes),
+                    'standard_rule' => 'Meliputi berkas fisik terverifikasi, dokumen PDF sah bertanda tangan, dan tautan Google Drive resmi.',
+                    'evaluator' => [
+                        'validator' => 'Tim Asesor Kwarcab',
+                        'volume_diakui' => $volAsesor.' dari '.$vol.' diajukan',
+                        'vol_asesor' => $volAsesor,
+                        'skor_final' => number_format($valAsesor, 1).' / '.number_format($bobot, 0).' Poin',
+                        'status_pengesahan' => $volAsesor > 0 ? 'Sah Berita Acara' : ($vol > 0 ? 'Menunggu Verifikasi' : 'Belum Ada Eviden'),
+                        'review' => (string) (($row->note_asesor ?? '') ?: ($vol > 0 ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.')),
+                    ],
+                ];
+            })->values()->all();
         }
 
-        // Humas items (21)
-        $humasItems = [];
-        for ($i = 1; $i <= 21; $i++) {
-            $humasItems[] = [
-                'no' => $i,
-                'code' => 'H-' . str_pad((string)$i, 2, '0', STR_PAD_LEFT),
-                'name' => 'Publikasi & Bakti Masyarakat #' . $i,
-                'full_name' => 'Publikasi Media, Humas & Aksi Pengabdian Masyarakat #' . $i,
-                'status' => 'lengkap',
-                'status_label' => 'Lengkap',
-                'status_class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
-                'eviden' => 'Tautan Berita Media, Foto Aksi Sosial, dan Laporan Karya Bakti',
-                'bobot' => 100,
-                'volume' => 100,
-                'target_min' => 100,
-                'unit' => 'Publikasi / Aksi Bakti',
-                'percent' => 100,
-                'compliance_status' => 'Melampaui Target',
-                'drive_url' => 'https://drive.google.com/drive/folders/1wKwarran_BabakanMadang_Humas_' . $i,
-                'drive_permission' => 'Izin: Terbuka (Viewer)',
-                'notes' => 'Publikasi kegiatan terbit aktif di media sosial resmi dan media mitra.',
-                'char_count' => 95,
-                'standard_rule' => 'Aktivitas kehumasan serta program pengabdian masyarakat gerakan pramuka.',
-                'evaluator' => null,
-            ];
-        }
-
-        // Pramuka items (22)
-        $pramukaItems = [];
-        for ($i = 1; $i <= 22; $i++) {
-            $pramukaItems[] = [
-                'no' => $i,
-                'code' => 'P-' . str_pad((string)$i, 2, '0', STR_PAD_LEFT),
-                'name' => 'Giat Prestasi & Satuan Karya #' . $i,
-                'full_name' => 'Kegiatan Kepramukaan, Pesta Siaga, LT, dan Rintisan SAKA #' . $i,
-                'status' => 'lengkap',
-                'status_label' => 'Lengkap',
-                'status_class' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
-                'eviden' => 'Petunjuk Teknis, Daftar Peserta, Piagam, dan Dokumentasi',
-                'bobot' => 100,
-                'volume' => 100,
-                'target_min' => 100,
-                'unit' => 'Kegiatan Terlaksana',
-                'percent' => 100,
-                'compliance_status' => 'Tervalidasi Sempurna',
-                'drive_url' => 'https://drive.google.com/drive/folders/1wKwarran_BabakanMadang_Pramuka_' . $i,
-                'drive_permission' => 'Izin: Terbuka (Viewer)',
-                'notes' => 'Kegiatan kepramukaan tingkat siaga, penggalang, penegak terlaksana tertib.',
-                'char_count' => 105,
-                'standard_rule' => 'Penyelenggaraan kegiatan kepramukaan berjenjang dan pembinaan satuan karya.',
-                'evaluator' => null,
-            ];
-        }
-
-        // Diklat items (24)
-        $diklatItems = [];
-        for ($i = 1; $i <= 24; $i++) {
-            $diklatItems[] = [
-                'no' => $i,
-                'code' => 'D-' . str_pad((string)$i, 2, '0', STR_PAD_LEFT),
-                'name' => 'Kursus Pembina & Litbang #' . $i,
-                'full_name' => 'Kursus Pembina Mahir (KMD/KML), Karang Pamitran, dan Penelitian #' . $i,
-                'status' => $i % 2 === 0 ? 'lengkap' : 'sebagian',
-                'status_label' => $i % 2 === 0 ? 'Lengkap' : 'Sebagian',
-                'status_class' => $i % 2 === 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200',
-                'eviden' => 'Ijazah KMD/KML, Surat Hak Bina (SHB), Daftar Pelatih & Riset',
-                'bobot' => 100,
-                'volume' => $i % 2 === 0 ? 100 : 60,
-                'target_min' => 100,
-                'unit' => 'Pembina Berkualifikasi',
-                'percent' => $i % 2 === 0 ? 100 : 60,
-                'compliance_status' => 'Kualifikasi Pelatih',
-                'drive_url' => 'https://drive.google.com/drive/folders/1wKwarran_BabakanMadang_Diklat_' . $i,
-                'drive_permission' => 'Izin: Terbuka (Viewer)',
-                'notes' => 'Data pembina mahir terverifikasi dengan sertifikasi resmi Pusdiklatcab.',
-                'char_count' => 95,
-                'standard_rule' => 'Peningkatan kuantitas dan kualitas pembina pramuka berkualifikasi mahir.',
-                'evaluator' => null,
-            ];
-        }
-
-        return [
-            'organisasi' => $orgItems,
-            'keuangan' => $keuItems,
-            'humas' => $humasItems,
-            'pramuka' => $pramukaItems,
-            'diklat' => $diklatItems,
-        ];
+        return $indicatorsByCategory;
     }
 
     /**
@@ -1040,7 +813,7 @@ class AdminController extends Controller
                     'bidang' => $categoryNames[$catKey] ?? 'Bidang Penilaian',
                     'indikator' => $item['name'],
                     'eviden' => $item['eviden'],
-                    'bobot' => $item['bobot'] . '.00',
+                    'bobot' => $item['bobot'].'.00',
                     'order' => $id,
                 ];
                 $id++;

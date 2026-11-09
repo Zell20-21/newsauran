@@ -46,7 +46,7 @@
                 <div class="border border-[#B67A47]/50 rounded-2xl bg-[#9D6638] text-white overflow-hidden shadow-xl">
                     <div class="bg-[#7C481E] px-5 py-4 border-b border-[#B67A47]/40 flex items-center justify-between text-white">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-stone-200">Bidang Penilaian</h2>
-                        <span class="text-[11px] font-mono font-medium text-[#FFDFC0] bg-[#9D6638] px-2.5 py-0.5 rounded-lg border border-[#B67A47]/60">Total Bobot: 100%</span>
+                        <span class="text-[11px] font-mono font-medium text-[#FFDFC0] bg-[#9D6638] px-2.5 py-0.5 rounded-lg border border-[#B67A47]/60">Total Bobot: 60%</span>
                     </div>
 
                     <div class="divide-y divide-[#B67A47]/40">

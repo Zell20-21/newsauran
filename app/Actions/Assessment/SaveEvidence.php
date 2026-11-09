@@ -30,25 +30,34 @@ class SaveEvidence
         }
 
         [$bidang, $indicator] = $this->resolveIndicator($data);
-        $rawVolume = (int) ($isAsesor
-            ? ($data['val_jum1'] ?? $data['volume'] ?? 0)
-            : ($data['val_jum'] ?? $data['volume'] ?? 0));
-        $volume = max(0, min(100, $rawVolume));
-        $score = $volume > 0
-            ? round(((float) $indicator->bobot_indikator * $volume) / 100, 2)
-            : 0.0;
-        $rolePayload = $isAsesor
-            ? [
+        $mode = (string) ($data['mode'] ?? ($isAsesor ? 'asesor' : 'mandiri'));
+        $isVerification = in_array($mode, ['asesor', 'akhir'], true);
+
+        if ($isVerification) {
+            $rawVolume = (int) ($data['val_jum1'] ?? $data['volume'] ?? 0);
+            $volume = max(0, min(100, $rawVolume));
+            $score = $volume > 0
+                ? round(((float) $indicator->bobot_indikator * $volume) / 100, 2)
+                : 0.0;
+            $rolePayload = [
                 'jum_nilai1' => $volume,
                 'val_nilai1' => $score,
                 'note_asesor' => (string) ($data['val_note1'] ?? ''),
-            ]
-            : [
+            ];
+        } else {
+            $rawVolume = (int) ($data['val_jum'] ?? $data['volume'] ?? 0);
+            $volume = max(0, min(100, $rawVolume));
+            $score = $volume > 0
+                ? round(((float) $indicator->bobot_indikator * $volume) / 100, 2)
+                : 0.0;
+            $rolePayload = [
                 'jum_nilai0' => $volume,
                 'val_nilai0' => $score,
                 'url_eviden' => (string) ($data['val_url'] ?? $data['file_link'] ?? ''),
                 'note_eviden' => (string) ($data['val_note'] ?? $data['description'] ?? ''),
             ];
+        }
+
         $actorId = $isAsesor ? ($principal['id'] ?? null) : ($principal['id_user'] ?? null);
 
         DB::transaction(function () use (
@@ -131,9 +140,10 @@ class SaveEvidence
     private function resolveIndicator(array $data): array
     {
         $definitions = collect(config('sauran.categories', []));
-        $tab = (string) ($data['tab'] ?? $data['category_id']);
+        $rawTab = (string) ($data['tab'] ?? $data['category_id']);
+        $tab = strtolower($rawTab) === 'pramuka' ? 'kepramukaan' : $rawTab;
         $definition = $definitions->get($tab)
-            ?? $definitions->first(fn (array $category): bool => $category['code'] === $tab);
+            ?? $definitions->first(fn (array $category): bool => strcasecmp($category['code'], $rawTab) === 0);
 
         if ($definition === null) {
             throw ValidationException::withMessages([

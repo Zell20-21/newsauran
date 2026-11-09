@@ -53,7 +53,11 @@ class StoreEvidenRequest extends FormRequest
     public function rules(): array
     {
         $categories = config('sauran.categories', []);
-        $tabs = array_merge(array_keys($categories), array_column($categories, 'code'));
+        $tabs = array_unique(array_merge(
+            array_keys($categories),
+            array_column($categories, 'code'),
+            ['pramuka', 'kepramukaan', 'PRAMUKA']
+        ));
 
         return [
             'category_id' => ['nullable', 'string', Rule::in($tabs)],

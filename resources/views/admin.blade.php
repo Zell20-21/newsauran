@@ -9,6 +9,7 @@
     <script>
         window.adminPortalConfig = {{ Js::from([
             'activeNavTab' => $activeTab ?? 'input_eviden',
+            'evidenceUrl' => route('desk.eviden'),
             'allKwarrans' => $allKwarrans,
             'leaderboard' => $leaderboard,
             'categories' => $categories,
@@ -733,13 +734,13 @@
                                     <td class="px-4 py-3 text-center font-bold text-[#361C0A]" x-text="item.volume"></td>
                                     <td class="px-4 py-3 text-center">
                                         <input type="number" 
-                                               x-model.number="item.volume"
+                                               x-model.number="item.evaluator ? item.evaluator.vol_asesor : item.volume"
                                                class="w-20 text-center text-xs font-bold p-1.5 border border-[#DFCEB7] rounded-lg bg-white focus:outline-none focus:border-[#9D6638]">
                                     </td>
                                     <td class="px-4 py-3">
                                         <input type="text" 
                                                placeholder="Catatan validasi..."
-                                               value="Sesuai dokumen riil"
+                                               x-model="item.evaluator ? item.evaluator.review : item.notes"
                                                class="w-full text-xs p-1.5 border border-[#DFCEB7] rounded-lg bg-white focus:outline-none focus:border-[#9D6638]">
                                     </td>
                                     <td class="px-4 py-3 text-center">
@@ -747,7 +748,7 @@
                                     </td>
                                     <td class="px-4 py-3 text-center">
                                         <button type="button" 
-                                                @click="showNotificationToast('Indikator #' + item.no + ' berhasil divalidasi oleh Asesor')"
+                                                @click="saveAsesorVerification(item)"
                                                 class="px-2.5 py-1 rounded-lg bg-[#9D6638] text-white font-bold text-[11px] hover:bg-[#865127] transition cursor-pointer">
                                             Sah
                                         </button>
@@ -1161,6 +1162,7 @@
             return {
                 activeNavTab: cfg.activeNavTab || 'input_eviden',
                 activeCategory: 'organisasi',
+                evidenceUrl: cfg.evidenceUrl || '/desk/eviden',
                 categories: cfg.categories || [],
                 allKwarrans: cfg.allKwarrans || [],
                 activeKwarran: cfg.activeKwarran || {},
@@ -1262,7 +1264,7 @@
                     if (found) {
                         this.activeKwarran = Object.assign({}, found);
                     }
-                    this.showNotificationToast('Data Kwarran ' + kwarranName + ' aktif dimuat.');
+                    window.location.href = '/admin/' + this.activeNavTab + '?kwarran=' + encodeURIComponent(kwarranName);
                 },
 
                 selectNextIndicator() {
@@ -1276,11 +1278,136 @@
                 },
 
                 saveIndicator() {
-                    this.showNotificationToast('Data eviden butir #' + this.selectedIndicator.code + ' berhasil disimpan!');
+                    if (!this.selectedIndicator) return;
+
+                    const tokenEl = document.querySelector('meta[name="csrf-token"]');
+                    const csrfToken = tokenEl ? tokenEl.getAttribute('content') : '';
+
+                    const categoryMap = {
+                        'organisasi': 'ORGANISASI',
+                        'keuangan': 'KEU-ADM-SAR',
+                        'humas': 'HUMAS-ABDIMAS',
+                        'pramuka': 'PRAMUKA',
+                        'diklat': 'DIKLAT'
+                    };
+
+                    const tabCode = categoryMap[this.activeCategory] || this.activeCategory;
+                    const kwarranId = this.activeKwarran ? (this.activeKwarran.id_instansi || this.activeKwarran.id) : null;
+
+                    if (!kwarranId) {
+                        this.showNotificationToast('Silakan pilih Kwartir Ranting terlebih dahulu.');
+                        return;
+                    }
+
+                    const indicatorId = this.selectedIndicator.id_indikator || this.selectedIndicator.no;
+                    const vol = Math.max(0, Math.min(100, parseInt(this.selectedIndicator.volume) || 0));
+                    const driveUrl = (this.selectedIndicator.drive_url || '').trim();
+                    const notes = (this.selectedIndicator.notes || '').trim();
+
+                    this.showNotificationToast('Menyimpan data eviden butir #' + (this.selectedIndicator.code || this.selectedIndicator.no) + '...');
+
+                    fetch(this.evidenceUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            tab: tabCode,
+                            indicator_id: indicatorId,
+                            val_jum: vol,
+                            val_url: driveUrl,
+                            val_note: notes,
+                            mode: 'mandiri',
+                            kwarran_id: parseInt(kwarranId)
+                        })
+                    })
+                    .then(async res => {
+                        const data = await res.json().catch(() => null);
+                        if (!res.ok || !data || !data.success) {
+                            const firstError = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                            const errorDetail = data?.detail || data?.message || firstError || 'Gagal menyimpan ke basis data.';
+                            this.showNotificationToast('Gagal: ' + errorDetail);
+                            return;
+                        }
+
+                        this.selectedIndicator.volume = vol;
+                        this.selectedIndicator.drive_url = driveUrl;
+                        this.selectedIndicator.notes = notes;
+                        const hasUrl = driveUrl !== '';
+                        this.selectedIndicator.status = (vol > 0 && hasUrl) ? 'lengkap' : (vol > 0 ? 'sebagian' : 'belum');
+                        this.selectedIndicator.status_label = (vol > 0 && hasUrl) ? 'Lengkap' : (vol > 0 ? 'Sebagian' : 'Belum Input');
+                        this.selectedIndicator.status_class = (vol > 0 && hasUrl)
+                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                            : (vol > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200');
+
+                        this.showNotificationToast('Data eviden butir #' + (this.selectedIndicator.code || this.selectedIndicator.no) + ' berhasil disimpan di basis data!');
+                    })
+                    .catch(err => {
+                        this.showNotificationToast('Koneksi terputus: ' + (err.message || 'Gagal menghubungi server.'));
+                    });
                 },
 
-                saveAsesorVerification() {
-                    this.showNotificationToast('Hasil penilaian & verifikasi asesor berhasil disimpan ke Berita Acara!');
+                saveAsesorVerification(targetItem) {
+                    const item = targetItem || this.selectedIndicator;
+                    if (!item) return;
+
+                    const tokenEl = document.querySelector('meta[name="csrf-token"]');
+                    const csrfToken = tokenEl ? tokenEl.getAttribute('content') : '';
+
+                    const categoryMap = {
+                        'organisasi': 'ORGANISASI',
+                        'keuangan': 'KEU-ADM-SAR',
+                        'humas': 'HUMAS-ABDIMAS',
+                        'pramuka': 'PRAMUKA',
+                        'diklat': 'DIKLAT'
+                    };
+
+                    const tabCode = categoryMap[this.activeCategory] || this.activeCategory;
+                    const kwarranId = this.activeKwarran ? (this.activeKwarran.id_instansi || this.activeKwarran.id) : null;
+
+                    if (!kwarranId) {
+                        this.showNotificationToast('Silakan pilih Kwartir Ranting terlebih dahulu.');
+                        return;
+                    }
+
+                    const indicatorId = item.id_indikator || item.no;
+                    const volAsesor = Math.max(0, Math.min(100, parseInt(item.evaluator?.vol_asesor ?? item.volume) || 0));
+                    const noteAsesor = (item.evaluator?.review ?? 'Validasi asesor').trim();
+
+                    this.showNotificationToast('Menyimpan verifikasi asesor butir #' + (item.code || item.no) + '...');
+
+                    fetch(this.evidenceUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            tab: tabCode,
+                            indicator_id: indicatorId,
+                            val_jum1: volAsesor,
+                            val_note1: noteAsesor,
+                            mode: 'asesor',
+                            kwarran_id: parseInt(kwarranId)
+                        })
+                    })
+                    .then(async res => {
+                        const data = await res.json().catch(() => null);
+                        if (!res.ok || !data || !data.success) {
+                            const firstError = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                            const errorDetail = data?.detail || data?.message || firstError || 'Gagal menyimpan penilaian asesor.';
+                            this.showNotificationToast('Gagal: ' + errorDetail);
+                            return;
+                        }
+
+                        this.showNotificationToast('Hasil verifikasi asesor butir #' + (item.code || item.no) + ' berhasil disimpan di basis data!');
+                    })
+                    .catch(err => {
+                        this.showNotificationToast('Koneksi terputus: ' + (err.message || 'Gagal menghubungi server.'));
+                    });
                 },
 
                 showNotificationToast(msg) {

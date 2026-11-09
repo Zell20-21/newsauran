@@ -88,4 +88,80 @@ class AdminPageTest extends TestCase
         $response->assertSee('Admin Kwarcab');
         $response->assertSee('Admin Kwarcab');
     }
+
+    public function test_admin_portal_renders_evidence_url_and_dynamic_indicators(): void
+    {
+        $response = $this->withSession([
+            'user_role' => 'asesor',
+            'asesor' => [
+                'id' => 2,
+                'username' => 'admin',
+                'name' => 'Admin Aplikasi',
+                'level' => 2,
+            ],
+        ])->get('/admin/input_eviden?kwarran=Kwarran%20Babakan%20Madang');
+
+        $response->assertStatus(200);
+        $response->assertSee('desk/eviden');
+        $response->assertSee('Penyebaran Informasi');
+    }
+
+    public function test_admin_can_save_evidence_and_verification_to_database(): void
+    {
+        $session = [
+            'user_role' => 'asesor',
+            'asesor' => [
+                'id' => 2,
+                'username' => 'admin',
+                'name' => 'Admin Aplikasi',
+                'level' => 2,
+            ],
+        ];
+
+        // 1. Save evidence submission (mandiri mode from admin)
+        $responseEvidence = $this->withSession($session)->postJson(route('desk.eviden'), [
+            'tab' => 'ORGANISASI',
+            'indicator_id' => 1,
+            'val_jum' => 95,
+            'val_url' => 'https://drive.google.com/test-admin-evidence-db',
+            'val_note' => 'Uji simpan eviden dari panel admin',
+            'mode' => 'mandiri',
+            'kwarran_id' => 4,
+        ]);
+
+        $responseEvidence->assertStatus(200);
+        $responseEvidence->assertJson([
+            'success' => true,
+        ]);
+
+        $this->assertDatabaseHas('app_md_penilaian', [
+            'id_instansi' => 4,
+            'id_indikator' => 1,
+            'url_eviden' => 'https://drive.google.com/test-admin-evidence-db',
+            'note_eviden' => 'Uji simpan eviden dari panel admin',
+            'jum_nilai0' => 95,
+        ]);
+
+        // 2. Save assessor verification (asesor mode)
+        $responseVerification = $this->withSession($session)->postJson(route('desk.eviden'), [
+            'tab' => 'ORGANISASI',
+            'indicator_id' => 1,
+            'val_jum1' => 100,
+            'val_note1' => 'Verifikasi fisik valid dari asesor admin',
+            'mode' => 'asesor',
+            'kwarran_id' => 4,
+        ]);
+
+        $responseVerification->assertStatus(200);
+        $responseVerification->assertJson([
+            'success' => true,
+        ]);
+
+        $this->assertDatabaseHas('app_md_penilaian', [
+            'id_instansi' => 4,
+            'id_indikator' => 1,
+            'jum_nilai1' => 100,
+            'note_asesor' => 'Verifikasi fisik valid dari asesor admin',
+        ]);
+    }
 }
