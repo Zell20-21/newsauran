@@ -43,6 +43,9 @@ return [
         3 => 'humas',
         4 => 'bidang_4',
         5 => 'bidang_5',
+        6 => 'lapangan_sarpras',
+        7 => 'lapangan_gudep',
+        8 => 'lapangan_inovasi',
     ],
 
     'categories' => [
@@ -51,30 +54,56 @@ return [
             'code' => 'ORGANISASI',
             'name' => 'Bidang Organisasi',
             'weight' => 10.0,
+            'bidang_group' => 'bidang_1',
         ],
         'keuangan' => [
             'database_id' => 2,
             'code' => 'KEU-ADM-SAR',
             'name' => 'Bidang Keuangan, Administrasi, dan Sarana',
             'weight' => 10.0,
+            'bidang_group' => 'bidang_1',
         ],
         'humas' => [
             'database_id' => 3,
             'code' => 'HUMAS-ABDIMAS',
             'name' => 'Bidang Humas dan Abdi Masyarakat',
             'weight' => 10.0,
+            'bidang_group' => 'bidang_1',
         ],
         'kepramukaan' => [
             'database_id' => 4,
             'code' => 'PRAMUKA',
             'name' => 'Bidang Kegiatan Kepramukaan dan Satuan Karya',
             'weight' => 15.0,
+            'bidang_group' => 'bidang_1',
         ],
         'diklat' => [
             'database_id' => 5,
             'code' => 'DIKLAT',
             'name' => 'Bidang Pendidikan, Pelatihan dan Penelitian',
             'weight' => 15.0,
+            'bidang_group' => 'bidang_1',
+        ],
+        'lapangan_sarpras' => [
+            'database_id' => 6,
+            'code' => 'VISITASI-SARPRAS',
+            'name' => 'Verifikasi & Validasi Lapangan (Fisik & Sarpras)',
+            'weight' => 15.0,
+            'bidang_group' => 'bidang_2',
+        ],
+        'lapangan_gudep' => [
+            'database_id' => 7,
+            'code' => 'UJI-PETIK-GUDEP',
+            'name' => 'Uji Petik Aktivitas Gugus Depan Terakreditasi',
+            'weight' => 15.0,
+            'bidang_group' => 'bidang_2',
+        ],
+        'lapangan_inovasi' => [
+            'database_id' => 8,
+            'code' => 'INOVASI-PENGABDIAN',
+            'name' => 'Inovasi Program & Dampak Pengabdian Masyarakat',
+            'weight' => 10.0,
+            'bidang_group' => 'bidang_2',
         ],
     ],
 
@@ -87,8 +116,8 @@ return [
     ],
 
     'seed_credentials' => [
-        'kwarran_password' => env('SAURAN_SEED_KWARRAN_PASSWORD'),
-        'asesor_password' => env('SAURAN_SEED_ASESOR_PASSWORD'),
+        'kwarran_password' => env('SAURAN_SEED_KWARRAN_PASSWORD', '123456'),
+        'asesor_password' => env('SAURAN_SEED_ASESOR_PASSWORD', 'secret123'),
     ],
 
     'zones' => [

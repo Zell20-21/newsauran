@@ -26,7 +26,7 @@ class EloquentModelsAndRequestsTest extends TestCase
     {
         $bidangs = Bidang::with('indikators')->orderBy('order_bidang')->get();
 
-        $this->assertCount(5, $bidangs);
+        $this->assertCount(8, $bidangs);
         foreach ($bidangs as $b) {
             $this->assertEquals(0, $b->flag_del);
             $this->assertGreaterThan(0, $b->indikators->count());

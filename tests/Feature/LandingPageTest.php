@@ -188,4 +188,26 @@ class LandingPageTest extends TestCase
         $secondRead = SauranData::getActiveYear();
         $this->assertSame($year, $secondRead);
     }
+
+    public function test_landing_page_renders_bidang_toggle_and_bidang_2_data(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('Bidang 1 (60%)');
+        $response->assertSee('Bidang 2 (40%)');
+        $response->assertSee('Uji Petik Aktivitas Gugus Depan Terakreditasi');
+        $response->assertSee('lapangan_sarpras');
+        $response->assertSee('lapangan_gudep');
+        $response->assertSee('lapangan_inovasi');
+
+        $bidang2Cats = SauranData::getBidang2Categories();
+        $bidang2Inds = SauranData::getBidang2Indicators();
+
+        $this->assertCount(3, $bidang2Cats);
+        $this->assertCount(14, $bidang2Inds);
+
+        $totalWeight = array_sum(array_column($bidang2Cats, 'weight'));
+        $this->assertEquals(40.0, $totalWeight);
+    }
 }

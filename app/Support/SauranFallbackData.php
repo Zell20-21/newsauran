@@ -6,20 +6,21 @@ class SauranFallbackData
 {
     public static function getCategories(): array
     {
-        $counts = [1 => 25, 2 => 25, 3 => 21, 4 => 22, 5 => 23];
+        $counts = [1 => 25, 2 => 25, 3 => 21, 4 => 22, 5 => 23, 6 => 5, 7 => 5, 8 => 4];
         $landingIds = config('sauran.category_id_map', []);
 
         return collect(config('sauran.categories', []))
+            ->filter(fn (array $cat): bool => ((int) ($cat['database_id'] ?? 0)) <= 5)
             ->sortBy('database_id')
             ->map(function (array $category) use ($counts, $landingIds): array {
                 $id = (int) $category['database_id'];
 
                 return [
-                    'id' => $landingIds[$id],
+                    'id' => $landingIds[$id] ?? ('bidang_'.$id),
                     'number' => $id,
                     'name' => $category['name'],
                     'weight' => $category['weight'],
-                    'total_indicators' => $counts[$id],
+                    'total_indicators' => $counts[$id] ?? 25,
                     'desc' => 'Daftar indikator evaluasi Kwartir Tergiat '.$category['name'].'.',
                 ];
             })

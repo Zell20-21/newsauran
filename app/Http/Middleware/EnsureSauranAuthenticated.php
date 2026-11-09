@@ -11,14 +11,14 @@ class EnsureSauranAuthenticated
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
         $hasKwarranSession = $request->session()->has('kwarran');
         $hasAsesorSession = $request->session()->has('asesor');
 
-        if (!$hasKwarranSession && !$hasAsesorSession) {
+        if (! $hasKwarranSession && ! $hasAsesorSession) {
             if ($request->expectsJson() || $request->is('*/eviden')) {
                 return response()->json([
                     'success' => false,
@@ -33,7 +33,7 @@ class EnsureSauranAuthenticated
             ]);
         }
 
-        /** @var \Symfony\Component\HttpFoundation\Response $response */
+        /** @var Response $response */
         $response = $next($request);
 
         // Prevent BFCache / sensitive page caching in browser
@@ -43,4 +43,3 @@ class EnsureSauranAuthenticated
         return $response;
     }
 }
-

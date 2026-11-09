@@ -14,6 +14,8 @@ class LandingPageController extends Controller
             'workflow' => SauranData::getWorkflow(),
             'categories' => SauranData::getCategories(),
             'indicators' => SauranData::getIndicators(),
+            'categoriesBidang2' => SauranData::getBidang2Categories(),
+            'indicatorsBidang2' => SauranData::getBidang2Indicators(),
             'kwarranList' => SauranData::getKwarranList(),
             'zones' => SauranData::getZones(),
             'committee' => SauranData::getCommittee(),

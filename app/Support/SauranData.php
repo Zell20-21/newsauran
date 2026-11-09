@@ -108,6 +108,7 @@ class SauranData
             return Cache::remember('sauran.landing_categories', now()->addMinutes(15), function () {
                 $bidangRows = DB::table('app_md_bidang')
                     ->where('flag_del', 0)
+                    ->where('id_bidang', '<=', 5)
                     ->orderBy('order_bidang', 'asc')
                     ->get();
 
@@ -155,6 +156,7 @@ class SauranData
                     ->join('app_md_bidang as b', 'i.id_bidang', '=', 'b.id_bidang')
                     ->where('i.flag_del', 0)
                     ->where('b.flag_del', 0)
+                    ->where('b.id_bidang', '<=', 5)
                     ->orderBy('b.order_bidang', 'asc')
                     ->orderBy('i.order_indikator', 'asc')
                     ->select([
@@ -274,6 +276,143 @@ class SauranData
         }
 
         return config('sauran.fallback_committee', []);
+    }
+
+    public static function getBidang2Categories(): array
+    {
+        return [
+            [
+                'id' => 'lapangan_sarpras',
+                'tab_name' => 'VISITASI-SARPRAS',
+                'number' => 1,
+                'name' => 'Verifikasi & Validasi Lapangan (Fisik & Sarpras)',
+                'weight' => 15.0,
+                'total_indicators' => 5,
+                'desc' => 'Validasi fisik kantor sekretariat, kelengkapan sarana prasarana kwartir, tata kelola aset, dan ruang pelayanan administrasi ranting.',
+            ],
+            [
+                'id' => 'lapangan_gudep',
+                'tab_name' => 'UJI-PETIK-GUDEP',
+                'number' => 2,
+                'name' => 'Uji Petik Aktivitas Gugus Depan Terakreditasi',
+                'weight' => 15.0,
+                'total_indicators' => 5,
+                'desc' => 'Pemeriksaan faktual keaktifan latihan mingguan pangkalan gugus depan, kelengkapan administrasi gudep, dan pembina bersertifikat.',
+            ],
+            [
+                'id' => 'lapangan_inovasi',
+                'tab_name' => 'INOVASI-PENGABDIAN',
+                'number' => 3,
+                'name' => 'Inovasi Program & Dampak Pengabdian Masyarakat',
+                'weight' => 10.0,
+                'total_indicators' => 4,
+                'desc' => 'Evaluasi program unggulan inovatif kwartir ranting serta dampak nyata bakti abdi masyarakat bagi lingkungan setempat.',
+            ],
+        ];
+    }
+
+    public static function getBidang2Indicators(): array
+    {
+        return [
+            [
+                'cat' => 'lapangan_sarpras',
+                'no' => 1,
+                'name' => 'Kelaikan dan fungsi kantor sekretariat Kwartir Ranting serta papan nama resmi',
+                'points' => 30,
+                'eviden' => 'Pemeriksaan fisik kantor, ketersediaan ruang kerja, plang nama standar, dan kepemilikan/sewa resmi',
+            ],
+            [
+                'cat' => 'lapangan_sarpras',
+                'no' => 2,
+                'name' => 'Inventaris sarana pendukung kegiatan kepramukaan dan gudang perlengkapan ranting',
+                'points' => 30,
+                'eviden' => 'Buku inventaris barang fisik, kelayakan tenda, bendera, alat perkemahan, dan ruang penyimpanan',
+            ],
+            [
+                'cat' => 'lapangan_sarpras',
+                'no' => 3,
+                'name' => 'Ketersediaan ruang rapat dan sarana koordinasi berkala pengurus kwartir',
+                'points' => 20,
+                'eviden' => 'Fasilitas meja-kursi rapat, notulensi fisik, papan struktur organisasi terpasang, dan jadwal rapat',
+            ],
+            [
+                'cat' => 'lapangan_sarpras',
+                'no' => 4,
+                'name' => 'Tata kelola arsip fisik dokumen legalitas organisasi dan buku administrasi kantor',
+                'points' => 10,
+                'eviden' => 'Kerapian lemari arsip surat masuk/keluar, buku kas fisik, SK kepengurusan, dan dokumen perizinan',
+            ],
+            [
+                'cat' => 'lapangan_sarpras',
+                'no' => 5,
+                'name' => 'Sarana teknologi informasi dan perangkat komputer operasional kantor ranting',
+                'points' => 10,
+                'eviden' => 'Komputer/laptop operasional ranting, printer, akses internet aktif, dan pengelolaan email resmi',
+            ],
+            [
+                'cat' => 'lapangan_gudep',
+                'no' => 1,
+                'name' => 'Kesesuaian jadwal dan presensi latihan mingguan pangkalan gugus depan sampel',
+                'points' => 30,
+                'eviden' => 'Kunjungan verifikator pada latihan mingguan Siaga, Penggalang, dan Penegak di gudep sampel',
+            ],
+            [
+                'cat' => 'lapangan_gudep',
+                'no' => 2,
+                'name' => 'Pencapaian Syarat Kecakapan Umum (SKU) dan pelantikan Pramuka Garuda di pangkalan',
+                'points' => 30,
+                'eviden' => 'Buku uji SKU peserta didik, logbook pelantikan, dan data Pramuka Garuda binaan pangkalan',
+            ],
+            [
+                'cat' => 'lapangan_gudep',
+                'no' => 3,
+                'name' => 'Kepemilikan Surat Hak Latih (SHL) dan KTA Pembina Satuan aktif di gudep sampel',
+                'points' => 20,
+                'eviden' => 'Ijazah KMD/KML pembina satuan yang membina langsung, sertifikat pelatihan, dan kartu anggota aktif',
+            ],
+            [
+                'cat' => 'lapangan_gudep',
+                'no' => 4,
+                'name' => 'Keberfungsian dan dukungan Majelis Pembimbing Gugus Depan (Mabigus) pangkalan',
+                'points' => 10,
+                'eviden' => 'SK Mabigus, keterlibatan kepala sekolah/pimpinan pangkalan dalam pembiayaan dan sarana latihan',
+            ],
+            [
+                'cat' => 'lapangan_gudep',
+                'no' => 5,
+                'name' => 'Pelaksanaan Musyawarah Gugus Depan (Mugus) sesuai batas periode kepengurusan',
+                'points' => 10,
+                'eviden' => 'Berita acara Mugus terakhir, laporan pertanggungjawaban gudep, dan pembentukan regu/pasukan',
+            ],
+            [
+                'cat' => 'lapangan_inovasi',
+                'no' => 1,
+                'name' => 'Program unggulan inovatif kwartir ranting yang memiliki kebaruan dan dampak luas',
+                'points' => 35,
+                'eviden' => 'Dokumentasi program inovasi ranting (digitalisasi, kewirausahaan, atau festival kepramukaan khas)',
+            ],
+            [
+                'cat' => 'lapangan_inovasi',
+                'no' => 2,
+                'name' => 'Aksi nyata bakti sosial masyarakat, penanggulangan bencana, atau karya peduli lingkungan',
+                'points' => 35,
+                'eviden' => 'Laporan kegiatan bakti Pramuka Peduli, aksi penghijauan, bantuan bencana, atau donor darah',
+            ],
+            [
+                'cat' => 'lapangan_inovasi',
+                'no' => 3,
+                'name' => 'Kolaborasi kemitraan strategis dengan instansi pemerintah atau swasta di tingkat kecamatan',
+                'points' => 15,
+                'eviden' => 'Surat kesepakatan kerjasama (MoU), keterlibatan Camat/Forkopimcam, dan mitra CSR lokal',
+            ],
+            [
+                'cat' => 'lapangan_inovasi',
+                'no' => 4,
+                'name' => 'Publikasi media massa, dokumentasi kanal resmi, dan apresiasi positif dari warga masyarakat',
+                'points' => 15,
+                'eviden' => 'Kliping berita media cetak/online, keaktifan media sosial ranting, dan testimoni tertulis tokoh masyarakat',
+            ],
+        ];
     }
 
     private static function logFallback(string $dataset, Throwable $exception): void

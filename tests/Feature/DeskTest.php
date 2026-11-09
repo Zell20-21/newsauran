@@ -430,4 +430,59 @@ class DeskTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewHas('defaultTab', 'organisasi');
     }
+
+    public function test_desk_page_renders_dual_bidang_switchers_and_all_eight_categories(): void
+    {
+        $response = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => [
+                'id' => 'kwarran.babakanmadang',
+                'name' => 'Kwarran Babakan Madang',
+            ],
+        ])->get('/desk');
+
+        $response->assertStatus(200);
+        $response->assertSee('Bidang 1 (60%)');
+        $response->assertSee('Bidang 2 (40%)');
+        $response->assertSee('VISITASI-SARPRAS');
+        $response->assertSee('UJI-PETIK-GUDEP');
+        $response->assertSee('INOVASI-PENGABDIAN');
+
+        $categories = $response->viewData('categories');
+        $this->assertCount(8, $categories);
+        $totalWeight = array_sum(array_column($categories, 'weight'));
+        $this->assertEquals(100.0, $totalWeight);
+    }
+
+    public function test_desk_allows_saving_evidence_for_bidang_2_indicator(): void
+    {
+        $evidenUrl = 'https://drive.google.com/drive/folders/test_bidang2_sample';
+        $response = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => [
+                'id' => 'kwarran.babakanmadang',
+                'id_instansi' => $this->kwarranId(),
+                'name' => 'Kwarran Babakan Madang',
+            ],
+        ])->postJson(route('desk.eviden'), [
+            'mode' => 'mandiri',
+            'tab' => 'lapangan_sarpras',
+            'indicator_id' => 1,
+            'val_jum' => 100,
+            'val_url' => $evidenUrl,
+            'val_note' => 'Foto fisik kantor dan plang nama kwarran',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+        ]);
+
+        $this->assertDatabaseHas('app_md_penilaian', [
+            'id_instansi' => $this->kwarranId(),
+            'id_bidang' => 6,
+            'jum_nilai0' => 100,
+            'url_eviden' => $evidenUrl,
+        ]);
+    }
 }

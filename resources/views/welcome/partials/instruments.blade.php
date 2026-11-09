@@ -1,12 +1,37 @@
     <section id="instrumen" class="scroll-mt-20 py-10 sm:py-16 bg-[#EFE8D8] border-b border-[#DECFA6]"
              x-data="{
+                 activeBidangTab: 'bidang_1',
                  drawerOpen: false,
                  activeCategory: 'organisasi',
                  searchQuery: '',
-                 indicators: @js($indicators ?? []),
-                 categories: @js($categories ?? []),
+                 indicatorsBidang1: @js($indicators ?? []),
+                 categoriesBidang1: @js($categories ?? []),
+                 indicatorsBidang2: @js($indicatorsBidang2 ?? []),
+                 categoriesBidang2: @js($categoriesBidang2 ?? []),
+
+                 get categories() {
+                     return this.activeBidangTab === 'bidang_1' ? this.categoriesBidang1 : this.categoriesBidang2;
+                 },
+
+                 get indicators() {
+                     return this.activeBidangTab === 'bidang_1' ? this.indicatorsBidang1 : this.indicatorsBidang2;
+                 },
+
+                 switchBidangTab(tab) {
+                     if (this.activeBidangTab === tab) return;
+                     this.activeBidangTab = tab;
+                     if (this.categories.length > 0) {
+                         this.activeCategory = this.categories[0].id;
+                     }
+                     this.searchQuery = '';
+                 },
 
                  openCategory(catId) {
+                     if (this.categoriesBidang2.some(c => c.id === catId)) {
+                         this.activeBidangTab = 'bidang_2';
+                     } else if (this.categoriesBidang1.some(c => c.id === catId)) {
+                         this.activeBidangTab = 'bidang_1';
+                     }
                      this.activeCategory = catId;
                      this.searchQuery = '';
                      this.drawerOpen = true;
@@ -17,7 +42,7 @@
                  },
 
                  get currentCategory() {
-                     return this.categories.find(c => c.id === this.activeCategory) || this.categories[0];
+                     return this.categories.find(c => c.id === this.activeCategory) || this.categories[0] || {};
                  },
 
                  get currentCategoryIndex() {
@@ -26,6 +51,7 @@
 
                  goToNextCategory() {
                      const idx = this.currentCategoryIndex;
+                     if (idx === -1 || this.categories.length === 0) return;
                      const nextIdx = (idx + 1) % this.categories.length;
                      this.activeCategory = this.categories[nextIdx].id;
                      this.searchQuery = '';
@@ -33,6 +59,7 @@
 
                  goToPrevCategory() {
                      const idx = this.currentCategoryIndex;
+                     if (idx === -1 || this.categories.length === 0) return;
                      const prevIdx = (idx - 1 + this.categories.length) % this.categories.length;
                      this.activeCategory = this.categories[prevIdx].id;
                      this.searchQuery = '';
@@ -57,17 +84,48 @@
         
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
-            <div class="max-w-3xl mb-8 sm:mb-10">
-                <div class="border-l-4 border-[#9D6638] pl-3.5 mb-2.5">
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#6B3E1F]">Standar & Lembar Periksa</p>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
+                <div class="max-w-2xl">
+                    <div class="border-l-4 border-[#9D6638] pl-3.5 mb-2.5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#6B3E1F]">Standar & Lembar Periksa</p>
+                    </div>
+                    <h2 class="tracking-tight">
+                        <span class="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#361C0A]">Instrumen</span>
+                        <span class="block text-lg sm:text-xl lg:text-2xl font-normal text-[#5A3820] mt-0.5">Indikator Penilaian</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-[#5A3820] mt-2.5 leading-relaxed">
+                        Bidang penilaian Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
+                    </p>
                 </div>
-                <h2 class="tracking-tight">
-                    <span class="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#361C0A]">Instrumen</span>
-                    <span class="block text-lg sm:text-xl lg:text-2xl font-normal text-[#5A3820] mt-0.5">Indikator Penilaian</span>
-                </h2>
-                <p class="text-xs sm:text-sm text-[#5A3820] mt-2.5 leading-relaxed">
-                    Bidang penilaian Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
-                </p>
+
+                <div class="shrink-0">
+                    <div class="inline-flex items-center p-1 sm:p-1.5 rounded-full bg-[#E5DBC7] border border-[#CBB596] shadow-inner"
+                         role="tablist"
+                         aria-label="Pilihan Bidang Instrumen">
+                        <button type="button"
+                                @click="switchBidangTab('bidang_1')"
+                                role="tab"
+                                :aria-selected="activeBidangTab === 'bidang_1'"
+                                :class="activeBidangTab === 'bidang_1' 
+                                    ? 'bg-[#065F46] text-white shadow-xs font-bold' 
+                                    : 'text-[#5A3820] hover:text-[#361C0A] font-semibold'"
+                                class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
+                            <span x-show="activeBidangTab === 'bidang_1'" class="w-2 h-2 rounded-full bg-[#00DF89] inline-block shadow-2xs"></span>
+                            <span>Bidang 1 (60%)</span>
+                        </button>
+                        <button type="button"
+                                @click="switchBidangTab('bidang_2')"
+                                role="tab"
+                                :aria-selected="activeBidangTab === 'bidang_2'"
+                                :class="activeBidangTab === 'bidang_2' 
+                                    ? 'bg-[#065F46] text-white shadow-xs font-bold' 
+                                    : 'text-[#5A3820] hover:text-[#361C0A] font-semibold'"
+                                class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
+                            <span x-show="activeBidangTab === 'bidang_2'" class="w-2 h-2 rounded-full bg-[#00DF89] inline-block shadow-2xs"></span>
+                            <span>Bidang 2 (40%)</span>
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5">
@@ -75,7 +133,9 @@
                     <div @click="openCategory(cat.id)"
                          tabindex="0"
                          @keydown.enter="openCategory(cat.id)"
-                         :class="idx < 3 ? 'lg:col-span-2' : (idx === 4 ? 'md:col-span-2 lg:col-span-3' : 'md:col-span-1 lg:col-span-3')"
+                         :class="activeBidangTab === 'bidang_2' 
+                             ? (idx === 2 ? 'md:col-span-2 lg:col-span-2' : 'md:col-span-1 lg:col-span-2') 
+                             : (idx < 3 ? (idx === 2 ? 'md:col-span-2 lg:col-span-2' : 'md:col-span-1 lg:col-span-2') : 'md:col-span-1 lg:col-span-3')"
                          class="bg-[#9D6638] text-white rounded-2xl border border-[#B67A47]/60 hover:bg-[#8D572B] hover:border-[#D99A67] hover:-translate-y-1 p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between group shadow-md hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]">
                         
                         <div>
@@ -142,7 +202,7 @@
                             <div>
                                 <div class="flex items-center gap-2 mb-1.5">
                                     <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#7C481E] text-[#FFE8D1] border border-[#B67A47]/60"
-                                          x-text="'Bidang 0' + currentCategory.number"></span>
+                                          x-text="(activeBidangTab === 'bidang_1' ? 'Bidang 1' : 'Bidang 2') + ' • 0' + currentCategory.number"></span>
                                     <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#7C481E] text-[#FFE8D1] border border-[#B67A47]/60"
                                           x-text="'Bobot ' + currentCategory.weight + '%'"></span>
                                 </div>

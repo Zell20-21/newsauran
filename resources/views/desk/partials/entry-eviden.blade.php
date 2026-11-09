@@ -1,6 +1,6 @@
         <div x-show="currentView === 'entry_eviden'" x-cloak x-transition:enter="transition duration-150" class="space-y-6 no-print screen-only">
-<h2 class="sr-only">INPUT DATA EVALUASI</h2>
-<div class="bg-white rounded-2xl shadow-2xs border border-stone-200 p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="sr-only">INPUT DATA EVALUASI</h2>
+            <div class="bg-white rounded-2xl shadow-2xs border border-stone-200 p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
                     <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Kwartir Ranting:</span>
                     <span class="px-3 py-1 bg-stone-100 text-stone-700 border border-stone-200 rounded-lg font-bold text-xs uppercase"
@@ -8,14 +8,40 @@
                         KWARRAN BABAKAN MADANG
                     </span>
                 </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Scope Switcher in Entry Eviden -->
+                    <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold"
+                         role="tablist"
+                         aria-label="Pilihan Bidang Eviden">
+                        <button type="button"
+                                @click="setBidangScope('bidang_1')"
+                                class="px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                :class="activeBidangScope === 'bidang_1' ? 'bg-[#065F46] text-white shadow-xs' : 'text-stone-600 hover:text-stone-900'">
+                            <span class="w-1.5 h-1.5 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
+                            <span>Bidang 1 (60%)</span>
+                        </button>
+                        <button type="button"
+                                @click="setBidangScope('bidang_2')"
+                                class="px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                :class="activeBidangScope === 'bidang_2' ? 'bg-[#065F46] text-white shadow-xs' : 'text-stone-600 hover:text-stone-900'">
+                            <span class="w-1.5 h-1.5 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
+                            <span>Bidang 2 (40%)</span>
+                        </button>
+                    </div>
+                </div>
+
                 <div class="sr-only">
                     <span>Peran Akun:</span>
                     <span>{{ ($userRole ?? 'kwarran') === 'asesor' ? 'Tim Penilai (Asesor)' : 'Pengurus Ranting (Mandiri)' }}</span>
                 </div>
             </div>
-<div class="bg-white rounded-2xl shadow-2xs border border-stone-200 p-4 sm:p-6">
-<div class="overflow-x-auto no-scrollbar flex sm:grid sm:grid-cols-5 rounded-xl p-1.5 mb-6 gap-1 bg-[#7C481E] shadow-inner" id="tabContainerEviden">
-                    <template x-for="cat in categories" :key="cat.id">
+
+            <div class="bg-white rounded-2xl shadow-2xs border border-stone-200 p-4 sm:p-6">
+                <div class="overflow-x-auto no-scrollbar flex sm:grid rounded-xl p-1.5 mb-6 gap-1 bg-[#7C481E] shadow-inner"
+                     :class="activeBidangScope === 'bidang_1' ? 'sm:grid-cols-5' : 'sm:grid-cols-3'"
+                     id="tabContainerEviden">
+                    <template x-for="cat in currentCategories" :key="cat.id">
                         <button type="button"
                                 @click="setActiveTab(cat.id)"
                                 class="shrink-0 sm:shrink min-w-[125px] sm:min-w-0 py-2.5 px-3 text-xs font-bold rounded-lg transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-200 cursor-pointer text-center min-h-[40px] flex items-center justify-center gap-1.5"

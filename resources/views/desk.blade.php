@@ -14,6 +14,7 @@
             'activeKwarran' => $activeKwarran,
             'assessmentYear' => $assessmentYear,
             'categories' => $categories,
+            'bidangGroups' => $bidangGroups ?? [],
             'defaultTab' => $defaultTab,
             'initialCategoryScores' => $initialCategoryScores,
             'indicators' => $indicators,

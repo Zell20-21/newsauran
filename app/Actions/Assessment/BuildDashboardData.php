@@ -101,6 +101,20 @@ class BuildDashboardData
             'kwarrans' => $kwarrans->values()->all(),
             'activeKwarran' => $activeKwarran,
             'categories' => $categories,
+            'bidangGroups' => [
+                'bidang_1' => [
+                    'id' => 'bidang_1',
+                    'name' => 'Bidang 1 (60%)',
+                    'full_name' => 'Bidang 1: Portofolio & Administrasi Kwartir Ranting',
+                    'weight' => 60.0,
+                ],
+                'bidang_2' => [
+                    'id' => 'bidang_2',
+                    'name' => 'Bidang 2 (40%)',
+                    'full_name' => 'Bidang 2: Visitasi Lapangan & Faktual',
+                    'weight' => 40.0,
+                ],
+            ],
             'indicators' => $isFinal ? $indicatorsFinal : $indicatorsSelf,
             'initialCategoryScores' => $isFinal ? $scoresFinal : $scoresSelf,
             'modesData' => [
@@ -236,6 +250,7 @@ class BuildDashboardData
                 'subtitle' => 'Penilaian '.$bidang->name_bidang.' (Bobot = '.number_format($weight, 2).' %)',
                 'weight' => $weight,
                 'weight_label' => number_format($weight, 2).' %',
+                'bidang_group' => (string) ($definition['bidang_group'] ?? 'bidang_1'),
             ];
             $selfScores[$slug] = round(($selfRaw * $weight) / 100, 2);
             $finalScores[$slug] = round(($finalRaw * $weight) / 100, 2);

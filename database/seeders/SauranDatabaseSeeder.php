@@ -12,14 +12,13 @@ use App\Support\SauranFallbackData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class SauranDatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $kwarranPassword = config('sauran.seed_credentials.kwarran_password') ?: Str::password(40);
-        $asesorPassword = config('sauran.seed_credentials.asesor_password') ?: Str::password(40);
+        $kwarranPassword = config('sauran.seed_credentials.kwarran_password') ?: '123456';
+        $asesorPassword = config('sauran.seed_credentials.asesor_password') ?: 'secret123';
         $periode = Periode::withoutGlobalScopes()->find(1);
         if ($periode) {
             $periode->update([
@@ -77,8 +76,12 @@ class SauranDatabaseSeeder extends Seeder
             'humas' => 3,
             'bidang_4' => 4,
             'bidang_5' => 5,
+            'lapangan_sarpras' => 6,
+            'lapangan_gudep' => 7,
+            'lapangan_inovasi' => 8,
         ];
 
+        $indId = 1;
         foreach ($indicators as $ind) {
             $bidangId = $catToBidangId[$ind['cat']] ?? 1;
             $existing = Indikator::withoutGlobalScopes()
@@ -94,9 +97,8 @@ class SauranDatabaseSeeder extends Seeder
                     'flag_del' => 0,
                 ]);
             } else {
-                $maxId = (int) Indikator::withoutGlobalScopes()->max('id_indikator');
                 Indikator::withoutGlobalScopes()->create([
-                    'id_indikator' => $maxId + 1,
+                    'id_indikator' => $indId,
                     'id_bidang' => $bidangId,
                     'order_indikator' => $ind['no'],
                     'name_indikator' => $ind['name'],
@@ -107,6 +109,38 @@ class SauranDatabaseSeeder extends Seeder
                     'flag_del' => 0,
                 ]);
             }
+            $indId++;
+        }
+
+        $b2IndId = 117;
+        foreach (SauranData::getBidang2Indicators() as $ind) {
+            $bidangId = $catToBidangId[$ind['cat']] ?? 6;
+            $existing = Indikator::withoutGlobalScopes()
+                ->where('id_bidang', $bidangId)
+                ->where('order_indikator', $ind['no'])
+                ->first();
+
+            if ($existing) {
+                $existing->update([
+                    'name_indikator' => $ind['name'],
+                    'note_indikator' => $ind['eviden'],
+                    'bobot_indikator' => $ind['points'],
+                    'flag_del' => 0,
+                ]);
+            } else {
+                Indikator::withoutGlobalScopes()->create([
+                    'id_indikator' => $b2IndId,
+                    'id_bidang' => $bidangId,
+                    'order_indikator' => $ind['no'],
+                    'name_indikator' => $ind['name'],
+                    'note_indikator' => $ind['eviden'],
+                    'bobot_indikator' => $ind['points'],
+                    'id_user' => 1,
+                    'tgl_data' => now(),
+                    'flag_del' => 0,
+                ]);
+            }
+            $b2IndId++;
         }
         $kwarcab = Instansi::withoutGlobalScopes()->find(1);
         if ($kwarcab) {
@@ -162,10 +196,12 @@ class SauranDatabaseSeeder extends Seeder
                     $payload['st_pswd'] = Hash::make($kwarranPassword);
                 }
                 $existing->update($payload);
+                $instId = (int) $existing->id_instansi;
             } else {
                 $maxId = (int) Instansi::withoutGlobalScopes()->max('id_instansi');
+                $instId = $maxId + 1;
                 Instansi::withoutGlobalScopes()->create([
-                    'id_instansi' => $maxId + 1,
+                    'id_instansi' => $instId,
                     'name_instansi' => $k['name'],
                     'code_instansi' => $code,
                     'comt_instansi' => 'Kwartir Ranting '.$k['district'],
@@ -178,6 +214,45 @@ class SauranDatabaseSeeder extends Seeder
                     'tgl_data' => now(),
                     'flag_del' => 0,
                 ]);
+            }
+
+            // Sync corresponding Kwarran user in app_md_user
+            $userCode = str_replace('kwarran.', 'kwarran_', $k['id']);
+            $existingUser = DB::table('app_md_user')
+                ->where('login_user', $userCode)
+                ->first();
+
+            $kwUserData = [
+                'name_user' => 'Pengurus '.$k['name'],
+                'gelar_dpn' => '',
+                'gelar_blk' => '',
+                'level_user' => 3,
+                'id_company' => 1,
+                'id_branch' => 1,
+                'nip_user' => '-',
+                'id_golongan' => 1,
+                'telp_user' => '021-8750000',
+                'email_user' => str_replace('kwarran.', '', $k['id']).'@kwarcabbogor.id',
+                'id_jabatan' => 1,
+                'id_instansi' => $instId,
+                'id_bidang' => 1,
+                'id_bidangsub' => 1,
+                'comt_user' => 'Akun Resmi Kwartir Ranting '.$k['district'],
+                'flag_del' => 0,
+                'islogin' => 0,
+            ];
+
+            if ($existingUser) {
+                if (! empty($kwarranPassword)) {
+                    $kwUserData['pswd'] = Hash::make($kwarranPassword);
+                }
+                DB::table('app_md_user')->where('id_user', $existingUser->id_user)->update($kwUserData);
+            } else {
+                $maxUserId = (int) DB::table('app_md_user')->max('id_user');
+                $kwUserData['id_user'] = max(10, $maxUserId + 1);
+                $kwUserData['login_user'] = $userCode;
+                $kwUserData['pswd'] = Hash::make($kwarranPassword);
+                DB::table('app_md_user')->insert($kwUserData);
             }
         }
         $committee = config('sauran.fallback_committee', []);
@@ -205,38 +280,74 @@ class SauranDatabaseSeeder extends Seeder
             }
         }
 
-        $asesorExists = DB::table('app_md_user')
-            ->where('login_user', 'asesor_tergiat')
-            ->exists();
-        $asesorData = [
-            'name_user' => 'Tim Penilai Kwarcab Tergiat',
-            'gelar_dpn' => '',
-            'gelar_blk' => '',
-            'level_user' => 2,
-            'id_company' => 1,
-            'id_branch' => 1,
-            'nip_user' => '-',
-            'id_golongan' => 1,
-            'telp_user' => '021-8750000',
-            'email_user' => 'asesor@kwarcabbogor.id',
-            'id_jabatan' => 1,
-            'id_instansi' => 1,
-            'id_bidang' => 1,
-            'id_bidangsub' => 1,
-            'comt_user' => 'Akun Asesor Tergiat',
-            'flag_del' => 0,
-            'islogin' => 0,
+        $defaultUsers = [
+            [
+                'id_user' => 1,
+                'login_user' => 'asesor_tergiat',
+                'name_user' => 'Tim Penilai Kwarcab Tergiat',
+                'level_user' => 2,
+                'comt_user' => 'Akun Asesor Tergiat',
+            ],
+            [
+                'id_user' => 2,
+                'login_user' => 'admin',
+                'name_user' => 'Admin Aplikasi',
+                'level_user' => 1,
+                'comt_user' => 'Akun Administrator SAURAN',
+            ],
+            [
+                'id_user' => 3,
+                'login_user' => 'superadmin',
+                'name_user' => 'Super Administrator',
+                'level_user' => 1,
+                'comt_user' => 'Akun Super Admin SAURAN',
+            ],
+            [
+                'id_user' => 4,
+                'login_user' => 'adminkwarcab',
+                'name_user' => 'Admin Kwarcab Bogor',
+                'level_user' => 1,
+                'comt_user' => 'Akun Admin Kwarcab',
+            ],
         ];
 
-        if (! $asesorExists) {
-            $asesorData['id_user'] = (int) DB::table('app_md_user')->max('id_user') + 1;
-            $asesorData['pswd'] = Hash::make($asesorPassword);
-        }
+        foreach ($defaultUsers as $u) {
+            $existing = DB::table('app_md_user')
+                ->where('login_user', $u['login_user'])
+                ->first();
 
-        DB::table('app_md_user')->updateOrInsert(
-            ['login_user' => 'asesor_tergiat'],
-            $asesorData,
-        );
+            $userData = [
+                'name_user' => $u['name_user'],
+                'gelar_dpn' => '',
+                'gelar_blk' => '',
+                'level_user' => $u['level_user'],
+                'id_company' => 1,
+                'id_branch' => 1,
+                'nip_user' => '-',
+                'id_golongan' => 1,
+                'telp_user' => '021-8750000',
+                'email_user' => $u['login_user'].'@kwarcabbogor.id',
+                'id_jabatan' => 1,
+                'id_instansi' => 1,
+                'id_bidang' => 1,
+                'id_bidangsub' => 1,
+                'comt_user' => $u['comt_user'],
+                'flag_del' => 0,
+                'islogin' => 0,
+            ];
+
+            if ($existing) {
+                if (! empty($asesorPassword)) {
+                    $userData['pswd'] = Hash::make($asesorPassword);
+                }
+                DB::table('app_md_user')->where('id_user', $existing->id_user)->update($userData);
+            } else {
+                $userData['id_user'] = $u['id_user'];
+                $userData['login_user'] = $u['login_user'];
+                $userData['pswd'] = Hash::make($asesorPassword);
+                DB::table('app_md_user')->insert($userData);
+            }
+        }
 
         SauranData::clearLandingCache();
     }

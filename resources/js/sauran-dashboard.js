@@ -16,6 +16,11 @@ export function createSauranDashboard(config) {
         activeFilter: 'all',
         activeKwarran: config.activeKwarran,
         mobileNavOpen: false,
+        activeBidangScope: 'bidang_1',
+        bidangGroups: config.bidangGroups || {
+            bidang_1: { id: 'bidang_1', name: 'Bidang 1 (60%)', weight: 60 },
+            bidang_2: { id: 'bidang_2', name: 'Bidang 2 (40%)', weight: 40 }
+        },
         assessmentType: config.cmode === '2026_final' ? 'akhir' : 'mandiri',
         assessmentYear: config.assessmentYear,
         categories: config.categories,
@@ -93,6 +98,29 @@ export function createSauranDashboard(config) {
         cleanIndicatorName(name) {
             if (!name) return '';
             return String(name).replace(/^\d+\s*[-.]\s*/, '');
+        },
+
+        get currentCategories() {
+            return this.categories.filter(c => (c.bidang_group || 'bidang_1') === this.activeBidangScope);
+        },
+
+        get activeBidangScopeName() {
+            return this.activeBidangScope === 'bidang_1' ? 'Bidang 1 (Bobot 60%)' : 'Bidang 2 (Bobot 40%)';
+        },
+
+        setBidangScope(scope) {
+            if (this.activeBidangScope === scope) return;
+            this.activeBidangScope = scope;
+            const cats = this.currentCategories;
+            if (cats.length > 0) {
+                this.activeTab = cats[0].id;
+                if (this.currentEvidenList && this.currentEvidenList[0]) {
+                    this.openAccordions = { [this.currentEvidenList[0].id]: true };
+                }
+            }
+            this.$nextTick(() => {
+                this.updateCharts();
+            });
         },
 
         get currentCategoryTitle() {
@@ -179,6 +207,26 @@ export function createSauranDashboard(config) {
             const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
             const now = new Date();
             return `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+        },
+
+        get totalScoreBidang1() {
+            let sum = 0;
+            this.categories.forEach(cat => {
+                if ((cat.bidang_group || 'bidang_1') === 'bidang_1') {
+                    sum += (parseFloat(this.categoryScores[cat.id]) || 0);
+                }
+            });
+            return parseFloat(sum.toFixed(2));
+        },
+
+        get totalScoreBidang2() {
+            let sum = 0;
+            this.categories.forEach(cat => {
+                if ((cat.bidang_group || 'bidang_1') === 'bidang_2') {
+                    sum += (parseFloat(this.categoryScores[cat.id]) || 0);
+                }
+            });
+            return parseFloat(sum.toFixed(2));
         },
 
         get totalScore() {
@@ -270,11 +318,16 @@ export function createSauranDashboard(config) {
         },
 
         setActiveTab(tabId) {
+            const cat = this.categories.find(c => c.id === tabId);
+            if (cat && cat.bidang_group && cat.bidang_group !== this.activeBidangScope) {
+                this.activeBidangScope = cat.bidang_group;
+            }
             this.activeTab = tabId;
             if (this.currentEvidenList && this.currentEvidenList[0]) {
                 this.openAccordions[this.currentEvidenList[0].id] = true;
                 this.openAccordions = { ...this.openAccordions };
             }
+            this.updateCharts();
         },
 
         setAssessmentType(type) {
@@ -545,25 +598,40 @@ export function createSauranDashboard(config) {
                 existing.destroy();
             }
 
-            const isMandiri = (this.assessmentType === 'mandiri');
-            const barColor = isMandiri ? this.chartColors.green : this.chartColors.brown;
             const kwarranLabel = (this.activeKwarran && this.activeKwarran.name)
                 ? this.activeKwarran.name.toUpperCase()
                 : 'KWARRAN';
+
+            const scoreB1 = this.totalScoreBidang1;
+            const scoreB2 = this.totalScoreBidang2;
+            const scoreTotal = parseFloat((scoreB1 + scoreB2).toFixed(2));
 
             barChartInstance = new Chart(canvas, {
                 type: 'bar',
                 data: {
                     labels: [kwarranLabel],
-                    datasets: [{
-                        label: 'Nilai',
-                        data: [this.totalScore],
-                        backgroundColor: barColor,
-                        borderWidth: 1,
-                        borderColor: this.chartColors.canvas,
-                        borderRadius: 4,
-                        barThickness: 44
-                    }]
+                    datasets: [
+                        {
+                            label: 'Bidang 1 (60%)',
+                            data: [scoreB1],
+                            backgroundColor: '#065F46',
+                            hoverBackgroundColor: '#044E39',
+                            borderWidth: 1,
+                            borderColor: '#ffffff',
+                            borderRadius: scoreB2 > 0 ? { topLeft: 6, bottomLeft: 6, topRight: 0, bottomRight: 0 } : 6,
+                            barThickness: 44
+                        },
+                        {
+                            label: 'Bidang 2 (40%)',
+                            data: [scoreB2],
+                            backgroundColor: '#9D6638',
+                            hoverBackgroundColor: '#865127',
+                            borderWidth: 1,
+                            borderColor: '#ffffff',
+                            borderRadius: { topLeft: 0, bottomLeft: 0, topRight: 6, bottomRight: 6 },
+                            barThickness: 44
+                        }
+                    ]
                 },
                 options: {
                     indexAxis: 'y',
@@ -572,6 +640,7 @@ export function createSauranDashboard(config) {
                     animation: false,
                     scales: {
                         x: {
+                            stacked: true,
                             beginAtZero: true,
                             min: 0,
                             max: 100,
@@ -579,10 +648,12 @@ export function createSauranDashboard(config) {
                             ticks: {
                                 stepSize: 20,
                                 color: this.chartColors.muted,
-                                font: { size: 11, family: 'Inter' }
+                                font: { size: 11, family: 'Inter' },
+                                callback: (val) => val + '%'
                             }
                         },
                         y: {
+                            stacked: true,
                             grid: { display: false },
                             ticks: {
                                 color: this.chartColors.text,
@@ -591,10 +662,20 @@ export function createSauranDashboard(config) {
                         }
                     },
                     plugins: {
-                        legend: { display: false },
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                boxHeight: 12,
+                                color: this.chartColors.text,
+                                font: { size: 11, weight: 'bold', family: 'Inter' }
+                            }
+                        },
                         tooltip: {
                             callbacks: {
-                                label: (ctx) => ' Nilai: ' + (parseFloat(ctx.raw) || 0).toFixed(2) + ' Poin'
+                                label: (ctx) => ` ${ctx.dataset.label}: ${parseFloat(ctx.raw || 0).toFixed(2)} Poin`,
+                                footer: () => ` Total Akumulasi: ${scoreTotal.toFixed(2)} / 100 Poin`
                             }
                         }
                     }
@@ -615,10 +696,10 @@ export function createSauranDashboard(config) {
                 existing.destroy();
             }
 
-            const isMandiri = (this.assessmentType === 'mandiri');
-            const radarScores = this.categories.map(category => parseFloat(this.categoryScores[category.id]) || 0);
-            const themeColor = isMandiri ? this.chartColors.green : this.chartColors.brown;
-            const themeBg = isMandiri ? this.chartColors.greenSoft : this.chartColors.brownSoft;
+            const targetCategories = this.currentCategories;
+            const radarScores = targetCategories.map(cat => parseFloat(this.categoryScores[cat.id]) || 0);
+            const themeColor = this.activeBidangScope === 'bidang_1' ? '#065F46' : '#9D6638';
+            const themeBg = this.activeBidangScope === 'bidang_1' ? 'rgba(6, 95, 70, 0.2)' : 'rgba(157, 102, 56, 0.2)';
             const kwarranLabel = (this.activeKwarran && this.activeKwarran.name)
                 ? this.activeKwarran.name.toUpperCase()
                 : 'KWARRAN';
@@ -626,7 +707,7 @@ export function createSauranDashboard(config) {
             radarChartInstance = new Chart(canvas, {
                 type: 'radar',
                 data: {
-                    labels: this.categories.map(category => category.tab_name),
+                    labels: targetCategories.map(category => category.tab_name),
                     datasets: [{
                         label: kwarranLabel,
                         data: radarScores,

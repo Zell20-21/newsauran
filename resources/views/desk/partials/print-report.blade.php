@@ -112,7 +112,7 @@
                 </div>
 <div class="p-2.5 bg-slate-50 border border-slate-300 rounded text-[9px] space-y-1 text-slate-700 leading-relaxed mb-3">
                     <p class="font-bold text-black">Catatan & Keterangan Hasil Evaluasi:</p>
-                    <p>1. Rekapitulasi di atas merangkum <strong>seluruh hasil evaluasi 5 (lima) bidang</strong> Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.</p>
+                    <p>1. Rekapitulasi di atas merangkum <strong>seluruh hasil evaluasi 8 (delapan) bidang dalam 2 kelompok bidang utama (Bidang 1: 60% dan Bidang 2: 40%)</strong> Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.</p>
                     <p>2. Rincian seluruh indikator per bidang (Nomor, Indikator, Bobot %, Capaian Volume, dan Nilai) termuat lengkap pada lembar-lembar Lampiran terlampir.</p>
                     <p>3. Nilai Akhir Bidang dihitung dengan rumus: <code class="bg-white px-1 py-0.5 border border-slate-200 rounded font-semibold text-black">Total Skor Mentah Bidang &times; (Bobot Bidang / 100)</code>.</p>
                 </div>
