@@ -145,11 +145,15 @@ class SauranDatabaseSeeder extends Seeder
         }
         $kwarcab = Instansi::withoutGlobalScopes()->find(1);
         if ($kwarcab) {
-            $kwarcab->update([
+            $kwarcabUpdate = [
                 'name_instansi' => 'Kwartir Cabang Gerakan Pramuka Kabupaten Bogor',
                 'cat_instansi' => 'KWARCAB',
                 'flag_del' => 0,
-            ]);
+            ];
+            if (empty($kwarcab->st_pswd) && ! empty($kwarranPassword)) {
+                $kwarcabUpdate['st_pswd'] = Hash::make($kwarranPassword);
+            }
+            $kwarcab->update($kwarcabUpdate);
         } else {
             Instansi::withoutGlobalScopes()->create([
                 'id_instansi' => 1,
@@ -193,7 +197,7 @@ class SauranDatabaseSeeder extends Seeder
                     'id_panduwil' => $panduwil,
                     'flag_del' => 0,
                 ];
-                if (! empty($kwarranPassword)) {
+                if (empty($existing->st_pswd) && ! empty($kwarranPassword)) {
                     $payload['st_pswd'] = Hash::make($kwarranPassword);
                 }
                 $existing->update($payload);
@@ -244,7 +248,7 @@ class SauranDatabaseSeeder extends Seeder
             ];
 
             if ($existingUser) {
-                if (! empty($kwarranPassword)) {
+                if (empty($existingUser->pswd) && ! empty($kwarranPassword)) {
                     $kwUserData['pswd'] = Hash::make($kwarranPassword);
                 }
                 DB::table('app_md_user')->where('id_user', $existingUser->id_user)->update($kwUserData);
@@ -340,7 +344,7 @@ class SauranDatabaseSeeder extends Seeder
             $passwordToUse = $u['level_user'] === 1 ? $adminPassword : $asesorPassword;
 
             if ($existing) {
-                if (! empty($passwordToUse)) {
+                if (empty($existing->pswd) && ! empty($passwordToUse)) {
                     $userData['pswd'] = Hash::make($passwordToUse);
                 }
                 DB::table('app_md_user')->where('id_user', $existing->id_user)->update($userData);

@@ -111,7 +111,7 @@ class DeskSecurityBoundaryTest extends TestCase
         $loginResponse = $this->post('/login', [
             'role' => 'kwarran',
             'kwarran_id' => 'kwarran_babakanmadang',
-            'passcode' => 'tergiat!004',
+            'passcode' => $this->kwarranPasscode(),
         ]);
 
         $loginResponse->assertRedirect(route('desk'));

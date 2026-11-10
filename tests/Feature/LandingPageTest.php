@@ -72,7 +72,7 @@ class LandingPageTest extends TestCase
         $response = $this->post('/login', [
             'role' => 'kwarran',
             'kwarran_id' => 'kwarran.cibinong',
-            'passcode' => '123456',
+            'passcode' => $this->kwarranPasscode(),
         ]);
 
         $response->assertStatus(302);
@@ -84,7 +84,7 @@ class LandingPageTest extends TestCase
         $response = $this->post('/login', [
             'role' => 'asesor',
             'username' => 'asesor_tergiat',
-            'password' => 'secret123',
+            'password' => $this->asesorPasscode(),
         ]);
 
         $response->assertStatus(302);

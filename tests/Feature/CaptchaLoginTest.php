@@ -31,7 +31,7 @@ class CaptchaLoginTest extends TestCase
         ])->post(route('login'), [
             'role' => 'kwarran',
             'kwarran_id' => 'kwarran.babakanmadang',
-            'passcode' => 'tergiat!004',
+            'passcode' => $this->kwarranPasscode(),
         ]);
 
         $response->assertSessionHasErrors(['captcha']);
@@ -47,7 +47,7 @@ class CaptchaLoginTest extends TestCase
         ])->post(route('login'), [
             'role' => 'kwarran',
             'kwarran_id' => 'kwarran.babakanmadang',
-            'passcode' => 'tergiat!004',
+            'passcode' => $this->kwarranPasscode(),
             'captcha' => 'WRONG1',
         ]);
 
@@ -68,7 +68,7 @@ class CaptchaLoginTest extends TestCase
         ])->post(route('login'), [
             'role' => 'kwarran',
             'kwarran_id' => (string) $instansi->id_instansi,
-            'passcode' => 'tergiat!004',
+            'passcode' => $this->kwarranPasscode(),
             'captcha' => 'kode7', // Case-insensitive
         ]);
 

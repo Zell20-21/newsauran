@@ -39,6 +39,21 @@ abstract class TestCase extends BaseTestCase
         ];
     }
 
+    protected function kwarranPasscode(): string
+    {
+        return (string) (config('sauran.seed_credentials.kwarran_password') ?: 'kwarran_test_pass');
+    }
+
+    protected function asesorPasscode(): string
+    {
+        return (string) (config('sauran.seed_credentials.asesor_password') ?: 'asesor_test_pass');
+    }
+
+    protected function adminPasscode(): string
+    {
+        return (string) (config('sauran.seed_credentials.admin_password') ?: 'admin_test_pass');
+    }
+
     /** @return array<string, mixed> */
     protected function asesorSession(): array
     {

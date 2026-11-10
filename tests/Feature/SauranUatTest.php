@@ -96,7 +96,7 @@ class SauranUatTest extends TestCase
         $response = $this->post('/login', [
             'role' => 'kwarran',
             'kwarran_id' => 'kwarran_babakanmadang',
-            'passcode' => 'tergiat!004',
+            'passcode' => $this->kwarranPasscode(),
         ]);
 
         $response->assertStatus(302);
@@ -194,7 +194,7 @@ class SauranUatTest extends TestCase
         $response = $this->post('/login', [
             'role' => 'asesor',
             'username' => 'asesor_tergiat',
-            'password' => 'secret123',
+            'password' => $this->asesorPasscode(),
         ]);
 
         $response->assertStatus(302);

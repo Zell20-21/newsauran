@@ -97,7 +97,7 @@ class DeskTest extends TestCase
         $response = $this->post('/login', [
             'role' => 'kwarran',
             'kwarran_id' => 'kwarran.babakanmadang',
-            'passcode' => 'tergiat!004',
+            'passcode' => $this->kwarranPasscode(),
         ]);
 
         $response->assertRedirect(route('desk'));
@@ -110,7 +110,7 @@ class DeskTest extends TestCase
         $response = $this->post('/login', [
             'role' => 'asesor',
             'username' => 'asesor_tergiat',
-            'password' => 'secret123',
+            'password' => $this->asesorPasscode(),
         ]);
 
         $response->assertRedirect(route('desk'));
@@ -123,7 +123,7 @@ class DeskTest extends TestCase
         $response = $this->post('/login', [
             'role' => 'asesor',
             'username' => 'superadmin',
-            'password' => 'admin2026',
+            'password' => $this->adminPasscode(),
         ]);
 
         $response->assertRedirect(route('admin'));
