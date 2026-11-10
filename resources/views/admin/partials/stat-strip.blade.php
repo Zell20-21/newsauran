@@ -1,0 +1,94 @@
+{{-- ========================================================================= --}}
+{{-- STAT STRIP (Typographic Stat Strip - Anti Card-Soup, Standard ASC-UI) --}}
+{{-- ========================================================================= --}}
+<section class="bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-5 lg:p-6" aria-label="Ringkasan Kinerja Penilaian">
+    <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-0 lg:divide-x divide-stone-200">
+        
+        {{-- Metrik 1: Total Bobot Terpenuhi --}}
+        <div class="lg:px-6 first:lg:pl-0">
+            <dt class="flex items-center gap-1.5 text-xs font-bold text-stone-500 uppercase tracking-wider">
+                <svg class="w-3.5 h-3.5 text-[#9D6638]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>Total Bobot Terpenuhi</span>
+            </dt>
+            <dd class="mt-2 flex items-baseline gap-1.5">
+                <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
+                      x-text="activeKwarran.total_bobot ?? statCards.bobot.current">880</span>
+                <span class="text-xs font-semibold text-stone-500">/ 1.000 Poin</span>
+            </dd>
+            <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
+                <span>Std: 750</span>
+                <span class="text-stone-300" aria-hidden="true">&bull;</span>
+                <span class="font-bold text-[#2D6A2E]" 
+                      x-text="(activeKwarran.total_bobot ?? 880) >= 750 ? '+' + ((activeKwarran.total_bobot ?? 880) - 750) + ' Poin Surplus' : ((activeKwarran.total_bobot ?? 880) - 750) + ' Poin Defisit'">+130 Poin Surplus</span>
+            </dd>
+        </div>
+
+        {{-- Metrik 2: Verifikasi Asesor --}}
+        <div class="lg:px-6">
+            <dt class="flex items-center gap-1.5 text-xs font-bold text-stone-500 uppercase tracking-wider">
+                <svg class="w-3.5 h-3.5 text-[#065F46]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+                <span>Verifikasi Asesor</span>
+            </dt>
+            <dd class="mt-2 flex items-baseline gap-1.5">
+                <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
+                      x-text="activeKwarran.verifikasi ? activeKwarran.verifikasi.approved : statCards.verifikasi.approved">18</span>
+                <span class="text-xs font-semibold text-[#065F46]">Butir Disahkan</span>
+            </dd>
+            <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
+                <span x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 18) + ' Sah'">18 Sah</span>
+                <span class="text-stone-300" aria-hidden="true">&bull;</span>
+                <span x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.revisi : 2) + ' Revisi'">2 Revisi</span>
+                <span class="text-stone-300" aria-hidden="true">&bull;</span>
+                <span class="text-amber-700 font-bold" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.menunggu : 1) + ' Menunggu'">1 Menunggu</span>
+            </dd>
+        </div>
+
+        {{-- Metrik 3: Dokumen Terhubung --}}
+        <div class="lg:px-6">
+            <dt class="flex items-center gap-1.5 text-xs font-bold text-stone-500 uppercase tracking-wider">
+                <svg class="w-3.5 h-3.5 text-sky-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                </svg>
+                <span>Dokumen Terhubung</span>
+            </dt>
+            <dd class="mt-2 flex items-baseline gap-1.5">
+                <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
+                      x-text="activeKwarran.documents ? activeKwarran.documents.folders : '21'">21</span>
+                <span class="text-xs font-semibold text-stone-500">Berkas Sync</span>
+            </dd>
+            <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
+                <span class="inline-flex items-center gap-1 text-[#2D6A2E] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>Tautan Aktif</span>
+                </span>
+                <span class="text-stone-300" aria-hidden="true">&bull;</span>
+                <span class="text-stone-500 truncate" x-text="activeKwarran.documents ? activeKwarran.documents.last_sync : 'Sinkron 12m lalu'">Sinkron 12m lalu</span>
+            </dd>
+        </div>
+
+        {{-- Metrik 4: Peringkat Sementara --}}
+        <div class="lg:px-6 last:lg:pr-0">
+            <dt class="flex items-center gap-1.5 text-xs font-bold text-stone-500 uppercase tracking-wider">
+                <svg class="w-3.5 h-3.5 text-amber-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+                <span>Peringkat Sementara</span>
+            </dt>
+            <dd class="mt-2 flex items-baseline gap-1.5">
+                <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
+                      x-text="'#' + (activeKwarran.rank ?? 2)">#2</span>
+                <span class="text-xs font-bold text-[#9D6638]" x-text="activeKwarran.predikat_short ?? 'Tergiat Madya'">Tergiat Madya</span>
+            </dd>
+            <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
+                <span x-text="activeKwarran.wilayah ?? 'Wilayah V'">Wilayah V</span>
+                <span class="text-stone-300" aria-hidden="true">&bull;</span>
+                <span class="text-stone-500" x-text="activeKwarran.rank === 1 ? 'Peringkat 1' : ('Selisih: ' + (activeKwarran.gap_to_first ?? 15) + ' Poin')">Selisih: 15 Poin</span>
+            </dd>
+        </div>
+
+    </dl>
+</section>

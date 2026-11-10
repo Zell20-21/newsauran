@@ -8,14 +8,15 @@ class AdminPageTest extends TestCase
 {
     public function test_admin_page_renders_successfully(): void
     {
-        $response = $this->withSession($this->adminSession())->get('/admin');
+        $session = $this->adminSession();
+        $response = $this->withSession($session)->get('/admin');
 
         $response->assertStatus(200);
         $response->assertSee('SAURAN');
         $response->assertSee('Kwarcab Bogor 2026');
         $response->assertSee('Input Data Eviden');
         $response->assertSee('Rekapitulasi Nilai');
-        $response->assertSee('Kak H. Supriyadi');
+        $response->assertSee($session['admin']['name']);
         $response->assertSee('TOTAL BOBOT TERPENUHI');
         $response->assertSee('VERIFIKASI ASESOR');
         $response->assertSee('DOKUMEN TERHUBUNG');

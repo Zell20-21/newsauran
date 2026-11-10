@@ -170,59 +170,59 @@ class AdminController extends Controller
     }
 
     /**
-     * The 5 official assessment categories matching live system and DB
+     * The official assessment categories loaded directly from app_md_bidang and app_md_indikator
      *
      * @return array<int, array<string, mixed>>
      */
     private function getCategories(): array
     {
-        return [
-            [
-                'id' => 'organisasi',
-                'name' => 'Organisasi & Hukum',
-                'code' => 'ORGANISASI',
-                'weight' => 10,
-                'weight_label' => '10%',
-                'icon' => 'folder',
-                'count' => 25,
-            ],
-            [
-                'id' => 'keuangan',
-                'name' => 'Keu-Adm-Sarpras',
-                'code' => 'KEU-ADM',
-                'weight' => 25,
-                'weight_label' => '25%',
-                'icon' => 'building',
-                'count' => 25,
-            ],
-            [
-                'id' => 'humas',
-                'name' => 'Humas & Abdimas',
-                'code' => 'HUMAS',
-                'weight' => 20,
-                'weight_label' => '20%',
-                'icon' => 'megaphone',
-                'count' => 21,
-            ],
-            [
-                'id' => 'pramuka',
-                'name' => 'Bina Muda & Pramuka',
-                'code' => 'PRAMUKA',
-                'weight' => 20,
-                'weight_label' => '20%',
-                'icon' => 'users',
-                'count' => 22,
-            ],
-            [
-                'id' => 'diklat',
-                'name' => 'Diklat & Litbang',
-                'code' => 'DIKLAT',
-                'weight' => 15,
-                'weight_label' => '15%',
-                'icon' => 'compass',
-                'count' => 24,
-            ],
+        $bidangs = DB::table('app_md_bidang')
+            ->where('flag_del', 0)
+            ->orderBy('order_bidang')
+            ->get();
+
+        if ($bidangs->isEmpty()) {
+            return [];
+        }
+
+        $indicatorCounts = DB::table('app_md_indikator')
+            ->where('flag_del', 0)
+            ->groupBy('id_bidang')
+            ->select('id_bidang', DB::raw('count(*) as total'))
+            ->pluck('total', 'id_bidang');
+
+        $slugs = [
+            1 => 'organisasi',
+            2 => 'keuangan',
+            3 => 'humas',
+            4 => 'pramuka',
+            5 => 'diklat',
         ];
+
+        $icons = [
+            1 => 'folder',
+            2 => 'building',
+            3 => 'megaphone',
+            4 => 'users',
+            5 => 'compass',
+        ];
+
+        return $bidangs->map(function ($b) use ($indicatorCounts, $slugs, $icons): array {
+            $id = (int) $b->id_bidang;
+            $slug = $slugs[$id] ?? strtolower(str_replace([' ', '-', '_'], '', (string) $b->code_bidang));
+            $weight = (float) $b->bobot_bidang;
+
+            return [
+                'id' => $slug,
+                'id_bidang' => $id,
+                'name' => (string) $b->name_bidang,
+                'code' => (string) $b->code_bidang,
+                'weight' => $weight,
+                'weight_label' => (fmod($weight, 1.0) === 0.0 ? (int) $weight : number_format($weight, 1)).'%',
+                'icon' => $icons[$id] ?? 'folder',
+                'count' => (int) ($indicatorCounts[$id] ?? 0),
+            ];
+        })->all();
     }
 
     /**
