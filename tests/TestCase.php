@@ -41,17 +41,17 @@ abstract class TestCase extends BaseTestCase
 
     protected function kwarranPasscode(): string
     {
-        return (string) (config('sauran.seed_credentials.kwarran_password') ?: 'kwarran_test_pass');
+        return '123456';
     }
 
     protected function asesorPasscode(): string
     {
-        return (string) (config('sauran.seed_credentials.asesor_password') ?: 'asesor_test_pass');
+        return 'asesor2026';
     }
 
     protected function adminPasscode(): string
     {
-        return (string) (config('sauran.seed_credentials.admin_password') ?: 'admin_test_pass');
+        return 'admin2026';
     }
 
     /** @return array<string, mixed> */

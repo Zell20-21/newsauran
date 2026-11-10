@@ -115,12 +115,6 @@ return [
         5 => ['id' => 'wilayah_5', 'label' => 'Wilayah V (Parung & Utara)'],
     ],
 
-    'seed_credentials' => [
-        'kwarran_password' => env('SAURAN_SEED_KWARRAN_PASSWORD', '123456'),
-        'asesor_password' => env('SAURAN_SEED_ASESOR_PASSWORD', 'asesor2026'),
-        'admin_password' => env('SAURAN_SEED_ADMIN_PASSWORD', 'admin2026'),
-    ],
-
     'zones' => [
         ['id' => 'all', 'name' => 'Semua Wilayah', 'count' => 40],
         ['id' => 'wilayah_1', 'name' => 'Wilayah I (Cibinong Raya)', 'count' => 5],

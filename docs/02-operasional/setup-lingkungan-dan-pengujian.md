@@ -53,14 +53,7 @@ DB_PORT=3306
 DB_DATABASE=db_sauran
 DB_USERNAME=root
 DB_PASSWORD=
-
-# Kredensial Awal Seeder (Opsional: hanya untuk akun baru pada basis data kosong)
-# SAURAN_SEED_KWARRAN_PASSWORD=123456
-# SAURAN_SEED_ASESOR_PASSWORD=asesor2026
-# SAURAN_SEED_ADMIN_PASSWORD=admin2026
 ```
-
-Seeder bekerja secara otomatis tanpa mewajibkan pengaturan variabel kredensial di atas.
 
 ---
 
@@ -69,13 +62,35 @@ Seeder bekerja secara otomatis tanpa mewajibkan pengaturan variabel kredensial d
 Kelas `SauranDatabaseSeeder` dirancang aman dan tidak merusak akun yang sudah ada:
 
 - **Pada Basis Data Hasil Impor Salinan Resmi (*SQL Dump*)**:
-  Seeder menyinkronkan definisi indikator, bobot bidang, dan periode evaluasi, tetapi **tidak akan pernah menimpa kata sandi akun yang sudah ada**. Seluruh kata sandi resmi kwarran dari Kwartir Cabang tetap aman dan tidak berubah.
+  Jika Anda mengimpor berkas SQL resmi, basis data tersebut sudah lengkap dan Anda **tidak perlu menjalankan `db:seed`**. Namun jika seeder tetap tidak sengaja dijalankan, seeder bersifat aman dan **tidak akan pernah menimpa kata sandi akun yang sudah ada**.
 - **Pada Basis Data Kosong (*Fresh Setup*)**:
-  Saat menjalankan `php artisan migrate --seed`, seeder otomatis mengisi 40 kwarran, indikator, serta akun pengujian lokal bawaan (`123456`, `asesor2026`, `admin2026`). Pengembang dapat langsung login di laptop tanpa perlu meminta kredensial produksi.
+  Saat pengembang tidak memiliki berkas dump SQL dan memulai dari basis data kosong, jalankan `php artisan migrate --seed`. Seeder otomatis membuat 40 kwarran, indikator, serta akun pengujian lokal bawaan (`123456`, `asesor2026`, `admin2026`).
 
 ---
 
-## 5. Manajemen Tembolok Aplikasi
+## 5. Kredensial Akun Pengujian Lokal
+
+Gunakan akun berikut untuk menguji alur kerja pada lingkungan lokal:
+
+| Peran | Tab / Panel Login | Wilayah / Lokasi Dropdown | Nama Akun / Pilihan Ranting | Kata Sandi / PIN | Hak Akses |
+|---|---|---|---|---|---|
+| **Kwartir Ranting** | Tab "Kwartir Ranting" | Wilayah I (Cibinong Raya) | `Kwarran Babakan Madang` | `123456` | Pengisian evaluasi mandiri dan unggah berkas bukti |
+| **Tim Penilai (Asesor)** | Tab "Tim Penilai (Asesor)" | - | `asesor_tergiat` | `asesor2026` | Verifikasi faktual dan penetapan nilai akhir |
+| **Administrator** | Panel Pengelola (`/admin`) | - | `superadmin` | `admin2026` | Pengaturan instrumen, periode, dan rekapitulasi |
+
+### Penyiapan Cepat Akun Pengujian pada Database Impor
+
+Jika Anda baru saja mengimpor berkas SQL resmi dari Kwartir Cabang dan memerlukan akun testing yang siap pakai tanpa mengganggu akun 39 ranting lainnya, jalankan satu perintah:
+
+```bash
+php artisan sauran:dev-account
+```
+
+Perintah ini secara aman menyetel kata sandi Kwarran Babakan Madang ke `123456`, asesor `asesor_tergiat` ke `asesor2026`, dan admin `superadmin` ke `admin2026`. Akun 39 ranting lainnya tetap utuh dan terlindungi.
+
+---
+
+## 6. Manajemen Tembolok Aplikasi
 
 Data publik seperti daftar 40 Kwartir Ranting, butir indikator, dan kategori bidang disimpan dalam tembolok selama 15 menit untuk memangkas waktu kueri basis data. Seeder secara otomatis membersihkan tembolok ini setelah memperbarui data induk.
 
@@ -97,9 +112,6 @@ Konfigurasi pada berkas `phpunit.xml` mengunci koneksi basis data ke SQLite dala
 ```xml
 <env name="DB_CONNECTION" value="sqlite" force="true"/>
 <env name="DB_DATABASE" value=":memory:" force="true"/>
-<env name="SAURAN_SEED_ADMIN_PASSWORD" value="admin_test_pass" force="true"/>
-<env name="SAURAN_SEED_ASESOR_PASSWORD" value="asesor_test_pass" force="true"/>
-<env name="SAURAN_SEED_KWARRAN_PASSWORD" value="kwarran_test_pass" force="true"/>
 ```
 Setiap pengujian menggunakan sifat (*trait*) `RefreshDatabase` yang menjalankan seeder di memori dan mengisolasi setiap kasus uji di dalam transaksi sementara yang langsung dibatalkan setelah selesai. Kredensial uji murni bernilai acak/dummy sehingga tidak membocorkan kata sandi produksi ke repositori kode.
 

@@ -62,4 +62,11 @@ class EloquentModelsAndRequestsTest extends TestCase
             $this->assertNotEmpty($a->name_asesor);
         }
     }
+
+    public function test_sauran_dev_account_command_sets_expected_credentials(): void
+    {
+        $this->artisan('sauran:dev-account')
+            ->assertSuccessful()
+            ->expectsOutputToContain('Akun pengujian lokal berhasil disiapkan');
+    }
 }

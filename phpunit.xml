@@ -29,9 +29,6 @@
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
-        <env name="SAURAN_SEED_ADMIN_PASSWORD" value="admin_test_pass" force="true"/>
-        <env name="SAURAN_SEED_ASESOR_PASSWORD" value="asesor_test_pass" force="true"/>
-        <env name="SAURAN_SEED_KWARRAN_PASSWORD" value="kwarran_test_pass" force="true"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>

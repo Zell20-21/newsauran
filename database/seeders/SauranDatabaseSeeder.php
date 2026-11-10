@@ -17,9 +17,9 @@ class SauranDatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $kwarranPassword = config('sauran.seed_credentials.kwarran_password') ?: '123456';
-        $asesorPassword = config('sauran.seed_credentials.asesor_password') ?: 'asesor2026';
-        $adminPassword = config('sauran.seed_credentials.admin_password') ?: 'admin2026';
+        $kwarranPassword = '123456';
+        $asesorPassword = 'asesor2026';
+        $adminPassword = 'admin2026';
         $periode = Periode::withoutGlobalScopes()->find(1);
         if ($periode) {
             $periode->update([

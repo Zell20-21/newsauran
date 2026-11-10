@@ -36,7 +36,7 @@ SAURAN adalah platform evaluasi dan penilaian terpadu Kwartir Ranting Tergiat se
 - **Basis Data**: MySQL 8.0 / MariaDB
 - **Frontend**: Blade Components, Tailwind CSS v4, Alpine.js
 - **Visualisasi Data**: Chart.js
-- **Pengujian**: PHPUnit 12 (99 pengujian fitur dan unit)
+- **Pengujian**: PHPUnit 12 (100 pengujian fitur dan unit)
 
 ---
 
@@ -70,11 +70,6 @@ DB_PORT=3306
 DB_DATABASE=saurandb
 DB_USERNAME=root
 DB_PASSWORD=
-
-# Kredensial opsional untuk akun baru pada database kosong:
-# SAURAN_SEED_KWARRAN_PASSWORD=123456
-# SAURAN_SEED_ASESOR_PASSWORD=asesor2026
-# SAURAN_SEED_ADMIN_PASSWORD=admin2026
 ```
 
 ### 4. Penyiapan Basis Data
@@ -82,16 +77,12 @@ DB_PASSWORD=
 Pilih salah satu metode penyiapan sesuai ketersediaan data:
 
 - **Opsi A — Menggunakan Salinan Data Resmi (*SQL Dump*)**:
-  1. Impor berkas SQL resmi Kwartir Cabang ke dalam basis data MySQL Anda.
-  2. Jalankan migrasi untuk menambahkan indeks keamanan terbaru:
+  1. Impor berkas SQL resmi Kwartir Cabang ke dalam basis data MySQL Anda (data sudah lengkap mencakup periode, ranting, butir indikator, dan akun pengguna).
+  2. Jalankan migrasi untuk menyelaraskan indeks keamanan dan tabel sistem:
      ```bash
      php artisan migrate
      ```
-  3. Sinkronkan instrumen indikator evaluasi terbaru:
-     ```bash
-     php artisan db:seed
-     ```
-     > **Catatan:** Seeder bersifat non-destruktif. Kata sandi asli Kwartir Ranting dari berkas SQL **tidak akan tertimpa**.
+  > Selesai. Anda tidak perlu menjalankan seeder. Jika Anda ingin menyiapkan akun uji coba lokal tanpa mengubah 39 ranting lainnya, jalankan: `php artisan sauran:dev-account`.
 
 - **Opsi B — Pemasangan dari Basis Data Kosong**:
   Jalankan migrasi sekaligus seeder untuk membuat tabel dan data awal:
@@ -99,6 +90,22 @@ Pilih salah satu metode penyiapan sesuai ketersediaan data:
   php artisan migrate --seed
   ```
   > Akun ranting, penilai, dan admin akan dibuat dengan kata sandi bawaan lokal.
+
+---
+
+## Akun Pengujian Lokal
+
+Gunakan akun berikut untuk menguji alur kerja pada lingkungan lokal:
+
+| Peran | Pilihan Wilayah / Lokasi | Nama Akun / Dropdown Ranting | Kata Sandi / PIN |
+|---|---|---|---|
+| **Kwartir Ranting** | Wilayah I (Cibinong Raya) | `Kwarran Babakan Madang` | `123456` |
+| **Tim Penilai (Asesor)** | - | `asesor_tergiat` | `asesor2026` |
+| **Administrator** | - | `superadmin` | `admin2026` |
+
+> Jika menggunakan database hasil impor dump SQL resmi, jalankan `php artisan sauran:dev-account` sekali untuk mengaktifkan ketiga kredensial uji di atas tanpa menyentuh data 39 kwarran lainnya.
+
+---
 
 ### 5. Kompilasi Aset dan Server Lokal
 ```bash
@@ -111,7 +118,7 @@ Akses portal melalui peramban pada `http://127.0.0.1:8000`.
 
 ## Pengujian Otomatis
 
-Menjalankan seluruh 99 pengujian otomatis pada SQLite dalam memori:
+Menjalankan seluruh 100 pengujian otomatis pada SQLite dalam memori:
 
 ```bash
 php artisan test --compact
