@@ -82,22 +82,10 @@ class SauranDatabaseSeeder extends Seeder
             'lapangan_inovasi' => 8,
         ];
 
-        $indId = 1;
-        foreach ($indicators as $ind) {
-            $bidangId = $catToBidangId[$ind['cat']] ?? 1;
-            $existing = Indikator::withoutGlobalScopes()
-                ->where('id_bidang', $bidangId)
-                ->where('order_indikator', $ind['no'])
-                ->first();
-
-            if ($existing) {
-                $existing->update([
-                    'name_indikator' => $ind['name'],
-                    'note_indikator' => $ind['eviden'],
-                    'bobot_indikator' => $ind['points'],
-                    'flag_del' => 0,
-                ]);
-            } else {
+        if (Indikator::withoutGlobalScopes()->whereIn('id_bidang', [1, 2, 3, 4, 5])->count() === 0) {
+            $indId = 1;
+            foreach ($indicators as $ind) {
+                $bidangId = $catToBidangId[$ind['cat']] ?? 1;
                 Indikator::withoutGlobalScopes()->create([
                     'id_indikator' => $indId,
                     'id_bidang' => $bidangId,
@@ -109,26 +97,14 @@ class SauranDatabaseSeeder extends Seeder
                     'tgl_data' => now(),
                     'flag_del' => 0,
                 ]);
+                $indId++;
             }
-            $indId++;
         }
 
-        $b2IndId = (int) (Indikator::withoutGlobalScopes()->max('id_indikator') ?? 118) + 1;
-        foreach (SauranData::getBidang2Indicators() as $ind) {
-            $bidangId = $catToBidangId[$ind['cat']] ?? 6;
-            $existing = Indikator::withoutGlobalScopes()
-                ->where('id_bidang', $bidangId)
-                ->where('order_indikator', $ind['no'])
-                ->first();
-
-            if ($existing) {
-                $existing->update([
-                    'name_indikator' => $ind['name'],
-                    'note_indikator' => $ind['eviden'],
-                    'bobot_indikator' => $ind['points'],
-                    'flag_del' => 0,
-                ]);
-            } else {
+        if (Indikator::withoutGlobalScopes()->whereIn('id_bidang', [6, 7, 8])->count() === 0) {
+            $b2IndId = (int) (Indikator::withoutGlobalScopes()->max('id_indikator') ?? 118) + 1;
+            foreach (SauranData::getBidang2Indicators() as $ind) {
+                $bidangId = $catToBidangId[$ind['cat']] ?? 6;
                 Indikator::withoutGlobalScopes()->create([
                     'id_indikator' => $b2IndId,
                     'id_bidang' => $bidangId,
@@ -140,8 +116,8 @@ class SauranDatabaseSeeder extends Seeder
                     'tgl_data' => now(),
                     'flag_del' => 0,
                 ]);
+                $b2IndId++;
             }
-            $b2IndId++;
         }
         $kwarcab = Instansi::withoutGlobalScopes()->find(1);
         if ($kwarcab) {
