@@ -1,7 +1,7 @@
 {{-- ========================================================================= --}}
 {{-- KWARRAN CONTEXT BAR & MODAL TRIGGER --}}
 {{-- ========================================================================= --}}
-<section class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3"
+<section class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-default"
          aria-label="Pilihan Kwartir Ranting Evaluasi">
     
     {{-- Left: Kwarran Context & Searchable Combobox (Best Practice UX) --}}
@@ -14,20 +14,20 @@
              @click.outside="popoverOpen = false" 
              @keydown.escape.window="popoverOpen = false">
             
-            {{-- Trigger Button --}}
+            {{-- Trigger Button (Card Interaktif yang Bisa Diklik) --}}
             <button type="button" 
                     @click="popoverOpen = !popoverOpen; if(popoverOpen) { search = ''; $nextTick(() => $refs.kwarranSearchInput?.focus()); }"
-                    class="min-h-11 px-3.5 py-2 rounded-xl bg-[#F6F1E8] hover:bg-stone-200/70 text-stone-900 border border-[#9D6638] flex items-center justify-between gap-3 text-xs sm:text-sm font-bold transition cursor-pointer shadow-2xs min-w-[210px] sm:min-w-[270px] max-w-[320px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]"
+                    class="min-h-11 px-3.5 py-2 rounded-xl bg-[#FFFDF9] hover:bg-[#F3E8D8] text-stone-900 border border-[#9D6638] flex items-center justify-between gap-3 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-2xs hover:shadow-xs min-w-[210px] sm:min-w-[270px] max-w-[320px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]"
                     aria-haspopup="listbox"
                     :aria-expanded="popoverOpen"
                     title="Pilih Kwartir Ranting Evaluasi (40 Ranting)">
                 <div class="flex items-center gap-2 min-w-0">
-                    <svg class="w-4 h-4 text-[#9D6638] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg class="w-4 h-4 text-[#844F24] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
                     <span class="truncate" x-text="activeKwarran.name">{{ $activeKwarran['name'] ?? 'KWARRAN BABAKAN MADANG' }}</span>
                 </div>
-                <svg class="w-4 h-4 text-[#9D6638] shrink-0 transition-transform duration-200" :class="popoverOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg class="w-4 h-4 text-[#844F24] shrink-0 transition-transform duration-200" :class="popoverOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
                 </svg>
             </button>
@@ -113,20 +113,20 @@
         </div>
     </div>
 
-    {{-- Right: Operational Actions (Real, Useful Actions) --}}
+    {{-- Right: Operational Actions (Tombol Aksi Nyata & Hirarki Visual) --}}
     <div class="flex items-center gap-2 shrink-0 self-stretch md:self-auto justify-end">
         <button type="button" 
                 @click="exportActiveKwarranSummary()"
-                class="min-h-11 px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition border border-stone-200 flex items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]"
+                class="min-h-11 px-3.5 py-1.5 rounded-xl bg-[#EDE3D3] hover:bg-[#E2D5C3] text-[#4A2F1A] font-bold text-xs transition border border-[#D5C2AA] flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#844F24]"
                 title="Unduh seluruh data isian dan skor eviden Kwartir Ranting aktif sebagai berkas CSV">
-            <svg class="w-4 h-4 text-stone-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="w-4 h-4 text-[#5A3820]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
             <span>Unduh CSV Ranting</span>
         </button>
         <button type="button" 
                 @click="printReport()"
-                class="min-h-11 px-3.5 py-1.5 rounded-xl bg-[#9D6638] hover:bg-[#865127] text-white font-bold text-xs transition shadow-2xs flex items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                class="min-h-11 px-3.5 py-1.5 rounded-xl bg-[#844F24] hover:bg-[#6E3F1A] text-white font-bold text-xs transition-all shadow-xs hover:shadow flex items-center gap-1.5 cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 title="Cetak lembar rekapitulasi evaluasi ranting aktif">
             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>

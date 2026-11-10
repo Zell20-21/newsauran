@@ -1,7 +1,7 @@
 {{-- ========================================================================= --}}
 {{-- STAT STRIP (Typographic Stat Strip - Anti Card-Soup, Standard ASC-UI) --}}
 {{-- ========================================================================= --}}
-<section class="bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-5 lg:p-6" aria-label="Ringkasan Kinerja Penilaian">
+<section class="bg-white rounded-2xl border border-stone-200 shadow-2xs p-4 sm:p-5 lg:p-6 cursor-default" aria-label="Ringkasan Kinerja Penilaian">
     <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-0 lg:divide-x divide-stone-200">
         
         {{-- Metrik 1: Total Bobot Terpenuhi --}}

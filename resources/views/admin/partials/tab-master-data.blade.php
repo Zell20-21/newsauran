@@ -3,56 +3,56 @@
 {{-- ========================================================================= --}}
 <section x-show="activeNavTab === 'master_data'" x-cloak class="space-y-4">
 
-    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-default">
         <div>
             <h3 class="text-sm font-black text-stone-900 uppercase tracking-tight">MASTER DATA APLIKASI SAURAN</h3>
             <p class="text-xs text-stone-500 mt-0.5">Katalog acuan instrumen, bidang penilaian, penugasan wilayah asesor, dan konfigurasi sistem.</p>
         </div>
         
-        {{-- Master Sub Tabs --}}
-        <div class="inline-flex p-1 bg-stone-100 rounded-xl border border-stone-200 text-xs font-semibold gap-1"
+        {{-- Master Sub Tabs (Segmen Khaki Lembut) --}}
+        <div class="inline-flex p-1 bg-[#F2ECE1] rounded-xl border border-[#DFCEB7] text-xs font-semibold gap-1"
              role="tablist"
              aria-label="Pilihan Master Data">
             <button type="button" 
                     @click="masterSubTab = 'bidang'"
                     role="tab"
                     :aria-selected="masterSubTab === 'bidang'"
-                    :class="masterSubTab === 'bidang' ? 'bg-[#9D6638] text-white shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900'"
-                    class="px-3 py-1.5 rounded-lg transition-[color,background-color] cursor-pointer text-xs min-h-[32px]">
+                    :class="masterSubTab === 'bidang' ? 'bg-[#844F24] text-white shadow-xs font-bold' : 'text-[#5A3820] hover:text-stone-900 hover:bg-[#E7DDCF]'"
+                    class="px-3 py-1.5 rounded-lg transition-all cursor-pointer text-xs min-h-[32px]">
                 BIDANG
             </button>
             <button type="button" 
                     @click="masterSubTab = 'indikator'"
                     role="tab"
                     :aria-selected="masterSubTab === 'indikator'"
-                    :class="masterSubTab === 'indikator' ? 'bg-[#9D6638] text-white shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900'"
-                    class="px-3 py-1.5 rounded-lg transition-[color,background-color] cursor-pointer text-xs min-h-[32px]">
+                    :class="masterSubTab === 'indikator' ? 'bg-[#844F24] text-white shadow-xs font-bold' : 'text-[#5A3820] hover:text-stone-900 hover:bg-[#E7DDCF]'"
+                    class="px-3 py-1.5 rounded-lg transition-all cursor-pointer text-xs min-h-[32px]">
                 INDIKATOR
             </button>
             <button type="button" 
                     @click="masterSubTab = 'asesor'"
                     role="tab"
                     :aria-selected="masterSubTab === 'asesor'"
-                    :class="masterSubTab === 'asesor' ? 'bg-[#9D6638] text-white shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900'"
-                    class="px-3 py-1.5 rounded-lg transition-[color,background-color] cursor-pointer text-xs min-h-[32px]">
+                    :class="masterSubTab === 'asesor' ? 'bg-[#844F24] text-white shadow-xs font-bold' : 'text-[#5A3820] hover:text-stone-900 hover:bg-[#E7DDCF]'"
+                    class="px-3 py-1.5 rounded-lg transition-all cursor-pointer text-xs min-h-[32px]">
                 ASESOR
             </button>
             <button type="button" 
                     @click="masterSubTab = 'config'"
                     role="tab"
                     :aria-selected="masterSubTab === 'config'"
-                    :class="masterSubTab === 'config' ? 'bg-[#9D6638] text-white shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900'"
-                    class="px-3 py-1.5 rounded-lg transition-[color,background-color] cursor-pointer text-xs min-h-[32px]">
+                    :class="masterSubTab === 'config' ? 'bg-[#844F24] text-white shadow-xs font-bold' : 'text-[#5A3820] hover:text-stone-900 hover:bg-[#E7DDCF]'"
+                    class="px-3 py-1.5 rounded-lg transition-all cursor-pointer text-xs min-h-[32px]">
                 CONFIG
             </button>
         </div>
     </div>
 
-    {{-- 1. Sub-Tab BIDANG --}}
-    <div x-show="masterSubTab === 'bidang'" class="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
+    {{-- 1. Sub-Tab BIDANG (Card Statis Gabisa Diklik) --}}
+    <div x-show="masterSubTab === 'bidang'" class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-[#9D6638] text-white font-bold sticky top-0">
+                <thead class="bg-[#7D491F] text-white font-bold sticky top-0">
                     <tr>
                         <th class="px-6 py-3 w-16 text-center font-mono">#</th>
                         <th class="px-6 py-3">NAMA BIDANG</th>
@@ -88,10 +88,10 @@
             <span class="text-stone-500">Total: <strong class="text-stone-900 font-mono font-bold" x-text="filteredMasterIndikators.length"></strong> Indikator terdaftar</span>
         </div>
 
-        <div class="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden max-h-[640px] overflow-y-auto">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden max-h-[640px] overflow-y-auto cursor-default">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-[#9D6638] text-white font-bold sticky top-0 z-10">
+                    <thead class="bg-[#7D491F] text-white font-bold sticky top-0 z-10">
                         <tr>
                             <th class="px-5 py-3 w-16 text-center font-mono">#</th>
                             <th class="px-5 py-3 w-56">BIDANG</th>
@@ -120,13 +120,13 @@
     <div x-show="masterSubTab === 'asesor'" class="space-y-6">
         
         {{-- 10 Territory Table --}}
-        <div class="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
             <div class="p-4 bg-stone-50 border-b border-stone-200 text-xs font-bold text-stone-900">
                 DAFTAR 10 WILAYAH PENUGASAN TIM PENILAI / ASESOR KWARCAB (40 KWARRAN)
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-[#9D6638] text-white font-bold sticky top-0">
+                    <thead class="bg-[#7D491F] text-white font-bold sticky top-0">
                         <tr>
                             <th class="px-6 py-3 w-16 text-center font-mono">#</th>
                             <th class="px-6 py-3 w-40">NAMA TIM</th>
@@ -149,7 +149,7 @@
         </div>
 
         {{-- 5 Komisi Inti (Compact divide-y list as per asc-ui) --}}
-        <div class="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
             <div class="p-4 bg-stone-50 border-b border-stone-200 text-xs font-bold text-stone-900">
                 PIMPINAN & KOMISI EVALUASI KWARCAB BOGOR
             </div>
@@ -174,10 +174,10 @@
     </div>
 
     {{-- 4. Sub-Tab CONFIG --}}
-    <div x-show="masterSubTab === 'config'" class="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
+    <div x-show="masterSubTab === 'config'" class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-[#9D6638] text-white font-bold sticky top-0">
+                <thead class="bg-[#7D491F] text-white font-bold sticky top-0">
                     <tr>
                         <th class="px-6 py-3 w-16 text-center font-mono">#</th>
                         <th class="px-6 py-3 font-mono">KODE KONFIG</th>

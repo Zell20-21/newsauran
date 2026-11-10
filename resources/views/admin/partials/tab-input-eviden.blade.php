@@ -3,7 +3,7 @@
 {{-- ========================================================================= --}}
 <section x-show="activeNavTab === 'input_eviden'" x-cloak class="space-y-4">
 
-    {{-- 5 Category Navigation Pills (Dari Database) --}}
+    {{-- 5 Category Navigation Pills (Dari Database - Card Interaktif yang Bisa Diklik) --}}
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"
          role="tablist"
          aria-label="Kategori Bidang Penilaian">
@@ -14,15 +14,18 @@
                     :aria-selected="activeCategory === cat.id"
                     :class="activeCategory === cat.id 
                         ? 'bg-[#9D6638] text-white shadow-xs border-[#865127]' 
-                        : 'bg-white text-stone-700 hover:bg-stone-50 border-stone-200'"
-                    class="p-3 rounded-2xl border text-left transition-[color,background-color,border-color] cursor-pointer flex flex-col justify-between min-h-[64px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9D6638]">
+                        : 'bg-[#FFFDF9] text-stone-800 hover:bg-[#F3E8D8] hover:border-[#9D6638] hover:shadow-xs hover:-translate-y-0.5 border-[#DFCEB7]'"
+                    class="p-3 rounded-2xl border text-left transition-all duration-150 cursor-pointer flex flex-col justify-between min-h-[64px] shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9D6638]">
                 <div class="flex items-start justify-between gap-1.5">
                     <span class="text-xs font-bold leading-tight line-clamp-1" x-text="cat.name"></span>
                     <span class="text-[10px] font-black font-mono px-1.5 py-0.5 rounded-md shrink-0" 
-                          :class="activeCategory === cat.id ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-700'" 
+                          :class="activeCategory === cat.id ? 'bg-white/20 text-white' : 'bg-[#EFE5D6] text-[#5A3820]'" 
                           x-text="cat.weight_label"></span>
                 </div>
-                <span class="text-[11px] opacity-80 mt-1 font-mono" x-text="cat.count + ' Indikator'"></span>
+                <div class="flex items-center justify-between text-[11px] opacity-80 mt-1 font-mono">
+                    <span x-text="cat.count + ' Indikator'"></span>
+                    <span class="text-[10px] font-bold text-[#844F24] opacity-90" x-show="activeCategory !== cat.id">&rarr;</span>
+                </div>
             </button>
         </template>
     </div>
@@ -30,17 +33,17 @@
     {{-- Master-Detail Grid --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         
-        {{-- Left: Indicator List --}}
+        {{-- Left: Indicator List (Cards Interaktif yang Bisa Diklik) --}}
         <div class="lg:col-span-5 space-y-2 max-h-[720px] overflow-y-auto pr-1">
             <template x-for="item in currentIndicators" :key="item.id_indikator || item.no">
                 <div @click="selectedIndicator = item"
                      :class="selectedIndicator.no === item.no 
-                         ? 'border-[#9D6638] ring-2 ring-[#9D6638]/20 bg-[#FAF7F2]' 
-                         : 'border-stone-200 bg-white hover:border-stone-300'"
-                     class="p-3 rounded-2xl border transition-[color,background-color,border-color] shadow-2xs cursor-pointer">
+                         ? 'border-[#9D6638] ring-2 ring-[#9D6638]/25 bg-[#F5ECE0] shadow-xs' 
+                         : 'border-[#E3D7C5] bg-[#FFFDF9] hover:bg-[#F3E8D8] hover:border-[#9D6638] hover:shadow-2xs hover:-translate-y-0.5'"
+                     class="p-3 rounded-2xl border transition-all duration-150 shadow-2xs cursor-pointer">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="w-5 h-5 rounded-md bg-stone-100 text-stone-700 text-[10px] font-mono font-bold flex items-center justify-center shrink-0 border border-stone-200" 
+                            <span class="w-5 h-5 rounded-md bg-[#EFE5D6] text-[#5A3820] text-[10px] font-mono font-bold flex items-center justify-center shrink-0 border border-[#DFCEB7]" 
                                   x-text="item.code || item.no"></span>
                             <h4 class="text-xs font-bold text-stone-900 line-clamp-1" x-text="item.name"></h4>
                         </div>
@@ -49,7 +52,7 @@
                               x-text="item.status_label"></span>
                     </div>
                     <p class="text-[11px] text-stone-500 mt-1 line-clamp-1" x-text="item.eviden"></p>
-                    <div class="mt-2 pt-1.5 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
+                    <div class="mt-2 pt-1.5 border-t border-[#EAE0D2] flex items-center justify-between text-[11px] text-stone-500">
                         <span>Bobot: <strong class="text-stone-800 font-mono" x-text="item.bobot + ' Poin'"></strong></span>
                         <span class="font-bold text-[#065F46] font-mono" x-text="'Volume: ' + item.volume + '/' + item.target_min"></span>
                     </div>
@@ -57,21 +60,21 @@
             </template>
         </div>
 
-        {{-- Right: Indicator Form Editor --}}
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
+        {{-- Right: Indicator Form Editor (Card Kontainer Statis - Gabisa Diklik) --}}
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
             
-            {{-- Header Card --}}
-            <div class="bg-[#9D6638] text-white p-4 border-b border-[#865127]">
+            {{-- Header Panel (Banner Statis Penanda Panel, Bukan Tombol) --}}
+            <div class="bg-[#F2ECE1] p-4 border-b border-[#DFCEB7]">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-[#FFD8B3]">INSTRUMEN PENILAIAN</div>
-                        <h3 class="text-sm sm:text-base font-black tracking-tight mt-0.5 text-white" 
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-[#844F24]">INSTRUMEN PENILAIAN</div>
+                        <h3 class="text-sm sm:text-base font-black tracking-tight mt-0.5 text-[#361C0A]" 
                             x-text="selectedIndicator.full_name ?? selectedIndicator.name"></h3>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <span class="px-2.5 py-1 rounded-lg bg-white/10 text-amber-200 border border-white/20 text-xs font-bold font-mono" 
+                        <span class="px-2.5 py-1 rounded-lg bg-[#E5DAC8] text-[#5A3820] border border-[#D5C6B0] text-xs font-bold font-mono" 
                               x-text="'Bobot: ' + selectedIndicator.bobot + ' Poin'"></span>
-                        <span class="px-2.5 py-1 rounded-lg bg-[#E2F0D9] text-[#2D6A2E] text-xs font-bold" 
+                        <span class="px-2.5 py-1 rounded-lg bg-[#E2F0D9] text-[#2D6A2E] border border-[#C5E1B5] text-xs font-bold" 
                               x-text="selectedIndicator.status_label"></span>
                     </div>
                 </div>
@@ -131,8 +134,8 @@
                                class="flex-grow text-xs bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:border-[#9D6638] focus:ring-1 focus:ring-[#9D6638]">
                         <a :href="selectedIndicator.drive_url || '#'" 
                            :target="selectedIndicator.drive_url ? '_blank' : '_self'"
-                           :class="selectedIndicator.drive_url ? 'bg-stone-100 hover:bg-stone-200 text-stone-800' : 'bg-stone-100 text-stone-400 cursor-not-allowed'"
-                           class="px-3.5 py-2.5 rounded-xl font-bold text-xs transition-[color,background-color] flex items-center gap-1.5 shrink-0 border border-stone-200 min-h-11"
+                           :class="selectedIndicator.drive_url ? 'bg-[#EDE3D3] hover:bg-[#E2D5C3] text-[#4A2F1A] border border-[#D5C2AA] cursor-pointer shadow-2xs' : 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200'"
+                           class="px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 shrink-0 min-h-11 active:scale-[0.98]"
                            title="Buka dokumen di tab baru">
                             <span>Buka Drive</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -151,8 +154,8 @@
                               class="w-full text-xs bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:border-[#9D6638] focus:ring-1 focus:ring-[#9D6638]"></textarea>
                 </div>
 
-                {{-- Evaluator Result Box --}}
-                <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/70 space-y-2.5">
+                {{-- Evaluator Result Box (Statis - Gabisa Diklik) --}}
+                <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/70 space-y-2.5 cursor-default">
                     <div class="flex items-center justify-between text-xs font-bold border-b border-amber-200 pb-2">
                         <span class="text-amber-900 uppercase flex items-center gap-1.5 text-[11px]">
                             <svg class="w-3.5 h-3.5 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -169,7 +172,7 @@
                         </div>
                         <div class="p-2.5 rounded-lg bg-white border border-amber-200">
                             <div class="text-[10px] text-stone-500 uppercase font-semibold">Skor Akhir</div>
-                            <div class="font-black text-[#9D6638] text-xs font-mono mt-0.5" x-text="selectedIndicator.evaluator?.skor_final || '0.00 Poin'"></div>
+                            <div class="font-black text-[#844F24] text-xs font-mono mt-0.5" x-text="selectedIndicator.evaluator?.skor_final || '0.00 Poin'"></div>
                         </div>
                         <div class="p-2.5 rounded-lg bg-white border border-amber-200">
                             <div class="text-[10px] text-stone-500 uppercase font-semibold">Status Pengesahan</div>
@@ -180,13 +183,13 @@
                          x-text="selectedIndicator.evaluator?.review || 'Belum ada catatan khusus dari tim penilai.'"></div>
                 </div>
 
-                {{-- Action Buttons --}}
+                {{-- Action Buttons (Tombol Aksi Jelas) --}}
                 <div class="pt-2 flex items-center justify-between gap-3 border-t border-stone-200">
                     <button type="button" 
                             @click="saveIndicator()" 
                             :disabled="isSaving"
-                            :class="isSaving ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer hover:bg-[#865127]'"
-                            class="px-5 py-2.5 rounded-xl bg-[#9D6638] text-white font-bold text-xs transition shadow-2xs flex items-center gap-2 min-h-11 focus-visible:outline-2 focus-visible:outline-[#9D6638]">
+                            :class="isSaving ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer hover:bg-[#6E3F1A] active:scale-[0.98] shadow-xs hover:shadow'"
+                            class="px-5 py-2.5 rounded-xl bg-[#844F24] text-white font-bold text-xs transition-all flex items-center gap-2 min-h-11 focus-visible:outline-2 focus-visible:outline-[#844F24]">
                         <svg x-show="!isSaving" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
                         </svg>
@@ -199,7 +202,7 @@
 
                     <button type="button" 
                             @click="selectNextIndicator()"
-                            class="text-xs font-bold text-[#9D6638] hover:text-[#7A481E] flex items-center gap-1.5 cursor-pointer min-h-11 px-3">
+                            class="text-xs font-bold text-[#844F24] hover:text-[#5A3314] flex items-center gap-1.5 cursor-pointer min-h-11 px-3">
                         <span>Butir Berikutnya</span>
                         <span aria-hidden="true">&rarr;</span>
                     </button>

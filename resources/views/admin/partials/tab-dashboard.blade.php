@@ -3,27 +3,27 @@
 {{-- ========================================================================= --}}
 <section x-show="activeNavTab === 'dashboard'" x-cloak class="space-y-4">
     
-    {{-- Header Banner & Mode Selector --}}
-    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+    {{-- Header Banner & Mode Selector (Statis dengan Selector Segmen Khaki) --}}
+    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 cursor-default">
         <div class="flex items-center gap-2.5">
             <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Mode Evaluasi:</span>
-            <div class="inline-flex p-1 bg-stone-100 rounded-xl border border-stone-200 text-xs font-semibold"
+            <div class="inline-flex p-1 bg-[#F2ECE1] rounded-xl border border-[#DFCEB7] text-xs font-semibold"
                  role="tablist"
                  aria-label="Pilihan Mode Evaluasi">
                 <button type="button" 
                         @click="dashboardMode = '2026_self'"
                         role="tab"
                         :aria-selected="dashboardMode === '2026_self'"
-                        :class="dashboardMode === '2026_self' ? 'bg-[#9D6638] text-white shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900'"
-                        class="px-3 py-1.5 rounded-lg transition-[color,background-color] cursor-pointer text-xs min-h-[32px]">
+                        :class="dashboardMode === '2026_self' ? 'bg-[#844F24] text-white shadow-xs font-bold' : 'text-[#5A3820] hover:text-stone-900 hover:bg-[#E7DDCF]'"
+                        class="px-3 py-1.5 rounded-lg transition-all cursor-pointer text-xs min-h-[32px]">
                     Penilaian Mandiri
                 </button>
                 <button type="button" 
                         @click="dashboardMode = '2026_final'"
                         role="tab"
                         :aria-selected="dashboardMode === '2026_final'"
-                        :class="dashboardMode === '2026_final' ? 'bg-[#9D6638] text-white shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900'"
-                        class="px-3 py-1.5 rounded-lg transition-[color,background-color] cursor-pointer text-xs min-h-[32px]">
+                        :class="dashboardMode === '2026_final' ? 'bg-[#844F24] text-white shadow-xs font-bold' : 'text-[#5A3820] hover:text-stone-900 hover:bg-[#E7DDCF]'"
+                        class="px-3 py-1.5 rounded-lg transition-all cursor-pointer text-xs min-h-[32px]">
                     Penilaian Akhir
                 </button>
             </div>
@@ -37,8 +37,8 @@
     {{-- 2-Column Visuals Grid --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         
-        {{-- Left: Bar List of 40 Kwarrans --}}
-        <div class="lg:col-span-7 bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-xs">
+        {{-- Left: Bar List of 40 Kwarrans (Card Statis Pembungkus) --}}
+        <div class="lg:col-span-7 bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs cursor-default">
             <div class="flex items-center justify-between mb-3 pb-3 border-b border-stone-200">
                 <div>
                     <h3 class="text-sm font-black text-stone-900 uppercase tracking-tight">NILAI KWARTIR RANTING</h3>
@@ -48,13 +48,13 @@
                       x-text="dashboardMode === '2026_final' ? 'Hasil Tim Asesor' : 'Mandiri Ranting'">Hasil Tim Asesor</span>
             </div>
 
-            {{-- Scrollable List with 40 Kwarran bars --}}
+            {{-- Scrollable List with 40 Kwarran bars (Cards Interaktif yang Bisa Diklik) --}}
             <div class="space-y-2 max-h-[520px] overflow-y-auto pr-1">
                 @foreach($leaderboard as $k)
-                    <div class="p-2.5 rounded-xl transition-[color,background-color,border-color] border cursor-pointer"
+                    <div class="p-2.5 rounded-xl transition-all duration-150 border cursor-pointer"
                          :class="String(activeKwarran.name) === '{{ addslashes($k['name']) }}'
-                             ? 'bg-[#E2F0D9]/40 border-[#2D6A2E]/50'
-                             : 'border-transparent hover:bg-stone-50 hover:border-stone-200'"
+                             ? 'bg-[#EAF3E7] border-[#2D6A2E] text-[#2D6A2E] shadow-xs'
+                             : 'border-[#EAE1D3] bg-[#FFFDF9] hover:bg-[#F3E8D8] hover:border-[#DFCEB7] text-stone-800 shadow-2xs hover:-translate-y-0.5'"
                          @click="switchKwarran('{{ addslashes($k['name']) }}')">
                         <div class="flex items-center justify-between text-xs font-bold mb-1.5">
                             <span class="text-stone-800 flex items-center gap-2">
@@ -65,7 +65,7 @@
                                 <span class="text-xs sm:text-sm font-bold text-stone-900">{{ $k['name'] }}</span>
                                 <span class="text-[10px] text-stone-400 font-normal hidden sm:inline">({{ $k['wilayah'] ?? 'Wilayah' }})</span>
                             </span>
-                            <span class="text-[#9D6638] font-black text-xs sm:text-sm font-mono tabular-nums">{{ number_format($k['skor_total'], 2) }} Poin</span>
+                            <span class="text-[#844F24] font-black text-xs sm:text-sm font-mono tabular-nums">{{ number_format($k['skor_total'], 2) }} Poin</span>
                         </div>
                         <div class="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
                             <div class="bg-[#9D6638] h-full rounded-full transition-[width] duration-300" 
@@ -76,11 +76,11 @@
             </div>
         </div>
 
-        {{-- Right: Radar Profile & Bidang Breakdown --}}
+        {{-- Right: Radar Profile & Bidang Breakdown (Card Statis Gabisa Diklik) --}}
         <div class="lg:col-span-5 space-y-4">
             
             {{-- Radar Chart Card --}}
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-xs">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs cursor-default">
                 <div class="flex items-center justify-between mb-3 pb-3 border-b border-stone-200">
                     <div>
                         <h3 class="text-sm font-black text-stone-900 uppercase tracking-tight">HASIL NILAI EVALUASI</h3>

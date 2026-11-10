@@ -11,29 +11,34 @@
         </div>
     </div>
 
-    {{-- Top 3 Kwarran Tergiat (Podium Visual yang Bersih & Berwibawa) --}}
+    {{-- Top 3 Kwarran Tergiat (Podium Cards Interaktif yang Bisa Diklik) --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 items-stretch">
         
-        {{-- #2 Tergiat Madya --}}
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between order-2 md:order-1 cursor-pointer hover:border-[#9D6638]/50 transition-[border-color]"
-             @click="switchKwarran('{{ addslashes($top3['rank2']['name'] ?? 'Kwarran Babakan Madang') }}')">
+        {{-- #2 Tergiat Madya (Card Interaktif) --}}
+        <div class="bg-[#FFFDF9] p-4 sm:p-5 rounded-2xl border border-[#DFCEB7] hover:border-[#9D6638] hover:bg-[#F5ECE1] shadow-2xs hover:shadow-xs flex flex-col justify-between order-2 md:order-1 cursor-pointer hover:-translate-y-0.5 transition-all duration-200 group"
+             @click="switchKwarran('{{ addslashes($top3['rank2']['name'] ?? 'Kwarran Babakan Madang') }}')"
+             title="Klik untuk memilih ranting ini">
             <div>
                 <div class="flex items-center justify-between text-xs font-bold text-stone-500 mb-2">
-                    <span class="px-2.5 py-0.5 rounded-md bg-stone-100 text-stone-700 font-mono text-[11px]">{{ $top3['rank2']['title'] ?? '#2 MADYA' }}</span>
+                    <span class="px-2.5 py-0.5 rounded-md bg-[#EFE5D6] text-[#5A3820] font-mono text-[11px]">{{ $top3['rank2']['title'] ?? '#2 MADYA' }}</span>
                     <span class="text-xs text-stone-500">{{ $top3['rank2']['wilayah'] ?? 'Wilayah V' }}</span>
                 </div>
-                <h4 class="text-base sm:text-lg font-black text-stone-900 tracking-tight">{{ $top3['rank2']['name'] ?? 'Kwarran Babakan Madang' }}</h4>
+                <h4 class="text-base sm:text-lg font-black text-stone-900 tracking-tight group-hover:text-[#844F24] transition-colors">{{ $top3['rank2']['name'] ?? 'Kwarran Babakan Madang' }}</h4>
                 <p class="text-xs text-stone-500 mt-1">{{ $top3['rank2']['gudep_info'] ?? 'Gudep Terakreditasi: 38 Sekolah' }}</p>
             </div>
-            <div class="mt-4 pt-3 border-t border-stone-100 flex items-baseline justify-between">
+            <div class="mt-4 pt-3 border-t border-[#EAE0D2] flex items-baseline justify-between">
                 <span class="text-2xl font-black font-mono tabular-nums text-stone-900">{{ $top3['rank2']['score'] ?? '75.25' }} <span class="text-xs font-normal text-stone-500">Poin</span></span>
-                <span class="px-2.5 py-1 rounded-full font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">{{ $top3['rank2']['predikat'] ?? 'Tergiat Madya (A)' }}</span>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">{{ $top3['rank2']['predikat'] ?? 'Tergiat Madya (A)' }}</span>
+                    <span class="text-xs text-[#844F24] font-bold group-hover:translate-x-0.5 transition-transform" aria-hidden="true">&rarr;</span>
+                </div>
             </div>
         </div>
 
-        {{-- #1 Tergiat Utama (Featured Podium) --}}
-        <div class="bg-[#9D6638] text-white p-4 sm:p-5 rounded-2xl border border-[#865127] shadow-sm flex flex-col justify-between order-1 md:order-2 cursor-pointer hover:bg-[#865127] transition-[background-color]"
-             @click="switchKwarran('{{ addslashes($top3['rank1']['name'] ?? 'Kwarran Rumpin') }}')">
+        {{-- #1 Tergiat Utama (Featured Podium Card Interaktif) --}}
+        <div class="bg-[#9D6638] text-white p-4 sm:p-5 rounded-2xl border-2 border-amber-300 shadow-xs hover:shadow flex flex-col justify-between order-1 md:order-2 cursor-pointer hover:bg-[#865127] hover:-translate-y-0.5 transition-all duration-200 group"
+             @click="switchKwarran('{{ addslashes($top3['rank1']['name'] ?? 'Kwarran Rumpin') }}')"
+             title="Klik untuk memilih ranting ini">
             <div>
                 <div class="flex items-center justify-between text-xs font-black text-amber-200 mb-2">
                     <span class="flex items-center gap-1.5 text-xs">
@@ -49,35 +54,42 @@
             </div>
             <div class="mt-4 pt-3 border-t border-white/20 flex items-baseline justify-between">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-white">{{ $top3['rank1']['score'] ?? '84.70' }} <span class="text-xs font-normal text-[#FFD8B3]">Poin</span></span>
-                <span class="px-2.5 py-1 rounded-full font-black bg-emerald-400 text-stone-900 text-xs">{{ $top3['rank1']['predikat'] ?? 'Tergiat Utama (A)' }}</span>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full font-black bg-emerald-400 text-stone-900 text-xs">{{ $top3['rank1']['predikat'] ?? 'Tergiat Utama (A)' }}</span>
+                    <span class="text-xs text-amber-200 font-bold group-hover:translate-x-0.5 transition-transform" aria-hidden="true">&rarr;</span>
+                </div>
             </div>
         </div>
 
-        {{-- #3 Tergiat Pratama --}}
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between order-3 cursor-pointer hover:border-[#9D6638]/50 transition-[border-color]"
-             @click="switchKwarran('{{ addslashes($top3['rank3']['name'] ?? 'Kwarran Ciawi') }}')">
+        {{-- #3 Tergiat Pratama (Card Interaktif) --}}
+        <div class="bg-[#FFFDF9] p-4 sm:p-5 rounded-2xl border border-[#DFCEB7] hover:border-[#9D6638] hover:bg-[#F5ECE1] shadow-2xs hover:shadow-xs flex flex-col justify-between order-3 cursor-pointer hover:-translate-y-0.5 transition-all duration-200 group"
+             @click="switchKwarran('{{ addslashes($top3['rank3']['name'] ?? 'Kwarran Ciawi') }}')"
+             title="Klik untuk memilih ranting ini">
             <div>
                 <div class="flex items-center justify-between text-xs font-bold text-stone-500 mb-2">
-                    <span class="px-2.5 py-0.5 rounded-md bg-stone-100 text-stone-700 font-mono text-[11px]">{{ $top3['rank3']['title'] ?? '#3 PRATAMA' }}</span>
+                    <span class="px-2.5 py-0.5 rounded-md bg-[#EFE5D6] text-[#5A3820] font-mono text-[11px]">{{ $top3['rank3']['title'] ?? '#3 PRATAMA' }}</span>
                     <span class="text-xs text-stone-500">{{ $top3['rank3']['wilayah'] ?? 'Wilayah III' }}</span>
                 </div>
-                <h4 class="text-base sm:text-lg font-black text-stone-900 tracking-tight">{{ $top3['rank3']['name'] ?? 'Kwarran Ciawi' }}</h4>
+                <h4 class="text-base sm:text-lg font-black text-stone-900 tracking-tight group-hover:text-[#844F24] transition-colors">{{ $top3['rank3']['name'] ?? 'Kwarran Ciawi' }}</h4>
                 <p class="text-xs text-stone-500 mt-1">{{ $top3['rank3']['gudep_info'] ?? 'Gudep Terakreditasi: 35 Sekolah' }}</p>
             </div>
-            <div class="mt-4 pt-3 border-t border-stone-100 flex items-baseline justify-between">
+            <div class="mt-4 pt-3 border-t border-[#EAE0D2] flex items-baseline justify-between">
                 <span class="text-2xl font-black font-mono tabular-nums text-stone-900">{{ $top3['rank3']['score'] ?? '71.70' }} <span class="text-xs font-normal text-stone-500">Poin</span></span>
-                <span class="px-2.5 py-1 rounded-full font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">{{ $top3['rank3']['predikat'] ?? 'Tergiat Pratama (A)' }}</span>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">{{ $top3['rank3']['predikat'] ?? 'Tergiat Pratama (A)' }}</span>
+                    <span class="text-xs text-[#844F24] font-bold group-hover:translate-x-0.5 transition-transform" aria-hidden="true">&rarr;</span>
+                </div>
             </div>
         </div>
 
     </div>
 
-    {{-- Rekapitulasi Leaderboard Table --}}
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
+    {{-- Rekapitulasi Leaderboard Table (Card Statis Gabisa Diklik) --}}
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
         <div class="p-4 bg-stone-50 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div class="flex items-center gap-2">
                 <span class="font-black text-stone-900 uppercase tracking-tight">Matriks Perolehan Skor & Predikat Kwartir Ranting</span>
-                <span class="px-2 py-0.5 rounded-md bg-[#9D6638] text-white font-bold text-[10px] font-mono">Tahun {{ $assessmentYear }}</span>
+                <span class="px-2 py-0.5 rounded-md bg-[#844F24] text-white font-bold text-[10px] font-mono">Tahun {{ $assessmentYear }}</span>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
                 <div class="relative w-48 sm:w-60">
@@ -88,9 +100,9 @@
                 </div>
                 <button type="button" 
                         @click="exportCsv()" 
-                        class="min-h-11 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition border border-stone-200 flex items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#9D6638]"
+                        class="min-h-11 px-3.5 py-1.5 rounded-xl bg-[#EDE3D3] hover:bg-[#E2D5C3] text-[#4A2F1A] font-bold text-xs transition-all border border-[#D5C2AA] flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#844F24]"
                         title="Unduh seluruh data 40 Kwarran dalam format CSV">
-                    <svg class="w-4 h-4 text-stone-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg class="w-4 h-4 text-[#5A3820]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
                     <span>Unduh CSV</span>
@@ -100,7 +112,7 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-[#9D6638] text-white font-bold sticky top-0 z-10">
+                <thead class="bg-[#7D491F] text-white font-bold sticky top-0 z-10">
                     <tr>
                         <th class="px-4 py-3 w-14 text-center font-mono">RANK</th>
                         <th class="px-4 py-3">KWARTIR RANTING</th>
@@ -147,7 +159,7 @@
                             <td class="px-4 py-3 text-center">
                                 <button type="button" 
                                         @click="switchKwarran(item.name); setNavTab('input_eviden')"
-                                        class="p-2 rounded-xl bg-stone-100 hover:bg-[#9D6638] hover:text-white text-stone-700 transition cursor-pointer min-h-11 min-w-11 inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#9D6638]"
+                                        class="p-2 rounded-xl bg-[#EDE3D3] hover:bg-[#844F24] hover:text-white text-[#4A2F1A] border border-[#D5C2AA] transition-all cursor-pointer min-h-11 min-w-11 inline-flex items-center justify-center shadow-2xs active:scale-95 focus-visible:outline-2 focus-visible:outline-[#844F24]"
                                         title="Buka Lembar Eviden Ranting Ini">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
