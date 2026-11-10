@@ -198,7 +198,7 @@ class SauranUatTest extends TestCase
         ]);
 
         $response->assertStatus(302);
-        $response->assertRedirect(route('admin'));
+        $response->assertRedirect(route('desk'));
         $response->assertSessionHas('asesor', function ($asesor) {
             return $asesor['username'] === 'asesor_tergiat' &&
                    $asesor['name'] === 'Tim Penilai Kwarcab Tergiat';

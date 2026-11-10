@@ -18,7 +18,8 @@ class SauranDatabaseSeeder extends Seeder
     public function run(): void
     {
         $kwarranPassword = config('sauran.seed_credentials.kwarran_password') ?: '123456';
-        $asesorPassword = config('sauran.seed_credentials.asesor_password') ?: 'secret123';
+        $asesorPassword = config('sauran.seed_credentials.asesor_password') ?: 'asesor2026';
+        $adminPassword = config('sauran.seed_credentials.admin_password') ?: 'admin2026';
         $periode = Periode::withoutGlobalScopes()->find(1);
         if ($periode) {
             $periode->update([
@@ -336,15 +337,18 @@ class SauranDatabaseSeeder extends Seeder
                 'islogin' => 0,
             ];
 
+            $passwordToUse = $u['level_user'] === 1 ? $adminPassword : $asesorPassword;
+
             if ($existing) {
-                if (! empty($asesorPassword)) {
-                    $userData['pswd'] = Hash::make($asesorPassword);
+                if (! empty($passwordToUse)) {
+                    $userData['pswd'] = Hash::make($passwordToUse);
                 }
                 DB::table('app_md_user')->where('id_user', $existing->id_user)->update($userData);
             } else {
-                $userData['id_user'] = $u['id_user'];
+                $maxUserId = (int) DB::table('app_md_user')->max('id_user');
+                $userData['id_user'] = max($u['id_user'], $maxUserId + 1);
                 $userData['login_user'] = $u['login_user'];
-                $userData['pswd'] = Hash::make($asesorPassword);
+                $userData['pswd'] = Hash::make($passwordToUse);
                 DB::table('app_md_user')->insert($userData);
             }
         }

@@ -18,11 +18,11 @@
                 </div>
 
                 <div class="hidden md:flex items-center">
-                    @if(session()->has('kwarran') || session()->has('asesor'))
+                    @if(session()->has('kwarran') || session()->has('asesor') || session()->has('admin'))
                         <div class="flex items-center gap-2.5">
-                            <a href="{{ route('desk') }}" 
+                            <a href="{{ session()->has('admin') ? route('admin') : route('desk') }}" 
                                class="min-h-11 px-4 py-2 rounded-xl text-sm font-bold text-white bg-sauran-green hover:bg-sauran-green-dark transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauran-green shadow-xs">
-                                <span>Dashboard</span>
+                                <span>{{ session()->has('admin') ? 'Panel Admin' : 'Dashboard' }}</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                                 </svg>
@@ -46,10 +46,10 @@
                 </div>
 
                 <div class="flex items-center gap-2 lg:hidden">
-                    @if(session()->has('kwarran') || session()->has('asesor'))
-                        <a href="{{ route('desk') }}" 
+                    @if(session()->has('kwarran') || session()->has('asesor') || session()->has('admin'))
+                        <a href="{{ session()->has('admin') ? route('admin') : route('desk') }}" 
                            class="px-3.5 py-2 rounded-lg text-xs font-bold text-white bg-sauran-green hover:bg-sauran-green-dark transition min-h-[44px] flex items-center cursor-pointer shadow-xs">
-                            Dashboard
+                            {{ session()->has('admin') ? 'Admin' : 'Dashboard' }}
                         </a>
                     @else
                         <button type="button" 
@@ -78,17 +78,17 @@
             <a href="#komisi" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-[#F4EFE6] hover:bg-[#4A2810] transition min-h-[44px] flex items-center">Tim Penilai (Komisi)</a>
             <a href="#bantuan" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-[#F4EFE6] hover:bg-[#4A2810] transition min-h-[44px] flex items-center">Bantuan & Narahubung</a>
             <div class="pt-2">
-                @if(session()->has('kwarran') || session()->has('asesor'))
+                @if(session()->has('kwarran') || session()->has('asesor') || session()->has('admin'))
                     <div class="space-y-2">
                         <div class="px-3.5 py-2 bg-[#4A2810] rounded-lg text-xs border border-[#5A3115]">
                             <span class="text-[#D8C7A5] font-medium">Masuk sebagai:</span>
                             <span class="font-bold text-white block truncate">
-                                {{ session('kwarran.name') ?? session('asesor.name') ?? 'Akun Terautentikasi' }}
+                                {{ session('kwarran.name') ?? session('asesor.name') ?? session('admin.name') ?? 'Akun Terautentikasi' }}
                             </span>
                         </div>
-                        <a href="{{ route('desk') }}" 
+                        <a href="{{ session()->has('admin') ? route('admin') : route('desk') }}" 
                            class="w-full py-3 px-4 text-center rounded-xl text-sm font-bold text-white bg-sauran-green hover:bg-sauran-green-dark transition min-h-[44px] flex items-center justify-center shadow-xs">
-                            Buka Dashboard Penilaian
+                            {{ session()->has('admin') ? 'Buka Panel Admin' : 'Buka Dashboard Penilaian' }}
                         </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

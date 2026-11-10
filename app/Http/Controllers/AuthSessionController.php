@@ -38,19 +38,24 @@ class AuthSessionController extends Controller
         $request->session()->regenerate();
         $role = $authenticated['role'];
         $principal = $authenticated['principal'];
+
+        $welcomeMessage = match ($role) {
+            'admin' => 'Berhasil masuk sebagai Administrator ('.$principal['name'].').',
+            'asesor' => 'Berhasil masuk sebagai Tim Penilai ('.$principal['name'].').',
+            default => 'Berhasil masuk ke Dashboard SAURAN: '.$principal['name'],
+        };
+
         $request->session()->put([
             'user_role' => $role,
             $role => $principal,
             'login_feedback' => [
                 'success' => true,
-                'message' => $role === 'asesor'
-                    ? 'Berhasil masuk sebagai Tim Penilai ('.$principal['name'].').'
-                    : 'Berhasil masuk ke Dashboard SAURAN: '.$principal['name'],
+                'message' => $welcomeMessage,
                 'role' => $role,
             ],
         ]);
 
-        return $role === 'asesor'
+        return $role === 'admin'
             ? redirect()->route('admin')
             : redirect()->route('desk');
     }

@@ -17,8 +17,9 @@ class EnsureSauranAuthenticated
     {
         $hasKwarranSession = $request->session()->has('kwarran');
         $hasAsesorSession = $request->session()->has('asesor');
+        $hasAdminSession = $request->session()->has('admin');
 
-        if (! $hasKwarranSession && ! $hasAsesorSession) {
+        if (! $hasKwarranSession && ! $hasAsesorSession && ! $hasAdminSession) {
             if ($request->expectsJson() || $request->is('*/eviden')) {
                 return response()->json([
                     'success' => false,

@@ -105,7 +105,7 @@ class DeskTest extends TestCase
         $response->assertSessionHas('login_feedback');
     }
 
-    public function test_asesor_login_redirects_to_admin(): void
+    public function test_asesor_login_redirects_to_desk(): void
     {
         $response = $this->post('/login', [
             'role' => 'asesor',
@@ -113,9 +113,22 @@ class DeskTest extends TestCase
             'password' => 'secret123',
         ]);
 
-        $response->assertRedirect(route('admin'));
+        $response->assertRedirect(route('desk'));
         $response->assertSessionHas('asesor');
         $response->assertSessionHas('user_role', 'asesor');
+    }
+
+    public function test_admin_login_redirects_to_admin(): void
+    {
+        $response = $this->post('/login', [
+            'role' => 'asesor',
+            'username' => 'superadmin',
+            'password' => 'admin2026',
+        ]);
+
+        $response->assertRedirect(route('admin'));
+        $response->assertSessionHas('admin');
+        $response->assertSessionHas('user_role', 'admin');
     }
 
     public function test_desk_page_entry_eviden_for_asesor_renders_copy_button(): void
@@ -484,5 +497,25 @@ class DeskTest extends TestCase
             'jum_nilai0' => 100,
             'url_eviden' => $evidenUrl,
         ]);
+    }
+
+    public function test_asesor_on_desk_has_kwarrans_list_and_can_switch_kwarran_query(): void
+    {
+        $response = $this->withSession($this->asesorSession())
+            ->get(route('desk', ['kwarran' => 'kwarran_cibinong']));
+
+        $response->assertStatus(200);
+        $response->assertSee('Kwarran Cibinong');
+        $response->assertSee('Pilih Kwartir Ranting Penilaian');
+        $response->assertSee('kwarran-modal-search');
+    }
+
+    public function test_kwarran_user_is_blocked_from_admin_panel_and_redirected_to_desk(): void
+    {
+        $response = $this->withSession($this->kwarranSession())
+            ->get(route('admin'));
+
+        $response->assertRedirect(route('desk'));
+        $response->assertSessionHas('toast', 'Akses ke Panel Admin hanya untuk Administrator Kwarcab.');
     }
 }

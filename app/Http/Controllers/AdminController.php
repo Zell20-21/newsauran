@@ -13,7 +13,25 @@ class AdminController extends Controller
     public function __invoke(Request $request, ?string $tab = null): View|RedirectResponse
     {
         if ($request->session()->get('user_role') === 'kwarran') {
-            return redirect()->route('desk')->with('toast', 'Akses ke Panel Admin hanya untuk Administrator & Tim Penilai.');
+            return redirect()->route('desk')->with('toast', 'Akses ke Panel Admin hanya untuk Administrator Kwarcab.');
+        }
+
+        // Authenticated user session
+        $sessionUser = $request->session()->get('admin') ?? $request->session()->get('asesor');
+        $userName = ! empty($sessionUser['name']) ? (string) $sessionUser['name'] : 'Kak H. Supriyadi';
+        $userRole = 'Admin Kwarcab';
+
+        $initials = 'HS';
+        if (! empty($sessionUser['name'])) {
+            $words = preg_split('/\s+/', trim($sessionUser['name']));
+            if ($words && count($words) >= 2) {
+                $initials = strtoupper(mb_substr($words[0], 0, 1).mb_substr($words[1], 0, 1));
+            } elseif ($words && count($words) === 1) {
+                $initials = strtoupper(mb_substr($words[0], 0, 2));
+            }
+        } elseif ($sessionUser && ($sessionUser['username'] ?? '') === 'adminkwarcab') {
+            $userName = 'Admin Kwarcab';
+            $initials = 'AK';
         }
 
         $activeTab = $tab ?? $request->query('tab', 'input_eviden');
@@ -116,24 +134,6 @@ class AdminController extends Controller
 
         // Active indicator detail
         $activeIndicator = $indicators[0] ?? [];
-
-        // Authenticated user session
-        $sessionAsesor = $request->session()->get('asesor');
-        $userName = ! empty($sessionAsesor['name']) ? (string) $sessionAsesor['name'] : 'Kak H. Supriyadi';
-        $userRole = 'Admin Kwarcab';
-
-        $initials = 'HS';
-        if (! empty($sessionAsesor['name'])) {
-            $words = preg_split('/\s+/', trim($sessionAsesor['name']));
-            if ($words && count($words) >= 2) {
-                $initials = strtoupper(mb_substr($words[0], 0, 1).mb_substr($words[1], 0, 1));
-            } elseif ($words && count($words) === 1) {
-                $initials = strtoupper(mb_substr($words[0], 0, 2));
-            }
-        } elseif ($sessionAsesor && ($sessionAsesor['username'] ?? '') === 'adminkwarcab') {
-            $userName = 'Admin Kwarcab';
-            $initials = 'AK';
-        }
 
         $user = [
             'name' => $userName,

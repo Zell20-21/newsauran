@@ -58,7 +58,8 @@
                                     ? 'bg-white text-[#4A2810] shadow-2xs font-bold border border-stone-200/80' 
                                     : 'text-stone-600 hover:text-stone-900 font-medium'"
                                 class="py-1.5 px-3 rounded-md text-xs text-center transition-[color,background-color,border-color,box-shadow,transform,opacity] cursor-pointer min-h-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A2810]">
-                            Tim Penilai (Asesor)
+                            <span class="sm:hidden">Penilai & Admin</span>
+                            <span class="hidden sm:inline">Tim Penilai & Admin</span>
                         </button>
                     </div>
                 </div>
@@ -199,7 +200,7 @@
 <div x-show="activeRole === 'asesor'" x-cloak class="space-y-3">
                             <div>
                                 <label for="asesor-username" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Nama Pengguna (Username) Asesor
+                                    Nama Pengguna (Username)
                                 </label>
                                 <div class="relative">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
@@ -211,9 +212,10 @@
                                            name="username" 
                                            value="{{ old('username') }}"
                                            :required="activeRole === 'asesor'"
-                                           placeholder="Masukkan nama pengguna resmi" 
+                                           placeholder="Username Penilai atau Admin Kwarcab" 
                                            class="w-full pl-9 pr-3 py-2 rounded-lg border border-stone-300 bg-stone-50/50 text-slate-900 placeholder:text-stone-500 text-xs sm:text-sm focus:bg-white transition-[color,background-color,border-color,box-shadow,transform,opacity] min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauran-brown-alt">
                                 </div>
+                                <p class="text-[11px] text-stone-500 mt-1">Gunakan akun resmi Tim Penilai Asesor atau Administrator Kwarcab.</p>
                             </div>
 
                             <div>

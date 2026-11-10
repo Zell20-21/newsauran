@@ -19,11 +19,11 @@
                     Sistem Analisis Unggulan Ranting (<strong class="font-bold text-[#2B1607]">SAURAN</strong>) mendukung penilaian Kwartir Ranting Tergiat se-Kabupaten Bogor dengan semangat <em class="italic font-semibold text-[#824D23]">Ngukur Prestasi, Nguatkeun Kolaborasi</em>. Pengurus dapat meninjau syarat berkas pada indikator dan mengunggah dokumen bukti kegiatan secara terstruktur.
                 </p>
 
-                @if(session()->has('kwarran') || session()->has('asesor'))
+                @if(session()->has('kwarran') || session()->has('asesor') || session()->has('admin'))
                     <div class="pt-1">
-                        <a href="{{ route('desk') }}"
+                        <a href="{{ session()->has('admin') ? route('admin') : route('desk') }}"
                            class="w-full sm:w-auto px-7 py-3.5 rounded-xl text-sm font-bold text-white bg-[#065F46] hover:bg-[#044E39] transition-all text-center justify-center min-h-11 inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#065F46] shadow-md hover:shadow-lg">
-                            <span>Buka Dashboard {{ session()->has('asesor') ? 'Asesor' : 'Ranting' }}</span>
+                            <span>Buka {{ session()->has('admin') ? 'Panel Admin' : (session()->has('asesor') ? 'Dashboard Asesor' : 'Dashboard Ranting') }}</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                             </svg>

@@ -23,9 +23,9 @@ class LoginRequest extends FormRequest
         }
 
         return [
-            'role' => ['required', 'string', Rule::in(['kwarran', 'asesor'])],
-            'username' => ['required_if:role,asesor', 'nullable', 'string', 'min:3', 'max:100'],
-            'password' => ['required_if:role,asesor', 'nullable', 'string', 'min:4', 'max:255'],
+            'role' => ['required', 'string', Rule::in(['kwarran', 'asesor', 'admin'])],
+            'username' => ['required_unless:role,kwarran', 'nullable', 'string', 'min:3', 'max:100'],
+            'password' => ['required_unless:role,kwarran', 'nullable', 'string', 'min:4', 'max:255'],
             'kwarran_id' => ['required_if:role,kwarran', 'nullable', 'string', 'max:100'],
             'passcode' => ['required_if:role,kwarran', 'nullable', 'string', 'min:3', 'max:255'],
             'captcha' => $captchaRule,
@@ -37,8 +37,10 @@ class LoginRequest extends FormRequest
     {
         return [
             'username.required_if' => 'Nama pengguna wajib diisi.',
+            'username.required_unless' => 'Nama pengguna wajib diisi.',
             'username.min' => 'Nama pengguna minimal :min karakter.',
             'password.required_if' => 'Kata sandi wajib diisi.',
+            'password.required_unless' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal :min karakter.',
             'kwarran_id.required_if' => 'Kwartir Ranting wajib dipilih.',
             'passcode.required_if' => 'Kode PIN/Passcode wajib diisi.',

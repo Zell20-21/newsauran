@@ -117,7 +117,8 @@ return [
 
     'seed_credentials' => [
         'kwarran_password' => env('SAURAN_SEED_KWARRAN_PASSWORD', '123456'),
-        'asesor_password' => env('SAURAN_SEED_ASESOR_PASSWORD', 'secret123'),
+        'asesor_password' => env('SAURAN_SEED_ASESOR_PASSWORD', 'asesor2026'),
+        'admin_password' => env('SAURAN_SEED_ADMIN_PASSWORD', 'admin2026'),
     ],
 
     'zones' => [

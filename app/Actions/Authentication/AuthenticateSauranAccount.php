@@ -15,8 +15,8 @@ class AuthenticateSauranAccount
      */
     public function handle(array $credentials): ?array
     {
-        return $credentials['role'] === 'asesor'
-            ? $this->authenticateAsesor($credentials)
+        return in_array($credentials['role'] ?? '', ['asesor', 'admin', 'staff'], true)
+            ? $this->authenticateStaff($credentials)
             : $this->authenticateKwarran($credentials);
     }
 
@@ -24,7 +24,7 @@ class AuthenticateSauranAccount
      * @param  array<string, mixed>  $credentials
      * @return array{role: string, principal: array<string, mixed>}|null
      */
-    private function authenticateAsesor(array $credentials): ?array
+    private function authenticateStaff(array $credentials): ?array
     {
         $rawUsername = trim($credentials['username']);
         $normalized = Str::lower(str_replace([' ', '_', '-'], '', $rawUsername));
@@ -78,8 +78,11 @@ class AuthenticateSauranAccount
             }
         }
 
+        // Level 1 = Administrator Kwarcab (Portal Admin), Level 2/4 = Tim Penilai Asesor (Desk Evaluasi)
+        $role = (int) $user->level_user === 1 ? 'admin' : 'asesor';
+
         return [
-            'role' => 'asesor',
+            'role' => $role,
             'principal' => [
                 'id' => (int) $user->id_user,
                 'username' => (string) $user->login_user,
