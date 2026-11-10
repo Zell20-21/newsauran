@@ -1,6 +1,7 @@
 {{-- Modal Switcher Kwartir Ranting untuk Tim Penilai / Asesor --}}
 <div x-show="kwarranModalOpen" 
      x-cloak
+     style="display: none;"
      @keydown.escape.window="closeKwarranModal()"
      class="fixed inset-0 z-50 overflow-y-auto"
      role="dialog" 

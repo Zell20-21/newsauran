@@ -22,3 +22,4 @@
     </div>
     <p class="leading-relaxed" x-text="toast.message"></p>
 </div>
+

@@ -3,6 +3,7 @@
 {{-- ========================================================================= --}}
 <div x-show="kwarranModalOpen" 
      x-cloak 
+     style="display: none;"
      class="fixed inset-0 z-50 overflow-y-auto no-print"
      role="dialog"
      aria-modal="true"
@@ -205,3 +206,4 @@
         </div>
     </div>
 </div>
+

@@ -8,3 +8,4 @@
         <p class="text-[#FFD8B3] text-center sm:text-right">&copy; {{ date('Y') }} Bidang Komunikasi, Media dan Teknologi Informasi | Sistem SAURAN</p>
     </div>
 </footer>
+

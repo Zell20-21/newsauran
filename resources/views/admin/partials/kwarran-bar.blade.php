@@ -4,24 +4,41 @@
 <section class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3"
          aria-label="Pilihan Kwartir Ranting Evaluasi">
     
-    {{-- Left: Kwarran Context & Switcher Trigger Button --}}
+    {{-- Left: Kwarran Context & Switcher Controls --}}
     <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
         <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Kwartir Ranting:</span>
         
+        {{-- Fast Inline Select (Tanpa Popup Mengganggu) --}}
+        <div class="relative flex items-center">
+            <label for="adminKwarranSelect" class="sr-only">Pilih Kwartir Ranting</label>
+            <select id="adminKwarranSelect"
+                    x-model="selectedKwarranName" 
+                    @change="switchKwarran($event.target.value)"
+                    class="min-h-11 pl-3 pr-8 py-2 rounded-xl bg-[#F6F1E8] hover:bg-stone-200/70 text-stone-900 border border-stone-300 text-xs sm:text-sm font-bold transition cursor-pointer focus:outline-none focus:border-[#9D6638] focus:ring-1 focus:ring-[#9D6638] appearance-none max-w-[220px] sm:max-w-[280px] truncate">
+                @foreach($allKwarrans as $k)
+                    <option value="{{ $k['name'] }}" {{ ($activeKwarran['name'] ?? '') === $k['name'] ? 'selected' : '' }}>
+                        {{ $k['name'] }}
+                    </option>
+                @endforeach
+            </select>
+            <div class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-600" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </div>
+        </div>
+
+        {{-- Optional Advanced Search Modal Button --}}
         <button type="button" 
                 @click="openKwarranModal()"
-                class="min-h-11 px-3.5 py-1.5 rounded-xl bg-[#F6F1E8] hover:bg-stone-200/70 text-stone-900 border border-stone-300 flex items-center gap-2 text-xs font-bold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]"
+                class="min-h-11 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-[#9D6638]"
                 aria-haspopup="dialog"
                 :aria-expanded="kwarranModalOpen"
-                title="Klik untuk memilih dari 40 Kwartir Ranting se-Kabupaten Bogor">
-            <svg class="w-4 h-4 text-[#9D6638] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-            </svg>
-            <span class="text-xs sm:text-sm font-black text-stone-900 max-w-[180px] sm:max-w-none truncate" x-text="activeKwarran.name">KWARRAN BABAKAN MADANG</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E2F0D9] text-[#2D6A2E] hidden sm:inline">Ganti Ranting (40)</span>
+                title="Buka pencarian instan 40 Kwartir Ranting se-Kabupaten Bogor">
             <svg class="w-3.5 h-3.5 text-stone-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
+            <span class="hidden sm:inline">Cari (40)</span>
         </button>
 
         {{-- Progress Badge --}}
@@ -59,3 +76,4 @@
     </div>
 
 </section>
+

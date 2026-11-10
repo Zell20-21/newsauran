@@ -8,9 +8,7 @@
             {{-- Brand Left --}}
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <a href="{{ route('admin') }}" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 flex items-center justify-center p-1.5 border border-white/20 group-hover:bg-white/20 transition">
-                        <img src="{{ asset('images/logo_sauran.png') }}" alt="Logo SAURAN Pramuka" class="w-full h-full object-contain">
-                    </div>
+                    <img src="{{ asset('images/logo_sauran.png') }}" alt="Logo SAURAN Pramuka" class="h-9 w-9 sm:h-10 sm:w-10 object-contain shrink-0">
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
                             <span class="text-base sm:text-lg font-black text-white tracking-tight">SAURAN</span>
@@ -94,14 +92,6 @@
                         AK
                     </div>
                     
-                    {{-- Shortcut to Desk Evaluasi --}}
-                    <a href="{{ route('desk') }}" 
-                       class="hidden md:inline-flex items-center gap-1 text-[11px] font-bold text-amber-200 hover:text-white bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-lg border border-white/20 transition min-h-9"
-                       title="Buka Desk Evaluasi">
-                        <span>Desk</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-
                     {{-- Logout Button --}}
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
@@ -129,3 +119,4 @@
         </div>
     </div>
 </header>
+
