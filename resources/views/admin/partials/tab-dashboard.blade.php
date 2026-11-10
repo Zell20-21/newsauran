@@ -16,7 +16,7 @@
                         :aria-selected="dashboardMode === '2026_self'"
                         :class="dashboardMode === '2026_self' ? 'bg-[#9D6638] text-white shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900'"
                         class="px-3 py-1.5 rounded-lg transition-[color,background-color] cursor-pointer text-xs min-h-[32px]">
-                    Penilaian Mandiri (2026)
+                    Penilaian Mandiri
                 </button>
                 <button type="button" 
                         @click="dashboardMode = '2026_final'"
@@ -24,7 +24,7 @@
                         :aria-selected="dashboardMode === '2026_final'"
                         :class="dashboardMode === '2026_final' ? 'bg-[#9D6638] text-white shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900'"
                         class="px-3 py-1.5 rounded-lg transition-[color,background-color] cursor-pointer text-xs min-h-[32px]">
-                    Penilaian Akhir (2026)
+                    Penilaian Akhir
                 </button>
             </div>
         </div>
