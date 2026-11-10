@@ -59,7 +59,6 @@
     </main>
 
     {{-- Modals & Toasts --}}
-    @include('admin.partials.kwarran-switcher-modal')
     @include('admin.partials.toast')
 
     {{-- Footer --}}
