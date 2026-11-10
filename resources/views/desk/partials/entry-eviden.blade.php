@@ -1,41 +1,54 @@
-        <div x-show="currentView === 'entry_eviden'" x-cloak x-transition:enter="transition duration-150" class="space-y-6 no-print screen-only">
+        <div x-show="currentView === 'entry_eviden'" x-cloak x-transition:enter="transition duration-150" class="space-y-5 sm:space-y-6 no-print screen-only">
             <h2 class="sr-only">INPUT DATA EVALUASI</h2>
-            <div class="bg-white rounded-2xl shadow-2xs border border-stone-200 p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                    <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Kwartir Ranting:</span>
-                    <span class="px-3 py-1 bg-stone-100 text-stone-700 border border-stone-200 rounded-lg font-bold text-xs uppercase"
-                          x-text="activeKwarran.name">
-                        KWARRAN BABAKAN MADANG
-                    </span>
-                </div>
+            <section class="screen-only bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-5 lg:p-6 mb-5 sm:mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="sr-only">EVALUASI KWARRAN TERGIAT</span>
+                        <div class="text-xs text-stone-500 font-semibold mb-1">Kwartir Cabang Kabupaten Bogor</div>
+                        <h2 class="text-xl sm:text-2xl font-black text-sauran-green tracking-tight uppercase" x-text="activeKwarran.name">
+                            {{ $activeKwarran['name'] ?? 'KWARRAN BABAKAN MADANG' }}
+                        </h2>
+                        <p class="text-xs text-stone-500 mt-0.5">
+                            Sistem Terpadu Penilaian Mandiri & Verifikasi Asesor Lapangan
+                        </p>
+                    </div>
 
-                <div class="flex items-center gap-2" x-show="hasBidang2">
-                    <!-- Scope Switcher in Entry Eviden -->
-                    <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold"
-                         role="tablist"
-                         aria-label="Pilihan Bidang Eviden">
-                        <button type="button"
-                                @click="setBidangScope('bidang_1')"
-                                class="px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
-                                :class="activeBidangScope === 'bidang_1' ? 'bg-[#065F46] text-white shadow-xs' : 'text-stone-600 hover:text-stone-900'">
-                            <span class="w-1.5 h-1.5 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-                            <span>Bidang 1 (60%)</span>
-                        </button>
-                        <button type="button"
-                                @click="setBidangScope('bidang_2')"
-                                class="px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
-                                :class="activeBidangScope === 'bidang_2' ? 'bg-[#065F46] text-white shadow-xs' : 'text-stone-600 hover:text-stone-900'">
-                            <span class="w-1.5 h-1.5 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-                            <span>Bidang 2 (40%)</span>
-                        </button>
+                    <div class="flex flex-wrap items-center gap-2.5 self-stretch md:self-auto justify-end" x-show="hasBidang2">
+                        <!-- Bidang Scope Switcher (Bidang 1 vs Bidang 2, hanya jika Bidang 2 ada di database) -->
+                        <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold"
+                             role="tablist"
+                             aria-label="Pilihan Bidang Eviden">
+                            <button type="button"
+                                    @click="setBidangScope('bidang_1')"
+                                    role="tab"
+                                    :aria-selected="activeBidangScope === 'bidang_1'"
+                                    class="px-3 sm:px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                    :class="activeBidangScope === 'bidang_1' 
+                                        ? 'bg-[#065F46] text-white shadow-xs' 
+                                        : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
+                                <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
+                                <span>Bidang 1 (60%)</span>
+                            </button>
+                            <button type="button"
+                                    @click="setBidangScope('bidang_2')"
+                                    role="tab"
+                                    :aria-selected="activeBidangScope === 'bidang_2'"
+                                    class="px-3 sm:px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                    :class="activeBidangScope === 'bidang_2' 
+                                        ? 'bg-[#065F46] text-white shadow-xs' 
+                                        : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
+                                <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
+                                <span>Bidang 2 (40%)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sr-only">
+                        <span>Peran Akun:</span>
+                        <span>{{ ($userRole ?? 'kwarran') === 'asesor' ? 'Tim Penilai (Asesor)' : 'Pengurus Ranting (Mandiri)' }}</span>
                     </div>
                 </div>
-
-                <div class="sr-only">
-                    <span>Peran Akun:</span>
-                    <span>{{ ($userRole ?? 'kwarran') === 'asesor' ? 'Tim Penilai (Asesor)' : 'Pengurus Ranting (Mandiri)' }}</span>
-                </div>
-            </div>
+            </section>
 
             <div class="bg-white rounded-2xl shadow-2xs border border-stone-200 p-4 sm:p-6">
                 <div class="overflow-x-auto no-scrollbar flex sm:grid rounded-xl p-1.5 mb-6 gap-1 bg-[#7C481E] shadow-inner"
