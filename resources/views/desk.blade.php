@@ -12,6 +12,7 @@
             'cmode' => $cmode,
             'userRole' => $userRole,
             'activeKwarran' => $activeKwarran,
+            'kwarrans' => $kwarrans ?? [],
             'assessmentYear' => $assessmentYear,
             'categories' => $categories,
             'bidangGroups' => $bidangGroups ?? [],
@@ -45,5 +46,6 @@
     </main>
 
     @include('desk.partials.toast')
+    @include('desk.partials.kwarran-switcher-modal')
 </body>
 </html>

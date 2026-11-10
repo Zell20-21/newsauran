@@ -1,7 +1,7 @@
 <header class="bg-[#9D6638] border-b border-[#865127] sticky top-0 z-40 shadow-md no-print screen-only">
     <div class="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8">
         <div class="h-16 flex items-center justify-between gap-2 sm:gap-4">
-            <div class="flex items-center gap-2 sm:gap-4 min-w-0">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <a href="{{ route('desk') }}" class="flex items-center gap-2.5 shrink-0">
                     <img src="{{ asset('images/logo_sauran.png') }}" 
                          alt="Logo Gerakan Pramuka SAURAN" 
@@ -10,6 +10,25 @@
                         SAURAN <span class="hidden sm:inline">Dashboard</span>
                     </span>
                 </a>
+
+                {{-- Kwarran Switcher Button (Khusus Asesor & Admin) --}}
+                <div x-show="userRole === 'asesor' || userRole === 'admin'" x-cloak class="relative">
+                    <button type="button" 
+                            @click="openKwarranModal()"
+                            class="min-h-11 px-3 py-1.5 rounded-xl bg-[#7C481E] hover:bg-[#683A14] text-white border border-[#B67A47]/60 flex items-center gap-2 text-xs font-bold transition-[color,background-color,border-color] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                            aria-haspopup="dialog"
+                            :aria-expanded="kwarranModalOpen"
+                            title="Klik untuk memilih Kwartir Ranting yang dinilai">
+                        <svg class="w-3.5 h-3.5 text-[#FFD8B3] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                        <span class="max-w-[120px] sm:max-w-[200px] truncate" x-text="activeKwarran.name">KWARRAN</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E2F0D9] text-[#2D6A2E] hidden sm:inline shrink-0">Ganti Ranting</span>
+                        <svg class="w-3.5 h-3.5 text-white/70 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <div class="hidden md:flex items-center gap-4 lg:gap-5 text-xs sm:text-sm font-bold no-print shrink-0">
@@ -34,7 +53,7 @@
                     <span>MUAT ULANG</span>
                 </button>
 
-                @if(session('user_role') === 'asesor' || ($userRole ?? '') === 'asesor')
+                @if(session('user_role') === 'admin' || ($userRole ?? '') === 'admin')
                     <a href="{{ route('admin') }}"
                        class="min-h-11 text-amber-200 hover:text-white hover:underline tracking-wider uppercase transition-colors flex items-center gap-1.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                         <svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -97,6 +116,20 @@
         
         <div class="text-[11px] font-semibold tracking-wider text-[#FFD8B3] uppercase px-1">
             Kwartir Ranting Aktif: <span class="text-white font-bold" x-text="activeKwarran.name"></span>
+        </div>
+
+        <div x-show="userRole === 'asesor' || userRole === 'admin'" x-cloak class="px-1 pt-1 pb-1">
+            <button type="button" 
+                    @click="openKwarranModal(); mobileNavOpen = false"
+                    class="w-full py-2 px-3 rounded-lg bg-[#7C481E] hover:bg-[#683A14] text-white text-xs font-bold border border-[#B67A47]/60 flex items-center justify-between transition-colors min-h-11">
+                <span class="flex items-center gap-2 truncate">
+                    <svg class="w-4 h-4 text-[#FFD8B3] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                    </svg>
+                    <span class="truncate">Ganti Ranting Penilaian (40)</span>
+                </span>
+                <span class="text-[10px] font-mono text-[#FFD8B3] bg-white/10 px-2 py-0.5 rounded shrink-0">Pilih &rarr;</span>
+            </button>
         </div>
 
         <button type="button" 
