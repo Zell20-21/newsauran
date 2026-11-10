@@ -8,7 +8,7 @@ class AdminPageTest extends TestCase
 {
     public function test_admin_page_renders_successfully(): void
     {
-        $response = $this->get('/admin');
+        $response = $this->withSession($this->adminSession())->get('/admin');
 
         $response->assertStatus(200);
         $response->assertSee('SAURAN');
@@ -24,7 +24,7 @@ class AdminPageTest extends TestCase
 
     public function test_admin_rekapitulasi_tab_renders_successfully(): void
     {
-        $response = $this->get('/admin/rekapitulasi');
+        $response = $this->withSession($this->adminSession())->get('/admin/rekapitulasi');
 
         $response->assertStatus(200);
         $response->assertSee('Top 3 Kwarran Tergiat');
@@ -37,7 +37,7 @@ class AdminPageTest extends TestCase
 
     public function test_admin_master_data_tab_renders_successfully(): void
     {
-        $response = $this->get('/admin/master_data');
+        $response = $this->withSession($this->adminSession())->get('/admin/master_data');
 
         $response->assertStatus(200);
         $response->assertSee('MASTER DATA APLIKASI SAURAN');
@@ -54,7 +54,7 @@ class AdminPageTest extends TestCase
 
     public function test_admin_dashboard_tab_renders_successfully(): void
     {
-        $response = $this->get('/admin/dashboard');
+        $response = $this->withSession($this->adminSession())->get('/admin/dashboard');
 
         $response->assertStatus(200);
         $response->assertSee('NILAI KWARTIR RANTING');
@@ -65,7 +65,7 @@ class AdminPageTest extends TestCase
 
     public function test_admin_verifikasi_tab_renders_successfully(): void
     {
-        $response = $this->get('/admin/verifikasi');
+        $response = $this->withSession($this->adminSession())->get('/admin/verifikasi');
 
         $response->assertStatus(200);
         $response->assertSee('LEMBAR VERIFIKASI TIM ASESOR');
@@ -76,11 +76,11 @@ class AdminPageTest extends TestCase
     public function test_adminkwarcab_session_renders_in_admin_page(): void
     {
         $response = $this->withSession([
-            'user_role' => 'asesor',
-            'asesor' => [
+            'user_role' => 'admin',
+            'admin' => [
                 'username' => 'adminkwarcab',
                 'name' => 'Admin Kwarcab',
-                'level' => 3,
+                'level' => 1,
             ],
         ])->get('/admin');
 
@@ -91,15 +91,7 @@ class AdminPageTest extends TestCase
 
     public function test_admin_portal_renders_evidence_url_and_dynamic_indicators(): void
     {
-        $response = $this->withSession([
-            'user_role' => 'asesor',
-            'asesor' => [
-                'id' => 2,
-                'username' => 'admin',
-                'name' => 'Admin Aplikasi',
-                'level' => 2,
-            ],
-        ])->get('/admin/input_eviden?kwarran=Kwarran%20Babakan%20Madang');
+        $response = $this->withSession($this->adminSession())->get('/admin/input_eviden?kwarran=Kwarran%20Babakan%20Madang');
 
         $response->assertStatus(200);
         $response->assertSee('desk/eviden');
@@ -108,15 +100,7 @@ class AdminPageTest extends TestCase
 
     public function test_admin_can_save_evidence_and_verification_to_database(): void
     {
-        $session = [
-            'user_role' => 'asesor',
-            'asesor' => [
-                'id' => 2,
-                'username' => 'admin',
-                'name' => 'Admin Aplikasi',
-                'level' => 2,
-            ],
-        ];
+        $session = $this->adminSession();
 
         // 1. Save evidence submission (mandiri mode from admin)
         $responseEvidence = $this->withSession($session)->postJson(route('desk.eviden'), [
@@ -192,5 +176,26 @@ class AdminPageTest extends TestCase
         ])->get('/admin');
 
         $response->assertRedirect(route('desk'));
+        $response->assertSessionHas('toast', 'Akses ke Panel Admin hanya untuk Administrator Kwarcab.');
+    }
+
+    public function test_asesor_is_redirected_away_from_admin_page(): void
+    {
+        $response = $this->withSession($this->asesorSession())->get('/admin');
+
+        $response->assertRedirect(route('desk'));
+        $response->assertSessionHas('toast', 'Akses ke Panel Admin hanya untuk Administrator Kwarcab.');
+    }
+
+    public function test_unauthenticated_guest_is_redirected_away_from_admin_page(): void
+    {
+        $response = $this->get('/admin');
+
+        $response->assertRedirect(route('home'));
+        $response->assertSessionHas('login_feedback', [
+            'success' => false,
+            'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+            'role' => 'asesor',
+        ]);
     }
 }

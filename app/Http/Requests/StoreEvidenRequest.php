@@ -39,14 +39,14 @@ class StoreEvidenRequest extends FormRequest
 
     public function authorize(): bool
     {
-        if (! session()->has('kwarran') && ! session()->has('asesor')) {
+        if (! session()->has('kwarran') && ! session()->has('asesor') && ! session()->has('admin')) {
             return false;
         }
 
         $mode = $this->input('mode', 'mandiri');
 
         return ! in_array($mode, ['asesor', 'akhir'], true)
-            || session('user_role') === 'asesor';
+            || in_array(session('user_role'), ['asesor', 'admin'], true);
     }
 
     /** @return array<string, mixed> */

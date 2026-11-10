@@ -12,16 +12,26 @@ class AdminController extends Controller
 {
     public function __invoke(Request $request, ?string $tab = null): View|RedirectResponse
     {
-        if ($request->session()->get('user_role') === 'kwarran') {
-            return redirect()->route('desk')->with('toast', 'Akses ke Panel Admin hanya untuk Administrator Kwarcab.');
+        $role = $request->session()->get('user_role');
+
+        if ($role !== 'admin') {
+            if ($role === 'asesor' || $role === 'kwarran') {
+                return redirect()->route('desk')->with('toast', 'Akses ke Panel Admin hanya untuk Administrator Kwarcab.');
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
         }
 
         // Authenticated user session
-        $sessionUser = $request->session()->get('admin') ?? $request->session()->get('asesor');
-        $userName = ! empty($sessionUser['name']) ? (string) $sessionUser['name'] : 'Kak H. Supriyadi';
+        $sessionUser = $request->session()->get('admin');
+        $userName = ! empty($sessionUser['name']) ? (string) $sessionUser['name'] : 'Admin Kwarcab';
         $userRole = 'Admin Kwarcab';
 
-        $initials = 'HS';
+        $initials = 'AK';
         if (! empty($sessionUser['name'])) {
             $words = preg_split('/\s+/', trim($sessionUser['name']));
             if ($words && count($words) >= 2) {
@@ -29,9 +39,6 @@ class AdminController extends Controller
             } elseif ($words && count($words) === 1) {
                 $initials = strtoupper(mb_substr($words[0], 0, 2));
             }
-        } elseif ($sessionUser && ($sessionUser['username'] ?? '') === 'adminkwarcab') {
-            $userName = 'Admin Kwarcab';
-            $initials = 'AK';
         }
 
         $activeTab = $tab ?? $request->query('tab', 'input_eviden');

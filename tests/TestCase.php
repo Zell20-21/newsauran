@@ -57,6 +57,36 @@ abstract class TestCase extends BaseTestCase
         ];
     }
 
+    /** @return array<string, mixed> */
+    protected function adminSession(): array
+    {
+        $admin = DB::table('app_md_user')
+            ->where('level_user', 1)
+            ->first();
+
+        if ($admin === null) {
+            return [
+                'user_role' => 'admin',
+                'admin' => [
+                    'id' => 1,
+                    'username' => 'superadmin',
+                    'name' => 'Kak H. Supriyadi',
+                    'level' => 1,
+                ],
+            ];
+        }
+
+        return [
+            'user_role' => 'admin',
+            'admin' => [
+                'id' => (int) $admin->id_user,
+                'username' => (string) $admin->login_user,
+                'name' => (string) $admin->name_user,
+                'level' => (int) $admin->level_user,
+            ],
+        ];
+    }
+
     protected function kwarranId(string $code = 'kwarran_babakanmadang'): int
     {
         $id = DB::table('app_md_instansi')
