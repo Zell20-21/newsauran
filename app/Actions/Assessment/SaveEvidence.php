@@ -15,7 +15,7 @@ class SaveEvidence
      */
     public function handle(array $data, string $role, array $principal): array
     {
-        $isAsesor = $role === 'asesor';
+        $isAsesor = in_array($role, ['asesor', 'admin'], true);
         $instansi = $this->resolveInstansi($data, $isAsesor, $principal);
         $periode = DB::table('app_md_periode')
             ->where('flag_del', 0)

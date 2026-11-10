@@ -15,6 +15,10 @@ export function createSauranDashboard(config) {
         savingItemId: null,
         activeFilter: 'all',
         activeKwarran: config.activeKwarran,
+        kwarrans: config.kwarrans || [],
+        kwarranModalOpen: false,
+        kwarranSearch: '',
+        kwarranZoneFilter: 'all',
         mobileNavOpen: false,
         activeBidangScope: 'bidang_1',
         bidangGroups: config.bidangGroups || {
@@ -56,6 +60,9 @@ export function createSauranDashboard(config) {
         initDashboard() {
             if (this.initialized) return;
             this.initialized = true;
+            if (!this.hasBidang2) {
+                this.activeBidangScope = 'bidang_1';
+            }
             if (this.currentEvidenList && this.currentEvidenList[0]) {
                 this.openAccordions[this.currentEvidenList[0].id] = true;
             }
@@ -100,15 +107,33 @@ export function createSauranDashboard(config) {
             return String(name).replace(/^\d+\s*[-.]\s*/, '');
         },
 
+        get hasBidang2() {
+            return (this.categories || []).some(c => (c.bidang_group || 'bidang_1') === 'bidang_2');
+        },
+
+        get totalMaxWeight() {
+            return (this.categories || []).reduce((acc, c) => acc + (parseFloat(c.weight) || 0), 0) || 100;
+        },
+
         get currentCategories() {
-            return this.categories.filter(c => (c.bidang_group || 'bidang_1') === this.activeBidangScope);
+            if (!this.hasBidang2) {
+                return this.categories || [];
+            }
+            return (this.categories || []).filter(c => (c.bidang_group || 'bidang_1') === this.activeBidangScope);
         },
 
         get activeBidangScopeName() {
+            if (!this.hasBidang2) {
+                return 'Bidang Penilaian Kwarcab';
+            }
             return this.activeBidangScope === 'bidang_1' ? 'Bidang 1 (Bobot 60%)' : 'Bidang 2 (Bobot 40%)';
         },
 
         setBidangScope(scope) {
+            if (!this.hasBidang2) {
+                this.activeBidangScope = 'bidang_1';
+                return;
+            }
             if (this.activeBidangScope === scope) return;
             this.activeBidangScope = scope;
             const cats = this.currentCategories;
@@ -341,6 +366,51 @@ export function createSauranDashboard(config) {
 
             this.showToast('Mode beralih ke ' + (type === 'mandiri' ? 'Penilaian Mandiri (2026)' : 'Penilaian Akhir (2026)'));
             this.updateCharts();
+        },
+
+        openKwarranModal() {
+            this.kwarranModalOpen = true;
+            this.kwarranSearch = '';
+            this.kwarranZoneFilter = 'all';
+            this.$nextTick(() => {
+                const searchInput = document.getElementById('kwarran-modal-search');
+                if (searchInput) searchInput.focus();
+            });
+        },
+
+        closeKwarranModal() {
+            this.kwarranModalOpen = false;
+        },
+
+        get filteredKwarrans() {
+            const q = (this.kwarranSearch || '').toLowerCase().trim();
+            const z = this.kwarranZoneFilter || 'all';
+            return (this.kwarrans || []).filter(k => {
+                const matchZone = (z === 'all') || 
+                    (k.zone && k.zone === z) || 
+                    (k.zone_label && k.zone_label.toLowerCase().includes(z.replace('_', ' ')));
+                if (!matchZone) return false;
+                if (!q) return true;
+                const name = (k.name || '').toLowerCase();
+                const dist = (k.district || '').toLowerCase();
+                const code = (k.code || '').toLowerCase();
+                const zoneLabel = (k.zone_label || '').toLowerCase();
+                return name.includes(q) || dist.includes(q) || code.includes(q) || zoneLabel.includes(q);
+            });
+        },
+
+        switchKwarran(kwarran) {
+            if (!kwarran || kwarran.id_instansi === this.activeKwarran.id_instansi) {
+                this.closeKwarranModal();
+                return;
+            }
+            const safeParam = encodeURIComponent(String(kwarran.code || kwarran.id_instansi || '').replace(/[^a-zA-Z0-9_.-]/g, ''));
+            if (!safeParam) return;
+
+            this.showToast('Beralih ke penilaian ' + kwarran.name + '...', 'info');
+            const targetUrl = new URL(window.location.href);
+            targetUrl.searchParams.set('kwarran', safeParam);
+            window.location.assign(targetUrl.pathname + targetUrl.search);
         },
 
         toggleAccordion(id) {

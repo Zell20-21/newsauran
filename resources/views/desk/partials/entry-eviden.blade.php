@@ -7,9 +7,19 @@
                           x-text="activeKwarran.name">
                         KWARRAN BABAKAN MADANG
                     </span>
+                    <button type="button" 
+                            x-show="userRole === 'asesor' || userRole === 'admin'"
+                            x-cloak
+                            @click="openKwarranModal()"
+                            class="px-2.5 py-1 text-xs font-bold text-[#9D6638] hover:text-white bg-[#F6F1E8] hover:bg-[#9D6638] border border-[#B67A47]/40 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs min-h-[32px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                        </svg>
+                        <span>Ganti Ranting (40)</span>
+                    </button>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2" x-show="hasBidang2">
                     <!-- Scope Switcher in Entry Eviden -->
                     <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold"
                          role="tablist"
@@ -39,7 +49,7 @@
 
             <div class="bg-white rounded-2xl shadow-2xs border border-stone-200 p-4 sm:p-6">
                 <div class="overflow-x-auto no-scrollbar flex sm:grid rounded-xl p-1.5 mb-6 gap-1 bg-[#7C481E] shadow-inner"
-                     :class="activeBidangScope === 'bidang_1' ? 'sm:grid-cols-5' : 'sm:grid-cols-3'"
+                     :class="!hasBidang2 ? 'sm:grid-cols-5' : (activeBidangScope === 'bidang_1' ? 'sm:grid-cols-5' : 'sm:grid-cols-3')"
                      id="tabContainerEviden">
                     <template x-for="cat in currentCategories" :key="cat.id">
                         <button type="button"

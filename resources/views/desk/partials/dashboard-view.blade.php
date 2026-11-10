@@ -12,8 +12,9 @@
                         </p>
                     </div>
 <div class="flex flex-wrap items-center gap-2.5 self-stretch md:self-auto justify-end">
-    <!-- Bidang Scope Switcher (Bidang 1 vs Bidang 2) -->
-    <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold"
+    <!-- Bidang Scope Switcher (Bidang 1 vs Bidang 2, hanya jika Bidang 2 ada di database) -->
+    <div x-show="hasBidang2"
+         class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold"
          role="tablist"
          aria-label="Pilihan Bidang Penilaian">
         <button type="button"
@@ -83,7 +84,7 @@
                             </span>
                             <span class="text-xs text-stone-500 font-semibold font-mono">/ 100 Poin</span>
                         </div>
-                        <div class="flex items-center gap-1.5 mt-2 text-[11px] font-mono">
+                        <div x-show="hasBidang2" class="flex items-center gap-1.5 mt-2 text-[11px] font-mono">
                             <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#065F46] border border-emerald-200 font-semibold"
                                   title="Capaian Bidang 1 dari maksimal 60%">
                                 B1: <strong x-text="formatScore(totalScoreBidang1)">0.00</strong>/60
@@ -97,13 +98,13 @@
                     <div class="mt-3 pt-3 border-t border-stone-100">
                         <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden flex">
                             <div class="h-full bg-[#065F46] transition-all duration-500 motion-reduce:transition-none"
-                                 :style="'width: ' + Math.min(60, totalScoreBidang1) + '%'"></div>
-                            <div class="h-full bg-[#9D6638] transition-all duration-500 motion-reduce:transition-none"
+                                 :style="'width: ' + (hasBidang2 ? Math.min(60, totalScoreBidang1) : Math.min(100, (totalScore / totalMaxWeight) * 100)) + '%'"></div>
+                            <div x-show="hasBidang2" class="h-full bg-[#9D6638] transition-all duration-500 motion-reduce:transition-none"
                                  :style="'width: ' + Math.min(40, totalScoreBidang2) + '%'"></div>
                         </div>
                         <div class="flex items-center justify-between text-[11px] text-stone-500 mt-2">
-                            <span>Akumulasi 8 Bidang</span>
-                            <span class="font-mono font-semibold" x-text="formatScore(totalScore) + '%'"></span>
+                            <span x-text="hasBidang2 ? 'Akumulasi 8 Bidang' : ('Akumulasi ' + categories.length + ' Bidang Penilaian')"></span>
+                            <span class="font-mono font-semibold" x-text="formatScore(totalScore) + ' Poin'"></span>
                         </div>
                     </div>
                 </div>
@@ -140,8 +141,6 @@
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">KOMPARASI PENILAIAN</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-100 text-stone-600 border border-stone-200">
-                                2 Mode
                             </span>
                         </div>
                         <div class="space-y-1.5 mt-2">
@@ -269,7 +268,7 @@
                                     </template>
                                 </tbody>
                                 <tfoot>
-                                    <tr class="font-bold bg-stone-100 border-t-2 border-stone-200">
+                                    <tr x-show="hasBidang2" class="font-bold bg-stone-100 border-t-2 border-stone-200">
                                         <td class="p-2 sm:p-2.5 text-stone-900 uppercase" x-text="'SUBTOTAL ' + (activeBidangScope === 'bidang_1' ? 'BIDANG 1' : 'BIDANG 2')"></td>
                                         <td class="p-2 sm:p-2.5 text-center font-mono text-stone-600" x-text="activeBidangScope === 'bidang_1' ? '60.00%' : '40.00%'"></td>
                                         <td class="p-2 sm:p-2.5 text-center font-mono font-extrabold text-xs sm:text-sm tabular-nums"
@@ -277,8 +276,8 @@
                                             x-text="formatScore(activeBidangScope === 'bidang_1' ? totalScoreBidang1 : totalScoreBidang2)"></td>
                                     </tr>
                                     <tr class="font-black bg-stone-200/70 border-t border-stone-300">
-                                        <td class="p-2 sm:p-2.5 text-stone-900 uppercase">TOTAL AKUMULASI (B1 + B2)</td>
-                                        <td class="p-2 sm:p-2.5 text-center font-mono text-stone-800">100.00%</td>
+                                        <td class="p-2 sm:p-2.5 text-stone-900 uppercase" x-text="hasBidang2 ? 'TOTAL AKUMULASI (B1 + B2)' : 'TOTAL AKUMULASI NILAI'"></td>
+                                        <td class="p-2 sm:p-2.5 text-center font-mono text-stone-800" x-text="formatScore(totalMaxWeight) + '%'"></td>
                                         <td class="p-2 sm:p-2.5 text-center font-mono font-black text-sm tabular-nums text-sauran-green"
                                             x-text="formatScore(totalScore)"></td>
                                     </tr>
@@ -303,7 +302,7 @@
                         <p class="font-mono text-stone-500 italic text-xs sm:text-sm mt-0.5" x-text="currentCategorySubtitle"></p>
                     </div>
 
-                    <div class="inline-flex items-center p-1 rounded-xl bg-stone-100 border border-stone-200 text-xs font-semibold self-start sm:self-auto shrink-0">
+                    <div x-show="hasBidang2" class="inline-flex items-center p-1 rounded-xl bg-stone-100 border border-stone-200 text-xs font-semibold self-start sm:self-auto shrink-0">
                         <button type="button"
                                 @click="setBidangScope('bidang_1')"
                                 class="px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
