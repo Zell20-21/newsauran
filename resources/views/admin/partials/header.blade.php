@@ -12,7 +12,7 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
                             <span class="text-base sm:text-lg font-black text-white tracking-tight">SAURAN</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E2F0D9] text-[#2D6A2E] border border-[#C5E1B5] hidden sm:inline">Kwarcab Bogor 2026</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E2F0D9] text-[#2D6A2E] border border-[#C5E1B5] hidden sm:inline">Kwarcab Bogor {{ $assessmentYear }}</span>
                         </div>
                         <p class="text-[10px] sm:text-[11px] text-[#FFD8B3] font-medium leading-none truncate mt-0.5 hidden sm:block">Panel Administrator Kwarcab</p>
                     </div>
@@ -67,19 +67,6 @@
 
             {{-- Right Actions & Profile --}}
             <div class="flex items-center gap-2 sm:gap-3">
-                {{-- Global Search Input --}}
-                <div class="relative hidden lg:block w-48 xl:w-56">
-                    <label for="adminGlobalSearch" class="sr-only">Cari instrumen atau eviden</label>
-                    <svg class="w-4 h-4 text-white/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                    <input id="adminGlobalSearch"
-                           type="text"
-                           placeholder="Cari indikator..."
-                           x-model="globalSearch"
-                           class="w-full pl-9 pr-3 py-1.5 text-xs bg-[#865127] border border-[#703f1a] rounded-xl text-white placeholder-white/60 focus:outline-none focus:bg-[#703f1a] focus:ring-1 focus:ring-white/40">
-                </div>
-
                 {{-- User Profile Pill --}}
                 <div class="flex items-center gap-2 sm:gap-2.5 pl-2 border-l border-white/20">
                     <div class="text-right hidden sm:block">

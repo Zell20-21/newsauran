@@ -18,7 +18,7 @@
                 <span class="text-xs font-semibold text-stone-500">/ 1.000 Poin</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
-                <span>Std: 750</span>
+                <span>Standar: 750</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
                 <span class="font-bold text-[#2D6A2E]" 
                       x-text="(activeKwarran.total_bobot ?? 880) >= 750 ? '+' + ((activeKwarran.total_bobot ?? 880) - 750) + ' Poin Surplus' : ((activeKwarran.total_bobot ?? 880) - 750) + ' Poin Defisit'">+130 Poin Surplus</span>
@@ -58,7 +58,7 @@
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
                       x-text="activeKwarran.documents ? activeKwarran.documents.folders : '21'">21</span>
-                <span class="text-xs font-semibold text-stone-500">Berkas Sync</span>
+                <span class="text-xs font-semibold text-stone-500">Berkas Tersinkron</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
                 <span class="inline-flex items-center gap-1 text-[#2D6A2E] font-semibold">

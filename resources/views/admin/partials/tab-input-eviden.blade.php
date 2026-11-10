@@ -27,17 +27,6 @@
         </template>
     </div>
 
-    {{-- Filter Summary Bar --}}
-    <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs px-1">
-        <div class="flex items-center gap-1.5">
-            <span class="text-xs font-semibold text-stone-600">Menampilkan butir indikator:</span>
-            <span class="px-2 py-0.5 rounded-md bg-stone-200 text-stone-800 font-bold font-mono" x-text="currentIndicators.length"></span>
-        </div>
-        <div class="text-stone-500 text-xs">
-            Ranting Aktif: <strong class="text-stone-800" x-text="activeKwarran.name"></strong>
-        </div>
-    </div>
-
     {{-- Master-Detail Grid --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         
@@ -61,7 +50,7 @@
                     </div>
                     <p class="text-[11px] text-stone-500 mt-1 line-clamp-1" x-text="item.eviden"></p>
                     <div class="mt-2 pt-1.5 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-                        <span>Bobot: <strong class="text-stone-800 font-mono" x-text="item.bobot + ' Pts'"></strong></span>
+                        <span>Bobot: <strong class="text-stone-800 font-mono" x-text="item.bobot + ' Poin'"></strong></span>
                         <span class="font-bold text-[#065F46] font-mono" x-text="'Volume: ' + item.volume + '/' + item.target_min"></span>
                     </div>
                 </div>
@@ -97,7 +86,7 @@
                         <svg class="w-4 h-4 text-[#9D6638]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
-                        <span>Ketentuan Eviden Standar SAURAN 2026:</span>
+                        <span>Ketentuan Eviden Standar SAURAN {{ $assessmentYear }}:</span>
                     </div>
                     <p class="leading-relaxed text-[11px] text-stone-600" 
                        x-text="selectedIndicator.standard_rule ?? 'Meliputi berkas fisik terverifikasi, dokumen PDF sah bertanda tangan, dan tautan Google Drive resmi.'"></p>
@@ -132,7 +121,7 @@
                 {{-- Google Drive URL --}}
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-xs font-bold text-stone-900">Tautan Dokumen Pendukung (Google Drive / Cloud Folder)</label>
+                        <label class="text-xs font-bold text-stone-900">Tautan Dokumen Pendukung (Google Drive / Penyimpanan Awan)</label>
                         <span class="text-[11px] text-[#2D6A2E] font-semibold" x-text="selectedIndicator.drive_permission ?? 'Tautan Tersedia'"></span>
                     </div>
                     <div class="flex gap-2">

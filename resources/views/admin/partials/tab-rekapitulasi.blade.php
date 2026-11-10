@@ -26,7 +26,7 @@
                 <p class="text-xs text-stone-500 mt-1">{{ $top3['rank2']['gudep_info'] ?? 'Gudep Terakreditasi: 38 Sekolah' }}</p>
             </div>
             <div class="mt-4 pt-3 border-t border-stone-100 flex items-baseline justify-between">
-                <span class="text-2xl font-black font-mono tabular-nums text-stone-900">{{ $top3['rank2']['score'] ?? '75.25' }} <span class="text-xs font-normal text-stone-500">Pts</span></span>
+                <span class="text-2xl font-black font-mono tabular-nums text-stone-900">{{ $top3['rank2']['score'] ?? '75.25' }} <span class="text-xs font-normal text-stone-500">Poin</span></span>
                 <span class="px-2.5 py-1 rounded-full font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">{{ $top3['rank2']['predikat'] ?? 'Tergiat Madya (A)' }}</span>
             </div>
         </div>
@@ -48,7 +48,7 @@
                 <p class="text-xs text-[#FFD8B3] mt-1">{{ $top3['rank1']['gudep_info'] ?? 'Piala Bergilir Ka Kwarcab • 42 Gudep' }}</p>
             </div>
             <div class="mt-4 pt-3 border-t border-white/20 flex items-baseline justify-between">
-                <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-white">{{ $top3['rank1']['score'] ?? '84.70' }} <span class="text-xs font-normal text-[#FFD8B3]">Pts</span></span>
+                <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-white">{{ $top3['rank1']['score'] ?? '84.70' }} <span class="text-xs font-normal text-[#FFD8B3]">Poin</span></span>
                 <span class="px-2.5 py-1 rounded-full font-black bg-emerald-400 text-stone-900 text-xs">{{ $top3['rank1']['predikat'] ?? 'Tergiat Utama (A)' }}</span>
             </div>
         </div>
@@ -65,7 +65,7 @@
                 <p class="text-xs text-stone-500 mt-1">{{ $top3['rank3']['gudep_info'] ?? 'Gudep Terakreditasi: 35 Sekolah' }}</p>
             </div>
             <div class="mt-4 pt-3 border-t border-stone-100 flex items-baseline justify-between">
-                <span class="text-2xl font-black font-mono tabular-nums text-stone-900">{{ $top3['rank3']['score'] ?? '71.70' }} <span class="text-xs font-normal text-stone-500">Pts</span></span>
+                <span class="text-2xl font-black font-mono tabular-nums text-stone-900">{{ $top3['rank3']['score'] ?? '71.70' }} <span class="text-xs font-normal text-stone-500">Poin</span></span>
                 <span class="px-2.5 py-1 rounded-full font-bold bg-[#E2F0D9] text-[#2D6A2E] text-xs">{{ $top3['rank3']['predikat'] ?? 'Tergiat Pratama (A)' }}</span>
             </div>
         </div>
@@ -77,7 +77,7 @@
         <div class="p-4 bg-stone-50 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div class="flex items-center gap-2">
                 <span class="font-black text-stone-900 uppercase tracking-tight">Matriks Perolehan Skor & Predikat Kwartir Ranting</span>
-                <span class="px-2 py-0.5 rounded-md bg-[#9D6638] text-white font-bold text-[10px] font-mono">Tahun 2026</span>
+                <span class="px-2 py-0.5 rounded-md bg-[#9D6638] text-white font-bold text-[10px] font-mono">Tahun {{ $assessmentYear }}</span>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
                 <div class="relative w-48 sm:w-60">

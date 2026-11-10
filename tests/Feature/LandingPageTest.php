@@ -21,6 +21,8 @@ class LandingPageTest extends TestCase
         $response->assertSee('Kwarran Tenjolaya');
         $response->assertSee('Masuk ke Sistem SAURAN');
         $response->assertSee('Bidang Organisasi');
+        $response->assertSee('Tutorial Penggunaan');
+        $response->assertSee('id="tutorial"', false);
     }
 
     public function test_landing_page_renders_interactive_features_and_assets(): void

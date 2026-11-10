@@ -123,7 +123,7 @@ class AdminController extends Controller
                 'menunggu' => $activeKwarran['verifikasi']['menunggu'] ?? 1,
             ],
             'sync' => [
-                'folders' => ($activeKwarran['documents']['folders'] ?? 21).' Folder Sync',
+                'folders' => ($activeKwarran['documents']['folders'] ?? 21).' Berkas Tersinkron',
                 'label' => 'DOKUMEN TERHUBUNG',
                 'api_status' => 'Google Drive API Aktif',
                 'last_sync' => $activeKwarran['documents']['last_sync'] ?? 'Sinkron 12m lalu',
@@ -131,7 +131,7 @@ class AdminController extends Controller
             'rank' => [
                 'current' => '#'.($activeKwarran['rank'] ?? 2).' '.($activeKwarran['predikat_short'] ?? 'Tergiat'),
                 'label' => 'PERINGKAT SEMENTARA',
-                'gap' => 'Selisih dgn Kwarran #1: '.($activeKwarran['gap_to_first'] ?? 15).' Pts',
+                'gap' => 'Selisih dgn Kwarran #1: '.($activeKwarran['gap_to_first'] ?? 15).' Poin',
                 'zone' => $activeKwarran['zone_badge'] ?? 'Zona Emas',
             ],
         ];
@@ -155,10 +155,14 @@ class AdminController extends Controller
         // Total Kwarrans count
         $total_kwarran = count($allKwarrans);
 
+        // Assessment Year dynamically from database
+        $assessmentYear = (string) (DB::table('app_md_periode')->where('flag_del', 0)->value('th_periode') ?? date('Y'));
+
         return view('admin', compact(
             'activeTab',
             'allKwarrans',
             'total_kwarran',
+            'assessmentYear',
             'leaderboard',
             'categories',
             'indicators',

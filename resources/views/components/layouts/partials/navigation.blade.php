@@ -13,6 +13,7 @@
 
                 <div class="hidden lg:flex items-center space-x-8 text-sm font-semibold text-[#F4EFE6]">
                     <a href="#instrumen" class="hover:text-[#FFD8A8] transition-colors py-1.5">Indikator</a>
+                    <a href="#tutorial" class="hover:text-[#FFD8A8] transition-colors py-1.5">Tutorial</a>
                     <a href="#komisi" class="hover:text-[#FFD8A8] transition-colors py-1.5">Tim Penilai</a>
                     <a href="#bantuan" class="hover:text-[#FFD8A8] transition-colors py-1.5">Bantuan</a>
                 </div>
@@ -75,6 +76,7 @@
              x-cloak 
              class="lg:hidden border-t border-[#361C0A] bg-[#3D210D] px-4 py-4 space-y-1.5 text-sm font-semibold text-[#F4EFE6]">
             <a href="#instrumen" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-[#F4EFE6] hover:bg-[#4A2810] transition min-h-[44px] flex items-center">Indikator Penilaian</a>
+            <a href="#tutorial" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-[#F4EFE6] hover:bg-[#4A2810] transition min-h-[44px] flex items-center">Tutorial Penggunaan</a>
             <a href="#komisi" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-[#F4EFE6] hover:bg-[#4A2810] transition min-h-[44px] flex items-center">Tim Penilai (Komisi)</a>
             <a href="#bantuan" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-[#F4EFE6] hover:bg-[#4A2810] transition min-h-[44px] flex items-center">Bantuan & Narahubung</a>
             <div class="pt-2">

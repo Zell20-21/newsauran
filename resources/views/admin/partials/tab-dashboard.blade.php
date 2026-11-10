@@ -65,7 +65,7 @@
                                 <span class="text-xs sm:text-sm font-bold text-stone-900">{{ $k['name'] }}</span>
                                 <span class="text-[10px] text-stone-400 font-normal hidden sm:inline">({{ $k['wilayah'] ?? 'Wilayah' }})</span>
                             </span>
-                            <span class="text-[#9D6638] font-black text-xs sm:text-sm font-mono tabular-nums">{{ number_format($k['skor_total'], 2) }} Pts</span>
+                            <span class="text-[#9D6638] font-black text-xs sm:text-sm font-mono tabular-nums">{{ number_format($k['skor_total'], 2) }} Poin</span>
                         </div>
                         <div class="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
                             <div class="bg-[#9D6638] h-full rounded-full transition-[width] duration-300" 
