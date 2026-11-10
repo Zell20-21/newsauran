@@ -112,7 +112,7 @@ class SauranDatabaseSeeder extends Seeder
             $indId++;
         }
 
-        $b2IndId = 117;
+        $b2IndId = (int) (Indikator::withoutGlobalScopes()->max('id_indikator') ?? 118) + 1;
         foreach (SauranData::getBidang2Indicators() as $ind) {
             $bidangId = $catToBidangId[$ind['cat']] ?? 6;
             $existing = Indikator::withoutGlobalScopes()

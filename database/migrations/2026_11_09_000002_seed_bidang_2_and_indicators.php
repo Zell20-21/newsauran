@@ -163,8 +163,9 @@ return new class extends Migration
             ],
         ];
 
-        foreach ($indicators as $idx => $ind) {
-            $fixedId = 117 + $idx;
+        $maxId = (int) (DB::table('app_md_indikator')->max('id_indikator') ?? 118);
+
+        foreach ($indicators as $ind) {
             $existing = DB::table('app_md_indikator')
                 ->where('id_bidang', $ind['id_bidang'])
                 ->where('order_indikator', $ind['order_indikator'])
@@ -178,8 +179,9 @@ return new class extends Migration
                     'flag_del' => 0,
                 ]);
             } else {
+                $maxId++;
                 DB::table('app_md_indikator')->insert([
-                    'id_indikator' => $fixedId,
+                    'id_indikator' => $maxId,
                     'id_bidang' => $ind['id_bidang'],
                     'order_indikator' => $ind['order_indikator'],
                     'name_indikator' => $ind['name_indikator'],
