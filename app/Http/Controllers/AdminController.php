@@ -152,9 +152,13 @@ class AdminController extends Controller
         // Chart data for 40 Kwarrans (Bar chart) & Radar
         $chartData = $this->buildChartData($leaderboard);
 
+        // Total Kwarrans count
+        $total_kwarran = count($allKwarrans);
+
         return view('admin', compact(
             'activeTab',
             'allKwarrans',
+            'total_kwarran',
             'leaderboard',
             'categories',
             'indicators',
