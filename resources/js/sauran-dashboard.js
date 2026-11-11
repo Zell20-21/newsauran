@@ -22,9 +22,9 @@ export function createSauranDashboard(config) {
         mobileNavOpen: false,
         activeBidangScope: 'all',
         bidangGroups: config.bidangGroups || {
-            all: { id: 'all', name: '100%: KESELURUHAN', weight: 100 },
-            bidang_1: { id: 'bidang_1', name: '60%: KEP. KWARNAS 179/2013', weight: 60 },
-            bidang_2: { id: 'bidang_2', name: '40%: PETIK PH2530', weight: 40 }
+            all: { id: 'all', name: 'KESELURUHAN (100%)', weight: 100 },
+            bidang_1: { id: 'bidang_1', name: 'KEP. KWARNAS 179/2013 (60%)', weight: 60 },
+            bidang_2: { id: 'bidang_2', name: 'PETIK PH2530 (40%)', weight: 40 }
         },
         assessmentType: config.cmode === '2026_final' ? 'akhir' : 'mandiri',
         assessmentYear: config.assessmentYear,
@@ -130,12 +130,12 @@ export function createSauranDashboard(config) {
                 return 'Bidang Penilaian Kwarcab';
             }
             if (this.activeBidangScope === 'bidang_1') {
-                return '60%: KEP. KWARNAS 179/2013';
+                return 'KEP. KWARNAS 179/2013 (60%)';
             }
             if (this.activeBidangScope === 'bidang_2') {
-                return '40%: PETIK PH2530';
+                return 'PETIK PH2530 (40%)';
             }
-            return '100%: KESELURUHAN';
+            return 'KESELURUHAN (100%)';
         },
 
         setBidangScope(scope) {
@@ -271,6 +271,26 @@ export function createSauranDashboard(config) {
             return parseFloat(sum.toFixed(2));
         },
 
+        get scopedTotalScore() {
+            if (this.activeBidangScope === 'bidang_1') {
+                return this.totalScoreBidang1;
+            }
+            if (this.activeBidangScope === 'bidang_2') {
+                return this.totalScoreBidang2;
+            }
+            return this.totalScore;
+        },
+
+        get scopedMaxWeight() {
+            if (this.activeBidangScope === 'bidang_1') {
+                return 60;
+            }
+            if (this.activeBidangScope === 'bidang_2') {
+                return 40;
+            }
+            return this.totalMaxWeight;
+        },
+
         get totalScoreMandiri() {
             if (!this.modesData || !this.modesData.mandiri || !this.modesData.mandiri.categoryScores) {
                 return parseFloat(Object.values(this.categoryScores).reduce((a, b) => a + (parseFloat(b) || 0), 0).toFixed(2));
@@ -279,12 +299,45 @@ export function createSauranDashboard(config) {
             return parseFloat(vals.reduce((a, b) => a + (parseFloat(b) || 0), 0).toFixed(2));
         },
 
+        get scopedScoreMandiri() {
+            if (this.activeBidangScope === 'all') {
+                return this.totalScoreMandiri;
+            }
+            let sum = 0;
+            const scores = (this.modesData && this.modesData.mandiri && this.modesData.mandiri.categoryScores)
+                ? this.modesData.mandiri.categoryScores
+                : this.categoryScores;
+            this.currentCategories.forEach(cat => {
+                sum += (parseFloat(scores[cat.id]) || 0);
+            });
+            return parseFloat(sum.toFixed(2));
+        },
+
         get totalScoreAkhir() {
             if (!this.modesData || !this.modesData.akhir || !this.modesData.akhir.categoryScores) {
                 return 0.00;
             }
             const vals = Object.values(this.modesData.akhir.categoryScores);
             return parseFloat(vals.reduce((a, b) => a + (parseFloat(b) || 0), 0).toFixed(2));
+        },
+
+        get scopedScoreAkhir() {
+            if (this.activeBidangScope === 'all') {
+                return this.totalScoreAkhir;
+            }
+            if (!this.modesData || !this.modesData.akhir || !this.modesData.akhir.categoryScores) {
+                return 0.00;
+            }
+            let sum = 0;
+            const scores = this.modesData.akhir.categoryScores;
+            this.currentCategories.forEach(cat => {
+                sum += (parseFloat(scores[cat.id]) || 0);
+            });
+            return parseFloat(sum.toFixed(2));
+        },
+
+        get scopedScoreGap() {
+            return parseFloat((this.scopedScoreAkhir - this.scopedScoreMandiri).toFixed(2));
         },
 
         get allEvidenProgress() {
@@ -314,10 +367,54 @@ export function createSauranDashboard(config) {
             return { filled, unfilled, total, percent };
         },
 
+        get scopedEvidenProgress() {
+            let total = 0;
+            let filled = 0;
+            const isAsesor = (this.userRole === 'asesor');
+            const targetCats = this.currentCategories;
+            if (this.evidenData && targetCats) {
+                targetCats.forEach(cat => {
+                    const list = this.evidenData[cat.id] || this.evidenData[cat.tab_name] || [];
+                    if (Array.isArray(list)) {
+                        total += list.length;
+                        list.forEach(item => {
+                            if (isAsesor) {
+                                if ((parseInt(item.vol_asesor) > 0) || (item.note_asesor && item.note_asesor.trim().length > 0)) {
+                                    filled++;
+                                }
+                            } else {
+                                if ((parseInt(item.vol_mandiri) > 0) && (item.url_mandiri && item.url_mandiri.trim().length > 0)) {
+                                    filled++;
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+            const unfilled = Math.max(0, total - filled);
+            const percent = total > 0 ? Math.round((filled / total) * 100) : 0;
+            return { filled, unfilled, total, percent };
+        },
+
         get topBidang() {
             let bestCat = { id: 'organisasi', name: 'ORGANISASI', score: 0 };
             if (!this.categories || !this.categoryScores) return bestCat;
             this.categories.forEach(cat => {
+                const score = parseFloat(this.categoryScores[cat.id]) || 0;
+                if (score >= bestCat.score) {
+                    bestCat = { id: cat.id, name: cat.tab_name, score: score };
+                }
+            });
+            return bestCat;
+        },
+
+        get scopedTopBidang() {
+            const cats = this.currentCategories;
+            if (!cats || cats.length === 0) {
+                return { id: '', name: '-', score: 0 };
+            }
+            let bestCat = { id: cats[0].id, name: cats[0].tab_name, score: parseFloat(this.categoryScores[cats[0].id]) || 0 };
+            cats.forEach(cat => {
                 const score = parseFloat(this.categoryScores[cat.id]) || 0;
                 if (score >= bestCat.score) {
                     bestCat = { id: cat.id, name: cat.tab_name, score: score };
@@ -661,7 +758,9 @@ export function createSauranDashboard(config) {
                 const list = this.indicators[cat.id];
                 if (list && list.length) {
                     const rawSum = list.reduce((acc, item) => acc + (parseFloat(item.nilai) || 0), 0);
-                    this.categoryScores[cat.id] = parseFloat((rawSum * (cat.weight / 100)).toFixed(2));
+                    const totalPoints = list.reduce((acc, item) => acc + (parseFloat(item.bobot) || 0), 0);
+                    const percent = totalPoints > 0 ? (rawSum / totalPoints) : 0;
+                    this.categoryScores[cat.id] = parseFloat((percent * cat.weight).toFixed(2));
                 }
             });
         },
@@ -685,34 +784,70 @@ export function createSauranDashboard(config) {
 
             const scoreB1 = this.totalScoreBidang1;
             const scoreB2 = this.totalScoreBidang2;
-            const scoreTotal = parseFloat((scoreB1 + scoreB2).toFixed(2));
+            const scope = this.activeBidangScope;
+
+            let datasets = [];
+            let maxScale = 100;
+            let stepSize = 20;
+
+            if (scope === 'bidang_1') {
+                maxScale = 60;
+                stepSize = 10;
+                datasets = [{
+                    label: 'KEP. KWARNAS 179/2013 (60%)',
+                    data: [scoreB1],
+                    backgroundColor: '#065F46',
+                    hoverBackgroundColor: '#044E39',
+                    borderWidth: 1,
+                    borderColor: '#ffffff',
+                    borderRadius: 6,
+                    barThickness: 42
+                }];
+            } else if (scope === 'bidang_2') {
+                maxScale = 40;
+                stepSize = 10;
+                datasets = [{
+                    label: 'PETIK PH2530 (40%)',
+                    data: [scoreB2],
+                    backgroundColor: '#9D6638',
+                    hoverBackgroundColor: '#865127',
+                    borderWidth: 1,
+                    borderColor: '#ffffff',
+                    borderRadius: 6,
+                    barThickness: 42
+                }];
+            } else {
+                maxScale = 100;
+                stepSize = 20;
+                datasets = [
+                    {
+                        label: 'KEP. KWARNAS 179/2013 (60%)',
+                        data: [scoreB1],
+                        backgroundColor: '#065F46',
+                        hoverBackgroundColor: '#044E39',
+                        borderWidth: 1,
+                        borderColor: '#ffffff',
+                        borderRadius: scoreB2 > 0 ? { topLeft: 6, bottomLeft: 6, topRight: 0, bottomRight: 0 } : 6,
+                        barThickness: 42
+                    },
+                    {
+                        label: 'PETIK PH2530 (40%)',
+                        data: [scoreB2],
+                        backgroundColor: '#9D6638',
+                        hoverBackgroundColor: '#865127',
+                        borderWidth: 1,
+                        borderColor: '#ffffff',
+                        borderRadius: { topLeft: 0, bottomLeft: 0, topRight: 6, bottomRight: 6 },
+                        barThickness: 42
+                    }
+                ];
+            }
 
             barChartInstance = new Chart(canvas, {
                 type: 'bar',
                 data: {
                     labels: [kwarranLabel],
-                    datasets: [
-                        {
-                            label: '60%: KEP. KWARNAS 179/2013',
-                            data: [scoreB1],
-                            backgroundColor: '#065F46',
-                            hoverBackgroundColor: '#044E39',
-                            borderWidth: 1,
-                            borderColor: '#ffffff',
-                            borderRadius: scoreB2 > 0 ? { topLeft: 6, bottomLeft: 6, topRight: 0, bottomRight: 0 } : 6,
-                            barThickness: 44
-                        },
-                        {
-                            label: '40%: PETIK PH2530',
-                            data: [scoreB2],
-                            backgroundColor: '#9D6638',
-                            hoverBackgroundColor: '#865127',
-                            borderWidth: 1,
-                            borderColor: '#ffffff',
-                            borderRadius: { topLeft: 0, bottomLeft: 0, topRight: 6, bottomRight: 6 },
-                            barThickness: 44
-                        }
-                    ]
+                    datasets: datasets
                 },
                 options: {
                     indexAxis: 'y',
@@ -724,10 +859,10 @@ export function createSauranDashboard(config) {
                             stacked: true,
                             beginAtZero: true,
                             min: 0,
-                            max: 100,
+                            max: maxScale,
                             grid: { color: this.chartColors.grid },
                             ticks: {
-                                stepSize: 20,
+                                stepSize: stepSize,
                                 color: this.chartColors.muted,
                                 font: { size: 11, family: 'Inter' },
                                 callback: (val) => val + '%'
@@ -756,7 +891,7 @@ export function createSauranDashboard(config) {
                         tooltip: {
                             callbacks: {
                                 label: (ctx) => ` ${ctx.dataset.label}: ${parseFloat(ctx.raw || 0).toFixed(2)} Poin`,
-                                footer: () => ` Total Akumulasi: ${scoreTotal.toFixed(2)} / 100 Poin`
+                                footer: () => ` Total: ${this.scopedTotalScore.toFixed(2)} / ${this.scopedMaxWeight} Poin`
                             }
                         }
                     }
@@ -778,7 +913,11 @@ export function createSauranDashboard(config) {
             }
 
             const targetCategories = this.currentCategories;
-            const radarScores = targetCategories.map(cat => parseFloat(this.categoryScores[cat.id]) || 0);
+            const radarPcts = targetCategories.map(cat => {
+                const score = parseFloat(this.categoryScores[cat.id]) || 0;
+                const weight = parseFloat(cat.weight) || 1;
+                return Math.min(100, parseFloat(((score / weight) * 100).toFixed(1)));
+            });
             const themeColor = this.activeBidangScope === 'bidang_1' 
                 ? '#065F46' 
                 : (this.activeBidangScope === 'bidang_2' ? '#9D6638' : '#1E5631');
@@ -795,7 +934,7 @@ export function createSauranDashboard(config) {
                     labels: targetCategories.map(category => category.tab_name),
                     datasets: [{
                         label: kwarranLabel,
-                        data: radarScores,
+                        data: radarPcts,
                         backgroundColor: themeBg,
                         borderColor: themeColor,
                         pointBackgroundColor: themeColor,
@@ -813,8 +952,11 @@ export function createSauranDashboard(config) {
                     scales: {
                         r: {
                             min: 0,
-                            max: Math.max(15, ...radarScores),
-                            ticks: { display: false, stepSize: 5 },
+                            max: 100,
+                            ticks: {
+                                display: false,
+                                stepSize: 20
+                            },
                             grid: { color: this.chartColors.grid },
                             angleLines: { color: this.chartColors.grid },
                             pointLabels: {
@@ -824,7 +966,17 @@ export function createSauranDashboard(config) {
                         }
                     },
                     plugins: {
-                        legend: { display: false }
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const cat = targetCategories[ctx.dataIndex];
+                                    const score = parseFloat(this.categoryScores[cat.id] || 0).toFixed(2);
+                                    const weight = parseFloat(cat.weight || 0).toFixed(2);
+                                    return ` Capaian: ${ctx.raw}% (${score} / ${weight} Poin)`;
+                                }
+                            }
+                        }
                     }
                 }
             });

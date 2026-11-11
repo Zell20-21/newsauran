@@ -205,8 +205,11 @@ class BuildDashboardData
             $evidence[$slug] = [];
             $selfRaw = 0.0;
             $finalRaw = 0.0;
+            $totalMaxPoints = 0.0;
 
             foreach ($rows as $row) {
+                $bobotIndikator = (float) $row->bobot_indikator;
+                $totalMaxPoints += $bobotIndikator;
                 $selfValue = (float) ($row->val_nilai0 ?? 0);
                 $finalValue = (float) ($row->val_nilai1 ?? 0);
                 $selfRaw += $selfValue;
@@ -254,8 +257,10 @@ class BuildDashboardData
                 'weight_label' => number_format($weight, 2).' %',
                 'bidang_group' => (string) ($definition['bidang_group'] ?? 'bidang_1'),
             ];
-            $selfScores[$slug] = round(($selfRaw * $weight) / 100, 2);
-            $finalScores[$slug] = round(($finalRaw * $weight) / 100, 2);
+            $selfPercentage = $totalMaxPoints > 0 ? ($selfRaw / $totalMaxPoints) : 0.0;
+            $finalPercentage = $totalMaxPoints > 0 ? ($finalRaw / $totalMaxPoints) : 0.0;
+            $selfScores[$slug] = round($selfPercentage * $weight, 2);
+            $finalScores[$slug] = round($finalPercentage * $weight, 2);
         }
 
         if ($categories === []) {

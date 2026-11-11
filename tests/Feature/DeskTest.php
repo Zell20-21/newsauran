@@ -455,16 +455,28 @@ class DeskTest extends TestCase
         ])->get('/desk');
 
         $response->assertStatus(200);
+        $response->assertSee('KESELURUHAN (100%)');
         $response->assertSee('KEP. KWARNAS 179/2013 (60%)');
         $response->assertSee('PETIK PH2530 (40%)');
         $response->assertSee('PRAMUKA-GARUDA');
         $response->assertSee('PRAMUKA-TELADAN');
         $response->assertSee('KAMPUNG-PRAMUKA');
+        $response->assertSee('REKAPITULASI NILAI BIDANG PENILAIAN');
+        $response->assertSee('barChartCanvas');
+        $response->assertSee('radarChartCanvas');
 
         $categories = $response->viewData('categories');
         $this->assertCount(16, $categories);
         $totalWeight = array_sum(array_column($categories, 'weight'));
         $this->assertEquals(100.0, $totalWeight);
+
+        $initialCategoryScores = $response->viewData('initialCategoryScores');
+        foreach ($categories as $cat) {
+            $score = $initialCategoryScores[$cat['id']] ?? 0;
+            $this->assertLessThanOrEqual($cat['weight'] + 0.01, $score);
+        }
+        $totalScore = array_sum($initialCategoryScores);
+        $this->assertLessThanOrEqual(100.0, $totalScore);
     }
 
     public function test_desk_allows_saving_evidence_for_bidang_2_indicator(): void

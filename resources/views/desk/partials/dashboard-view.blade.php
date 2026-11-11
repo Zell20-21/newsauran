@@ -50,7 +50,7 @@
                                     ? 'bg-sauran-green text-white shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
                             <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'all' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-                            <span>100%: KESELURUHAN</span>
+                            <span>KESELURUHAN (100%)</span>
                         </button>
                         <button type="button"
                                 @click="setBidangScope('bidang_1')"
@@ -61,7 +61,7 @@
                                     ? 'bg-[#065F46] text-white shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
                             <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-                            <span>60%: KEP. KWARNAS 179/2013</span>
+                            <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
                         <button type="button"
                                 @click="setBidangScope('bidang_2')"
@@ -72,10 +72,9 @@
                                     ? 'bg-[#9D6638] text-white shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
                             <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-amber-300' : 'bg-transparent'"></span>
-                            <span>40%: PETIK PH2530</span>
+                            <span>PETIK PH2530 (40%)</span>
                         </button>
                     </div>
-                </div>
                 </div>
             </section>
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-5 sm:mb-6 screen-only">
@@ -92,17 +91,19 @@
                         </div>
                         <div class="flex items-baseline gap-2 mt-1">
                             <span class="text-2xl sm:text-3xl xl:text-4xl font-extrabold font-mono text-stone-900 tracking-tight tabular-nums"
-                                  x-text="formatScore(totalScore)">
+                                  x-text="formatScore(scopedTotalScore)">
                                 {{ number_format($initialCategoryScores['organisasi'] ?? 0, 2) }}
                             </span>
-                            <span class="text-xs text-stone-500 font-semibold font-mono">/ 100 Poin</span>
+                            <span class="text-xs text-stone-500 font-semibold font-mono" x-text="'/ ' + scopedMaxWeight + ' Poin'">/ 100 Poin</span>
                         </div>
                         <div x-show="hasBidang2" class="flex items-center gap-1.5 mt-2 text-[11px] font-mono">
-                            <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#065F46] border border-emerald-200 font-semibold"
+                            <span class="px-1.5 py-0.5 rounded border font-semibold transition"
+                                  :class="activeBidangScope === 'bidang_1' ? 'bg-[#065F46] text-white border-[#065F46] shadow-xs' : 'bg-emerald-50 text-[#065F46] border-emerald-200'"
                                   title="Capaian KEP. KWARNAS 179/2013 dari maksimal 60%">
                                 B1: <strong x-text="formatScore(totalScoreBidang1)">0.00</strong>/60
                             </span>
-                            <span class="px-1.5 py-0.5 rounded bg-amber-50 text-[#9D6638] border border-amber-200 font-semibold"
+                            <span class="px-1.5 py-0.5 rounded border font-semibold transition"
+                                  :class="activeBidangScope === 'bidang_2' ? 'bg-[#9D6638] text-white border-[#9D6638] shadow-xs' : 'bg-amber-50 text-[#9D6638] border-amber-200'"
                                   title="Capaian PETIK PH2530 dari maksimal 40%">
                                 B2: <strong x-text="formatScore(totalScoreBidang2)">0.00</strong>/40
                             </span>
@@ -110,14 +111,26 @@
                     </div>
                     <div class="mt-3 pt-3 border-t border-stone-100">
                         <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden flex">
-                            <div class="h-full bg-[#065F46] transition-all duration-500 motion-reduce:transition-none"
-                                 :style="'width: ' + (hasBidang2 ? Math.min(60, totalScoreBidang1) : Math.min(100, (totalScore / totalMaxWeight) * 100)) + '%'"></div>
-                            <div x-show="hasBidang2" class="h-full bg-[#9D6638] transition-all duration-500 motion-reduce:transition-none"
-                                 :style="'width: ' + Math.min(40, totalScoreBidang2) + '%'"></div>
+                            <template x-if="activeBidangScope === 'all'">
+                                <div class="h-full flex w-full">
+                                    <div class="h-full bg-[#065F46] transition-all duration-500 motion-reduce:transition-none"
+                                         :style="'width: ' + Math.min(60, totalScoreBidang1) + '%'"></div>
+                                    <div class="h-full bg-[#9D6638] transition-all duration-500 motion-reduce:transition-none"
+                                         :style="'width: ' + Math.min(40, totalScoreBidang2) + '%'"></div>
+                                </div>
+                            </template>
+                            <template x-if="activeBidangScope === 'bidang_1'">
+                                <div class="h-full bg-[#065F46] transition-all duration-500 motion-reduce:transition-none"
+                                     :style="'width: ' + Math.min(100, (scopedTotalScore / 60) * 100) + '%'"></div>
+                            </template>
+                            <template x-if="activeBidangScope === 'bidang_2'">
+                                <div class="h-full bg-[#9D6638] transition-all duration-500 motion-reduce:transition-none"
+                                     :style="'width: ' + Math.min(100, (scopedTotalScore / 40) * 100) + '%'"></div>
+                            </template>
                         </div>
                         <div class="flex items-center justify-between text-[11px] text-stone-500 mt-2">
-                            <span x-text="hasBidang2 ? 'Akumulasi 8 Bidang' : ('Akumulasi ' + categories.length + ' Bidang Penilaian')"></span>
-                            <span class="font-mono font-semibold" x-text="formatScore(totalScore) + ' Poin'"></span>
+                            <span x-text="activeBidangScope === 'bidang_1' ? ('Akumulasi ' + currentCategories.length + ' Bidang') : (activeBidangScope === 'bidang_2' ? ('Akumulasi ' + currentCategories.length + ' Bidang') : ('Akumulasi ' + categories.length + ' Bidang Penilaian'))"></span>
+                            <span class="font-mono font-semibold" x-text="formatScore(scopedTotalScore) + ' Poin'"></span>
                         </div>
                     </div>
                 </div>
@@ -126,27 +139,27 @@
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">KELENGKAPAN EVIDEN</span>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-emerald-50 text-sauran-green border border-emerald-200"
-                                  x-text="allEvidenProgress.percent + '% Lengkap'">
+                                  x-text="scopedEvidenProgress.percent + '% Lengkap'">
                             </span>
                         </div>
                         <div class="flex items-baseline gap-2 mt-1">
                             <span class="text-2xl sm:text-3xl xl:text-4xl font-extrabold font-mono text-stone-900 tracking-tight tabular-nums"
-                                  x-text="allEvidenProgress.filled">
+                                  x-text="scopedEvidenProgress.filled">
                                 0
                             </span>
                             <span class="text-xs text-stone-500 font-semibold">
-                                dari <span class="font-mono font-bold" x-text="allEvidenProgress.total">0</span> indikator
+                                dari <span class="font-mono font-bold" x-text="scopedEvidenProgress.total">0</span> indikator
                             </span>
                         </div>
                     </div>
                     <div class="mt-4 pt-3 border-t border-stone-100">
                         <div class="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
                             <div class="bg-sauran-green h-full w-full origin-left rounded-full transition-transform duration-500 motion-reduce:transition-none"
-                                  :style="'transform: scaleX(' + (allEvidenProgress.percent / 100) + ')' "></div>
+                                  :style="'transform: scaleX(' + (scopedEvidenProgress.percent / 100) + ')' "></div>
                         </div>
                         <div class="flex items-center justify-between text-[11px] text-stone-500 mt-2">
                             <span>Status Pengisian</span>
-                            <span class="font-medium text-stone-600" x-text="allEvidenProgress.unfilled + ' belum diisi'"></span>
+                            <span class="font-medium text-stone-600" x-text="scopedEvidenProgress.unfilled + ' belum diisi'"></span>
                         </div>
                     </div>
                 </div>
@@ -154,30 +167,29 @@
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">KOMPARASI PENILAIAN</span>
-                            </span>
                         </div>
                         <div class="space-y-1.5 mt-2">
                             <div class="flex items-center justify-between text-xs">
                                 <span class="text-stone-600 font-medium flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-sauran-green"></span> Mandiri:
                                 </span>
-                                <span class="font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(totalScoreMandiri)">0.00</span>
+                                <span class="font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(scopedScoreMandiri)">0.00</span>
                             </div>
                             <div class="flex items-center justify-between text-xs">
                                 <span class="text-stone-600 font-medium flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-sauran-brown"></span> Asesor:
                                 </span>
-                                <span class="font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(totalScoreAkhir)">0.00</span>
+                                <span class="font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(scopedScoreAkhir)">0.00</span>
                             </div>
                         </div>
                     </div>
                     <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
                         <span class="text-stone-500 text-[11px]">Selisih (Gap):</span>
                         <span class="font-mono font-bold px-2 py-0.5 rounded-md text-[11px]"
-                              :class="(totalScoreAkhir - totalScoreMandiri) >= 0 
+                              :class="scopedScoreGap >= 0 
                                   ? 'bg-emerald-50 text-sauran-green' 
                                   : 'bg-amber-50 text-amber-800'"
-                              x-text="((totalScoreAkhir - totalScoreMandiri) >= 0 ? '+' : '') + formatScore(totalScoreAkhir - totalScoreMandiri) + ' Poin'">
+                              x-text="(scopedScoreGap >= 0 ? '+' : '') + formatScore(scopedScoreGap) + ' Poin'">
                         </span>
                     </div>
                 </div>
@@ -190,20 +202,20 @@
                             </span>
                         </div>
                         <div class="mt-1">
-                            <div class="text-base sm:text-lg font-black text-stone-900 tracking-tight truncate uppercase" x-text="topBidang.name">
+                            <div class="text-base sm:text-lg font-black text-stone-900 tracking-tight truncate uppercase" x-text="scopedTopBidang.name">
                                 ORGANISASI
                             </div>
                             <div class="flex items-baseline gap-1 text-xs text-stone-500 mt-0.5">
                                 <span>Capaian:</span>
-                                <span class="font-mono font-extrabold text-sauran-green text-sm tabular-nums" x-text="formatScore(topBidang.score) + ' Poin'">
-                                    5.00 Poin
+                                <span class="font-mono font-extrabold text-sauran-green text-sm tabular-nums" x-text="formatScore(scopedTopBidang.score) + ' Poin'">
+                                    0.00 Poin
                                 </span>
                             </div>
                         </div>
                     </div>
                     <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
                         <button type="button"
-                                @click="setActiveTab(topBidang.id); scrollToAspek()"
+                                @click="setActiveTab(scopedTopBidang.id); scrollToAspek()"
                                 class="text-xs font-bold text-sauran-green hover:text-sauran-green-dark hover:underline cursor-pointer inline-flex items-center gap-1">
                             <span>Lihat Rincian</span>
                             <span>&rarr;</span>
@@ -213,8 +225,9 @@
                 </div>
 
             </div>
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 mb-6 sm:mb-8 screen-only">
-<div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 mb-5 sm:mb-6 screen-only">
+                <!-- Visual Chart Kiri: Bar Chart Nilai Kwarran -->
+                <div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-stone-100">
                             <div>
@@ -238,11 +251,13 @@
                     </div>
 
                     <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
-                        <span>Skor Terhitung: <strong class="text-stone-800 font-mono font-bold" x-text="formatScore(totalScore)">5.00</strong> Poin</span>
+                        <span>Skor Terhitung: <strong class="text-stone-800 font-mono font-bold" x-text="formatScore(scopedTotalScore)">5.00</strong> / <span class="font-mono" x-text="scopedMaxWeight">100</span> Poin</span>
                         <span class="font-mono text-[11px] font-semibold text-stone-600 uppercase truncate max-w-[200px]" x-text="activeKwarran.name">KWARRAN BABAKAN MADANG</span>
                     </div>
                 </div>
-<div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+
+                <!-- Visual Chart Kanan: Radar Chart Capaian Aspek -->
+                <div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-stone-100">
                             <h3 class="text-sm sm:text-base lg:text-lg font-extrabold text-stone-900 tracking-tight uppercase"
@@ -258,67 +273,159 @@
                             </span>
                         </div>
 
-                        <div class="relative w-full h-[190px] sm:h-[200px] mx-auto">
+                        <div class="relative w-full h-[260px] sm:h-[280px] mx-auto">
                             <canvas id="radarChartCanvas" class="w-full h-full block"></canvas>
                         </div>
-                        <div class="overflow-x-auto mt-3">
-                            <table class="w-full border-collapse text-xs">
-                                <thead>
-                                    <tr class="bg-sauran-brown-dark text-white">
-                                        <th class="p-2 sm:p-2.5 text-left font-bold uppercase tracking-wider rounded-l-lg">BIDANG PENILAIAN</th>
-                                        <th class="p-2 sm:p-2.5 text-center font-bold uppercase tracking-wider w-16">BOBOT</th>
-                                        <th class="p-2 sm:p-2.5 text-center font-bold uppercase tracking-wider w-20 rounded-r-lg">NILAI</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-stone-100">
-                                    <template x-for="cat in currentCategories" :key="cat.id">
-                                        <tr class="hover:bg-stone-50/60 transition-colors">
-                                            <td class="p-2 sm:p-2.5 text-stone-800 font-semibold uppercase" x-text="cat.tab_name"></td>
-                                            <td class="p-2 sm:p-2.5 text-center font-mono text-stone-500 font-medium" x-text="cat.weight + ' %'"></td>
-                                            <td class="p-2 sm:p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums"
-                                                x-text="formatScore(categoryScores[cat.id])"></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                                <tfoot>
-                                    <template x-if="hasBidang2 && activeBidangScope === 'all'">
-                                        <tr class="font-bold bg-stone-50 border-t-2 border-stone-200 text-stone-700 text-xs">
-                                            <td class="p-2 sm:p-2.5 uppercase text-[#065F46]">SUBTOTAL 60%: KEP. KWARNAS 179/2013</td>
-                                            <td class="p-2 sm:p-2.5 text-center font-mono">60.00%</td>
-                                            <td class="p-2 sm:p-2.5 text-center font-mono font-bold text-[#065F46] tabular-nums"
-                                                x-text="formatScore(totalScoreBidang1)"></td>
-                                        </tr>
-                                    </template>
-                                    <template x-if="hasBidang2 && activeBidangScope === 'all'">
-                                        <tr class="font-bold bg-stone-50 border-t border-stone-200 text-stone-700 text-xs">
-                                            <td class="p-2 sm:p-2.5 uppercase text-[#9D6638]">SUBTOTAL 40%: PETIK PH2530</td>
-                                            <td class="p-2 sm:p-2.5 text-center font-mono">40.00%</td>
-                                            <td class="p-2 sm:p-2.5 text-center font-mono font-bold text-[#9D6638] tabular-nums"
-                                                x-text="formatScore(totalScoreBidang2)"></td>
-                                        </tr>
-                                    </template>
-                                    <template x-if="hasBidang2 && activeBidangScope !== 'all'">
-                                        <tr class="font-bold bg-stone-100 border-t-2 border-stone-200">
-                                            <td class="p-2 sm:p-2.5 text-stone-900 uppercase" x-text="'SUBTOTAL ' + (activeBidangScope === 'bidang_1' ? '60%: KEP. KWARNAS 179/2013' : '40%: PETIK PH2530')"></td>
-                                            <td class="p-2 sm:p-2.5 text-center font-mono text-stone-600" x-text="activeBidangScope === 'bidang_1' ? '60.00%' : '40.00%'"></td>
-                                            <td class="p-2 sm:p-2.5 text-center font-mono font-extrabold text-xs sm:text-sm tabular-nums"
-                                                :class="activeBidangScope === 'bidang_1' ? 'text-[#065F46]' : 'text-[#9D6638]'"
-                                                x-text="formatScore(activeBidangScope === 'bidang_1' ? totalScoreBidang1 : totalScoreBidang2)"></td>
-                                        </tr>
-                                    </template>
-                                    <tr class="font-black bg-stone-200/70 border-t border-stone-300">
-                                        <td class="p-2 sm:p-2.5 text-stone-900 uppercase" x-text="hasBidang2 ? (activeBidangScope === 'all' ? 'TOTAL AKUMULASI (100%)' : (activeBidangScope === 'bidang_1' ? 'TOTAL KEP. KWARNAS (60%)' : 'TOTAL PETIK (40%)')) : 'TOTAL AKUMULASI NILAI'"></td>
-                                        <td class="p-2 sm:p-2.5 text-center font-mono text-stone-800" x-text="formatScore(activeBidangScope === 'bidang_1' ? 60 : (activeBidangScope === 'bidang_2' ? 40 : totalMaxWeight)) + '%'"></td>
-                                        <td class="p-2 sm:p-2.5 text-center font-mono font-black text-sm tabular-nums text-sauran-green"
-                                            x-text="formatScore(activeBidangScope === 'bidang_1' ? totalScoreBidang1 : (activeBidangScope === 'bidang_2' ? totalScoreBidang2 : totalScore))"></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                        <span>Capaian Unggulan: <strong class="text-stone-800 font-bold" x-text="scopedTopBidang.name">ORGANISASI</strong> (<span class="font-mono text-sauran-green font-bold" x-text="formatScore(scopedTopBidang.score) + ' Poin'"></span>)</span>
+                        <span class="font-mono text-[11px] font-semibold text-stone-600" x-text="currentCategories.length + ' Bidang Penilaian'"></span>
                     </div>
                 </div>
-
             </div>
+
+            <!-- Row 2: Tabel Rekapitulasi Capaian Bidang Penilaian -->
+            <section class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 shadow-xs mb-6 sm:mb-8 screen-only">
+                <div class="mb-4 pb-3 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-stone-900 tracking-tight uppercase">
+                            REKAPITULASI NILAI BIDANG PENILAIAN
+                        </h3>
+                        <p class="text-xs text-stone-500">
+                            Rincian perolehan bobot dan capaian nilai seluruh aspek penilaian Kwartir Ranting
+                        </p>
+                    </div>
+                    <span class="self-start sm:self-auto px-2.5 py-1 rounded-lg text-xs font-bold font-mono text-white"
+                          :class="activeBidangScope === 'bidang_1' ? 'bg-[#065F46]' : (activeBidangScope === 'bidang_2' ? 'bg-[#9D6638]' : 'bg-sauran-green')"
+                          x-text="activeBidangScopeName"></span>
+                </div>
+
+                <!-- Tampilan 2 Kolom Saat Scope Keseluruhan (100%) -->
+                <template x-if="hasBidang2 && activeBidangScope === 'all'">
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+                            <!-- Kolom Kiri: 5 Bidang Kep. Kwarnas (60%) -->
+                            <div class="rounded-xl border border-emerald-200/90 overflow-hidden bg-white flex flex-col justify-between">
+                                <div>
+                                    <div class="bg-[#065F46] text-white px-3.5 py-2 flex items-center justify-between text-xs font-bold">
+                                        <span class="uppercase tracking-wider">KEP. KWARNAS 179/2013 (60%)</span>
+                                        <span class="font-mono text-[10px] bg-white/20 px-2 py-0.5 rounded" x-text="categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_1').length + ' Bidang'"></span>
+                                    </div>
+                                    <table class="w-full border-collapse text-xs">
+                                        <thead>
+                                            <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold text-[11px]">
+                                                <th class="p-2 text-left">BIDANG</th>
+                                                <th class="p-2 text-center w-16">BOBOT</th>
+                                                <th class="p-2 text-center w-20">NILAI</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-stone-100">
+                                            <template x-for="cat in categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_1')" :key="cat.id">
+                                                <tr class="hover:bg-stone-50/70 transition-colors">
+                                                    <td class="p-2 text-stone-800 font-semibold uppercase" x-text="cat.tab_name"></td>
+                                                    <td class="p-2 text-center font-mono text-stone-500" x-text="cat.weight + '%'"></td>
+                                                    <td class="p-2 text-center font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(categoryScores[cat.id])"></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="p-2.5 bg-emerald-50/80 border-t-2 border-emerald-200 flex items-center justify-between text-xs font-bold text-[#065F46]">
+                                    <span class="uppercase">SUBTOTAL KEP. KWARNAS</span>
+                                    <div class="flex items-center gap-3 font-mono">
+                                        <span class="text-stone-500 font-normal">60.00%</span>
+                                        <span class="text-sm font-extrabold tabular-nums" x-text="formatScore(totalScoreBidang1)"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Kolom Kanan: 11 Bidang PETIK PH2530 (40%) -->
+                            <div class="rounded-xl border border-amber-200/90 overflow-hidden bg-white flex flex-col justify-between">
+                                <div>
+                                    <div class="bg-[#9D6638] text-white px-3.5 py-2 flex items-center justify-between text-xs font-bold">
+                                        <span class="uppercase tracking-wider">PETIK PH2530 (40%)</span>
+                                        <span class="font-mono text-[10px] bg-white/20 px-2 py-0.5 rounded" x-text="categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_2').length + ' Bidang'"></span>
+                                    </div>
+                                    <table class="w-full border-collapse text-xs">
+                                        <thead>
+                                            <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold text-[11px]">
+                                                <th class="p-2 text-left">BIDANG</th>
+                                                <th class="p-2 text-center w-16">BOBOT</th>
+                                                <th class="p-2 text-center w-20">NILAI</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-stone-100">
+                                            <template x-for="cat in categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_2')" :key="cat.id">
+                                                <tr class="hover:bg-stone-50/70 transition-colors">
+                                                    <td class="p-2 text-stone-800 font-semibold uppercase" x-text="cat.tab_name"></td>
+                                                    <td class="p-2 text-center font-mono text-stone-500" x-text="cat.weight + '%'"></td>
+                                                    <td class="p-2 text-center font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(categoryScores[cat.id])"></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="p-2.5 bg-amber-50/80 border-t-2 border-amber-200 flex items-center justify-between text-xs font-bold text-[#9D6638]">
+                                    <span class="uppercase">SUBTOTAL PETIK PH2530</span>
+                                    <div class="flex items-center gap-3 font-mono">
+                                        <span class="text-stone-500 font-normal">40.00%</span>
+                                        <span class="text-sm font-extrabold tabular-nums" x-text="formatScore(totalScoreBidang2)"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Baris Total Akumulasi (100%) -->
+                        <div class="p-3 sm:p-3.5 rounded-xl bg-stone-100 border border-stone-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold text-stone-800">
+                            <span class="uppercase tracking-wide flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sauran-green"></span>
+                                <span>TOTAL AKUMULASI NILAI KWARTIR RANTING (100%)</span>
+                            </span>
+                            <div class="flex items-center gap-4 text-xs font-mono">
+                                <span class="text-stone-500">BOBOT: <strong class="text-stone-800">100.00%</strong></span>
+                                <span class="text-stone-500">NILAI: <strong class="text-sauran-green text-sm sm:text-base font-black tabular-nums" x-text="formatScore(totalScore)">0.00</strong> Poin</span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Tampilan 1 Kolom Saat Scope Bidang 1 atau Bidang 2 -->
+                <template x-if="!hasBidang2 || activeBidangScope !== 'all'">
+                    <div class="rounded-xl border border-stone-200 overflow-hidden bg-white">
+                        <div class="px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-white"
+                             :class="activeBidangScope === 'bidang_1' ? 'bg-[#065F46]' : 'bg-[#9D6638]'">
+                            <span class="uppercase tracking-wider" x-text="activeBidangScopeName"></span>
+                            <span class="font-mono text-[11px] bg-white/20 px-2 py-0.5 rounded" x-text="currentCategories.length + ' Bidang'"></span>
+                        </div>
+                        <table class="w-full border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-semibold">
+                                    <th class="p-2.5 text-left">BIDANG PENILAIAN</th>
+                                    <th class="p-2.5 text-center w-24">BOBOT</th>
+                                    <th class="p-2.5 text-center w-28">NILAI</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-stone-100">
+                                <template x-for="cat in currentCategories" :key="cat.id">
+                                    <tr class="hover:bg-stone-50/60 transition-colors">
+                                        <td class="p-2.5 text-stone-800 font-semibold uppercase" x-text="cat.tab_name"></td>
+                                        <td class="p-2.5 text-center font-mono text-stone-500" x-text="cat.weight + '%'"></td>
+                                        <td class="p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums" x-text="formatScore(categoryScores[cat.id])"></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                            <tfoot>
+                                <tr class="font-extrabold bg-stone-100 border-t-2 border-stone-300 text-xs text-stone-900">
+                                    <td class="p-2.5 uppercase" x-text="'TOTAL ' + activeBidangScopeName"></td>
+                                    <td class="p-2.5 text-center font-mono" x-text="formatScore(scopedMaxWeight) + '%'"></td>
+                                    <td class="p-2.5 text-center font-mono font-black text-sm tabular-nums text-sauran-green" x-text="formatScore(scopedTotalScore)"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </template>
+            </section>
             <section class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 shadow-xs mb-6 sm:mb-8 screen-only" id="aspekSection">
                 <div class="mb-4 sm:mb-5 pb-3 sm:pb-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -338,7 +445,7 @@
                     canScrollRight: false,
                     checkScroll() {
                         const el = this.$refs.tabScroll;
-                        if (!el) return;
+                        if (!el || el.clientWidth === 0) return;
                         this.canScrollLeft = el.scrollLeft > 6;
                         this.canScrollRight = el.scrollLeft < (el.scrollWidth - el.clientWidth - 6);
                     },
@@ -347,16 +454,45 @@
                         if (!el) return;
                         const amount = direction === 'left' ? -260 : 260;
                         el.scrollBy({ left: amount, behavior: 'smooth' });
+                        setTimeout(() => this.checkScroll(), 280);
+                    },
+                    centerActiveTab() {
+                        const el = this.$refs.tabScroll;
+                        if (!el || el.clientWidth === 0) return;
+                        const activeEl = el.querySelector('[data-active=\'true\']');
+                        if (activeEl) {
+                            const elLeft = activeEl.offsetLeft;
+                            const elWidth = activeEl.offsetWidth;
+                            const containerWidth = el.clientWidth;
+                            el.scrollTo({ left: elLeft - (containerWidth / 2) + (elWidth / 2), behavior: 'smooth' });
+                            setTimeout(() => this.checkScroll(), 280);
+                        }
                     }
                 }" x-init="
-                    $nextTick(() => checkScroll());
-                    window.addEventListener('resize', () => checkScroll());
-                    $watch('activeBidangScope', () => {
+                    const sync = () => {
                         $nextTick(() => {
-                            checkScroll();
-                            const activeEl = $refs.tabScroll?.querySelector('[data-active=\'true\']');
-                            activeEl?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                            setTimeout(() => {
+                                checkScroll();
+                                centerActiveTab();
+                            }, 50);
                         });
+                    };
+
+                    sync();
+                    if (window.ResizeObserver && $refs.tabScroll) {
+                        new ResizeObserver(() => checkScroll()).observe($refs.tabScroll);
+                    }
+                    window.addEventListener('resize', () => checkScroll());
+                    $watch('currentView', (view) => {
+                        if (view === 'dashboard') {
+                            sync();
+                        }
+                    });
+                    $watch('activeBidangScope', () => {
+                        sync();
+                    });
+                    $watch('activeTab', () => {
+                        sync();
                     });
                 ">
                     <!-- Tombol Geser Kiri -->
@@ -370,8 +506,8 @@
                             x-transition:leave-end="opacity-0 scale-95"
                             @click="scrollTabs('left')"
                             class="absolute -left-2.5 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white shadow-md border border-stone-200 text-stone-700 hover:text-stone-900 hover:bg-stone-50 flex items-center justify-center cursor-pointer transition-colors"
-                            title="Geser kategori ke kiri"
-                            aria-label="Geser kategori ke kiri">
+                            title="Geser bidang ke kiri"
+                            aria-label="Geser bidang ke kiri">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
                         </svg>
@@ -387,7 +523,7 @@
                          id="tabContainer">
                         <template x-for="cat in currentCategories" :key="cat.id">
                             <button type="button" 
-                                    @click="setActiveTab(cat.id); $el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); $nextTick(() => checkScroll())"
+                                    @click="setActiveTab(cat.id); $nextTick(() => centerActiveTab())"
                                     :data-active="activeTab === cat.id ? 'true' : 'false'"
                                     class="py-2 sm:py-2.5 px-3.5 sm:px-4 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center min-h-[38px] flex items-center justify-center gap-1.5 select-none whitespace-nowrap"
                                     :class="[
@@ -416,8 +552,8 @@
                             x-transition:leave-end="opacity-0 scale-95"
                             @click="scrollTabs('right')"
                             class="absolute -right-2.5 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white shadow-md border border-stone-200 text-stone-700 hover:text-stone-900 hover:bg-stone-50 flex items-center justify-center cursor-pointer transition-colors"
-                            title="Geser kategori ke kanan"
-                            aria-label="Geser kategori ke kanan">
+                            title="Geser bidang ke kanan"
+                            aria-label="Geser bidang ke kanan">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
                         </svg>
@@ -485,10 +621,4 @@
                     <span>Kembali ke Atas Dashboard</span>
                 </button>
             </div>
-            <!-- Footer -->
-            <footer class="py-5 sm:py-6 text-center text-xs text-stone-500 no-print screen-only border-t border-stone-300/60 mt-8 sm:mt-12">
-                <div class="font-medium text-stone-600">Bidang Komunikasi, Media dan Teknologi Informasi.</div>
-                <div>Kwartir Cabang Gerakan Pramuka Kabupaten Bogor &copy; {{ date('Y') }}</div>
-            </footer>
-
         </div>

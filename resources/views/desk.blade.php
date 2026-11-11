@@ -45,6 +45,8 @@
         @include('desk.partials.print-report')
     </main>
 
+    @include('desk.partials.footer')
+
     @include('desk.partials.toast')
     @include('desk.partials.kwarran-switcher-modal')
 </body>
