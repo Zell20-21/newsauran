@@ -20,10 +20,11 @@ export function createSauranDashboard(config) {
         kwarranSearch: '',
         kwarranZoneFilter: 'all',
         mobileNavOpen: false,
-        activeBidangScope: 'bidang_1',
+        activeBidangScope: 'all',
         bidangGroups: config.bidangGroups || {
-            bidang_1: { id: 'bidang_1', name: 'KEP. KWARNAS 179/2013 (60%)', weight: 60 },
-            bidang_2: { id: 'bidang_2', name: 'PETIK PH2530 (40%)', weight: 40 }
+            all: { id: 'all', name: '100%: KESELURUHAN', weight: 100 },
+            bidang_1: { id: 'bidang_1', name: '60%: KEP. KWARNAS 179/2013', weight: 60 },
+            bidang_2: { id: 'bidang_2', name: '40%: PETIK PH2530', weight: 40 }
         },
         assessmentType: config.cmode === '2026_final' ? 'akhir' : 'mandiri',
         assessmentYear: config.assessmentYear,
@@ -62,6 +63,8 @@ export function createSauranDashboard(config) {
             this.initialized = true;
             if (!this.hasBidang2) {
                 this.activeBidangScope = 'bidang_1';
+            } else {
+                this.activeBidangScope = 'all';
             }
             if (this.currentEvidenList && this.currentEvidenList[0]) {
                 this.openAccordions[this.currentEvidenList[0].id] = true;
@@ -116,7 +119,7 @@ export function createSauranDashboard(config) {
         },
 
         get currentCategories() {
-            if (!this.hasBidang2) {
+            if (!this.hasBidang2 || this.activeBidangScope === 'all') {
                 return this.categories || [];
             }
             return (this.categories || []).filter(c => (c.bidang_group || 'bidang_1') === this.activeBidangScope);
@@ -126,7 +129,13 @@ export function createSauranDashboard(config) {
             if (!this.hasBidang2) {
                 return 'Bidang Penilaian Kwarcab';
             }
-            return this.activeBidangScope === 'bidang_1' ? 'KEP. KWARNAS 179/2013 (Bobot 60%)' : 'PETIK PH2530 (Bobot 40%)';
+            if (this.activeBidangScope === 'bidang_1') {
+                return '60%: KEP. KWARNAS 179/2013';
+            }
+            if (this.activeBidangScope === 'bidang_2') {
+                return '40%: PETIK PH2530';
+            }
+            return '100%: KESELURUHAN';
         },
 
         setBidangScope(scope) {
@@ -138,7 +147,9 @@ export function createSauranDashboard(config) {
             this.activeBidangScope = scope;
             const cats = this.currentCategories;
             if (cats.length > 0) {
-                this.activeTab = cats[0].id;
+                if (!cats.some(c => c.id === this.activeTab)) {
+                    this.activeTab = cats[0].id;
+                }
                 if (this.currentEvidenList && this.currentEvidenList[0]) {
                     this.openAccordions = { [this.currentEvidenList[0].id]: true };
                 }
@@ -682,7 +693,7 @@ export function createSauranDashboard(config) {
                     labels: [kwarranLabel],
                     datasets: [
                         {
-                            label: 'KEP. KWARNAS 179/2013 (60%)',
+                            label: '60%: KEP. KWARNAS 179/2013',
                             data: [scoreB1],
                             backgroundColor: '#065F46',
                             hoverBackgroundColor: '#044E39',
@@ -692,7 +703,7 @@ export function createSauranDashboard(config) {
                             barThickness: 44
                         },
                         {
-                            label: 'PETIK PH2530 (40%)',
+                            label: '40%: PETIK PH2530',
                             data: [scoreB2],
                             backgroundColor: '#9D6638',
                             hoverBackgroundColor: '#865127',
@@ -768,8 +779,12 @@ export function createSauranDashboard(config) {
 
             const targetCategories = this.currentCategories;
             const radarScores = targetCategories.map(cat => parseFloat(this.categoryScores[cat.id]) || 0);
-            const themeColor = this.activeBidangScope === 'bidang_1' ? '#065F46' : '#9D6638';
-            const themeBg = this.activeBidangScope === 'bidang_1' ? 'rgba(6, 95, 70, 0.2)' : 'rgba(157, 102, 56, 0.2)';
+            const themeColor = this.activeBidangScope === 'bidang_1' 
+                ? '#065F46' 
+                : (this.activeBidangScope === 'bidang_2' ? '#9D6638' : '#1E5631');
+            const themeBg = this.activeBidangScope === 'bidang_1' 
+                ? 'rgba(6, 95, 70, 0.2)' 
+                : (this.activeBidangScope === 'bidang_2' ? 'rgba(157, 102, 56, 0.2)' : 'rgba(30, 86, 49, 0.2)');
             const kwarranLabel = (this.activeKwarran && this.activeKwarran.name)
                 ? this.activeKwarran.name.toUpperCase()
                 : 'KWARRAN';

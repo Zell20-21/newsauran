@@ -11,58 +11,71 @@
                             Sistem Terpadu Penilaian Mandiri & Verifikasi Asesor Lapangan
                         </p>
                     </div>
-<div class="flex flex-wrap items-center gap-2.5 self-stretch md:self-auto justify-end">
-    <!-- Bidang Scope Switcher (KEP. KWARNAS 179/2013 vs PETIK PH2530, hanya jika Bidang 2 ada di database) -->
-    <div x-show="hasBidang2"
-         class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold"
-         role="tablist"
-         aria-label="Pilihan Bidang Penilaian">
-        <button type="button"
-                @click="setBidangScope('bidang_1')"
-                role="tab"
-                :aria-selected="activeBidangScope === 'bidang_1'"
-                class="px-3 sm:px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
-                :class="activeBidangScope === 'bidang_1' 
-                    ? 'bg-[#065F46] text-white shadow-xs' 
-                    : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-            <span>KEP. KWARNAS 179/2013 (60%)</span>
-        </button>
-        <button type="button"
-                @click="setBidangScope('bidang_2')"
-                role="tab"
-                :aria-selected="activeBidangScope === 'bidang_2'"
-                class="px-3 sm:px-3.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
-                :class="activeBidangScope === 'bidang_2' 
-                    ? 'bg-[#065F46] text-white shadow-xs' 
-                    : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-            <span>PETIK PH2530 (40%)</span>
-        </button>
-    </div>
+                    <div class="flex flex-wrap items-center gap-2.5 self-stretch md:self-auto justify-end">
+                        <!-- Mode Penilaian (Mandiri vs Akhir) -->
+                        <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold">
+                            <button type="button"
+                                    @click="setAssessmentType('mandiri')"
+                                    class="px-3 sm:px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2 font-bold select-none text-xs"
+                                    :class="assessmentType === 'mandiri' 
+                                        ? 'bg-sauran-green text-white shadow-xs' 
+                                        : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
+                                <span class="w-2 h-2 rounded-full" :class="assessmentType === 'mandiri' ? 'bg-emerald-400' : 'bg-transparent'"></span>
+                                <span>Penilaian Mandiri</span>
+                            </button>
+                            <button type="button"
+                                    @click="setAssessmentType('akhir')"
+                                    class="px-3 sm:px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2 font-bold select-none text-xs"
+                                    :class="assessmentType === 'akhir' 
+                                        ? 'bg-sauran-brown-dark text-white shadow-xs' 
+                                        : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
+                                <span class="w-2 h-2 rounded-full" :class="assessmentType === 'akhir' ? 'bg-amber-400' : 'bg-transparent'"></span>
+                                <span>Penilaian Akhir</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
-    <!-- Mode Penilaian (Mandiri vs Akhir) -->
-    <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold">
-        <button type="button"
-                @click="setAssessmentType('mandiri')"
-                class="px-3 sm:px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2 font-bold select-none text-xs"
-                :class="assessmentType === 'mandiri' 
-                    ? 'bg-sauran-green text-white shadow-xs' 
-                    : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-            <span class="w-2 h-2 rounded-full" :class="assessmentType === 'mandiri' ? 'bg-emerald-400' : 'bg-transparent'"></span>
-            <span>Penilaian Mandiri</span>
-        </button>
-        <button type="button"
-                @click="setAssessmentType('akhir')"
-                class="px-3 sm:px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-2 font-bold select-none text-xs"
-                :class="assessmentType === 'akhir' 
-                    ? 'bg-sauran-brown-dark text-white shadow-xs' 
-                    : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-            <span class="w-2 h-2 rounded-full" :class="assessmentType === 'akhir' ? 'bg-amber-400' : 'bg-transparent'"></span>
-            <span>Penilaian Akhir</span>
-        </button>
-    </div>
-</div>
+                <!-- Scope Switcher: 100% KESELURUHAN / 60% KWARNAS / 40% PETIK (Dipindah ke tengah di bawah judul) -->
+                <div x-show="hasBidang2" class="mt-4 pt-4 border-t border-stone-100 flex items-center justify-center">
+                    <div class="inline-flex flex-wrap items-center justify-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold gap-1 shadow-2xs"
+                         role="tablist"
+                         aria-label="Pilihan Lingkup Penilaian">
+                        <button type="button"
+                                @click="setBidangScope('all')"
+                                role="tab"
+                                :aria-selected="activeBidangScope === 'all'"
+                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                :class="activeBidangScope === 'all' 
+                                    ? 'bg-sauran-green text-white shadow-xs' 
+                                    : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
+                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'all' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
+                            <span>100%: KESELURUHAN</span>
+                        </button>
+                        <button type="button"
+                                @click="setBidangScope('bidang_1')"
+                                role="tab"
+                                :aria-selected="activeBidangScope === 'bidang_1'"
+                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                :class="activeBidangScope === 'bidang_1' 
+                                    ? 'bg-[#065F46] text-white shadow-xs' 
+                                    : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
+                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
+                            <span>60%: KEP. KWARNAS 179/2013</span>
+                        </button>
+                        <button type="button"
+                                @click="setBidangScope('bidang_2')"
+                                role="tab"
+                                :aria-selected="activeBidangScope === 'bidang_2'"
+                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                :class="activeBidangScope === 'bidang_2' 
+                                    ? 'bg-[#9D6638] text-white shadow-xs' 
+                                    : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
+                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-amber-300' : 'bg-transparent'"></span>
+                            <span>40%: PETIK PH2530</span>
+                        </button>
+                    </div>
+                </div>
                 </div>
             </section>
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-5 sm:mb-6 screen-only">
@@ -268,18 +281,36 @@
                                     </template>
                                 </tbody>
                                 <tfoot>
-                                    <tr x-show="hasBidang2" class="font-bold bg-stone-100 border-t-2 border-stone-200">
-                                        <td class="p-2 sm:p-2.5 text-stone-900 uppercase" x-text="'SUBTOTAL ' + (activeBidangScope === 'bidang_1' ? 'KEP. KWARNAS 179/2013' : 'PETIK PH2530')"></td>
-                                        <td class="p-2 sm:p-2.5 text-center font-mono text-stone-600" x-text="activeBidangScope === 'bidang_1' ? '60.00%' : '40.00%'"></td>
-                                        <td class="p-2 sm:p-2.5 text-center font-mono font-extrabold text-xs sm:text-sm tabular-nums"
-                                            :class="activeBidangScope === 'bidang_1' ? 'text-[#065F46]' : 'text-[#9D6638]'"
-                                            x-text="formatScore(activeBidangScope === 'bidang_1' ? totalScoreBidang1 : totalScoreBidang2)"></td>
-                                    </tr>
+                                    <template x-if="hasBidang2 && activeBidangScope === 'all'">
+                                        <tr class="font-bold bg-stone-50 border-t-2 border-stone-200 text-stone-700 text-xs">
+                                            <td class="p-2 sm:p-2.5 uppercase text-[#065F46]">SUBTOTAL 60%: KEP. KWARNAS 179/2013</td>
+                                            <td class="p-2 sm:p-2.5 text-center font-mono">60.00%</td>
+                                            <td class="p-2 sm:p-2.5 text-center font-mono font-bold text-[#065F46] tabular-nums"
+                                                x-text="formatScore(totalScoreBidang1)"></td>
+                                        </tr>
+                                    </template>
+                                    <template x-if="hasBidang2 && activeBidangScope === 'all'">
+                                        <tr class="font-bold bg-stone-50 border-t border-stone-200 text-stone-700 text-xs">
+                                            <td class="p-2 sm:p-2.5 uppercase text-[#9D6638]">SUBTOTAL 40%: PETIK PH2530</td>
+                                            <td class="p-2 sm:p-2.5 text-center font-mono">40.00%</td>
+                                            <td class="p-2 sm:p-2.5 text-center font-mono font-bold text-[#9D6638] tabular-nums"
+                                                x-text="formatScore(totalScoreBidang2)"></td>
+                                        </tr>
+                                    </template>
+                                    <template x-if="hasBidang2 && activeBidangScope !== 'all'">
+                                        <tr class="font-bold bg-stone-100 border-t-2 border-stone-200">
+                                            <td class="p-2 sm:p-2.5 text-stone-900 uppercase" x-text="'SUBTOTAL ' + (activeBidangScope === 'bidang_1' ? '60%: KEP. KWARNAS 179/2013' : '40%: PETIK PH2530')"></td>
+                                            <td class="p-2 sm:p-2.5 text-center font-mono text-stone-600" x-text="activeBidangScope === 'bidang_1' ? '60.00%' : '40.00%'"></td>
+                                            <td class="p-2 sm:p-2.5 text-center font-mono font-extrabold text-xs sm:text-sm tabular-nums"
+                                                :class="activeBidangScope === 'bidang_1' ? 'text-[#065F46]' : 'text-[#9D6638]'"
+                                                x-text="formatScore(activeBidangScope === 'bidang_1' ? totalScoreBidang1 : totalScoreBidang2)"></td>
+                                        </tr>
+                                    </template>
                                     <tr class="font-black bg-stone-200/70 border-t border-stone-300">
-                                        <td class="p-2 sm:p-2.5 text-stone-900 uppercase" x-text="hasBidang2 ? 'TOTAL AKUMULASI (B1 + B2)' : 'TOTAL AKUMULASI NILAI'"></td>
-                                        <td class="p-2 sm:p-2.5 text-center font-mono text-stone-800" x-text="formatScore(totalMaxWeight) + '%'"></td>
+                                        <td class="p-2 sm:p-2.5 text-stone-900 uppercase" x-text="hasBidang2 ? (activeBidangScope === 'all' ? 'TOTAL AKUMULASI (100%)' : (activeBidangScope === 'bidang_1' ? 'TOTAL KEP. KWARNAS (60%)' : 'TOTAL PETIK (40%)')) : 'TOTAL AKUMULASI NILAI'"></td>
+                                        <td class="p-2 sm:p-2.5 text-center font-mono text-stone-800" x-text="formatScore(activeBidangScope === 'bidang_1' ? 60 : (activeBidangScope === 'bidang_2' ? 40 : totalMaxWeight)) + '%'"></td>
                                         <td class="p-2 sm:p-2.5 text-center font-mono font-black text-sm tabular-nums text-sauran-green"
-                                            x-text="formatScore(totalScore)"></td>
+                                            x-text="formatScore(activeBidangScope === 'bidang_1' ? totalScoreBidang1 : (activeBidangScope === 'bidang_2' ? totalScoreBidang2 : totalScore))"></td>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -293,7 +324,7 @@
                     <div>
                         <div class="flex items-center gap-2 mb-1">
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider font-mono text-white"
-                                  :class="activeBidangScope === 'bidang_1' ? 'bg-[#065F46]' : 'bg-[#9D6638]'"
+                                  :class="activeBidangScope === 'bidang_1' ? 'bg-[#065F46]' : (activeBidangScope === 'bidang_2' ? 'bg-[#9D6638]' : 'bg-sauran-green')"
                                   x-text="activeBidangScopeName"></span>
                         </div>
                         <h2 class="text-base sm:text-lg lg:text-xl font-extrabold text-stone-900 tracking-tight uppercase">
@@ -301,41 +332,96 @@
                         </h2>
                         <p class="font-mono text-stone-500 italic text-xs sm:text-sm mt-0.5" x-text="currentCategorySubtitle"></p>
                     </div>
-
-                    <div x-show="hasBidang2" class="inline-flex items-center p-1 rounded-xl bg-stone-100 border border-stone-200 text-xs font-semibold self-start sm:self-auto shrink-0">
-                        <button type="button"
-                                @click="setBidangScope('bidang_1')"
-                                class="px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
-                                :class="activeBidangScope === 'bidang_1' ? 'bg-[#065F46] text-white shadow-xs' : 'text-stone-600 hover:text-stone-900'">
-                            <span class="w-1.5 h-1.5 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-                            <span>KEP. KWARNAS 179/2013 (60%)</span>
-                        </button>
-                        <button type="button"
-                                @click="setBidangScope('bidang_2')"
-                                class="px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
-                                :class="activeBidangScope === 'bidang_2' ? 'bg-[#065F46] text-white shadow-xs' : 'text-stone-600 hover:text-stone-900'">
-                            <span class="w-1.5 h-1.5 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-                            <span>PETIK PH2530 (40%)</span>
-                        </button>
-                    </div>
                 </div>
-                <div class="bg-stone-100 p-1.5 rounded-xl border border-stone-200 mb-4 sm:mb-6 grid gap-1.5"
-                     :class="activeBidangScope === 'bidang_1' ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-1 sm:grid-cols-3'"
-                     id="tabContainer">
-                    <template x-for="cat in currentCategories" :key="cat.id">
-                        <button type="button" 
-                                @click="setActiveTab(cat.id)"
-                                class="w-full py-2 sm:py-2.5 px-2 sm:px-3 text-xs font-bold rounded-lg transition cursor-pointer text-center min-h-[38px] flex items-center justify-center gap-1.5 select-none"
-                                :class="activeTab === cat.id 
-                                    ? 'bg-sauran-green text-white shadow-xs' 
-                                    : 'bg-white/70 text-stone-700 hover:text-stone-900 hover:bg-white border border-stone-200/50'">
-                            <span x-text="cat.tab_name"></span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-normal"
-                                  :class="activeTab === cat.id ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-600'"
-                                  x-text="cat.weight + '%'">
-                            </span>
-                        </button>
-                    </template>
+                <div class="relative mb-4 sm:mb-6" x-data="{
+                    canScrollLeft: false,
+                    canScrollRight: false,
+                    checkScroll() {
+                        const el = this.$refs.tabScroll;
+                        if (!el) return;
+                        this.canScrollLeft = el.scrollLeft > 6;
+                        this.canScrollRight = el.scrollLeft < (el.scrollWidth - el.clientWidth - 6);
+                    },
+                    scrollTabs(direction) {
+                        const el = this.$refs.tabScroll;
+                        if (!el) return;
+                        const amount = direction === 'left' ? -260 : 260;
+                        el.scrollBy({ left: amount, behavior: 'smooth' });
+                    }
+                }" x-init="
+                    $nextTick(() => checkScroll());
+                    window.addEventListener('resize', () => checkScroll());
+                    $watch('activeBidangScope', () => {
+                        $nextTick(() => {
+                            checkScroll();
+                            const activeEl = $refs.tabScroll?.querySelector('[data-active=\'true\']');
+                            activeEl?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                        });
+                    });
+                ">
+                    <!-- Tombol Geser Kiri -->
+                    <button type="button"
+                            x-show="canScrollLeft"
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 scale-95"
+                            x-transition:enter-end="opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-100"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 scale-95"
+                            @click="scrollTabs('left')"
+                            class="absolute -left-2.5 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white shadow-md border border-stone-200 text-stone-700 hover:text-stone-900 hover:bg-stone-50 flex items-center justify-center cursor-pointer transition-colors"
+                            title="Geser kategori ke kiri"
+                            aria-label="Geser kategori ke kiri">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+
+                    <!-- Kontainer Tab Geser / Responsif -->
+                    <div x-ref="tabScroll"
+                         @scroll.passive="checkScroll()"
+                         class="bg-stone-100 p-1.5 rounded-xl border border-stone-200 overflow-x-auto no-scrollbar scroll-smooth flex items-center gap-1.5"
+                         :class="(activeBidangScope === 'all' || currentCategories.length > 5)
+                             ? 'flex' 
+                             : (currentCategories.length === 5 ? 'grid grid-cols-2 sm:grid-cols-5' : 'grid grid-cols-1 sm:grid-cols-3')"
+                         id="tabContainer">
+                        <template x-for="cat in currentCategories" :key="cat.id">
+                            <button type="button" 
+                                    @click="setActiveTab(cat.id); $el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); $nextTick(() => checkScroll())"
+                                    :data-active="activeTab === cat.id ? 'true' : 'false'"
+                                    class="py-2 sm:py-2.5 px-3.5 sm:px-4 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center min-h-[38px] flex items-center justify-center gap-1.5 select-none whitespace-nowrap"
+                                    :class="[
+                                        (activeBidangScope === 'all' || currentCategories.length > 5) ? 'shrink-0 min-w-max' : 'w-full',
+                                        activeTab === cat.id 
+                                            ? 'bg-sauran-green text-white shadow-xs' 
+                                            : 'bg-white/80 text-stone-700 hover:text-stone-900 hover:bg-white border border-stone-200/50'
+                                    ]">
+                                <span x-text="cat.tab_name"></span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-normal"
+                                      :class="activeTab === cat.id ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-600'"
+                                      x-text="cat.weight + '%'">
+                                </span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <!-- Tombol Geser Kanan -->
+                    <button type="button"
+                            x-show="canScrollRight"
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 scale-95"
+                            x-transition:enter-end="opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-100"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 scale-95"
+                            @click="scrollTabs('right')"
+                            class="absolute -right-2.5 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white shadow-md border border-stone-200 text-stone-700 hover:text-stone-900 hover:bg-stone-50 flex items-center justify-center cursor-pointer transition-colors"
+                            title="Geser kategori ke kanan"
+                            aria-label="Geser kategori ke kanan">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
                 </div>
 <div class="overflow-x-auto rounded-xl border border-stone-200">
                     <table class="min-w-full text-sm text-left border-collapse">
