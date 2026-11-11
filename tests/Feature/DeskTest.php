@@ -457,12 +457,12 @@ class DeskTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('KEP. KWARNAS 179/2013 (60%)');
         $response->assertSee('PETIK PH2530 (40%)');
-        $response->assertSee('VISITASI-SARPRAS');
-        $response->assertSee('UJI-PETIK-GUDEP');
-        $response->assertSee('INOVASI-PENGABDIAN');
+        $response->assertSee('PRAMUKA-GARUDA');
+        $response->assertSee('PRAMUKA-TELADAN');
+        $response->assertSee('KAMPUNG-PRAMUKA');
 
         $categories = $response->viewData('categories');
-        $this->assertCount(8, $categories);
+        $this->assertCount(16, $categories);
         $totalWeight = array_sum(array_column($categories, 'weight'));
         $this->assertEquals(100.0, $totalWeight);
     }
@@ -479,11 +479,11 @@ class DeskTest extends TestCase
             ],
         ])->postJson(route('desk.eviden'), [
             'mode' => 'mandiri',
-            'tab' => 'lapangan_sarpras',
+            'tab' => 'petik_garuda',
             'indicator_id' => 1,
             'val_jum' => 100,
             'val_url' => $evidenUrl,
-            'val_note' => 'Foto fisik kantor dan plang nama kwarran',
+            'val_note' => 'Dokumen penetapan target dan sertifikat',
         ]);
 
         $response->assertStatus(200);

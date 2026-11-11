@@ -198,16 +198,16 @@ class LandingPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('KEP. KWARNAS 179/2013 (60%)');
         $response->assertSee('PETIK PH2530 (40%)');
-        $response->assertSee('Uji Petik Aktivitas Gugus Depan Terakreditasi');
-        $response->assertSee('lapangan_sarpras');
-        $response->assertSee('lapangan_gudep');
-        $response->assertSee('lapangan_inovasi');
+        $response->assertSee('Capaian Pramuka Garuda');
+        $response->assertSee('petik_garuda');
+        $response->assertSee('petik_teladan');
+        $response->assertSee('petik_kampung');
 
         $bidang2Cats = SauranData::getBidang2Categories();
         $bidang2Inds = SauranData::getBidang2Indicators();
 
-        $this->assertCount(3, $bidang2Cats);
-        $this->assertCount(14, $bidang2Inds);
+        $this->assertCount(11, $bidang2Cats);
+        $this->assertCount(49, $bidang2Inds);
 
         $totalWeight = array_sum(array_column($bidang2Cats, 'weight'));
         $this->assertEquals(40.0, $totalWeight);

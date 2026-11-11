@@ -77,9 +77,17 @@ class SauranDatabaseSeeder extends Seeder
             'humas' => 3,
             'bidang_4' => 4,
             'bidang_5' => 5,
-            'lapangan_sarpras' => 6,
-            'lapangan_gudep' => 7,
-            'lapangan_inovasi' => 8,
+            'petik_garuda' => 6,
+            'petik_teladan' => 7,
+            'petik_pembina' => 8,
+            'petik_akreditasi' => 9,
+            'petik_abdimas' => 10,
+            'petik_kampung' => 11,
+            'petik_sinergitas' => 12,
+            'petik_digital' => 13,
+            'petik_forum' => 14,
+            'petik_dkr' => 15,
+            'petik_kelola' => 16,
         ];
 
         if (Indikator::withoutGlobalScopes()->whereIn('id_bidang', [1, 2, 3, 4, 5])->count() === 0) {
@@ -101,8 +109,8 @@ class SauranDatabaseSeeder extends Seeder
             }
         }
 
-        if (Indikator::withoutGlobalScopes()->whereIn('id_bidang', [6, 7, 8])->count() === 0) {
-            $b2IndId = (int) (Indikator::withoutGlobalScopes()->max('id_indikator') ?? 118) + 1;
+        if (Indikator::withoutGlobalScopes()->whereIn('id_bidang', range(6, 16))->count() === 0) {
+            $b2IndId = 201;
             foreach (SauranData::getBidang2Indicators() as $ind) {
                 $bidangId = $catToBidangId[$ind['cat']] ?? 6;
                 Indikator::withoutGlobalScopes()->create([
