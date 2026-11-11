@@ -69,39 +69,6 @@
 
             </div>
 
-            {{-- 3 Step Cards Below Video --}}
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 mt-6">
-                <div class="bg-[#9D6638] text-white p-4 rounded-2xl border border-[#B67A47]/60 shadow-xs space-y-1.5">
-                    <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-[#7C481E] text-[#FFE5CE] font-mono font-bold text-xs flex items-center justify-center border border-[#B67A47]/60">1</span>
-                        <h4 class="font-bold text-xs text-white">Pilih & Masuk Kwarran</h4>
-                    </div>
-                    <p class="text-[11px] text-[#FBEEDF] leading-relaxed">
-                        Cari kwartir ranting Anda se-Kabupaten Bogor dan masuk menggunakan sandi akun resmi.
-                    </p>
-                </div>
-
-                <div class="bg-[#9D6638] text-white p-4 rounded-2xl border border-[#B67A47]/60 shadow-xs space-y-1.5">
-                    <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-[#7C481E] text-[#FFE5CE] font-mono font-bold text-xs flex items-center justify-center border border-[#B67A47]/60">2</span>
-                        <h4 class="font-bold text-xs text-white">Unggah Tautan Eviden</h4>
-                    </div>
-                    <p class="text-[11px] text-[#FBEEDF] leading-relaxed">
-                        Lengkapi berkas bukti digital pada Google Drive sesuai juknis masing-masing bidang penilaian.
-                    </p>
-                </div>
-
-                <div class="bg-[#9D6638] text-white p-4 rounded-2xl border border-[#B67A47]/60 shadow-xs space-y-1.5">
-                    <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-[#7C481E] text-[#FFE5CE] font-mono font-bold text-xs flex items-center justify-center border border-[#B67A47]/60">3</span>
-                        <h4 class="font-bold text-xs text-white">Pantau Hasil Penilaian</h4>
-                    </div>
-                    <p class="text-[11px] text-[#FBEEDF] leading-relaxed">
-                        Lihat langsung verifikasi lapangan tim penilai, akumulasi skor akhir, dan peringkat evaluasi.
-                    </p>
-                </div>
-            </div>
-
         </div>
 
     </div>

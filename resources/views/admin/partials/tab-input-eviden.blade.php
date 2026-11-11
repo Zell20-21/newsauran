@@ -99,18 +99,18 @@
                 <div>
                     <label class="block text-xs font-bold text-stone-900 mb-1.5">Volume / Kuantitas Pelaksanaan</label>
                     <div class="flex items-center gap-3">
-                        <div class="inline-flex items-center border border-stone-300 rounded-xl bg-stone-50 overflow-hidden">
+                        <div class="inline-flex items-stretch border border-stone-300 rounded-xl bg-white shadow-2xs overflow-hidden focus-within:border-[#9D6638] focus-within:ring-2 focus-within:ring-[#9D6638]/20 transition-colors">
                             <button type="button" 
                                     @click="if(selectedIndicator.volume > 0) selectedIndicator.volume = Math.max(0, selectedIndicator.volume - 5)" 
-                                    class="px-3 py-2 text-stone-600 hover:bg-stone-200 font-bold cursor-pointer text-sm select-none min-h-11">-</button>
+                                    class="px-3.5 py-2 text-stone-600 hover:text-stone-900 hover:bg-stone-100 active:bg-stone-200 font-bold cursor-pointer text-sm select-none min-h-11 transition-colors border-r border-stone-200 flex items-center justify-center shrink-0 min-w-10">−</button>
                             <input type="number" 
                                    x-model.number="selectedIndicator.volume" 
                                    min="0" 
                                    max="100"
-                                   class="w-16 text-center text-xs font-black bg-white py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9D6638] font-mono">
+                                   class="w-16 text-center text-xs font-black text-stone-900 bg-white py-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#9D6638] font-mono tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
                             <button type="button" 
                                     @click="selectedIndicator.volume = Math.min(100, (selectedIndicator.volume || 0) + 5)" 
-                                    class="px-3 py-2 text-stone-600 hover:bg-stone-200 font-bold cursor-pointer text-sm select-none min-h-11">+</button>
+                                    class="px-3.5 py-2 text-stone-600 hover:text-stone-900 hover:bg-stone-100 active:bg-stone-200 font-bold cursor-pointer text-sm select-none min-h-11 transition-colors border-l border-stone-200 flex items-center justify-center shrink-0 min-w-10">+</button>
                         </div>
                         <div class="text-xs">
                             <span class="text-stone-500">Target Min: <strong class="text-stone-900 font-mono" x-text="selectedIndicator.target_min || 100">100</strong></span>
@@ -131,11 +131,11 @@
                         <input type="url" 
                                x-model="selectedIndicator.drive_url"
                                placeholder="https://drive.google.com/..." 
-                               class="flex-grow text-xs bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:border-[#9D6638] focus:ring-1 focus:ring-[#9D6638]">
+                               class="flex-grow text-xs bg-white border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-[#9D6638] focus-visible:ring-2 focus-visible:ring-[#9D6638]/20 shadow-2xs transition-colors">
                         <a :href="selectedIndicator.drive_url || '#'" 
                            :target="selectedIndicator.drive_url ? '_blank' : '_self'"
                            :class="selectedIndicator.drive_url ? 'bg-[#EDE3D3] hover:bg-[#E2D5C3] text-[#4A2F1A] border border-[#D5C2AA] cursor-pointer shadow-2xs' : 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200'"
-                           class="px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 shrink-0 min-h-11 active:scale-[0.98]"
+                           class="px-3.5 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1.5 shrink-0 min-h-11 active:scale-[0.98]"
                            title="Buka dokumen di tab baru">
                             <span>Buka Drive</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -151,7 +151,7 @@
                     <textarea rows="3" 
                               x-model="selectedIndicator.notes"
                               placeholder="Uraikan nomor surat, rincian fisik, atau petunjuk berkas..."
-                              class="w-full text-xs bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:border-[#9D6638] focus:ring-1 focus:ring-[#9D6638]"></textarea>
+                              class="w-full text-xs bg-white border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-[#9D6638] focus-visible:ring-2 focus-visible:ring-[#9D6638]/20 shadow-2xs transition-colors"></textarea>
                 </div>
 
                 {{-- Evaluator Result Box (Statis - Gabisa Diklik) --}}
