@@ -134,28 +134,28 @@
                          tabindex="0"
                          @keydown.enter="openCategory(cat.id)"
                          :class="activeBidangTab === 'bidang_2' 
-                             ? (idx === 2 ? 'md:col-span-2 lg:col-span-2' : 'md:col-span-1 lg:col-span-2') 
+                             ? 'md:col-span-1 lg:col-span-2' 
                              : (idx < 3 ? (idx === 2 ? 'md:col-span-2 lg:col-span-2' : 'md:col-span-1 lg:col-span-2') : 'md:col-span-1 lg:col-span-3')"
-                         class="bg-[#9D6638] text-white rounded-2xl border border-[#B67A47]/60 hover:bg-[#8D572B] hover:border-[#D99A67] hover:-translate-y-1 p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between group shadow-md hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]">
+                         class="bg-[#AD7140] text-white rounded-2xl border border-[#C78D5B]/60 hover:bg-[#BD804D] hover:border-[#E8AA78] hover:-translate-y-1 p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between group shadow-md hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AD7140]">
                         
                         <div>
                             <div class="flex items-center justify-between mb-4">
-                                <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-mono font-bold bg-[#7C481E] text-[#FFE5CE] border border-[#B67A47]/60 group-hover:bg-white group-hover:text-[#9D6638] group-hover:border-white transition-colors"
-                                      x-text="'0' + cat.number"></span>
+                                <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-mono font-bold bg-[#8A5323] text-[#FFF0D4] border border-[#C78D5B]/60 group-hover:bg-white group-hover:text-[#AD7140] group-hover:border-white transition-colors"
+                                      x-text="cat.number < 10 ? '0' + cat.number : cat.number"></span>
                                 
-                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[#7C481E] text-[#FFDFC0] border border-[#B67A47]/50 shadow-2xs"
+                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[#8A5323] text-[#FFF0D4] border border-[#C78D5B]/50 shadow-2xs"
                                       x-text="'Bobot ' + cat.weight + '%'"></span>
                             </div>
 
-                            <h3 class="text-base sm:text-lg font-extrabold text-white group-hover:text-[#FFE3C7] transition-colors leading-snug"
+                            <h3 class="text-base sm:text-lg font-extrabold text-white group-hover:text-[#FFF0D4] transition-colors leading-snug"
                                 x-text="cat.name"></h3>
-                            <p class="text-xs sm:text-[13px] text-[#FBEEDF] mt-2.5 leading-relaxed line-clamp-3 font-normal"
+                            <p class="text-xs sm:text-[13px] text-[#FFF3E6] mt-2.5 leading-relaxed line-clamp-3 font-normal"
                                x-text="cat.desc"></p>
                         </div>
 
-                        <div class="mt-6 pt-4 border-t border-[#B67A47]/50 flex items-center justify-between text-xs">
-                            <span class="text-[#F3DCC4] group-hover:text-white font-medium transition-colors">Lembar Periksa</span>
-                            <span class="inline-flex items-center gap-1 font-bold text-white group-hover:text-[#FFE8D1] group-hover:translate-x-1 transition-all">
+                        <div class="mt-6 pt-4 border-t border-[#C78D5B]/50 flex items-center justify-between text-xs">
+                            <span class="text-[#FFEAD6] group-hover:text-white font-medium transition-colors">Lembar Periksa</span>
+                            <span class="inline-flex items-center gap-1 font-bold text-white group-hover:text-[#FFF0D4] group-hover:translate-x-1 transition-all">
                                 <span>Lihat Selengkapnya</span> &rarr;
                             </span>
                         </div>
@@ -197,13 +197,13 @@
                         <div class="w-12 h-1.5 bg-[#DECFA6] rounded-full"></div>
                     </div>
 
-                    <div class="px-4 sm:px-7 py-4 bg-[#9D6638] border-b border-[#875125] flex flex-col gap-2 shrink-0 text-white">
+                    <div class="px-4 sm:px-7 py-4 bg-[#AD7140] border-b border-[#9D6638] flex flex-col gap-2 shrink-0 text-white">
                         <div class="flex items-start justify-between gap-3 sm:gap-4">
                             <div>
                                 <div class="flex items-center gap-2 mb-1.5">
-                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#7C481E] text-[#FFE8D1] border border-[#B67A47]/60"
-                                          x-text="(activeBidangTab === 'bidang_1' ? 'KEP. KWARNAS 179/2013' : 'PETIK PH2530') + ' • 0' + currentCategory.number"></span>
-                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#7C481E] text-[#FFE8D1] border border-[#B67A47]/60"
+                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#8A5323] text-[#FFF0D4] border border-[#C78D5B]/60"
+                                          x-text="(activeBidangTab === 'bidang_1' ? 'KEP. KWARNAS 179/2013' : 'PETIK PH2530') + ' • ' + (currentCategory.number < 10 ? '0' + currentCategory.number : currentCategory.number)"></span>
+                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#8A5323] text-[#FFF0D4] border border-[#C78D5B]/60"
                                           x-text="'Bobot ' + currentCategory.weight + '%'"></span>
                                 </div>
                                 <h3 :id="'drawer-title-' + activeCategory"
@@ -213,7 +213,7 @@
 
                             <button type="button" 
                                     @click="closeDrawer()"
-                                    class="w-11 h-11 rounded-full bg-[#7C481E] hover:bg-[#683C19] text-white border border-[#B67A47]/60 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer shrink-0"
+                                    class="w-11 h-11 rounded-full bg-[#8A5323] hover:bg-[#7C481E] text-white border border-[#C78D5B]/60 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer shrink-0"
                                     aria-label="Tutup jendela"
                                     title="Tutup (Esc)">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -287,13 +287,13 @@
                         <div class="flex items-center gap-2">
                             <button type="button"
                                     @click="goToPrevCategory()"
-                                    class="px-3.5 py-2.5 rounded-lg border border-[#B67A47]/60 bg-[#9D6638] hover:bg-[#8D572B] text-white font-medium transition cursor-pointer min-h-[44px] flex items-center shadow-2xs">
+                                    class="px-3.5 py-2.5 rounded-lg border border-[#C78D5B]/60 bg-[#AD7140] hover:bg-[#BD804D] text-white font-medium transition cursor-pointer min-h-[44px] flex items-center shadow-2xs">
                                 <span class="hidden sm:inline">&larr; Bidang Sebelumnya</span>
                                 <span class="sm:hidden">&larr; Sebelumnya</span>
                             </button>
                             <button type="button"
                                     @click="goToNextCategory()"
-                                    class="px-3.5 py-2.5 rounded-lg border border-[#B67A47]/60 bg-[#9D6638] hover:bg-[#8D572B] text-white font-medium transition cursor-pointer min-h-[44px] flex items-center shadow-2xs">
+                                    class="px-3.5 py-2.5 rounded-lg border border-[#C78D5B]/60 bg-[#AD7140] hover:bg-[#BD804D] text-white font-medium transition cursor-pointer min-h-[44px] flex items-center shadow-2xs">
                                 <span class="hidden sm:inline">Bidang Berikutnya &rarr;</span>
                                 <span class="sm:hidden">Berikutnya &rarr;</span>
                             </button>
