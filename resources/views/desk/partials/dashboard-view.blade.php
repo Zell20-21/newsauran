@@ -12,7 +12,7 @@
                         </p>
                     </div>
 <div class="flex flex-wrap items-center gap-2.5 self-stretch md:self-auto justify-end">
-    <!-- Bidang Scope Switcher (Bidang 1 vs Bidang 2, hanya jika Bidang 2 ada di database) -->
+    <!-- Bidang Scope Switcher (KEP. KWARNAS 179/2013 vs PETIK PH2530, hanya jika Bidang 2 ada di database) -->
     <div x-show="hasBidang2"
          class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold"
          role="tablist"
@@ -26,7 +26,7 @@
                     ? 'bg-[#065F46] text-white shadow-xs' 
                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
             <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-            <span>Bidang 1 (60%)</span>
+            <span>KEP. KWARNAS 179/2013 (60%)</span>
         </button>
         <button type="button"
                 @click="setBidangScope('bidang_2')"
@@ -37,7 +37,7 @@
                     ? 'bg-[#065F46] text-white shadow-xs' 
                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
             <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-            <span>Bidang 2 (40%)</span>
+            <span>PETIK PH2530 (40%)</span>
         </button>
     </div>
 
@@ -86,11 +86,11 @@
                         </div>
                         <div x-show="hasBidang2" class="flex items-center gap-1.5 mt-2 text-[11px] font-mono">
                             <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#065F46] border border-emerald-200 font-semibold"
-                                  title="Capaian Bidang 1 dari maksimal 60%">
+                                  title="Capaian KEP. KWARNAS 179/2013 dari maksimal 60%">
                                 B1: <strong x-text="formatScore(totalScoreBidang1)">0.00</strong>/60
                             </span>
                             <span class="px-1.5 py-0.5 rounded bg-amber-50 text-[#9D6638] border border-amber-200 font-semibold"
-                                  title="Capaian Bidang 2 dari maksimal 40%">
+                                  title="Capaian PETIK PH2530 dari maksimal 40%">
                                 B2: <strong x-text="formatScore(totalScoreBidang2)">0.00</strong>/40
                             </span>
                         </div>
@@ -269,7 +269,7 @@
                                 </tbody>
                                 <tfoot>
                                     <tr x-show="hasBidang2" class="font-bold bg-stone-100 border-t-2 border-stone-200">
-                                        <td class="p-2 sm:p-2.5 text-stone-900 uppercase" x-text="'SUBTOTAL ' + (activeBidangScope === 'bidang_1' ? 'BIDANG 1' : 'BIDANG 2')"></td>
+                                        <td class="p-2 sm:p-2.5 text-stone-900 uppercase" x-text="'SUBTOTAL ' + (activeBidangScope === 'bidang_1' ? 'KEP. KWARNAS 179/2013' : 'PETIK PH2530')"></td>
                                         <td class="p-2 sm:p-2.5 text-center font-mono text-stone-600" x-text="activeBidangScope === 'bidang_1' ? '60.00%' : '40.00%'"></td>
                                         <td class="p-2 sm:p-2.5 text-center font-mono font-extrabold text-xs sm:text-sm tabular-nums"
                                             :class="activeBidangScope === 'bidang_1' ? 'text-[#065F46]' : 'text-[#9D6638]'"
@@ -308,14 +308,14 @@
                                 class="px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_1' ? 'bg-[#065F46] text-white shadow-xs' : 'text-stone-600 hover:text-stone-900'">
                             <span class="w-1.5 h-1.5 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-                            <span>Bidang 1 (60%)</span>
+                            <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
                         <button type="button"
                                 @click="setBidangScope('bidang_2')"
                                 class="px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_2' ? 'bg-[#065F46] text-white shadow-xs' : 'text-stone-600 hover:text-stone-900'">
                             <span class="w-1.5 h-1.5 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-                            <span>Bidang 2 (40%)</span>
+                            <span>PETIK PH2530 (40%)</span>
                         </button>
                     </div>
                 </div>

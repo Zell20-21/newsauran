@@ -22,8 +22,8 @@ export function createSauranDashboard(config) {
         mobileNavOpen: false,
         activeBidangScope: 'bidang_1',
         bidangGroups: config.bidangGroups || {
-            bidang_1: { id: 'bidang_1', name: 'Bidang 1 (60%)', weight: 60 },
-            bidang_2: { id: 'bidang_2', name: 'Bidang 2 (40%)', weight: 40 }
+            bidang_1: { id: 'bidang_1', name: 'KEP. KWARNAS 179/2013 (60%)', weight: 60 },
+            bidang_2: { id: 'bidang_2', name: 'PETIK PH2530 (40%)', weight: 40 }
         },
         assessmentType: config.cmode === '2026_final' ? 'akhir' : 'mandiri',
         assessmentYear: config.assessmentYear,
@@ -126,7 +126,7 @@ export function createSauranDashboard(config) {
             if (!this.hasBidang2) {
                 return 'Bidang Penilaian Kwarcab';
             }
-            return this.activeBidangScope === 'bidang_1' ? 'Bidang 1 (Bobot 60%)' : 'Bidang 2 (Bobot 40%)';
+            return this.activeBidangScope === 'bidang_1' ? 'KEP. KWARNAS 179/2013 (Bobot 60%)' : 'PETIK PH2530 (Bobot 40%)';
         },
 
         setBidangScope(scope) {
@@ -682,7 +682,7 @@ export function createSauranDashboard(config) {
                     labels: [kwarranLabel],
                     datasets: [
                         {
-                            label: 'Bidang 1 (60%)',
+                            label: 'KEP. KWARNAS 179/2013 (60%)',
                             data: [scoreB1],
                             backgroundColor: '#065F46',
                             hoverBackgroundColor: '#044E39',
@@ -692,7 +692,7 @@ export function createSauranDashboard(config) {
                             barThickness: 44
                         },
                         {
-                            label: 'Bidang 2 (40%)',
+                            label: 'PETIK PH2530 (40%)',
                             data: [scoreB2],
                             backgroundColor: '#9D6638',
                             hoverBackgroundColor: '#865127',

@@ -455,8 +455,8 @@ class DeskTest extends TestCase
         ])->get('/desk');
 
         $response->assertStatus(200);
-        $response->assertSee('Bidang 1 (60%)');
-        $response->assertSee('Bidang 2 (40%)');
+        $response->assertSee('KEP. KWARNAS 179/2013 (60%)');
+        $response->assertSee('PETIK PH2530 (40%)');
         $response->assertSee('VISITASI-SARPRAS');
         $response->assertSee('UJI-PETIK-GUDEP');
         $response->assertSee('INOVASI-PENGABDIAN');

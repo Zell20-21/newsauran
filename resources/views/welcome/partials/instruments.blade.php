@@ -109,9 +109,9 @@
                                 :class="activeBidangTab === 'bidang_1' 
                                     ? 'bg-[#065F46] text-white shadow-xs font-bold' 
                                     : 'text-[#5A3820] hover:text-[#361C0A] font-semibold'"
-                                class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
+                                class="inline-flex items-center gap-2 px-3 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
                             <span x-show="activeBidangTab === 'bidang_1'" class="w-2 h-2 rounded-full bg-[#00DF89] inline-block shadow-2xs"></span>
-                            <span>Bidang 1 (60%)</span>
+                            <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
                         <button type="button"
                                 @click="switchBidangTab('bidang_2')"
@@ -120,9 +120,9 @@
                                 :class="activeBidangTab === 'bidang_2' 
                                     ? 'bg-[#065F46] text-white shadow-xs font-bold' 
                                     : 'text-[#5A3820] hover:text-[#361C0A] font-semibold'"
-                                class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
+                                class="inline-flex items-center gap-2 px-3 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
                             <span x-show="activeBidangTab === 'bidang_2'" class="w-2 h-2 rounded-full bg-[#00DF89] inline-block shadow-2xs"></span>
-                            <span>Bidang 2 (40%)</span>
+                            <span>PETIK PH2530 (40%)</span>
                         </button>
                     </div>
                 </div>
@@ -202,7 +202,7 @@
                             <div>
                                 <div class="flex items-center gap-2 mb-1.5">
                                     <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#7C481E] text-[#FFE8D1] border border-[#B67A47]/60"
-                                          x-text="(activeBidangTab === 'bidang_1' ? 'Bidang 1' : 'Bidang 2') + ' • 0' + currentCategory.number"></span>
+                                          x-text="(activeBidangTab === 'bidang_1' ? 'KEP. KWARNAS 179/2013' : 'PETIK PH2530') + ' • 0' + currentCategory.number"></span>
                                     <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#7C481E] text-[#FFE8D1] border border-[#B67A47]/60"
                                           x-text="'Bobot ' + currentCategory.weight + '%'"></span>
                                 </div>

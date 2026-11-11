@@ -14,7 +14,7 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5 self-stretch md:self-auto justify-end" x-show="hasBidang2">
-                        <!-- Bidang Scope Switcher (Bidang 1 vs Bidang 2, hanya jika Bidang 2 ada di database) -->
+                        <!-- Bidang Scope Switcher (KEP. KWARNAS 179/2013 vs PETIK PH2530, hanya jika Bidang 2 ada di database) -->
                         <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold"
                              role="tablist"
                              aria-label="Pilihan Bidang Eviden">
@@ -27,7 +27,7 @@
                                         ? 'bg-[#065F46] text-white shadow-xs' 
                                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
                                 <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-                                <span>Bidang 1 (60%)</span>
+                                <span>KEP. KWARNAS 179/2013 (60%)</span>
                             </button>
                             <button type="button"
                                     @click="setBidangScope('bidang_2')"
@@ -38,7 +38,7 @@
                                         ? 'bg-[#065F46] text-white shadow-xs' 
                                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
                                 <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
-                                <span>Bidang 2 (40%)</span>
+                                <span>PETIK PH2530 (40%)</span>
                             </button>
                         </div>
                     </div>

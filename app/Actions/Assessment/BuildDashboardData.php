@@ -104,14 +104,16 @@ class BuildDashboardData
             'bidangGroups' => [
                 'bidang_1' => [
                     'id' => 'bidang_1',
-                    'name' => 'Bidang 1 (60%)',
-                    'full_name' => 'Bidang 1: Portofolio & Administrasi Kwartir Ranting',
+                    'name' => 'KEP. KWARNAS 179/2013 (60%)',
+                    'label' => 'KEP. KWARNAS 179/2013',
+                    'full_name' => 'KEP. KWARNAS 179/2013: Portofolio & Administrasi Kwartir Ranting',
                     'weight' => 60.0,
                 ],
                 'bidang_2' => [
                     'id' => 'bidang_2',
-                    'name' => 'Bidang 2 (40%)',
-                    'full_name' => 'Bidang 2: Visitasi Lapangan & Faktual',
+                    'name' => 'PETIK PH2530 (40%)',
+                    'label' => 'PETIK PH2530',
+                    'full_name' => 'PETIK PH2530: Visitasi Lapangan & Faktual',
                     'weight' => 40.0,
                 ],
             ],

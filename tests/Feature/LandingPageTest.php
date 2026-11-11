@@ -196,8 +196,8 @@ class LandingPageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('Bidang 1 (60%)');
-        $response->assertSee('Bidang 2 (40%)');
+        $response->assertSee('KEP. KWARNAS 179/2013 (60%)');
+        $response->assertSee('PETIK PH2530 (40%)');
         $response->assertSee('Uji Petik Aktivitas Gugus Depan Terakreditasi');
         $response->assertSee('lapangan_sarpras');
         $response->assertSee('lapangan_gudep');
