@@ -52,7 +52,7 @@
                 <div class="flex items-start justify-between gap-2">
                     <span class="text-xs font-bold text-stone-900" x-text="activeVerificationItem?.name"></span>
                     <span class="px-2 py-0.5 rounded bg-amber-100 text-[#844F24] font-mono font-bold text-[11px] shrink-0"
-                          x-text="'Bobot: ' + (activeVerificationItem?.bobot || 0) + ' Poin'"></span>
+                          x-text="'Maks: ' + (activeVerificationItem?.bobot || 0) + ' Poin'"></span>
                 </div>
                 <p class="text-xs text-stone-600 leading-relaxed" x-text="activeVerificationItem?.eviden"></p>
                 

@@ -58,7 +58,8 @@
     </div>
 
     {{-- Bidang Selector Pills (Cards Interaktif yang Bisa Diklik) --}}
-    <div class="flex overflow-x-auto gap-2 pb-1 no-scrollbar text-xs"
+    <div id="verifikasiCategoryPills"
+         class="flex overflow-x-auto gap-2 pb-1 no-scrollbar text-xs"
          role="tablist"
          aria-label="Pilihan Kategori Verifikasi">
         <template x-for="cat in currentVerifikasiCategories" :key="cat.id">
@@ -98,7 +99,7 @@
                             <td class="px-4 py-3 text-center font-bold text-stone-600 font-mono" x-text="item.no"></td>
                             <td class="px-4 py-3">
                                 <div class="font-bold text-stone-900 leading-snug" x-text="item.name"></div>
-                                <div class="text-[11px] text-stone-500 font-mono mt-0.5" x-text="'Bobot: ' + item.bobot + ' Poin'"></div>
+                                <div class="text-[11px] text-stone-500 font-mono mt-0.5" x-text="'Maks: ' + item.bobot + ' Poin'"></div>
                             </td>
                             <td class="px-4 py-3 max-w-xs">
                                 <div class="line-clamp-2 text-stone-700 leading-relaxed" x-text="item.eviden"></div>

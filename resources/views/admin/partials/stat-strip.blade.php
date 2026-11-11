@@ -4,69 +4,69 @@
 <section class="bg-white rounded-2xl border border-stone-200 shadow-2xs p-4 sm:p-5 lg:p-6 cursor-default" aria-label="Ringkasan Kinerja Penilaian">
     <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-0 lg:divide-x divide-stone-200">
         
-        {{-- Metrik 1: Total Bobot Terpenuhi --}}
+        {{-- Metrik 1: Akumulasi Skor Akhir --}}
         <div class="lg:px-6 first:lg:pl-0">
             <dt class="flex items-center gap-1.5 text-xs font-bold text-stone-500 uppercase tracking-wider">
                 <svg class="w-3.5 h-3.5 text-[#9D6638]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                <span>Total Bobot Terpenuhi</span>
+                <span>Akumulasi Skor Akhir</span>
             </dt>
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
-                      x-text="activeKwarran.total_bobot ?? statCards.bobot.current">880</span>
-                <span class="text-xs font-semibold text-stone-500">/ 1.000 Poin</span>
+                      x-text="activeKwarran.skor_total ? Number(activeKwarran.skor_total).toFixed(2) : (activeKwarran.scores ? Number(activeKwarran.scores.total).toFixed(2) : '85.40')">85.40</span>
+                <span class="text-xs font-semibold text-stone-500">/ 100.00 Poin</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
-                <span>Standar: 750</span>
+                <span class="text-[#844F24] font-semibold font-mono" x-text="'60%: ' + Number(activeKwarran.subtotal_bidang_1 ?? 50.0).toFixed(2)">60%: 50.00</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
-                <span class="font-bold text-[#2D6A2E]" 
-                      x-text="(activeKwarran.total_bobot ?? 880) >= 750 ? '+' + ((activeKwarran.total_bobot ?? 880) - 750) + ' Poin Surplus' : ((activeKwarran.total_bobot ?? 880) - 750) + ' Poin Defisit'">+130 Poin Surplus</span>
+                <span class="text-[#065F46] font-semibold font-mono" x-text="'40%: ' + Number(activeKwarran.subtotal_bidang_2 ?? 35.4).toFixed(2)">40%: 35.40</span>
             </dd>
         </div>
 
-        {{-- Metrik 2: Verifikasi Asesor --}}
+        {{-- Metrik 2: Progres Verifikasi Asesor --}}
         <div class="lg:px-6">
             <dt class="flex items-center gap-1.5 text-xs font-bold text-stone-500 uppercase tracking-wider">
                 <svg class="w-3.5 h-3.5 text-[#065F46]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                 </svg>
-                <span>Verifikasi Asesor</span>
+                <span>Progres Verifikasi</span>
             </dt>
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
-                      x-text="activeKwarran.verifikasi ? activeKwarran.verifikasi.approved : statCards.verifikasi.approved">18</span>
-                <span class="text-xs font-semibold text-[#065F46]">Butir Disahkan</span>
+                      x-text="activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 18">18</span>
+                <span class="text-xs font-semibold text-stone-500" x-text="'/ ' + (activeKwarran.progress_total ?? 165) + ' Butir Sah'">/ 165 Butir Sah</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
-                <span x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 18) + ' Sah'">18 Sah</span>
+                <span class="text-emerald-700 font-bold" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 18) + ' Sah'">18 Sah</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
-                <span x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.revisi : 2) + ' Revisi'">2 Revisi</span>
+                <span class="text-amber-700" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.revisi : 2) + ' Revisi'">2 Revisi</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
-                <span class="text-amber-700 font-bold" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.menunggu : 1) + ' Menunggu'">1 Menunggu</span>
+                <span class="text-stone-500" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.menunggu : 1) + ' Menunggu'">1 Menunggu</span>
             </dd>
         </div>
 
-        {{-- Metrik 3: Dokumen Terhubung --}}
+        {{-- Metrik 3: Kelengkapan Eviden --}}
         <div class="lg:px-6">
             <dt class="flex items-center gap-1.5 text-xs font-bold text-stone-500 uppercase tracking-wider">
                 <svg class="w-3.5 h-3.5 text-sky-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
                 </svg>
-                <span>Dokumen Terhubung</span>
+                <span>Kelengkapan Eviden</span>
             </dt>
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
-                      x-text="activeKwarran.documents ? activeKwarran.documents.folders : '21'">21</span>
-                <span class="text-xs font-semibold text-stone-500">Berkas Tersinkron</span>
+                      x-text="activeKwarran.progress_filled ?? 156">156</span>
+                <span class="text-xs font-semibold text-stone-500" x-text="'/ ' + (activeKwarran.progress_total ?? 165) + ' Berkas'">/ 165 Berkas</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
-                <span class="inline-flex items-center gap-1 text-[#2D6A2E] font-semibold">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>Tautan Aktif</span>
-                </span>
+                <span class="inline-flex items-center gap-1 text-[#2D6A2E] font-semibold"
+                      x-text="activeKwarran.progress_percent ? activeKwarran.progress_percent + '% Terunggah' : '95% Terunggah'">95% Terunggah</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
-                <span class="text-stone-500 truncate" x-text="activeKwarran.documents ? activeKwarran.documents.last_sync : 'Sinkron 12m lalu'">Sinkron 12m lalu</span>
+                <span class="text-stone-500 truncate" 
+                      x-text="((activeKwarran.progress_total ?? 165) - (activeKwarran.progress_filled ?? 156)) > 0 
+                          ? ((activeKwarran.progress_total ?? 165) - (activeKwarran.progress_filled ?? 156)) + ' Belum Terisi'
+                          : 'Semua Terisi'">9 Belum Terisi</span>
             </dd>
         </div>
 
@@ -81,7 +81,7 @@
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
                       x-text="'#' + (activeKwarran.rank ?? 2)">#2</span>
-                <span class="text-xs font-bold text-[#9D6638]" x-text="activeKwarran.predikat_short ?? 'Tergiat Madya'">Tergiat Madya</span>
+                <span class="text-xs font-bold text-[#9D6638]" x-text="activeKwarran.predikat_short ?? (activeKwarran.predikat ?? 'Tergiat Madya')">Tergiat Madya</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
                 <span x-text="activeKwarran.wilayah ?? 'Wilayah V'">Wilayah V</span>

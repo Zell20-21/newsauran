@@ -17,9 +17,9 @@ class AdminPageTest extends TestCase
         $response->assertSee('Input Data Eviden');
         $response->assertSee('Rekapitulasi Nilai');
         $response->assertSee($session['admin']['name']);
-        $response->assertSee('TOTAL BOBOT TERPENUHI');
-        $response->assertSee('VERIFIKASI ASESOR');
-        $response->assertSee('DOKUMEN TERHUBUNG');
+        $response->assertSee('AKUMULASI SKOR AKHIR');
+        $response->assertSee('PROGRES VERIFIKASI');
+        $response->assertSee('KELENGKAPAN EVIDEN');
         $response->assertSee('PERINGKAT SEMENTARA');
     }
 

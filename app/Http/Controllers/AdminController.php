@@ -106,33 +106,34 @@ class AdminController extends Controller
 
         // Summary Stat Cards mapped to Active Kwarran
         $statCards = [
-            'bobot' => [
-                'current' => $activeKwarran['total_bobot'] ?? 880,
-                'max' => 1000,
-                'label' => 'TOTAL BOBOT TERPENUHI',
-                'standard' => 750,
-                'surplus' => (($activeKwarran['total_bobot'] ?? 880) >= 750)
-                    ? '+'.(($activeKwarran['total_bobot'] ?? 880) - 750).' Poin Surplus'
-                    : '-'.(750 - ($activeKwarran['total_bobot'] ?? 880)).' Poin Defisit',
+            'skor' => [
+                'current' => number_format((float) ($activeKwarran['skor_total'] ?? 85.40), 2),
+                'max' => '100.00',
+                'label' => 'AKUMULASI SKOR AKHIR',
+                'subtotal_1' => number_format((float) ($activeKwarran['subtotal_bidang_1'] ?? 50.0), 2),
+                'subtotal_2' => number_format((float) ($activeKwarran['subtotal_bidang_2'] ?? 35.4), 2),
             ],
             'verifikasi' => [
                 'approved' => $activeKwarran['verifikasi']['approved'] ?? 18,
-                'label' => 'VERIFIKASI ASESOR',
+                'total' => $activeKwarran['progress_total'] ?? 165,
+                'label' => 'PROGRES VERIFIKASI',
                 'sah' => $activeKwarran['verifikasi']['sah'] ?? 18,
                 'revisi' => $activeKwarran['verifikasi']['revisi'] ?? 2,
                 'menunggu' => $activeKwarran['verifikasi']['menunggu'] ?? 1,
             ],
-            'sync' => [
-                'folders' => ($activeKwarran['documents']['folders'] ?? 21).' Berkas Tersinkron',
-                'label' => 'DOKUMEN TERHUBUNG',
-                'api_status' => 'Google Drive API Aktif',
-                'last_sync' => $activeKwarran['documents']['last_sync'] ?? 'Sinkron 12m lalu',
+            'eviden' => [
+                'filled' => $activeKwarran['progress_filled'] ?? 156,
+                'total' => $activeKwarran['progress_total'] ?? 165,
+                'label' => 'KELENGKAPAN EVIDEN',
+                'percent' => $activeKwarran['progress_percent'] ?? 95,
+                'missing' => max(0, ($activeKwarran['progress_total'] ?? 165) - ($activeKwarran['progress_filled'] ?? 156)),
             ],
             'rank' => [
-                'current' => '#'.($activeKwarran['rank'] ?? 2).' '.($activeKwarran['predikat_short'] ?? 'Tergiat'),
+                'current' => '#'.($activeKwarran['rank'] ?? 2),
+                'predikat' => $activeKwarran['predikat_short'] ?? ($activeKwarran['predikat'] ?? 'Tergiat Madya'),
                 'label' => 'PERINGKAT SEMENTARA',
-                'gap' => 'Selisih dgn Kwarran #1: '.($activeKwarran['gap_to_first'] ?? 15).' Poin',
-                'zone' => $activeKwarran['zone_badge'] ?? 'Zona Emas',
+                'gap' => ($activeKwarran['gap_to_first'] ?? 15),
+                'wilayah' => $activeKwarran['wilayah'] ?? 'Wilayah V',
             ],
         ];
 

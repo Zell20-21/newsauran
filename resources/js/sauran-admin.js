@@ -293,7 +293,7 @@ export function createSauranAdmin(initialConfig = {}) {
         setInputEvidenScope(scope) {
             this.inputEvidenScope = scope;
             const valid = this.currentInputEvidenCategories;
-            if (valid.length > 0 && !valid.some(c => c.id === this.activeCategory)) {
+            if (valid.length > 0) {
                 this.activeCategory = valid[0].id;
                 const list = this.indicatorsByCategory[this.activeCategory] || this.indicators || [];
                 this.selectedIndicator = list[0] || {};
@@ -303,10 +303,16 @@ export function createSauranAdmin(initialConfig = {}) {
         setVerifikasiScope(scope) {
             this.activeVerifikasiScope = scope;
             const valid = this.currentVerifikasiCategories;
-            if (valid.length > 0 && !valid.some(c => c.id === this.activeCategory)) {
+            if (valid.length > 0) {
                 this.activeCategory = valid[0].id;
                 this.selectedIndicator = (this.indicatorsByCategory[this.activeCategory] || [])[0] || null;
             }
+            this.$nextTick(() => {
+                const container = document.getElementById('verifikasiCategoryPills');
+                if (container) {
+                    container.scrollLeft = 0;
+                }
+            });
         },
 
         openVerificationModal(item) {
