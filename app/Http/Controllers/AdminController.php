@@ -279,182 +279,286 @@ class AdminController extends Controller
             ->get()
             ->keyBy('id_instansi');
 
-        // Benchmarks for Top Kwarrans
+        // Benchmarks for Top Kwarrans with Dual-Scope Evaluation (60% KEP. KWARNAS 179/2013 & 40% PETIK PH2530)
         $topBenchmarks = [
             1 => [
                 'name' => 'Kwarran Rumpin',
                 'wilayah' => 'Wilayah I',
                 'gudep_count' => 42,
+                // Bidang 1 (60%):
                 'org' => 9.20,
-                'keu' => 24.10,
-                'hum' => 18.50,
-                'pram' => 18.80,
-                'dik' => 14.10,
-                'total_bobot' => 880,
+                'keu' => 9.40,
+                'hum' => 9.10,
+                'pram' => 13.90,
+                'dik' => 13.80,
+                // Bidang 2: PETIK PH2530 (40%):
+                'petik_garuda' => 3.80,
+                'petik_teladan' => 3.70,
+                'petik_pembina' => 2.40,
+                'petik_akreditasi' => 3.80,
+                'petik_abdimas' => 3.90,
+                'petik_kampung' => 3.60,
+                'petik_sinergitas' => 2.30,
+                'petik_digital' => 3.40,
+                'petik_forum' => 3.30,
+                'petik_dkr' => 3.80,
+                'petik_kelola' => 3.70,
+                'total_bobot' => 940,
                 'predikat' => 'Tergiat Utama (A)',
                 'predikat_short' => 'Tergiat Utama',
                 'badge_class' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
                 'zone_badge' => 'Zona Emas',
                 'gap' => 0,
-                'filled' => 24,
-                'sah' => 23,
-                'revisi' => 1,
+                'filled' => 48,
+                'sah' => 45,
+                'revisi' => 2,
                 'menunggu' => 1,
-                'folders' => 24,
+                'folders' => 48,
                 'last_sync' => 'Sinkron 5m lalu',
             ],
             2 => [
                 'name' => 'Kwarran Babakan Madang',
                 'wilayah' => 'Wilayah V',
                 'gudep_count' => 38,
+                // Bidang 1 (60%):
                 'org' => 8.80,
-                'keu' => 22.50,
-                'hum' => 14.80,
-                'pram' => 16.40,
-                'dik' => 12.75,
+                'keu' => 8.90,
+                'hum' => 8.60,
+                'pram' => 12.80,
+                'dik' => 12.50,
+                // Bidang 2: PETIK PH2530 (40%):
+                'petik_garuda' => 3.40,
+                'petik_teladan' => 3.30,
+                'petik_pembina' => 2.10,
+                'petik_akreditasi' => 3.50,
+                'petik_abdimas' => 3.60,
+                'petik_kampung' => 3.20,
+                'petik_sinergitas' => 2.10,
+                'petik_digital' => 3.00,
+                'petik_forum' => 2.90,
+                'petik_dkr' => 3.40,
+                'petik_kelola' => 3.30,
                 'total_bobot' => 880,
                 'predikat' => 'Tergiat Madya (A)',
                 'predikat_short' => 'Tergiat Madya',
                 'badge_class' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
                 'zone_badge' => 'Zona Emas',
-                'gap' => 15,
-                'filled' => 21,
-                'sah' => 18,
-                'revisi' => 2,
+                'gap' => 7.7,
+                'filled' => 45,
+                'sah' => 41,
+                'revisi' => 3,
                 'menunggu' => 1,
-                'folders' => 21,
+                'folders' => 45,
                 'last_sync' => 'Sinkron 12m lalu',
             ],
             3 => [
                 'name' => 'Kwarran Ciawi',
                 'wilayah' => 'Wilayah III',
                 'gudep_count' => 35,
+                // Bidang 1 (60%):
                 'org' => 8.40,
-                'keu' => 21.80,
-                'hum' => 14.20,
-                'pram' => 15.50,
+                'keu' => 8.50,
+                'hum' => 8.20,
+                'pram' => 12.00,
                 'dik' => 11.80,
+                // Bidang 2: PETIK PH2530 (40%):
+                'petik_garuda' => 3.10,
+                'petik_teladan' => 3.00,
+                'petik_pembina' => 1.90,
+                'petik_akreditasi' => 3.20,
+                'petik_abdimas' => 3.20,
+                'petik_kampung' => 2.90,
+                'petik_sinergitas' => 1.90,
+                'petik_digital' => 2.70,
+                'petik_forum' => 2.60,
+                'petik_dkr' => 3.10,
+                'petik_kelola' => 3.00,
                 'total_bobot' => 815,
                 'predikat' => 'Tergiat Pratama (A)',
                 'predikat_short' => 'Tergiat Pratama',
                 'badge_class' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
                 'zone_badge' => 'Zona Emas',
-                'gap' => 25,
-                'filled' => 20,
-                'sah' => 17,
-                'revisi' => 3,
+                'gap' => 13.6,
+                'filled' => 42,
+                'sah' => 38,
+                'revisi' => 2,
                 'menunggu' => 2,
-                'folders' => 19,
+                'folders' => 42,
                 'last_sync' => 'Sinkron 15m lalu',
             ],
             4 => [
                 'name' => 'Kwarran Cibinong',
                 'wilayah' => 'Wilayah I',
                 'gudep_count' => 51,
+                // Bidang 1 (60%):
                 'org' => 8.10,
-                'keu' => 21.00,
-                'hum' => 13.80,
-                'pram' => 14.90,
-                'dik' => 11.20,
+                'keu' => 8.20,
+                'hum' => 7.90,
+                'pram' => 11.60,
+                'dik' => 11.30,
+                // Bidang 2: PETIK PH2530 (40%):
+                'petik_garuda' => 2.90,
+                'petik_teladan' => 2.90,
+                'petik_pembina' => 1.80,
+                'petik_akreditasi' => 3.00,
+                'petik_abdimas' => 3.00,
+                'petik_kampung' => 2.80,
+                'petik_sinergitas' => 1.80,
+                'petik_digital' => 2.50,
+                'petik_forum' => 2.50,
+                'petik_dkr' => 2.90,
+                'petik_kelola' => 2.90,
                 'total_bobot' => 785,
                 'predikat' => 'Akreditasi A',
                 'predikat_short' => 'Akreditasi A',
                 'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                 'zone_badge' => 'Zona Emas',
-                'gap' => 35,
-                'filled' => 19,
-                'sah' => 16,
-                'revisi' => 4,
+                'gap' => 17.0,
+                'filled' => 39,
+                'sah' => 35,
+                'revisi' => 3,
                 'menunggu' => 1,
-                'folders' => 18,
+                'folders' => 39,
                 'last_sync' => 'Sinkron 20m lalu',
             ],
             5 => [
                 'name' => 'Kwarran Citeureup',
                 'wilayah' => 'Wilayah I',
                 'gudep_count' => 33,
+                // Bidang 1 (60%):
                 'org' => 8.00,
-                'keu' => 20.50,
-                'hum' => 13.50,
-                'pram' => 14.50,
+                'keu' => 8.00,
+                'hum' => 7.80,
+                'pram' => 11.20,
                 'dik' => 11.00,
+                // Bidang 2: PETIK PH2530 (40%):
+                'petik_garuda' => 2.80,
+                'petik_teladan' => 2.80,
+                'petik_pembina' => 1.70,
+                'petik_akreditasi' => 2.90,
+                'petik_abdimas' => 2.90,
+                'petik_kampung' => 2.70,
+                'petik_sinergitas' => 1.70,
+                'petik_digital' => 2.40,
+                'petik_forum' => 2.40,
+                'petik_dkr' => 2.80,
+                'petik_kelola' => 2.80,
                 'total_bobot' => 765,
                 'predikat' => 'Akreditasi A',
                 'predikat_short' => 'Akreditasi A',
                 'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                 'zone_badge' => 'Zona Perak',
-                'gap' => 40,
-                'filled' => 19,
-                'sah' => 16,
+                'gap' => 19.2,
+                'filled' => 38,
+                'sah' => 34,
                 'revisi' => 3,
-                'menunggu' => 2,
-                'folders' => 17,
+                'menunggu' => 1,
+                'folders' => 38,
                 'last_sync' => 'Sinkron 25m lalu',
             ],
             6 => [
                 'name' => 'Kwarran Cileungsi',
                 'wilayah' => 'Wilayah II',
                 'gudep_count' => 47,
+                // Bidang 1 (60%):
                 'org' => 7.90,
-                'keu' => 19.80,
-                'hum' => 13.20,
-                'pram' => 14.20,
+                'keu' => 7.90,
+                'hum' => 7.60,
+                'pram' => 11.00,
                 'dik' => 10.80,
+                // Bidang 2: PETIK PH2530 (40%):
+                'petik_garuda' => 2.70,
+                'petik_teladan' => 2.70,
+                'petik_pembina' => 1.60,
+                'petik_akreditasi' => 2.80,
+                'petik_abdimas' => 2.80,
+                'petik_kampung' => 2.60,
+                'petik_sinergitas' => 1.60,
+                'petik_digital' => 2.30,
+                'petik_forum' => 2.30,
+                'petik_dkr' => 2.70,
+                'petik_kelola' => 2.70,
                 'total_bobot' => 745,
                 'predikat' => 'Akreditasi A',
                 'predikat_short' => 'Akreditasi A',
                 'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                 'zone_badge' => 'Zona Perak',
-                'gap' => 45,
-                'filled' => 18,
-                'sah' => 15,
-                'revisi' => 4,
-                'menunggu' => 2,
-                'folders' => 16,
+                'gap' => 21.1,
+                'filled' => 37,
+                'sah' => 33,
+                'revisi' => 3,
+                'menunggu' => 1,
+                'folders' => 37,
                 'last_sync' => 'Sinkron 30m lalu',
             ],
             7 => [
                 'name' => 'Kwarran Bojong Gede',
                 'wilayah' => 'Wilayah I',
                 'gudep_count' => 29,
+                // Bidang 1 (60%):
                 'org' => 7.50,
-                'keu' => 19.20,
-                'hum' => 12.80,
-                'pram' => 13.80,
+                'keu' => 7.60,
+                'hum' => 7.40,
+                'pram' => 10.60,
                 'dik' => 10.50,
+                // Bidang 2: PETIK PH2530 (40%):
+                'petik_garuda' => 2.60,
+                'petik_teladan' => 2.60,
+                'petik_pembina' => 1.50,
+                'petik_akreditasi' => 2.70,
+                'petik_abdimas' => 2.70,
+                'petik_kampung' => 2.50,
+                'petik_sinergitas' => 1.50,
+                'petik_digital' => 2.20,
+                'petik_forum' => 2.20,
+                'petik_dkr' => 2.60,
+                'petik_kelola' => 2.60,
                 'total_bobot' => 725,
                 'predikat' => 'Akreditasi A',
                 'predikat_short' => 'Akreditasi A',
                 'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                 'zone_badge' => 'Zona Perak',
-                'gap' => 50,
-                'filled' => 17,
-                'sah' => 14,
-                'revisi' => 4,
-                'menunggu' => 3,
-                'folders' => 15,
+                'gap' => 23.8,
+                'filled' => 35,
+                'sah' => 31,
+                'revisi' => 3,
+                'menunggu' => 1,
+                'folders' => 35,
                 'last_sync' => 'Sinkron 35m lalu',
             ],
             8 => [
                 'name' => 'Kwarran Gunung Putri',
                 'wilayah' => 'Wilayah II',
                 'gudep_count' => 39,
+                // Bidang 1 (60%):
                 'org' => 7.40,
-                'keu' => 18.90,
-                'hum' => 12.50,
-                'pram' => 13.50,
+                'keu' => 7.50,
+                'hum' => 7.20,
+                'pram' => 10.40,
                 'dik' => 10.20,
+                // Bidang 2: PETIK PH2530 (40%):
+                'petik_garuda' => 2.50,
+                'petik_teladan' => 2.50,
+                'petik_pembina' => 1.50,
+                'petik_akreditasi' => 2.60,
+                'petik_abdimas' => 2.60,
+                'petik_kampung' => 2.40,
+                'petik_sinergitas' => 1.50,
+                'petik_digital' => 2.10,
+                'petik_forum' => 2.10,
+                'petik_dkr' => 2.50,
+                'petik_kelola' => 2.50,
                 'total_bobot' => 705,
                 'predikat' => 'Akreditasi B',
                 'predikat_short' => 'Akreditasi B',
                 'badge_class' => 'bg-amber-50 text-amber-800 border-amber-200',
                 'zone_badge' => 'Zona Perak',
-                'gap' => 55,
-                'filled' => 17,
-                'sah' => 13,
-                'revisi' => 5,
-                'menunggu' => 2,
-                'folders' => 14,
+                'gap' => 25.6,
+                'filled' => 34,
+                'sah' => 30,
+                'revisi' => 3,
+                'menunggu' => 1,
+                'folders' => 34,
                 'last_sync' => 'Sinkron 40m lalu',
             ],
         ];
@@ -464,7 +568,22 @@ class AdminController extends Controller
 
         // Build top 8
         foreach ($topBenchmarks as $rank => $item) {
-            $total = round($item['org'] + $item['keu'] + $item['hum'] + $item['pram'] + $item['dik'], 2);
+            $subtotal1 = round($item['org'] + $item['keu'] + $item['hum'] + $item['pram'] + $item['dik'], 2);
+            $subtotal2 = round(
+                ($item['petik_garuda'] ?? 0) +
+                ($item['petik_teladan'] ?? 0) +
+                ($item['petik_pembina'] ?? 0) +
+                ($item['petik_akreditasi'] ?? 0) +
+                ($item['petik_abdimas'] ?? 0) +
+                ($item['petik_kampung'] ?? 0) +
+                ($item['petik_sinergitas'] ?? 0) +
+                ($item['petik_digital'] ?? 0) +
+                ($item['petik_forum'] ?? 0) +
+                ($item['petik_dkr'] ?? 0) +
+                ($item['petik_kelola'] ?? 0),
+                2
+            );
+            $total = round($subtotal1 + $subtotal2, 2);
             $usedNames[] = $item['name'];
 
             $matchKwarran = collect($kwarrans)->first(function ($k) use ($item): bool {
@@ -503,12 +622,29 @@ class AdminController extends Controller
                 'wilayah' => $item['wilayah'],
                 'gudep_info' => 'Gudep Terakreditasi: '.$item['gudep_count'].' Sekolah',
                 'total_bobot' => $item['total_bobot'],
+                'subtotal_bidang_1' => $subtotal1,
+                'subtotal_bidang_2' => $subtotal2,
                 'scores' => [
                     'organisasi' => $item['org'],
                     'keuangan' => $item['keu'],
                     'humas' => $item['hum'],
                     'pramuka' => $item['pram'],
                     'diklat' => $item['dik'],
+                    'subtotal_bidang_1' => $subtotal1,
+
+                    'petik_garuda' => $item['petik_garuda'] ?? 0,
+                    'petik_teladan' => $item['petik_teladan'] ?? 0,
+                    'petik_pembina' => $item['petik_pembina'] ?? 0,
+                    'petik_akreditasi' => $item['petik_akreditasi'] ?? 0,
+                    'petik_abdimas' => $item['petik_abdimas'] ?? 0,
+                    'petik_kampung' => $item['petik_kampung'] ?? 0,
+                    'petik_sinergitas' => $item['petik_sinergitas'] ?? 0,
+                    'petik_digital' => $item['petik_digital'] ?? 0,
+                    'petik_forum' => $item['petik_forum'] ?? 0,
+                    'petik_dkr' => $item['petik_dkr'] ?? 0,
+                    'petik_kelola' => $item['petik_kelola'] ?? 0,
+                    'subtotal_bidang_2' => $subtotal2,
+
                     'total' => $total,
                 ],
                 'skor_total' => $total,
@@ -519,12 +655,12 @@ class AdminController extends Controller
                 'gap_to_first' => $item['gap'],
                 'progress' => [
                     'filled' => $filled,
-                    'total' => 25,
-                    'percent' => round(($filled / 25) * 100),
+                    'total' => 49,
+                    'percent' => round(($filled / 49) * 100),
                 ],
                 'progress_filled' => $filled,
-                'progress_total' => 25,
-                'progress_percent' => round(($filled / 25) * 100),
+                'progress_total' => 49,
+                'progress_percent' => round(($filled / 49) * 100),
                 'deadline' => '4 Hari Lagi',
                 'verifikasi' => [
                     'approved' => $sah,
@@ -539,10 +675,23 @@ class AdminController extends Controller
                 ],
                 'radar_percents' => [
                     'organisasi' => round(($item['org'] / 10.0) * 100),
-                    'keuangan' => round(($item['keu'] / 25.0) * 100),
-                    'humas' => round(($item['hum'] / 20.0) * 100),
-                    'pramuka' => round(($item['pram'] / 20.0) * 100),
+                    'keuangan' => round(($item['keu'] / 10.0) * 100),
+                    'humas' => round(($item['hum'] / 10.0) * 100),
+                    'pramuka' => round(($item['pram'] / 15.0) * 100),
                     'diklat' => round(($item['dik'] / 15.0) * 100),
+                ],
+                'radar_percents_petik' => [
+                    'garuda' => round((($item['petik_garuda'] ?? 0) / 4.0) * 100),
+                    'teladan' => round((($item['petik_teladan'] ?? 0) / 4.0) * 100),
+                    'pembina' => round((($item['petik_pembina'] ?? 0) / 2.5) * 100),
+                    'akreditasi' => round((($item['petik_akreditasi'] ?? 0) / 4.0) * 100),
+                    'abdimas' => round((($item['petik_abdimas'] ?? 0) / 4.0) * 100),
+                    'kampung' => round((($item['petik_kampung'] ?? 0) / 4.0) * 100),
+                    'sinergitas' => round((($item['petik_sinergitas'] ?? 0) / 2.5) * 100),
+                    'digital' => round((($item['petik_digital'] ?? 0) / 3.5) * 100),
+                    'forum' => round((($item['petik_forum'] ?? 0) / 3.5) * 100),
+                    'dkr' => round((($item['petik_dkr'] ?? 0) / 4.0) * 100),
+                    'kelola' => round((($item['petik_kelola'] ?? 0) / 4.0) * 100),
                 ],
             ];
         }
@@ -556,27 +705,41 @@ class AdminController extends Controller
             }
 
             $factor = max(0.48, 1 - ($rank * 0.014));
-            $org = round(7.2 * $factor, 2);
-            $keu = round(18.5 * $factor, 2);
-            $hum = round(12.0 * $factor, 2);
-            $pram = round(13.2 * $factor, 2);
-            $dik = round(9.8 * $factor, 2);
-            $total = round($org + $keu + $hum + $pram + $dik, 2);
+            $org = round(7.0 * $factor, 2);
+            $keu = round(7.2 * $factor, 2);
+            $hum = round(6.9 * $factor, 2);
+            $pram = round(9.8 * $factor, 2);
+            $dik = round(9.5 * $factor, 2);
+            $subtotal1 = round($org + $keu + $hum + $pram + $dik, 2);
+
+            $petik_garuda = round(2.4 * $factor, 2);
+            $petik_teladan = round(2.4 * $factor, 2);
+            $petik_pembina = round(1.5 * $factor, 2);
+            $petik_akreditasi = round(2.5 * $factor, 2);
+            $petik_abdimas = round(2.5 * $factor, 2);
+            $petik_kampung = round(2.3 * $factor, 2);
+            $petik_sinergitas = round(1.5 * $factor, 2);
+            $petik_digital = round(2.0 * $factor, 2);
+            $petik_forum = round(2.0 * $factor, 2);
+            $petik_dkr = round(2.4 * $factor, 2);
+            $petik_kelola = round(2.4 * $factor, 2);
+            $subtotal2 = round($petik_garuda + $petik_teladan + $petik_pembina + $petik_akreditasi + $petik_abdimas + $petik_kampung + $petik_sinergitas + $petik_digital + $petik_forum + $petik_dkr + $petik_kelola, 2);
+            $total = round($subtotal1 + $subtotal2, 2);
             $totalBobot = round($total * 10);
 
-            $predikat = $total >= 60.0 ? 'Akreditasi A' : ($total >= 50.0 ? 'Akreditasi B' : 'Akreditasi C');
+            $predikat = $total >= 70.0 ? 'Akreditasi A' : ($total >= 55.0 ? 'Akreditasi B' : 'Akreditasi C');
             $predikatShort = $predikat;
-            $badgeClass = $total >= 60.0
+            $badgeClass = $total >= 70.0
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : ($total >= 50.0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-stone-100 text-stone-700 border-stone-200');
+                : ($total >= 55.0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-stone-100 text-stone-700 border-stone-200');
 
             $zoneBadge = $rank <= 15 ? 'Zona Perak' : 'Zona Perunggu';
-            $gap = round(84.70 - $total, 1);
-            $filled = max(10, round(21 * $factor));
-            $sah = max(8, round(16 * $factor));
+            $gap = round(93.10 - $total, 1);
+            $filled = max(18, round(36 * $factor));
+            $sah = max(15, round(32 * $factor));
             $revisi = max(1, round(5 * (1 - $factor)));
             $menunggu = max(0, round(3 * (1 - $factor)));
-            $folders = max(8, round(18 * $factor));
+            $folders = max(18, round(36 * $factor));
 
             $instId = $k['id_instansi'] ?? null;
             if ($instId && $dbStats->has($instId)) {
@@ -599,12 +762,29 @@ class AdminController extends Controller
                 'wilayah' => $k['zone_label'] ?? 'Wilayah IV',
                 'gudep_info' => 'Gudep Terakreditasi: '.(20 + ($rank % 16)).' Sekolah',
                 'total_bobot' => $totalBobot,
+                'subtotal_bidang_1' => $subtotal1,
+                'subtotal_bidang_2' => $subtotal2,
                 'scores' => [
                     'organisasi' => $org,
                     'keuangan' => $keu,
                     'humas' => $hum,
                     'pramuka' => $pram,
                     'diklat' => $dik,
+                    'subtotal_bidang_1' => $subtotal1,
+
+                    'petik_garuda' => $petik_garuda,
+                    'petik_teladan' => $petik_teladan,
+                    'petik_pembina' => $petik_pembina,
+                    'petik_akreditasi' => $petik_akreditasi,
+                    'petik_abdimas' => $petik_abdimas,
+                    'petik_kampung' => $petik_kampung,
+                    'petik_sinergitas' => $petik_sinergitas,
+                    'petik_digital' => $petik_digital,
+                    'petik_forum' => $petik_forum,
+                    'petik_dkr' => $petik_dkr,
+                    'petik_kelola' => $petik_kelola,
+                    'subtotal_bidang_2' => $subtotal2,
+
                     'total' => $total,
                 ],
                 'skor_total' => $total,
@@ -615,12 +795,12 @@ class AdminController extends Controller
                 'gap_to_first' => $gap,
                 'progress' => [
                     'filled' => $filled,
-                    'total' => 25,
-                    'percent' => round(($filled / 25) * 100),
+                    'total' => 49,
+                    'percent' => round(($filled / 49) * 100),
                 ],
                 'progress_filled' => $filled,
-                'progress_total' => 25,
-                'progress_percent' => round(($filled / 25) * 100),
+                'progress_total' => 49,
+                'progress_percent' => round(($filled / 49) * 100),
                 'deadline' => '4 Hari Lagi',
                 'verifikasi' => [
                     'approved' => $sah,
@@ -635,10 +815,23 @@ class AdminController extends Controller
                 ],
                 'radar_percents' => [
                     'organisasi' => round(($org / 10.0) * 100),
-                    'keuangan' => round(($keu / 25.0) * 100),
-                    'humas' => round(($hum / 20.0) * 100),
-                    'pramuka' => round(($pram / 20.0) * 100),
+                    'keuangan' => round(($keu / 10.0) * 100),
+                    'humas' => round(($hum / 10.0) * 100),
+                    'pramuka' => round(($pram / 15.0) * 100),
                     'diklat' => round(($dik / 15.0) * 100),
+                ],
+                'radar_percents_petik' => [
+                    'garuda' => round(($petik_garuda / 4.0) * 100),
+                    'teladan' => round(($petik_teladan / 4.0) * 100),
+                    'pembina' => round(($petik_pembina / 2.5) * 100),
+                    'akreditasi' => round(($petik_akreditasi / 4.0) * 100),
+                    'abdimas' => round(($petik_abdimas / 4.0) * 100),
+                    'kampung' => round(($petik_kampung / 4.0) * 100),
+                    'sinergitas' => round(($petik_sinergitas / 2.5) * 100),
+                    'digital' => round(($petik_digital / 3.5) * 100),
+                    'forum' => round(($petik_forum / 3.5) * 100),
+                    'dkr' => round(($petik_dkr / 4.0) * 100),
+                    'kelola' => round(($petik_kelola / 4.0) * 100),
                 ],
             ];
 

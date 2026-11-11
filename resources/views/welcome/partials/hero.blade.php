@@ -38,9 +38,8 @@
                      x-data="{ activeHeroTab: 'bidang_1' }">
                     <div class="bg-[#8A5323] px-5 py-4 border-b border-[#C78D5B]/40 flex flex-wrap items-center justify-between gap-2 text-white">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-stone-200">Bidang Penilaian</h2>
-                        <span class="text-[11px] font-mono font-medium text-[#FFF0D4] bg-[#9D6638] px-2.5 py-0.5 rounded-lg border border-[#C78D5B]/60"
-                              x-text="activeHeroTab === 'bidang_1' ? 'Total Bobot: 60%' : 'Total Bobot: 40%'">
-                            Total Bobot: 60%
+                        <span class="text-[11px] font-mono font-medium text-[#FFF0D4] bg-[#9D6638] px-2.5 py-0.5 rounded-lg border border-[#C78D5B]/60">
+                            Total Bobot: 100%
                         </span>
                     </div>
 

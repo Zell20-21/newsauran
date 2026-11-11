@@ -21,6 +21,7 @@
             'statCards' => $statCards,
             'user' => $user,
             'chartData' => $chartData,
+            'initialToast' => session('toast'),
         ]) }};
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])

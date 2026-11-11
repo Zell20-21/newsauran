@@ -22,6 +22,7 @@
             'modesData' => $modesData,
             'evidenData' => $evidenData,
             'evidenceUrl' => route('desk.eviden'),
+            'initialToast' => session('toast'),
         ]) }};
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])

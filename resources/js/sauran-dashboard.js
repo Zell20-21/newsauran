@@ -56,6 +56,9 @@ export function createSauranDashboard(config) {
 
         init() {
             this.initDashboard();
+            if (config && config.initialToast) {
+                this.showToast(config.initialToast, 'success');
+            }
         },
 
         initDashboard() {
@@ -918,12 +921,28 @@ export function createSauranDashboard(config) {
                 const weight = parseFloat(cat.weight) || 1;
                 return Math.min(100, parseFloat(((score / weight) * 100).toFixed(1)));
             });
-            const themeColor = this.activeBidangScope === 'bidang_1' 
-                ? '#065F46' 
-                : (this.activeBidangScope === 'bidang_2' ? '#9D6638' : '#1E5631');
-            const themeBg = this.activeBidangScope === 'bidang_1' 
-                ? 'rgba(6, 95, 70, 0.2)' 
-                : (this.activeBidangScope === 'bidang_2' ? 'rgba(157, 102, 56, 0.2)' : 'rgba(30, 86, 49, 0.2)');
+            const isAll = this.activeBidangScope === 'all';
+            const isB1 = this.activeBidangScope === 'bidang_1';
+            const isB2 = this.activeBidangScope === 'bidang_2';
+
+            // 60% KEP. KWARNAS = Coklat (#844F24), 40% PETIK PH2530 = Hijau (#065F46)
+            const defaultColor = isB1 ? '#844F24' : (isB2 ? '#065F46' : '#844F24');
+            const pointColors = targetCategories.map(c => 
+                (c.bidang_group || 'bidang_1') === 'bidang_1' ? '#844F24' : '#065F46'
+            );
+
+            let themeBg = isB1 
+                ? 'rgba(132, 79, 36, 0.25)' 
+                : (isB2 ? 'rgba(6, 95, 70, 0.25)' : 'rgba(132, 79, 36, 0.2)');
+
+            const ctx2d = canvas.getContext('2d');
+            if (isAll && ctx2d) {
+                const gradient = ctx2d.createLinearGradient(0, 0, 0, canvas.height || 280);
+                gradient.addColorStop(0, 'rgba(132, 79, 36, 0.28)'); // 60% Coklat at top
+                gradient.addColorStop(1, 'rgba(6, 95, 70, 0.28)');   // 40% Hijau at bottom
+                themeBg = gradient;
+            }
+
             const kwarranLabel = (this.activeKwarran && this.activeKwarran.name)
                 ? this.activeKwarran.name.toUpperCase()
                 : 'KWARRAN';
@@ -936,13 +955,24 @@ export function createSauranDashboard(config) {
                         label: kwarranLabel,
                         data: radarPcts,
                         backgroundColor: themeBg,
-                        borderColor: themeColor,
-                        pointBackgroundColor: themeColor,
-                        pointBorderColor: this.chartColors.canvas,
-                        pointHoverBackgroundColor: this.chartColors.canvas,
-                        pointHoverBorderColor: themeColor,
+                        borderColor: defaultColor,
+                        pointBackgroundColor: isAll ? pointColors : defaultColor,
+                        pointBorderColor: '#FFFFFF',
+                        pointHoverBackgroundColor: '#FFFFFF',
+                        pointHoverBorderColor: isAll ? pointColors : defaultColor,
                         pointRadius: 4,
-                        borderWidth: 2
+                        borderWidth: 2,
+                        segment: isAll ? {
+                            borderColor: (ctx) => {
+                                const c0 = targetCategories[ctx.p0DataIndex];
+                                const c1 = targetCategories[ctx.p1DataIndex];
+                                const g0 = (c0?.bidang_group || 'bidang_1');
+                                const g1 = (c1?.bidang_group || 'bidang_1');
+                                if (g0 === 'bidang_1' && g1 === 'bidang_1') return '#844F24';
+                                if (g0 === 'bidang_2' && g1 === 'bidang_2') return '#065F46';
+                                return '#844F24';
+                            }
+                        } : undefined
                     }]
                 },
                 options: {
@@ -960,8 +990,8 @@ export function createSauranDashboard(config) {
                             grid: { color: this.chartColors.grid },
                             angleLines: { color: this.chartColors.grid },
                             pointLabels: {
-                                font: { size: 9, weight: 'bold', family: 'Inter' },
-                                color: this.chartColors.text
+                                font: { size: targetCategories.length > 10 ? 8 : 9, weight: 'bold', family: 'Inter' },
+                                color: isAll ? pointColors : defaultColor
                             }
                         }
                     },
@@ -973,7 +1003,8 @@ export function createSauranDashboard(config) {
                                     const cat = targetCategories[ctx.dataIndex];
                                     const score = parseFloat(this.categoryScores[cat.id] || 0).toFixed(2);
                                     const weight = parseFloat(cat.weight || 0).toFixed(2);
-                                    return ` Capaian: ${ctx.raw}% (${score} / ${weight} Poin)`;
+                                    const badge = (cat.bidang_group || 'bidang_1') === 'bidang_1' ? '[60% KEP. KWARNAS]' : '[40% PETIK PH2530]';
+                                    return ` ${badge} Capaian: ${ctx.raw}% (${score} / ${weight} Poin)`;
                                 }
                             }
                         }
@@ -1007,7 +1038,7 @@ export function createSauranDashboard(config) {
             clearTimeout(this.toastTimeout);
             this.toastTimeout = setTimeout(() => {
                 this.toastVisible = false;
-            }, 3500);
+            }, 2000);
         }
     };
 }

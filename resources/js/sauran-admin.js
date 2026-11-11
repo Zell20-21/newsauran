@@ -3,6 +3,10 @@
  * Clean, reactive, modular component for /admin
  */
 
+import Chart from 'chart.js/auto';
+
+let adminRadarChartInstance = null;
+
 export function createSauranAdmin(initialConfig = {}) {
     const cfg = initialConfig || window.adminPortalConfig || {};
 
@@ -31,6 +35,7 @@ export function createSauranAdmin(initialConfig = {}) {
         kwarranZoneFilter: 'all',
         masterSubTab: 'bidang',
         dashboardMode: '2026_final',
+        kwarranScope: 'all',
         globalSearch: '',
         rekapSearch: '',
         masterIndikatorSearch: '',
@@ -38,12 +43,41 @@ export function createSauranAdmin(initialConfig = {}) {
         // Async pending states
         isSaving: false,
         toast: { visible: false, message: '', type: 'success' },
+        toastTimeout: null,
 
         init() {
             // Ensure first indicator is selected
             if ((!this.selectedIndicator || !this.selectedIndicator.name) && this.currentIndicators.length > 0) {
                 this.selectedIndicator = this.currentIndicators[0];
             }
+            if (cfg && cfg.initialToast) {
+                this.showNotificationToast(cfg.initialToast, 'success');
+            }
+
+            // Radar Chart Synchronization with Kwarran Dashboard style
+            this.$nextTick(() => {
+                this.renderRadarChart();
+            });
+            this.$watch('kwarranScope', () => {
+                this.$nextTick(() => this.renderRadarChart());
+            });
+            this.$watch('activeNavTab', (val) => {
+                if (val === 'dashboard') {
+                    this.$nextTick(() => {
+                        adminRadarChartInstance?.resize();
+                        this.renderRadarChart();
+                    });
+                }
+            });
+            this.$watch('activeKwarran', () => {
+                this.$nextTick(() => this.renderRadarChart());
+            });
+            this.$watch('dashboardMode', () => {
+                this.$nextTick(() => this.renderRadarChart());
+            });
+            window.addEventListener('resize', () => {
+                adminRadarChartInstance?.resize();
+            });
         },
 
         // =====================================================================
@@ -147,6 +181,64 @@ export function createSauranAdmin(initialConfig = {}) {
             };
         },
 
+        get radarPetikPoints() {
+            const scores = (this.activeKwarran && this.activeKwarran.scores) || {};
+            const petikConfig = [
+                { key: 'petik_garuda', max: 4.0, fallback: 3.4 },
+                { key: 'petik_teladan', max: 4.0, fallback: 3.3 },
+                { key: 'petik_pembina', max: 2.5, fallback: 2.1 },
+                { key: 'petik_akreditasi', max: 4.0, fallback: 3.5 },
+                { key: 'petik_abdimas', max: 4.0, fallback: 3.6 },
+                { key: 'petik_kampung', max: 4.0, fallback: 3.2 },
+                { key: 'petik_sinergitas', max: 2.5, fallback: 2.1 },
+                { key: 'petik_digital', max: 3.5, fallback: 3.0 },
+                { key: 'petik_forum', max: 3.5, fallback: 2.9 },
+                { key: 'petik_dkr', max: 4.0, fallback: 3.4 },
+                { key: 'petik_kelola', max: 4.0, fallback: 3.3 },
+            ];
+
+            const cx = 100, cy = 100, maxR = 68;
+            const toRad = Math.PI / 180;
+
+            return petikConfig.map((item, idx) => {
+                const val = Number(scores[item.key] ?? item.fallback);
+                const p = Math.max(0.18, Math.min(1.0, val / item.max));
+                const angle = -90 + (idx * 360 / 11);
+                const x = Math.round(cx + maxR * p * Math.cos(angle * toRad));
+                const y = Math.round(cy + maxR * p * Math.sin(angle * toRad));
+                return `${x},${y}`;
+            }).join(' ');
+        },
+
+        getRadarPetikPoint(idx) {
+            const scores = (this.activeKwarran && this.activeKwarran.scores) || {};
+            const petikConfig = [
+                { key: 'petik_garuda', max: 4.0, fallback: 3.4 },
+                { key: 'petik_teladan', max: 4.0, fallback: 3.3 },
+                { key: 'petik_pembina', max: 2.5, fallback: 2.1 },
+                { key: 'petik_akreditasi', max: 4.0, fallback: 3.5 },
+                { key: 'petik_abdimas', max: 4.0, fallback: 3.6 },
+                { key: 'petik_kampung', max: 4.0, fallback: 3.2 },
+                { key: 'petik_sinergitas', max: 2.5, fallback: 2.1 },
+                { key: 'petik_digital', max: 3.5, fallback: 3.0 },
+                { key: 'petik_forum', max: 3.5, fallback: 2.9 },
+                { key: 'petik_dkr', max: 4.0, fallback: 3.4 },
+                { key: 'petik_kelola', max: 4.0, fallback: 3.3 },
+            ];
+            const item = petikConfig[idx] || petikConfig[0];
+            const val = Number(scores[item.key] ?? item.fallback);
+            const p = Math.max(0.18, Math.min(1.0, val / item.max));
+            const cx = 100, cy = 100, maxR = 68;
+            const toRad = Math.PI / 180;
+            const angle = -90 + (idx * 360 / 11);
+            return {
+                x: Math.round(cx + maxR * p * Math.cos(angle * toRad)),
+                y: Math.round(cy + maxR * p * Math.sin(angle * toRad)),
+                val: val.toFixed(2),
+                pct: Math.round(p * 100),
+            };
+        },
+
         // =====================================================================
         // ACTIONS & NAVIGATION
         // =====================================================================
@@ -165,6 +257,139 @@ export function createSauranAdmin(initialConfig = {}) {
 
         closeKwarranModal() {
             this.kwarranModalOpen = false;
+        },
+
+        renderRadarChart() {
+            const canvas = document.getElementById('adminRadarChartCanvas');
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            if (adminRadarChartInstance) {
+                adminRadarChartInstance.destroy();
+                adminRadarChartInstance = null;
+            }
+            const existing = Chart.getChart(canvas);
+            if (existing) {
+                existing.destroy();
+            }
+
+            const allCategories = [
+                // 60% Kwarnas (5 Bidang)
+                { id: 'organisasi', label: 'ORGANISASI', weight: 10.0, group: 'bidang_1', key: 'organisasi' },
+                { id: 'keuangan', label: 'KEU-ADM-SAR', weight: 10.0, group: 'bidang_1', key: 'keuangan' },
+                { id: 'humas', label: 'HUMAS-ABDIMAS', weight: 10.0, group: 'bidang_1', key: 'humas' },
+                { id: 'pramuka', label: 'PRAMUKA', weight: 15.0, group: 'bidang_1', key: 'pramuka' },
+                { id: 'diklat', label: 'DIKLAT', weight: 15.0, group: 'bidang_1', key: 'diklat' },
+                // 40% Petik PH2530 (11 Indikator)
+                { id: 'petik_garuda', label: 'PRAMUKA-GARUDA', weight: 4.0, group: 'bidang_2', key: 'petik_garuda' },
+                { id: 'petik_teladan', label: 'PRAMUKA-TELADAN', weight: 4.0, group: 'bidang_2', key: 'petik_teladan' },
+                { id: 'petik_pembina', label: 'PEMBINA-PELATIH', weight: 2.5, group: 'bidang_2', key: 'petik_pembina' },
+                { id: 'petik_akreditasi', label: 'AKREDITASI-GUDEP', weight: 4.0, group: 'bidang_2', key: 'petik_akreditasi' },
+                { id: 'petik_abdimas', label: 'PENGABDIAN-MASYARAKAT', weight: 4.0, group: 'bidang_2', key: 'petik_abdimas' },
+                { id: 'petik_kampung', label: 'KAMPUNG-PRAMUKA', weight: 4.0, group: 'bidang_2', key: 'petik_kampung' },
+                { id: 'petik_sinergitas', label: 'SINERGITAS-KEMITRAAN', weight: 2.5, group: 'bidang_2', key: 'petik_sinergitas' },
+                { id: 'petik_digital', label: 'DOKUMEN-DIGITAL', weight: 3.5, group: 'bidang_2', key: 'petik_digital' },
+                { id: 'petik_forum', label: 'FORUM-KOMUNIKASI', weight: 3.5, group: 'bidang_2', key: 'petik_forum' },
+                { id: 'petik_dkr', label: 'DEWAN-KERJA-RANTING', weight: 4.0, group: 'bidang_2', key: 'petik_dkr' },
+                { id: 'petik_kelola', label: 'TATA-KELOLA', weight: 4.0, group: 'bidang_2', key: 'petik_kelola' },
+            ];
+
+            const targetCategories = this.kwarranScope === 'bidang_1'
+                ? allCategories.filter(c => c.group === 'bidang_1')
+                : (this.kwarranScope === 'bidang_2'
+                    ? allCategories.filter(c => c.group === 'bidang_2')
+                    : allCategories);
+
+            const scores = (this.activeKwarran && this.activeKwarran.scores) || {};
+            const radarPcts = targetCategories.map(cat => {
+                const score = parseFloat(scores[cat.key] ?? (this.activeKwarran?.[cat.key] ?? 0));
+                return Math.min(100, Math.max(0, parseFloat(((score / cat.weight) * 100).toFixed(1))));
+            });
+
+            const isAll = this.kwarranScope === 'all';
+            const isB1 = this.kwarranScope === 'bidang_1';
+            const isB2 = this.kwarranScope === 'bidang_2';
+
+            // 60% KEP. KWARNAS = Coklat (#844F24), 40% PETIK PH2530 = Hijau (#065F46)
+            const defaultColor = isB1 ? '#844F24' : (isB2 ? '#065F46' : '#844F24');
+            const pointColors = targetCategories.map(c => c.group === 'bidang_1' ? '#844F24' : '#065F46');
+
+            let themeBg = isB1 
+                ? 'rgba(132, 79, 36, 0.25)' 
+                : (isB2 ? 'rgba(6, 95, 70, 0.25)' : 'rgba(132, 79, 36, 0.2)');
+
+            const ctx2d = canvas.getContext('2d');
+            if (isAll && ctx2d) {
+                const gradient = ctx2d.createLinearGradient(0, 0, 0, canvas.height || 280);
+                gradient.addColorStop(0, 'rgba(132, 79, 36, 0.28)'); // 60% Coklat at top
+                gradient.addColorStop(1, 'rgba(6, 95, 70, 0.28)');   // 40% Hijau at bottom
+                themeBg = gradient;
+            }
+
+            const kwarranLabel = (this.activeKwarran && this.activeKwarran.name)
+                ? this.activeKwarran.name.toUpperCase()
+                : 'KWARRAN';
+
+            adminRadarChartInstance = new Chart(canvas, {
+                type: 'radar',
+                data: {
+                    labels: targetCategories.map(category => category.label),
+                    datasets: [{
+                        label: kwarranLabel,
+                        data: radarPcts,
+                        backgroundColor: themeBg,
+                        borderColor: defaultColor,
+                        pointBackgroundColor: isAll ? pointColors : defaultColor,
+                        pointBorderColor: '#FFFFFF',
+                        pointHoverBackgroundColor: '#FFFFFF',
+                        pointHoverBorderColor: isAll ? pointColors : defaultColor,
+                        pointRadius: 4,
+                        borderWidth: 2,
+                        segment: isAll ? {
+                            borderColor: (ctx) => {
+                                const p0 = targetCategories[ctx.p0DataIndex];
+                                const p1 = targetCategories[ctx.p1DataIndex];
+                                if (p0?.group === 'bidang_1' && p1?.group === 'bidang_1') return '#844F24';
+                                if (p0?.group === 'bidang_2' && p1?.group === 'bidang_2') return '#065F46';
+                                return '#844F24';
+                            }
+                        } : undefined
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                display: false,
+                                stepSize: 20
+                            },
+                            grid: { color: 'rgba(0, 0, 0, 0.08)' },
+                            angleLines: { color: 'rgba(0, 0, 0, 0.08)' },
+                            pointLabels: {
+                                font: { size: targetCategories.length > 10 ? 8 : 9, weight: 'bold', family: 'Inter, system-ui, sans-serif' },
+                                color: isAll ? pointColors : defaultColor
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const cat = targetCategories[ctx.dataIndex];
+                                    const score = parseFloat(scores[cat.key] || 0).toFixed(2);
+                                    const badge = cat.group === 'bidang_1' ? '[60% KEP. KWARNAS]' : '[40% PETIK PH2530]';
+                                    return ` ${badge} Capaian: ${ctx.raw}% (${score} / ${cat.weight} Poin)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
         },
 
         switchKwarran(k) {
@@ -395,9 +620,10 @@ export function createSauranAdmin(initialConfig = {}) {
             this.toast.message = msg;
             this.toast.type = type;
             this.toast.visible = true;
-            setTimeout(() => {
+            clearTimeout(this.toastTimeout);
+            this.toastTimeout = setTimeout(() => {
                 this.toast.visible = false;
-            }, 3200);
+            }, 2000);
         }
     };
 }

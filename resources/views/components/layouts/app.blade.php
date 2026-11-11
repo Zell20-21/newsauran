@@ -50,12 +50,16 @@
                   if (match) this.selectedKwarranName = match.name;
               }
               this.refreshCaptcha();
+              if (this.showToast) {
+                  clearTimeout(this.toastTimeout);
+                  this.toastTimeout = setTimeout(() => { this.showToast = false; }, 1800);
+              }
           },
           notify(msg) {
               this.toastMessage = msg;
               this.showToast = true;
               clearTimeout(this.toastTimeout);
-              this.toastTimeout = setTimeout(() => { this.showToast = false; }, 3200);
+              this.toastTimeout = setTimeout(() => { this.showToast = false; }, 1800);
           },
           openLoginWithKwarran(k) {
               this.activeRole = 'kwarran';

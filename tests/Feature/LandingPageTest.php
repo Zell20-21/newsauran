@@ -77,6 +77,9 @@ class LandingPageTest extends TestCase
 
         $response->assertStatus(302);
         $response->assertSessionHas('login_feedback');
+        $response->assertSessionHas('toast', function ($msg) {
+            return str_contains($msg, 'Berhasil masuk sebagai Kwarran');
+        });
     }
 
     public function test_asesor_login_submission_returns_actionable_feedback(): void
@@ -89,6 +92,37 @@ class LandingPageTest extends TestCase
 
         $response->assertStatus(302);
         $response->assertSessionHas('login_feedback');
+        $response->assertSessionHas('toast', function ($msg) {
+            return str_contains($msg, 'Berhasil masuk sebagai Tim Penilai');
+        });
+    }
+
+    public function test_admin_login_submission_returns_toast(): void
+    {
+        $response = $this->post('/login', [
+            'role' => 'admin',
+            'username' => 'admin',
+            'password' => $this->adminPasscode(),
+        ]);
+
+        $response->assertStatus(302);
+        $response->assertSessionHas('login_feedback');
+        $response->assertSessionHas('toast', function ($msg) {
+            return str_contains($msg, 'Berhasil masuk sebagai Administrator');
+        });
+    }
+
+    public function test_superadmin_login_submission_returns_toast(): void
+    {
+        $response = $this->post('/login', [
+            'role' => 'admin',
+            'username' => 'superadmin',
+            'password' => $this->adminPasscode(),
+        ]);
+
+        $response->assertStatus(302);
+        $response->assertSessionHas('login_feedback');
+        $response->assertSessionHas('toast', 'Berhasil masuk sebagai Super Administrator.');
     }
 
     public function test_kwarran_login_fails_validation_when_passcode_is_missing(): void

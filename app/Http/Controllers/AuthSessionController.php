@@ -38,12 +38,22 @@ class AuthSessionController extends Controller
         $request->session()->regenerate();
         $role = $authenticated['role'];
         $principal = $authenticated['principal'];
+        $username = strtolower((string) ($principal['username'] ?? ''));
+        $name = trim((string) ($principal['name'] ?? ''));
 
-        $welcomeMessage = match ($role) {
-            'admin' => 'Berhasil masuk sebagai Administrator ('.$principal['name'].').',
-            'asesor' => 'Berhasil masuk sebagai Tim Penilai ('.$principal['name'].').',
-            default => 'Berhasil masuk ke Dashboard SAURAN: '.$principal['name'],
-        };
+        $isSuperAdmin = ($role === 'admin' && ($username === 'superadmin' || str_contains(strtolower($name), 'super')));
+
+        if ($isSuperAdmin) {
+            $welcomeMessage = 'Berhasil masuk sebagai Super Administrator.';
+        } elseif ($role === 'admin') {
+            $welcomeMessage = $name !== '' ? 'Berhasil masuk sebagai Administrator ('.$name.').' : 'Berhasil masuk sebagai Administrator.';
+        } elseif ($role === 'asesor') {
+            $welcomeMessage = $name !== '' ? 'Berhasil masuk sebagai Tim Penilai ('.$name.').' : 'Berhasil masuk sebagai Tim Penilai.';
+        } else {
+            $welcomeMessage = str_starts_with($name, 'Kwarran')
+                ? 'Berhasil masuk sebagai '.$name.'.'
+                : 'Berhasil masuk sebagai Kwarran '.$name.'.';
+        }
 
         $request->session()->put([
             'user_role' => $role,
@@ -55,9 +65,8 @@ class AuthSessionController extends Controller
             ],
         ]);
 
-        return $role === 'admin'
-            ? redirect()->route('admin')
-            : redirect()->route('desk');
+        return ($role === 'admin' ? redirect()->route('admin') : redirect()->route('desk'))
+            ->with('toast', $welcomeMessage);
     }
 
     public function destroy(Request $request): RedirectResponse

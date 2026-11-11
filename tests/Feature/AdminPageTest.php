@@ -60,8 +60,8 @@ class AdminPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('NILAI KWARTIR RANTING');
         $response->assertSee('HASIL NILAI EVALUASI');
-        $response->assertSee('Penilaian Mandiri');
-        $response->assertSee('Penilaian Akhir');
+        $response->assertSee('60% Kwarnas');
+        $response->assertSee('40% Petik');
     }
 
     public function test_admin_verifikasi_tab_renders_successfully(): void
