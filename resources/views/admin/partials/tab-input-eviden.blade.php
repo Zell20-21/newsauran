@@ -3,17 +3,57 @@
 {{-- ========================================================================= --}}
 <section x-show="activeNavTab === 'input_eviden'" x-cloak class="space-y-4">
 
-    {{-- 5 Category Navigation Pills (Dari Database - Card Interaktif yang Bisa Diklik) --}}
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"
+    {{-- Switch Button Toolbar (Gambar 2): KEP. KWARNAS 179/2013 (60%) vs PETIK PH2530 (40%) --}}
+    <div class="bg-white p-3 sm:p-3.5 rounded-2xl border border-stone-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-default">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-xs font-bold text-stone-500 uppercase tracking-wider hidden sm:inline">Lingkup Bidang:</span>
+            <div class="inline-flex p-1 bg-[#F2ECE1] rounded-xl border border-[#DFCEB7] text-xs font-semibold shadow-2xs"
+                 role="tablist"
+                 aria-label="Pilihan Lingkup Instrumen Penilaian">
+                <button type="button" 
+                        @click="setInputEvidenScope('bidang_1')"
+                        role="tab"
+                        :aria-selected="inputEvidenScope === 'bidang_1'"
+                        :class="inputEvidenScope === 'bidang_1' 
+                            ? 'bg-[#844F24] text-white shadow-xs font-bold' 
+                            : 'text-[#5A3820] hover:text-stone-900 font-semibold'"
+                        class="px-3.5 sm:px-5 py-2 rounded-lg transition-all cursor-pointer flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full" :class="inputEvidenScope === 'bidang_1' ? 'bg-amber-200' : 'bg-transparent'"></span>
+                    <span>KEP. KWARNAS 179/2013 (60%)</span>
+                </button>
+                <button type="button" 
+                        @click="setInputEvidenScope('bidang_2')"
+                        role="tab"
+                        :aria-selected="inputEvidenScope === 'bidang_2'"
+                        :class="inputEvidenScope === 'bidang_2' 
+                            ? 'bg-[#065F46] text-white shadow-xs font-bold' 
+                            : 'text-[#5A3820] hover:text-stone-900 font-semibold'"
+                        class="px-3.5 sm:px-4 py-2 rounded-lg transition-all cursor-pointer flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full" :class="inputEvidenScope === 'bidang_2' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
+                    <span>PETIK PH2530 (40%)</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs font-mono font-bold text-stone-500">
+            <span class="px-2.5 py-1 rounded-lg bg-stone-100 border border-stone-200"
+                  x-text="inputEvidenScope === 'bidang_1' ? '5 Bidang Portofolio (Bobot 60%)' : '11 Aspek Penilaian Lapangan (Bobot 40%)'">
+                5 Bidang Portofolio (Bobot 60%)
+            </span>
+        </div>
+    </div>
+
+    {{-- Category Navigation Pills (Filtered by Switch Button) --}}
+    <div :class="inputEvidenScope === 'bidang_1' ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5' : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5'"
          role="tablist"
          aria-label="Kategori Bidang Penilaian">
-        <template x-for="cat in categories" :key="cat.id">
+        <template x-for="cat in currentInputEvidenCategories" :key="cat.id">
             <button type="button" 
                     @click="activeCategory = cat.id; if(currentIndicators.length > 0) selectedIndicator = currentIndicators[0];"
                     role="tab"
                     :aria-selected="activeCategory === cat.id"
                     :class="activeCategory === cat.id 
-                        ? 'bg-[#9D6638] text-white shadow-xs border-[#865127]' 
+                        ? (inputEvidenScope === 'bidang_2' ? 'bg-[#065F46] text-white shadow-xs border-[#044432]' : 'bg-[#844F24] text-white shadow-xs border-[#663A16]') 
                         : 'bg-[#FFFDF9] text-stone-800 hover:bg-[#F3E8D8] hover:border-[#9D6638] hover:shadow-xs hover:-translate-y-0.5 border-[#DFCEB7]'"
                     class="p-3 rounded-2xl border text-left transition-all duration-150 cursor-pointer flex flex-col justify-between min-h-[64px] shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9D6638]">
                 <div class="flex items-start justify-between gap-1.5">
@@ -24,7 +64,9 @@
                 </div>
                 <div class="flex items-center justify-between text-[11px] opacity-80 mt-1 font-mono">
                     <span x-text="cat.count + ' Indikator'"></span>
-                    <span class="text-[10px] font-bold text-[#844F24] opacity-90" x-show="activeCategory !== cat.id">&rarr;</span>
+                    <span class="text-[10px] font-bold opacity-90" 
+                          :class="inputEvidenScope === 'bidang_2' ? 'text-[#065F46]' : 'text-[#844F24]'"
+                          x-show="activeCategory !== cat.id">&rarr;</span>
                 </div>
             </button>
         </template>

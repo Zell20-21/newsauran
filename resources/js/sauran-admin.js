@@ -36,6 +36,7 @@ export function createSauranAdmin(initialConfig = {}) {
         masterSubTab: 'bidang',
         dashboardMode: '2026_final',
         kwarranScope: 'all',
+        inputEvidenScope: 'bidang_1',
         activeVerifikasiScope: 'all',
         verifikasiSearch: '',
         verificationModalOpen: false,
@@ -52,6 +53,12 @@ export function createSauranAdmin(initialConfig = {}) {
         toastTimeout: null,
 
         init() {
+            // Ensure inputEvidenScope aligns with initial category
+            const initialCatObj = (this.categories || []).find(c => c.id === this.activeCategory);
+            if (initialCatObj && initialCatObj.bidang_group) {
+                this.inputEvidenScope = initialCatObj.bidang_group;
+            }
+
             // Ensure first indicator is selected
             if ((!this.selectedIndicator || !this.selectedIndicator.name) && this.currentIndicators.length > 0) {
                 this.selectedIndicator = this.currentIndicators[0];
@@ -105,6 +112,13 @@ export function createSauranAdmin(initialConfig = {}) {
 
                 return matchQuery && matchZone;
             });
+        },
+
+        get currentInputEvidenCategories() {
+            if (this.inputEvidenScope === 'bidang_2') {
+                return (this.categories || []).filter(c => (c.bidang_group || 'bidang_1') === 'bidang_2');
+            }
+            return (this.categories || []).filter(c => (c.bidang_group || 'bidang_1') === 'bidang_1');
         },
 
         get currentVerifikasiCategories() {
@@ -274,6 +288,16 @@ export function createSauranAdmin(initialConfig = {}) {
 
         closeKwarranModal() {
             this.kwarranModalOpen = false;
+        },
+
+        setInputEvidenScope(scope) {
+            this.inputEvidenScope = scope;
+            const valid = this.currentInputEvidenCategories;
+            if (valid.length > 0 && !valid.some(c => c.id === this.activeCategory)) {
+                this.activeCategory = valid[0].id;
+                const list = this.indicatorsByCategory[this.activeCategory] || this.indicators || [];
+                this.selectedIndicator = list[0] || {};
+            }
         },
 
         setVerifikasiScope(scope) {
