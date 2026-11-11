@@ -60,6 +60,7 @@
     </main>
 
     {{-- Modals & Toasts --}}
+    @include('admin.partials.modal-verifikasi')
     @include('admin.partials.toast')
 
     {{-- Footer --}}

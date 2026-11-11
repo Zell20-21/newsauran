@@ -60,8 +60,9 @@ class AdminPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('NILAI KWARTIR RANTING');
         $response->assertSee('HASIL NILAI EVALUASI');
-        $response->assertSee('60% Kwarnas');
-        $response->assertSee('40% Petik');
+        $response->assertSee('KESELURUHAN (100%)');
+        $response->assertSee('KEP. KWARNAS 179/2013 (60%)');
+        $response->assertSee('PETIK PH2530 (40%)');
     }
 
     public function test_admin_verifikasi_tab_renders_successfully(): void
@@ -69,9 +70,15 @@ class AdminPageTest extends TestCase
         $response = $this->withSession($this->adminSession())->get('/admin/verifikasi');
 
         $response->assertStatus(200);
-        $response->assertSee('LEMBAR VERIFIKASI TIM ASESOR');
-        $response->assertSee('Mode Verifikasi Aktif');
-        $response->assertSee('Simpan Semua Nilai Asesor');
+        $response->assertDontSee('LEMBAR VERIFIKASI TIM ASESOR');
+        $response->assertDontSee('Simpan Semua Nilai Asesor');
+        $response->assertSee('KESELURUHAN (100%)');
+        $response->assertSee('KEP. KWARNAS 179/2013 (60%)');
+        $response->assertSee('PETIK PH2530 (40%)');
+        $response->assertSee('Cari indikator');
+        $response->assertSee('INDIKATOR PENILAIAN');
+        $response->assertSee('VOL. ASESOR');
+        $response->assertSee('Verifikasi Nilai Asesor');
     }
 
     public function test_adminkwarcab_session_renders_in_admin_page(): void

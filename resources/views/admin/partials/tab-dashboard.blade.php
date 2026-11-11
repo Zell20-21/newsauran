@@ -18,43 +18,39 @@
                     <div class="inline-flex p-0.5 bg-[#F2ECE1] rounded-lg border border-[#DFCEB7] text-[11px] font-semibold">
                         <button type="button" 
                                 @click="kwarranScope = 'all'"
-                                :class="kwarranScope === 'all' ? 'bg-stone-800 text-white shadow-xs font-bold' : 'text-[#5A3820] hover:text-stone-900'"
-                                class="px-2 py-1 rounded-md transition-all cursor-pointer">
-                            Semua (100%)
+                                :class="kwarranScope === 'all' ? 'bg-[#065F46] text-white shadow-xs font-bold' : 'text-[#5A3820] hover:text-stone-900'"
+                                class="px-2.5 py-1 rounded-md transition-all cursor-pointer">
+                            KESELURUHAN (100%)
                         </button>
                         <button type="button" 
                                 @click="kwarranScope = 'bidang_1'"
                                 :class="kwarranScope === 'bidang_1' ? 'bg-[#844F24] text-white shadow-xs font-bold' : 'text-[#5A3820] hover:text-stone-900'"
-                                class="px-2 py-1 rounded-md transition-all cursor-pointer">
-                            60% Kwarnas
+                                class="px-2.5 py-1 rounded-md transition-all cursor-pointer">
+                            KEP. KWARNAS 179/2013 (60%)
                         </button>
                         <button type="button" 
                                 @click="kwarranScope = 'bidang_2'"
                                 :class="kwarranScope === 'bidang_2' ? 'bg-[#065F46] text-white shadow-xs font-bold' : 'text-[#5A3820] hover:text-stone-900'"
-                                class="px-2 py-1 rounded-md transition-all cursor-pointer">
-                            40% Petik
+                                class="px-2.5 py-1 rounded-md transition-all cursor-pointer">
+                            PETIK PH2530 (40%)
                         </button>
                     </div>
-
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold"
-                          :class="dashboardMode === '2026_self' ? 'bg-amber-100 text-[#844F24] border border-amber-200' : 'bg-[#E2F0D9] text-[#2D6A2E] border border-[#C5E1B5]'"
-                          x-text="dashboardMode === '2026_final' ? 'Hasil Tim Asesor' : 'Mandiri Ranting'">Hasil Tim Asesor</span>
                 </div>
             </div>
 
             {{-- Legend Info --}}
             <div class="flex items-center justify-between text-[11px] text-stone-500 font-medium mb-2.5 px-1">
                 <div class="flex items-center gap-3">
-                    <span class="flex items-center gap-1.5">
+                    <span class="flex items-center gap-1.5" x-show="kwarranScope === 'all' || kwarranScope === 'bidang_1'">
                         <span class="w-2.5 h-2 rounded-xs bg-[#844F24] inline-block"></span>
-                        <span>60%: KEP. KWARNAS</span>
+                        <span>60%: KEP. KWARNAS 179/2013</span>
                     </span>
-                    <span class="flex items-center gap-1.5">
+                    <span class="flex items-center gap-1.5" x-show="kwarranScope === 'all' || kwarranScope === 'bidang_2'">
                         <span class="w-2.5 h-2 rounded-xs bg-[#065F46] inline-block"></span>
                         <span>40%: PETIK PH2530</span>
                     </span>
                 </div>
-                <span class="text-[10px] text-stone-400 font-mono" x-text="kwarranScope === 'all' ? 'Bobot Total: 100%' : (kwarranScope === 'bidang_1' ? 'Bobot Maks: 60 Poin' : 'Bobot Maks: 40 Poin')">Bobot Total: 100%</span>
+                <span class="text-[10px] text-stone-400 font-mono" x-text="kwarranScope === 'all' ? 'Akumulasi Skor: 100 Poin' : (kwarranScope === 'bidang_1' ? 'Bobot Maks: 60 Poin' : 'Bobot Maks: 40 Poin')">Akumulasi Skor: 100 Poin</span>
             </div>
 
             {{-- Scrollable List with 40 Kwarran bars (Cards Interaktif yang Bisa Diklik) --}}
@@ -77,17 +73,9 @@
 
                             <div class="flex items-center gap-2">
                                 <template x-if="kwarranScope === 'all'">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-50 text-[#844F24] border border-amber-200 font-bold hidden sm:inline" title="Nilai 60% KEP. KWARNAS">
-                                            60%: {{ number_format($k['subtotal_bidang_1'], 2) }}
-                                        </span>
-                                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 text-[#065F46] border border-emerald-200 font-bold" title="Nilai 40% PETIK PH2530">
-                                            40%: {{ number_format($k['subtotal_bidang_2'], 2) }}
-                                        </span>
-                                        <span class="text-[#844F24] font-black text-xs sm:text-sm font-mono tabular-nums">
-                                            {{ number_format($k['skor_total'], 2) }} Poin
-                                        </span>
-                                    </div>
+                                    <span class="text-stone-900 font-black text-xs sm:text-sm font-mono tabular-nums">
+                                        {{ number_format($k['skor_total'], 2) }} / 100.00 Poin
+                                    </span>
                                 </template>
                                 <template x-if="kwarranScope === 'bidang_1'">
                                     <span class="text-[#844F24] font-black text-xs sm:text-sm font-mono tabular-nums">
@@ -102,25 +90,27 @@
                             </div>
                         </div>
 
-                        {{-- Stacked Segmented Progress Bar --}}
+                        {{-- Progress Bar --}}
                         <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden flex">
                             <template x-if="kwarranScope === 'all'">
                                 <div class="w-full flex h-full">
                                     <div class="bg-[#844F24] h-full transition-[width] duration-300" 
                                          style="width: {{ min(60, (float)$k['subtotal_bidang_1']) }}%"
-                                         title="60%: {{ number_format($k['subtotal_bidang_1'], 2) }}"></div>
+                                         title="60% KEP. KWARNAS: {{ number_format($k['subtotal_bidang_1'], 2) }}"></div>
                                     <div class="bg-[#065F46] h-full transition-[width] duration-300" 
                                          style="width: {{ min(40, (float)$k['subtotal_bidang_2']) }}%"
-                                         title="40%: {{ number_format($k['subtotal_bidang_2'], 2) }}"></div>
+                                         title="40% PETIK PH2530: {{ number_format($k['subtotal_bidang_2'], 2) }}"></div>
                                 </div>
                             </template>
                             <template x-if="kwarranScope === 'bidang_1'">
                                 <div class="bg-[#844F24] h-full rounded-full transition-[width] duration-300" 
-                                     style="width: {{ min(100, ((float)$k['subtotal_bidang_1'] / 60) * 100) }}%"></div>
+                                     style="width: {{ min(100, ((float)$k['subtotal_bidang_1'] / 60) * 100) }}%"
+                                     title="60%: {{ number_format($k['subtotal_bidang_1'], 2) }}"></div>
                             </template>
                             <template x-if="kwarranScope === 'bidang_2'">
                                 <div class="bg-[#065F46] h-full rounded-full transition-[width] duration-300" 
-                                     style="width: {{ min(100, ((float)$k['subtotal_bidang_2'] / 40) * 100) }}%"></div>
+                                     style="width: {{ min(100, ((float)$k['subtotal_bidang_2'] / 40) * 100) }}%"
+                                     title="40%: {{ number_format($k['subtotal_bidang_2'], 2) }}"></div>
                             </template>
                         </div>
                     </div>
@@ -145,7 +135,7 @@
                 <div class="flex items-center justify-center gap-4 text-[11px] font-bold pb-1">
                     <span class="flex items-center gap-1.5 text-[#844F24]" x-show="kwarranScope === 'all' || kwarranScope === 'bidang_1'">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#844F24] inline-block shadow-2xs"></span>
-                        <span>60%: KEP. KWARNAS (Coklat)</span>
+                        <span>60%: KEP. KWARNAS 179/2013 (Coklat)</span>
                     </span>
                     <span class="flex items-center gap-1.5 text-[#065F46]" x-show="kwarranScope === 'all' || kwarranScope === 'bidang_2'">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#065F46] inline-block shadow-2xs"></span>
@@ -164,7 +154,7 @@
                 <div class="mt-4 border-t border-stone-200 pt-3">
                     <div class="flex items-center justify-between gap-2 mb-2.5">
                         <span class="text-xs font-black text-stone-900 uppercase tracking-tight">Rincian Komponen Nilai</span>
-                        <span class="text-[11px] font-bold text-stone-500 font-mono" x-text="kwarranScope === 'all' ? '100% (Semua Komponen)' : (kwarranScope === 'bidang_1' ? '60%: KEP. KWARNAS' : '40%: PETIK PH2530')">100% (Semua Komponen)</span>
+                        <span class="text-[11px] font-bold text-stone-500 font-mono" x-text="kwarranScope === 'all' ? 'KESELURUHAN (100%)' : (kwarranScope === 'bidang_1' ? 'KEP. KWARNAS 179/2013 (60%)' : 'PETIK PH2530 (40%)')">KESELURUHAN (100%)</span>
                     </div>
 
                     <div class="max-h-[380px] overflow-y-auto pr-1">

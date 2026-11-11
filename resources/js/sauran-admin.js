@@ -36,6 +36,12 @@ export function createSauranAdmin(initialConfig = {}) {
         masterSubTab: 'bidang',
         dashboardMode: '2026_final',
         kwarranScope: 'all',
+        activeVerifikasiScope: 'all',
+        verifikasiSearch: '',
+        verificationModalOpen: false,
+        activeVerificationItem: null,
+        modalVolAsesor: 0,
+        modalNoteAsesor: '',
         globalSearch: '',
         rekapSearch: '',
         masterIndikatorSearch: '',
@@ -101,15 +107,26 @@ export function createSauranAdmin(initialConfig = {}) {
             });
         },
 
+        get currentVerifikasiCategories() {
+            if (this.activeVerifikasiScope === 'bidang_1') {
+                return (this.categories || []).filter(c => (c.bidang_group || 'bidang_1') === 'bidang_1');
+            }
+            if (this.activeVerifikasiScope === 'bidang_2') {
+                return (this.categories || []).filter(c => (c.bidang_group || 'bidang_1') === 'bidang_2');
+            }
+            return this.categories || [];
+        },
+
         get currentIndicators() {
             const list = this.indicatorsByCategory[this.activeCategory] || this.indicators || [];
-            if (!this.globalSearch) {
+            const query = (this.activeNavTab === 'verifikasi' ? this.verifikasiSearch : this.globalSearch) || '';
+            if (!query) {
                 return list;
             }
-            const q = this.globalSearch.toLowerCase().trim();
+            const q = query.toLowerCase().trim();
             return list.filter(item => 
-                (item.name && item.name.toLowerCase().includes(q)) ||
-                (item.eviden && item.eviden.toLowerCase().includes(q)) ||
+                (item.name && item.name.toLowerCase().includes(q)) || 
+                (item.eviden && item.eviden.toLowerCase().includes(q)) || 
                 (item.code && item.code.toLowerCase().includes(q))
             );
         },
@@ -259,6 +276,48 @@ export function createSauranAdmin(initialConfig = {}) {
             this.kwarranModalOpen = false;
         },
 
+        setVerifikasiScope(scope) {
+            this.activeVerifikasiScope = scope;
+            const valid = this.currentVerifikasiCategories;
+            if (valid.length > 0 && !valid.some(c => c.id === this.activeCategory)) {
+                this.activeCategory = valid[0].id;
+                this.selectedIndicator = (this.indicatorsByCategory[this.activeCategory] || [])[0] || null;
+            }
+        },
+
+        openVerificationModal(item) {
+            this.activeVerificationItem = item;
+            this.modalVolAsesor = (item.evaluator && item.evaluator.vol_asesor !== undefined && item.evaluator.vol_asesor !== null)
+                ? item.evaluator.vol_asesor
+                : (item.volume || 0);
+            this.modalNoteAsesor = (item.evaluator && item.evaluator.review)
+                ? item.evaluator.review
+                : (item.notes || 'Berkas fisik dan eviden digital terverifikasi');
+            this.verificationModalOpen = true;
+        },
+
+        closeVerificationModal() {
+            this.verificationModalOpen = false;
+            this.activeVerificationItem = null;
+        },
+
+        async saveModalVerification() {
+            if (!this.activeVerificationItem || this.isSaving) return;
+
+            const item = this.activeVerificationItem;
+            const volAsesor = Math.max(0, Math.min(100, parseInt(this.modalVolAsesor, 10) || 0));
+            const noteAsesor = (this.modalNoteAsesor || '').trim();
+
+            if (!item.evaluator) {
+                item.evaluator = {};
+            }
+            item.evaluator.vol_asesor = volAsesor;
+            item.evaluator.review = noteAsesor;
+
+            await this.saveAsesorVerification(item);
+            this.closeVerificationModal();
+        },
+
         renderRadarChart() {
             const canvas = document.getElementById('adminRadarChartCanvas');
             if (!canvas || typeof Chart === 'undefined') return;
@@ -313,47 +372,56 @@ export function createSauranAdmin(initialConfig = {}) {
             const defaultColor = isB1 ? '#844F24' : (isB2 ? '#065F46' : '#844F24');
             const pointColors = targetCategories.map(c => c.group === 'bidang_1' ? '#844F24' : '#065F46');
 
-            let themeBg = isB1 
-                ? 'rgba(132, 79, 36, 0.25)' 
-                : (isB2 ? 'rgba(6, 95, 70, 0.25)' : 'rgba(132, 79, 36, 0.2)');
+            let datasets = [];
 
-            const ctx2d = canvas.getContext('2d');
-            if (isAll && ctx2d) {
-                const gradient = ctx2d.createLinearGradient(0, 0, 0, canvas.height || 280);
-                gradient.addColorStop(0, 'rgba(132, 79, 36, 0.28)'); // 60% Coklat at top
-                gradient.addColorStop(1, 'rgba(6, 95, 70, 0.28)');   // 40% Hijau at bottom
-                themeBg = gradient;
+            if (isAll) {
+                // Satu polygon utuh 16 sumbu (tidak terputus/kolaps ke tengah)
+                // Garis Kwarnas (0..4) Coklat (#844F24), Garis Petik (5..15) Hijau (#065F46)
+                datasets = [{
+                    label: 'Capaian 16 Bidang & Indikator',
+                    data: radarPcts,
+                    backgroundColor: 'rgba(132, 79, 36, 0.08)',
+                    borderColor: '#844F24',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: pointColors,
+                    pointBorderColor: '#FFFFFF',
+                    pointHoverBackgroundColor: '#FFFFFF',
+                    pointHoverBorderColor: pointColors,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    pointBorderWidth: 2,
+                    segment: {
+                        borderColor: (ctx) => {
+                            const i0 = ctx.p0DataIndex;
+                            const i1 = ctx.p1DataIndex;
+                            if (i0 < 5 && i1 < 5) return '#844F24';
+                            if (i0 >= 5 && i1 >= 5) return '#065F46';
+                            return '#844F24';
+                        }
+                    }
+                }];
+            } else {
+                datasets = [{
+                    label: isB1 ? '60%: KEP. KWARNAS 179/2013' : '40%: PETIK PH2530',
+                    data: radarPcts,
+                    backgroundColor: isB1 ? 'rgba(132, 79, 36, 0.16)' : 'rgba(6, 95, 70, 0.16)',
+                    borderColor: defaultColor,
+                    pointBackgroundColor: defaultColor,
+                    pointBorderColor: '#FFFFFF',
+                    pointHoverBackgroundColor: '#FFFFFF',
+                    pointHoverBorderColor: defaultColor,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    pointBorderWidth: 2,
+                    borderWidth: 2.5,
+                }];
             }
-
-            const kwarranLabel = (this.activeKwarran && this.activeKwarran.name)
-                ? this.activeKwarran.name.toUpperCase()
-                : 'KWARRAN';
 
             adminRadarChartInstance = new Chart(canvas, {
                 type: 'radar',
                 data: {
                     labels: targetCategories.map(category => category.label),
-                    datasets: [{
-                        label: kwarranLabel,
-                        data: radarPcts,
-                        backgroundColor: themeBg,
-                        borderColor: defaultColor,
-                        pointBackgroundColor: isAll ? pointColors : defaultColor,
-                        pointBorderColor: '#FFFFFF',
-                        pointHoverBackgroundColor: '#FFFFFF',
-                        pointHoverBorderColor: isAll ? pointColors : defaultColor,
-                        pointRadius: 4,
-                        borderWidth: 2,
-                        segment: isAll ? {
-                            borderColor: (ctx) => {
-                                const p0 = targetCategories[ctx.p0DataIndex];
-                                const p1 = targetCategories[ctx.p1DataIndex];
-                                if (p0?.group === 'bidang_1' && p1?.group === 'bidang_1') return '#844F24';
-                                if (p0?.group === 'bidang_2' && p1?.group === 'bidang_2') return '#065F46';
-                                return '#844F24';
-                            }
-                        } : undefined
-                    }]
+                    datasets: datasets
                 },
                 options: {
                     responsive: true,
@@ -367,8 +435,14 @@ export function createSauranAdmin(initialConfig = {}) {
                                 display: false,
                                 stepSize: 20
                             },
-                            grid: { color: 'rgba(0, 0, 0, 0.08)' },
-                            angleLines: { color: 'rgba(0, 0, 0, 0.08)' },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.16)',
+                                lineWidth: 1.2
+                            },
+                            angleLines: {
+                                color: 'rgba(0, 0, 0, 0.16)',
+                                lineWidth: 1.2
+                            },
                             pointLabels: {
                                 font: { size: targetCategories.length > 10 ? 8 : 9, weight: 'bold', family: 'Inter, system-ui, sans-serif' },
                                 color: isAll ? pointColors : defaultColor
@@ -380,7 +454,9 @@ export function createSauranAdmin(initialConfig = {}) {
                         tooltip: {
                             callbacks: {
                                 label: (ctx) => {
+                                    if (ctx.raw === null || ctx.raw === undefined) return '';
                                     const cat = targetCategories[ctx.dataIndex];
+                                    if (!cat) return '';
                                     const score = parseFloat(scores[cat.key] || 0).toFixed(2);
                                     const badge = cat.group === 'bidang_1' ? '[60% KEP. KWARNAS]' : '[40% PETIK PH2530]';
                                     return ` ${badge} Capaian: ${ctx.raw}% (${score} / ${cat.weight} Poin)`;
@@ -428,7 +504,18 @@ export function createSauranAdmin(initialConfig = {}) {
                 'keuangan': 'KEU-ADM-SAR',
                 'humas': 'HUMAS-ABDIMAS',
                 'pramuka': 'PRAMUKA',
-                'diklat': 'DIKLAT'
+                'diklat': 'DIKLAT',
+                'petik_garuda': 'PRAMUKA-GARUDA',
+                'petik_teladan': 'PRAMUKA-TELADAN',
+                'petik_pembina': 'PEMBINA-PELATIH',
+                'petik_akreditasi': 'AKREDITASI-GUDEP',
+                'petik_abdimas': 'PENGABDIAN-MASYARAKAT',
+                'petik_kampung': 'KAMPUNG-PRAMUKA',
+                'petik_sinergitas': 'SINERGITAS-KEMITRAAN',
+                'petik_digital': 'DOKUMEN-DIGITAL',
+                'petik_forum': 'FORUM-KOMUNIKASI',
+                'petik_dkr': 'DEWAN-KERJA-RANTING',
+                'petik_kelola': 'TATA-KELOLA'
             };
 
             const tabCode = categoryMap[this.activeCategory] || this.activeCategory;
@@ -505,7 +592,18 @@ export function createSauranAdmin(initialConfig = {}) {
                 'keuangan': 'KEU-ADM-SAR',
                 'humas': 'HUMAS-ABDIMAS',
                 'pramuka': 'PRAMUKA',
-                'diklat': 'DIKLAT'
+                'diklat': 'DIKLAT',
+                'petik_garuda': 'PRAMUKA-GARUDA',
+                'petik_teladan': 'PRAMUKA-TELADAN',
+                'petik_pembina': 'PEMBINA-PELATIH',
+                'petik_akreditasi': 'AKREDITASI-GUDEP',
+                'petik_abdimas': 'PENGABDIAN-MASYARAKAT',
+                'petik_kampung': 'KAMPUNG-PRAMUKA',
+                'petik_sinergitas': 'SINERGITAS-KEMITRAAN',
+                'petik_digital': 'DOKUMEN-DIGITAL',
+                'petik_forum': 'FORUM-KOMUNIKASI',
+                'petik_dkr': 'DEWAN-KERJA-RANTING',
+                'petik_kelola': 'TATA-KELOLA'
             };
 
             const tabCode = categoryMap[this.activeCategory] || this.activeCategory;

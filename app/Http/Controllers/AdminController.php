@@ -199,26 +199,18 @@ class AdminController extends Controller
             ->select('id_bidang', DB::raw('count(*) as total'))
             ->pluck('total', 'id_bidang');
 
-        $slugs = [
-            1 => 'organisasi',
-            2 => 'keuangan',
-            3 => 'humas',
-            4 => 'pramuka',
-            5 => 'diklat',
-        ];
+        $idMap = config('sauran.category_id_map', []);
+        $definitions = collect(config('sauran.categories', []));
 
-        $icons = [
-            1 => 'folder',
-            2 => 'building',
-            3 => 'megaphone',
-            4 => 'users',
-            5 => 'compass',
-        ];
-
-        return $bidangs->map(function ($b) use ($indicatorCounts, $slugs, $icons): array {
+        return $bidangs->map(function ($b) use ($indicatorCounts, $idMap, $definitions): array {
             $id = (int) $b->id_bidang;
-            $slug = $slugs[$id] ?? strtolower(str_replace([' ', '-', '_'], '', (string) $b->code_bidang));
+            $slug = $idMap[$id] ?? strtolower(str_replace([' ', '-', '_'], '', (string) $b->code_bidang));
+            if ($slug === 'kepramukaan') {
+                $slug = 'pramuka';
+            }
             $weight = (float) $b->bobot_bidang;
+            $def = $definitions->get($slug) ?? $definitions->first(fn ($c) => ($c['database_id'] ?? null) === $id);
+            $group = $def['bidang_group'] ?? ($id <= 5 ? 'bidang_1' : 'bidang_2');
 
             return [
                 'id' => $slug,
@@ -227,7 +219,8 @@ class AdminController extends Controller
                 'code' => (string) $b->code_bidang,
                 'weight' => $weight,
                 'weight_label' => (fmod($weight, 1.0) === 0.0 ? (int) $weight : number_format($weight, 1)).'%',
-                'icon' => $icons[$id] ?? 'folder',
+                'bidang_group' => $group,
+                'icon' => 'folder',
                 'count' => (int) ($indicatorCounts[$id] ?? 0),
             ];
         })->all();
@@ -278,6 +271,8 @@ class AdminController extends Controller
             ])
             ->get()
             ->keyBy('id_instansi');
+
+        $totalIndicatorsCount = (int) (DB::table('app_md_indikator')->where('flag_del', 0)->count() ?: 165);
 
         // Benchmarks for Top Kwarrans with Dual-Scope Evaluation (60% KEP. KWARNAS 179/2013 & 40% PETIK PH2530)
         $topBenchmarks = [
@@ -655,12 +650,12 @@ class AdminController extends Controller
                 'gap_to_first' => $item['gap'],
                 'progress' => [
                     'filled' => $filled,
-                    'total' => 49,
-                    'percent' => round(($filled / 49) * 100),
+                    'total' => $totalIndicatorsCount,
+                    'percent' => min(100, round(($filled / $totalIndicatorsCount) * 100)),
                 ],
                 'progress_filled' => $filled,
-                'progress_total' => 49,
-                'progress_percent' => round(($filled / 49) * 100),
+                'progress_total' => $totalIndicatorsCount,
+                'progress_percent' => min(100, round(($filled / $totalIndicatorsCount) * 100)),
                 'deadline' => '4 Hari Lagi',
                 'verifikasi' => [
                     'approved' => $sah,
@@ -795,12 +790,12 @@ class AdminController extends Controller
                 'gap_to_first' => $gap,
                 'progress' => [
                     'filled' => $filled,
-                    'total' => 49,
-                    'percent' => round(($filled / 49) * 100),
+                    'total' => $totalIndicatorsCount,
+                    'percent' => min(100, round(($filled / $totalIndicatorsCount) * 100)),
                 ],
                 'progress_filled' => $filled,
-                'progress_total' => 49,
-                'progress_percent' => round(($filled / 49) * 100),
+                'progress_total' => $totalIndicatorsCount,
+                'progress_percent' => min(100, round(($filled / $totalIndicatorsCount) * 100)),
                 'deadline' => '4 Hari Lagi',
                 'verifikasi' => [
                     'approved' => $sah,
@@ -952,13 +947,13 @@ class AdminController extends Controller
         $periode = DB::table('app_md_periode')->where('flag_del', 0)->first();
         $periodeId = $periode?->id_periode ?? 1;
 
-        $catBidangMap = [
-            'organisasi' => 1,
-            'keuangan' => 2,
-            'humas' => 3,
-            'pramuka' => 4,
-            'diklat' => 5,
-        ];
+        $idMap = config('sauran.category_id_map', [
+            1 => 'organisasi',
+            2 => 'keuangan',
+            3 => 'humas',
+            4 => 'pramuka',
+            5 => 'diklat',
+        ]);
 
         $query = DB::table('app_md_indikator as ind')
             ->where('ind.flag_del', 0)
@@ -1007,9 +1002,10 @@ class AdminController extends Controller
         $grouped = $query->get()->groupBy('id_bidang');
         $indicatorsByCategory = [];
 
-        foreach ($catBidangMap as $catKey => $bidangId) {
+        foreach ($idMap as $bidangId => $catKey) {
+            $slug = $catKey === 'kepramukaan' ? 'pramuka' : $catKey;
             $rows = $grouped->get($bidangId, collect());
-            $indicatorsByCategory[$catKey] = $rows->map(function ($row): array {
+            $indicatorsByCategory[$slug] = $rows->map(function ($row): array {
                 $vol = (int) ($row->jum_nilai0 ?? 0);
                 $driveUrl = (string) ($row->url_eviden ?? '');
                 $hasUrl = $driveUrl !== '';
