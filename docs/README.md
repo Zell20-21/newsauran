@@ -1,15 +1,10 @@
-# Dokumentasi Teknis Sistem SAURAN
+# SAURAN Technical Documentation
 
-Sistem Analisis Unggulan Ranting (SAURAN) adalah aplikasi evaluasi dan penilaian Kwartir Ranting Tergiat di lingkungan Kwartir Cabang Gerakan Pramuka Kabupaten Bogor berbasis Petunjuk Penyelenggaraan Kwartir dan Gugus Depan Tergiat (PETIKK).
+Technical reference for engineers and maintainers of the SAURAN (*Sistem Analisis Unggulan Ranting*) evaluation portal for Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
 
-Dokumentasi ini memuat panduan teknis operasional dan arsitektur bagi pengembang dan pengelola sistem, mencakup struktur data, mekanisme autentikasi dan enkripsi, konfigurasi peladen lokal, serta pengujian sistem.
+## Guides
 
----
-
-## Daftar Dokumen Panduan
-
-1. [**Arsitektur, Skema Data, dan Autentikasi**](01-arsitektur/skema-database-dan-alur-auth.md)  
-   Struktur lapisan aplikasi, model tiga peran pengguna (Kwartir Ranting, Tim Penilai Asesor, dan Administrator), skema relasional tabel, standar enkripsi kata sandi (Bcrypt dan migrasi otomatis hash warisan MD5), serta pertahanan sesi dan validasi Captcha sekali pakai.
-
-2. [**Lingkungan Operasional, Konfigurasi, dan Pengujian**](02-operasional/setup-lingkungan-dan-pengujian.md)  
-   Panduan penyiapan lingkungan lokal, konfigurasi variabel lingkungan `.env`, perilaku non-destruktif seeder terhadap basis data hasil salinan data (*SQL dump*), manajemen tembolok, isolasi pengujian otomatis SQLite dalam memori, serta audit kepatuhan kode.
+1. [**Architecture, Database Schema, and Authentication**](01-arsitektur/skema-database-dan-alur-auth.md)
+   Application layer boundaries, role isolation, relational table schema, password hashing and legacy migration, Captcha/session defenses, and transactional evidence persistence.
+2. [**Environment Setup, Caching, and Testing**](02-operasional/setup-lingkungan-dan-pengujian.md)
+   Local development setup, environment variables, non-destructive seeder behavior, cache invalidation rules, isolated PHPUnit testing, and security verification commands.

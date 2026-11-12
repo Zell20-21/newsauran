@@ -1,53 +1,53 @@
-# SAURAN (Sistem Analisis Unggulan Ranting)
+# SAURAN — District Scout Council Evaluation System
 
-Kwartir Cabang Gerakan Pramuka Kabupaten Bogor  
-Program Hebat 2030 (PH-2530) · Tagline: "Ngukur Prestasi, Nguatkeun Kolaborasi"
+Official digital assessment portal for Kwartir Cabang Gerakan Pramuka Kabupaten Bogor under Program Hebat 2030 (PH-2530).
 
-SAURAN adalah platform evaluasi dan penilaian terpadu Kwartir Ranting Tergiat se-Kabupaten Bogor berbasis instrumen resmi Petunjuk Penyelenggaraan Kwartir dan Gugus Depan Tergiat (PETIKK). Sistem ini memfasilitasi 40 Kwartir Ranting dalam melakukan evaluasi mandiri dan mengunggah berkas bukti fisik (eviden) secara digital untuk diverifikasi oleh Komisi Evaluasi Tergiat (KET) Kwarcab Bogor.
-
----
-
-## Fitur Utama
-
-- **Evaluasi 5 Bidang Penilaian PETIKK**:
-  1. Bidang Organisasi (Bobot 10%)
-  2. Bidang Keuangan, Administrasi dan Sarana (Bobot 10%)
-  3. Bidang Humas dan Pengabdian Masyarakat (Bobot 10%)
-  4. Bidang Kegiatan Kepramukaan dan Satuan Karya (Bobot 15%)
-  5. Bidang Pendidikan, Pelatihan dan Penelitian (Bobot 15%)
-- **116 Butir Indikator Fisik**: Lembar periksa eviden lengkap dengan bobot persentase dan format dokumen pendukung resmi.
-- **Autentikasi dan Kontrol Akses Tiga Peran**:
-  - **Kwartir Ranting (Mandiri)**: Akses menggunakan PIN resmi ranting, pengisian lembar evaluasi mandiri, dan pengunggahan tautan berkas bukti fisik kegiatan.
-  - **Tim Penilai (Asesor)**: Akses tim penilai resmi dengan verifikasi faktual, penetapan skor akhir, dan pencatatan hasil telaah eviden.
-  - **Administrator (Pengelola)**: Akses panel pengelola untuk pengaturan periode aktif, instrumen indikator, bobot bidang, dan monitoring berkas.
-- **Keamanan dan Resiliensi**:
-  - Proteksi IDOR (*Insecure Direct Object References*) antar-ranting berbasis sesi terverifikasi.
-  - Enkripsi kata sandi modern (Bcrypt) dan migrasi otomatis kata sandi warisan (MD5).
-  - Proteksi tantangan Captcha sekali pakai dan pencegahan fiksasi sesi (*session fixation*).
-  - Pembatasan laju permintaan (*rate limiting* 10 percobaan per menit).
-  - Transaksi atomik dan batasan unik komposit untuk mencegah penilaian ganda.
-  - Dasbor privat gagal aman (*fail-safe*) ketika basis data tidak tersedia.
+SAURAN (*Sistem Analisis Unggulan Ranting*) enables all 40 District Scout Councils in Bogor Regency to submit self-assessment volumes and supporting document links, while allowing assessors and administrators to verify evidence, audit scores, and monitor district rankings.
 
 ---
 
-## Tumpukan Teknologi
+## Core Capabilities
 
-- **Backend**: Laravel 13 (PHP 8.3+)
-- **Basis Data**: MySQL 8.0 / MariaDB
-- **Frontend**: Blade Components, Tailwind CSS v4, Alpine.js
-- **Visualisasi Data**: Chart.js
-- **Pengujian**: PHPUnit 12 (100 pengujian fitur dan unit)
+- **Two-Part Scoring Framework (16 Assessment Domains, 165 Indicators)**:
+  - **Part I — KEP. KWARNAS 179/2013 (60% total weight, 5 domains)**:
+    1. Organization (`ORGANISASI`, 10%)
+    2. Finance, Administration, and Facilities (`KEU-ADM-SAR`, 10%)
+    3. Public Relations and Community Service (`HUMAS-ABDIMAS`, 10%)
+    4. Scouting Activities and Special Units (`PRAMUKA`, 15%)
+    5. Education, Training, and Research (`DIKLAT`, 15%)
+  - **Part II — PETIK PH2530 Field Verification (40% total weight, 11 domains)**:
+    Covers Garuda Scouts (4%), Exemplary Scouts (4%), Leaders and Trainers (2.5%), Unit Accreditation (4%), Community Service (4%), Scout Villages (4%), Partnerships (2.5%), Digital Documentation (3.5%), Leader Forums (3.5%), Youth Council DKR (4%), and Governance (4%).
+- **Three Role-Based Workspaces**:
+  - **District Council (`kwarran`)**: PIN authentication locked strictly to its own organization session; edits self-assessment scores, evidence links, and notes on `/desk`.
+  - **Assessor Team (`asesor`)**: Reviews submitted evidence links across all 40 District Councils and records verified final scores and assessor notes on `/desk`.
+  - **Administrator (`admin`)**: Four-tab portal on `/admin` covering Evaluation Dashboard, Unified Verification Matrix, Master Data inspection, and compact Leaderboard Summary with CSV export and cached live polling (`/admin/rekapitulasi/data`).
+- **Security and Reliability Controls**:
+  - Single-use SVG Captcha verification, session regeneration on login, and `throttle:10,1` login rate limiting.
+  - Session-derived tenant scoping to block insecure direct object references (`kwarran_id` spoofing) and privilege escalation between `mandiri` and `asesor`/`akhir` write modes.
+  - Strict nonce Content Security Policy (`SetSecurityHeaders`), `no-store` cache headers on private routes, HTTP/HTTPS-only evidence URL validation, and RFC 9457 JSON error responses (`application/problem+json`).
+  - Bcrypt hashing (cost factor 12) with transparent MD5 legacy hash migration upon valid login.
+  - Atomic database upserts constrained by `(id_instansi, id_indikator, id_periode)` and automatic leaderboard cache invalidation on writes.
 
 ---
 
-## Panduan Instalasi Lokal
+## Technology Stack
 
-### 1. Kebutuhan Sistem
-- PHP >= 8.3 dengan ekstensi: `pdo_mysql`, `mbstring`, `openssl`, `curl`
+- **Backend**: Laravel 13 (`^13.17`), PHP 8.3+
+- **Database**: MySQL 8.0 / MariaDB (in-memory SQLite for automated tests)
+- **Frontend**: Blade Templates, Tailwind CSS v4 (`@tailwindcss/vite`), Alpine.js `^3.17`, Vite `^8.0`
+- **Charts**: Chart.js `^4.4`
+- **Testing & Quality**: PHPUnit `^12.5`, Laravel Pint `^1.27`
+
+---
+
+## Local Setup
+
+### 1. Prerequisites
+- PHP >= 8.3 (`pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `bcmath`, `curl`)
 - Composer >= 2.6
-- Node.js >= 20.x dan npm
+- Node.js >= 20 LTS and npm
 
-### 2. Kloning dan Pengaturan Dependensi
+### 2. Install Dependencies
 ```bash
 git clone <repository_url> newsauran
 cd newsauran
@@ -56,76 +56,74 @@ composer install
 npm install
 ```
 
-### 3. Konfigurasi Lingkungan (.env)
+### 3. Configure Environment
 ```bash
 cp .env.example .env
 php artisan key:generate
 ```
 
-Sesuaikan kredensial database pada file `.env`:
+Update database credentials in `.env`:
 ```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=saurandb
+DB_DATABASE=db_sauran
 DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-### 4. Penyiapan Basis Data
+### 4. Prepare the Database
 
-Pilih salah satu metode penyiapan sesuai ketersediaan data:
+Choose the workflow matching your data source:
 
-- **Opsi A — Menggunakan Salinan Data Resmi (*SQL Dump*)**:
-  1. Impor berkas SQL resmi Kwartir Cabang ke dalam basis data MySQL Anda (data sudah lengkap mencakup periode, ranting, butir indikator, dan akun pengguna).
-  2. Jalankan migrasi untuk menyelaraskan indeks keamanan dan tabel sistem:
+- **Option A — Official SQL Dump**:
+  1. Import the official SQL dump into MySQL.
+  2. Run pending migrations for schema constraints and indexes:
      ```bash
      php artisan migrate
      ```
-  > Selesai. Anda tidak perlu menjalankan seeder. Jika Anda ingin menyiapkan akun uji coba lokal tanpa mengubah 39 ranting lainnya, jalankan: `php artisan sauran:dev-account`.
+  3. Optionally enable the three local development credentials without modifying the other 39 councils:
+     ```bash
+     php artisan sauran:dev-account
+     ```
 
-- **Opsi B — Pemasangan dari Basis Data Kosong**:
-  Jalankan migrasi sekaligus seeder untuk membuat tabel dan data awal:
+- **Option B — Fresh Local Database**:
   ```bash
   php artisan migrate --seed
   ```
-  > Akun ranting, penilai, dan admin akan dibuat dengan kata sandi bawaan lokal.
 
----
-
-## Akun Pengujian Lokal
-
-Gunakan akun berikut untuk menguji alur kerja pada lingkungan lokal:
-
-| Peran | Pilihan Wilayah / Lokasi | Nama Akun / Dropdown Ranting | Kata Sandi / PIN |
-|---|---|---|---|
-| **Kwartir Ranting** | Wilayah I (Cibinong Raya) | `Kwarran Babakan Madang` | `123456` |
-| **Tim Penilai (Asesor)** | - | `asesor_tergiat` | `asesor2026` |
-| **Administrator** | - | `superadmin` | `admin2026` |
-
-> Jika menggunakan database hasil impor dump SQL resmi, jalankan `php artisan sauran:dev-account` sekali untuk mengaktifkan ketiga kredensial uji di atas tanpa menyentuh data 39 kwarran lainnya.
-
----
-
-### 5. Kompilasi Aset dan Server Lokal
+### 5. Build Frontend Assets and Start the Server
 ```bash
 npm run build
 php artisan serve
 ```
-Akses portal melalui peramban pada `http://127.0.0.1:8000`.
+
+Open `http://127.0.0.1:8000` in your browser.
 
 ---
 
-## Pengujian Otomatis
+## Local Test Accounts
 
-Menjalankan seluruh 100 pengujian otomatis pada SQLite dalam memori:
+| Role | District / Selector | Account / Dropdown Entry | Password / PIN |
+|---|---|---|---|
+| **District Council (`kwarran`)** | Zone I (Cibinong Raya) | `Kwarran Babakan Madang` | `123456` |
+| **Assessor (`asesor`)** | - | `asesor_tergiat` | `asesor2026` |
+| **Administrator (`admin`)** | - | `superadmin` | `admin2026` |
+
+---
+
+## Automated Tests
+
+Execute all 135 PHPUnit tests against isolated in-memory SQLite:
 
 ```bash
 php artisan test --compact
 ```
 
+See [docs/README.md](docs/README.md) for architecture specifications, database schema contracts, and operational testing procedures.
+
 ---
 
-## Lisensi dan Hak Cipta
+## Maintainers
 
-Bidang Komunikasi, Media dan Teknologi Informasi bersama Komisi Evaluasi Tergiat, Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
+Bidang Komunikasi, Media dan Teknologi Informasi & Komisi Evaluasi Tergiat, Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
