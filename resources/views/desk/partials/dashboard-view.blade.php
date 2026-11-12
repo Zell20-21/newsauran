@@ -49,7 +49,7 @@
                                 :class="activeBidangScope === 'all' 
                                     ? 'bg-sauran-green text-white shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'all' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
+                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'all' ? 'bg-sand' : 'bg-transparent'"></span>
                             <span>KESELURUHAN (100%)</span>
                         </button>
                         <button type="button"
@@ -58,9 +58,9 @@
                                 :aria-selected="activeBidangScope === 'bidang_1'"
                                 class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_1' 
-                                    ? 'bg-[#844F24] text-white shadow-xs' 
+                                    ? 'bg-taupe text-stone-900 shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#DFCEB7]' : 'bg-transparent'"></span>
+                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-stone-900' : 'bg-transparent'"></span>
                             <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
                         <button type="button"
@@ -69,9 +69,9 @@
                                 :aria-selected="activeBidangScope === 'bidang_2'"
                                 class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_2' 
-                                    ? 'bg-[#065F46] text-white shadow-xs' 
+                                    ? 'bg-sage text-white shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
+                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-sand' : 'bg-transparent'"></span>
                             <span>PETIK PH2530 (40%)</span>
                         </button>
                     </div>
@@ -98,12 +98,12 @@
                         </div>
                         <div x-show="hasBidang2" class="flex items-center gap-1.5 mt-2 text-[11px] font-mono">
                             <span class="px-1.5 py-0.5 rounded border font-semibold transition"
-                                  :class="activeBidangScope === 'bidang_1' ? 'bg-[#844F24] text-white border-[#844F24] shadow-xs' : 'bg-amber-50 text-[#844F24] border-amber-200'"
+                                  :class="activeBidangScope === 'bidang_1' ? 'bg-sage text-white border-sage shadow-xs' : 'bg-amber-50 text-sage border-amber-200'"
                                   title="Capaian KEP. KWARNAS 179/2013 dari maksimal 60%">
                                 B1: <strong x-text="formatScore(totalScoreBidang1)">0.00</strong>/60
                             </span>
                             <span class="px-1.5 py-0.5 rounded border font-semibold transition"
-                                  :class="activeBidangScope === 'bidang_2' ? 'bg-[#065F46] text-white border-[#065F46] shadow-xs' : 'bg-emerald-50 text-[#065F46] border-emerald-200'"
+                                  :class="activeBidangScope === 'bidang_2' ? 'bg-sage text-white border-sage shadow-xs' : 'bg-emerald-50 text-sage border-emerald-200'"
                                   title="Capaian PETIK PH2530 dari maksimal 40%">
                                 B2: <strong x-text="formatScore(totalScoreBidang2)">0.00</strong>/40
                             </span>
@@ -113,18 +113,18 @@
                         <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden flex">
                             <template x-if="activeBidangScope === 'all'">
                                 <div class="h-full flex w-full">
-                                    <div class="h-full bg-[#844F24] transition-all duration-500 motion-reduce:transition-none"
+                                    <div class="h-full bg-sage transition-all duration-500 motion-reduce:transition-none"
                                          :style="'width: ' + Math.min(60, totalScoreBidang1) + '%'"></div>
-                                    <div class="h-full bg-[#065F46] transition-all duration-500 motion-reduce:transition-none"
+                                    <div class="h-full bg-sage transition-all duration-500 motion-reduce:transition-none"
                                          :style="'width: ' + Math.min(40, totalScoreBidang2) + '%'"></div>
                                 </div>
                             </template>
                             <template x-if="activeBidangScope === 'bidang_1'">
-                                <div class="h-full bg-[#844F24] transition-all duration-500 motion-reduce:transition-none"
+                                <div class="h-full bg-sage transition-all duration-500 motion-reduce:transition-none"
                                      :style="'width: ' + Math.min(100, (scopedTotalScore / 60) * 100) + '%'"></div>
                             </template>
                             <template x-if="activeBidangScope === 'bidang_2'">
-                                <div class="h-full bg-[#065F46] transition-all duration-500 motion-reduce:transition-none"
+                                <div class="h-full bg-sage transition-all duration-500 motion-reduce:transition-none"
                                      :style="'width: ' + Math.min(100, (scopedTotalScore / 40) * 100) + '%'"></div>
                             </template>
                         </div>
@@ -297,7 +297,7 @@
                         </p>
                     </div>
                     <span class="self-start sm:self-auto px-2.5 py-1 rounded-lg text-xs font-bold font-mono text-white"
-                          :class="activeBidangScope === 'bidang_1' ? 'bg-[#844F24]' : (activeBidangScope === 'bidang_2' ? 'bg-[#065F46]' : 'bg-sauran-green')"
+                          :class="activeBidangScope === 'bidang_1' ? 'bg-sage' : (activeBidangScope === 'bidang_2' ? 'bg-sage' : 'bg-sauran-green')"
                           x-text="activeBidangScopeName"></span>
                 </div>
 
@@ -308,7 +308,7 @@
                             <!-- Kolom Kiri: 5 Bidang Kep. Kwarnas (60%) -->
                             <div class="rounded-xl border border-amber-200/90 overflow-hidden bg-white flex flex-col justify-between">
                                 <div>
-                                    <div class="bg-[#844F24] text-white px-3.5 py-2 flex items-center justify-between text-xs font-bold">
+                                    <div class="bg-sage text-white px-3.5 py-2 flex items-center justify-between text-xs font-bold">
                                         <span class="uppercase tracking-wider">KEP. KWARNAS 179/2013 (60%)</span>
                                         <span class="font-mono text-[10px] bg-white/20 px-2 py-0.5 rounded" x-text="categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_1').length + ' Bidang'"></span>
                                     </div>
@@ -331,7 +331,7 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="p-2.5 bg-amber-50/80 border-t-2 border-amber-200 flex items-center justify-between text-xs font-bold text-[#844F24]">
+                                <div class="p-2.5 bg-amber-50/80 border-t-2 border-amber-200 flex items-center justify-between text-xs font-bold text-sage">
                                     <span class="uppercase">SUBTOTAL KEP. KWARNAS</span>
                                     <div class="flex items-center gap-3 font-mono">
                                         <span class="text-stone-500 font-normal">60.00%</span>
@@ -343,7 +343,7 @@
                             <!-- Kolom Kanan: 11 Bidang PETIK PH2530 (40%) -->
                             <div class="rounded-xl border border-emerald-200/90 overflow-hidden bg-white flex flex-col justify-between">
                                 <div>
-                                    <div class="bg-[#065F46] text-white px-3.5 py-2 flex items-center justify-between text-xs font-bold">
+                                    <div class="bg-sage text-white px-3.5 py-2 flex items-center justify-between text-xs font-bold">
                                         <span class="uppercase tracking-wider">PETIK PH2530 (40%)</span>
                                         <span class="font-mono text-[10px] bg-white/20 px-2 py-0.5 rounded" x-text="categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_2').length + ' Bidang'"></span>
                                     </div>
@@ -366,7 +366,7 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="p-2.5 bg-emerald-50/80 border-t-2 border-emerald-200 flex items-center justify-between text-xs font-bold text-[#065F46]">
+                                <div class="p-2.5 bg-emerald-50/80 border-t-2 border-emerald-200 flex items-center justify-between text-xs font-bold text-sage">
                                     <span class="uppercase">SUBTOTAL PETIK PH2530</span>
                                     <div class="flex items-center gap-3 font-mono">
                                         <span class="text-stone-500 font-normal">40.00%</span>
@@ -394,7 +394,7 @@
                 <template x-if="!hasBidang2 || activeBidangScope !== 'all'">
                     <div class="rounded-xl border border-stone-200 overflow-hidden bg-white">
                         <div class="px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-white"
-                             :class="activeBidangScope === 'bidang_1' ? 'bg-[#844F24]' : 'bg-[#065F46]'">
+                             :class="activeBidangScope === 'bidang_1' ? 'bg-sage' : 'bg-sage'">
                             <span class="uppercase tracking-wider" x-text="activeBidangScopeName"></span>
                             <span class="font-mono text-[11px] bg-white/20 px-2 py-0.5 rounded" x-text="currentCategories.length + ' Bidang'"></span>
                         </div>
@@ -430,8 +430,8 @@
                 <div class="mb-4 sm:mb-5 pb-3 sm:pb-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2 mb-1">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider font-mono text-white"
-                                  :class="activeBidangScope === 'bidang_1' ? 'bg-[#844F24]' : (activeBidangScope === 'bidang_2' ? 'bg-[#065F46]' : 'bg-sauran-green')"
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider font-mono"
+                                  :class="activeBidangScope === 'bidang_1' ? 'bg-taupe text-stone-900' : 'bg-sage text-white'"
                                   x-text="activeBidangScopeName"></span>
                         </div>
                         <h2 class="text-base sm:text-lg lg:text-xl font-extrabold text-stone-900 tracking-tight uppercase">

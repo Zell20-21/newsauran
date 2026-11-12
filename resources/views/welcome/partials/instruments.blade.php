@@ -1,4 +1,4 @@
-    <section id="instrumen" class="scroll-mt-20 py-10 sm:py-16 bg-[#EFE8D8] border-b border-[#DECFA6]"
+    <section id="instrumen" class="scroll-mt-20 py-10 sm:py-16 bg-alabaster border-b border-sand"
              x-data="{
                  activeBidangTab: 'bidang_1',
                  drawerOpen: false,
@@ -86,20 +86,20 @@
             
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
                 <div class="max-w-2xl">
-                    <div class="border-l-4 border-[#9D6638] pl-3.5 mb-2.5">
-                        <p class="text-xs font-bold uppercase tracking-wider text-[#6B3E1F]">Standar & Lembar Periksa</p>
+                    <div class="border-l-4 border-sage pl-3.5 mb-2.5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-stone-900">Standar & Lembar Periksa</p>
                     </div>
                     <h2 class="tracking-tight">
-                        <span class="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#361C0A]">Instrumen</span>
-                        <span class="block text-lg sm:text-xl lg:text-2xl font-normal text-[#5A3820] mt-0.5">Indikator Penilaian</span>
+                        <span class="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-stone-900">Instrumen</span>
+                        <span class="block text-lg sm:text-xl lg:text-2xl font-normal text-stone-900 mt-0.5">Indikator Penilaian</span>
                     </h2>
-                    <p class="text-xs sm:text-sm text-[#5A3820] mt-2.5 leading-relaxed">
+                    <p class="text-xs sm:text-sm text-stone-900 mt-2.5 leading-relaxed">
                         Bidang penilaian Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
                     </p>
                 </div>
 
                 <div class="shrink-0">
-                    <div class="inline-flex items-center p-1 sm:p-1.5 rounded-full bg-[#E5DBC7] border border-[#CBB596] shadow-inner"
+                    <div class="inline-flex items-center p-1 sm:p-1.5 rounded-full bg-sand border border-taupe shadow-inner"
                          role="tablist"
                          aria-label="Pilihan Bidang Instrumen">
                         <button type="button"
@@ -107,10 +107,10 @@
                                 role="tab"
                                 :aria-selected="activeBidangTab === 'bidang_1'"
                                 :class="activeBidangTab === 'bidang_1' 
-                                    ? 'bg-[#065F46] text-white shadow-xs font-bold' 
-                                    : 'text-[#5A3820] hover:text-[#361C0A] font-semibold'"
+                                    ? 'bg-sage text-white shadow-xs font-bold' 
+                                    : 'text-stone-900 hover:text-stone-900 font-semibold'"
                                 class="inline-flex items-center gap-2 px-3 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
-                            <span x-show="activeBidangTab === 'bidang_1'" class="w-2 h-2 rounded-full bg-[#00DF89] inline-block shadow-2xs"></span>
+                            <span x-show="activeBidangTab === 'bidang_1'" class="w-2 h-2 rounded-full bg-sand inline-block shadow-2xs"></span>
                             <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
                         <button type="button"
@@ -118,10 +118,10 @@
                                 role="tab"
                                 :aria-selected="activeBidangTab === 'bidang_2'"
                                 :class="activeBidangTab === 'bidang_2' 
-                                    ? 'bg-[#065F46] text-white shadow-xs font-bold' 
-                                    : 'text-[#5A3820] hover:text-[#361C0A] font-semibold'"
+                                    ? 'bg-sage text-white shadow-xs font-bold' 
+                                    : 'text-stone-900 hover:text-stone-900 font-semibold'"
                                 class="inline-flex items-center gap-2 px-3 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
-                            <span x-show="activeBidangTab === 'bidang_2'" class="w-2 h-2 rounded-full bg-[#00DF89] inline-block shadow-2xs"></span>
+                            <span x-show="activeBidangTab === 'bidang_2'" class="w-2 h-2 rounded-full bg-sand inline-block shadow-2xs"></span>
                             <span>PETIK PH2530 (40%)</span>
                         </button>
                     </div>
@@ -136,26 +136,26 @@
                          :class="activeBidangTab === 'bidang_2' 
                              ? 'md:col-span-1 lg:col-span-2' 
                              : (idx < 3 ? (idx === 2 ? 'md:col-span-2 lg:col-span-2' : 'md:col-span-1 lg:col-span-2') : 'md:col-span-1 lg:col-span-3')"
-                         class="bg-[#AD7140] text-white rounded-2xl border border-[#C78D5B]/60 hover:bg-[#BD804D] hover:border-[#E8AA78] hover:-translate-y-1 p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between group shadow-md hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AD7140]">
+                         class="bg-taupe text-stone-900 rounded-2xl border border-taupe hover:bg-sand hover:-translate-y-1 p-6 transition-[transform,background-color,box-shadow] duration-200 cursor-pointer flex flex-col justify-between group shadow-md hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                         
                         <div>
                             <div class="flex items-center justify-between mb-4">
-                                <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-mono font-bold bg-[#8A5323] text-[#FFF0D4] border border-[#C78D5B]/60 group-hover:bg-white group-hover:text-[#AD7140] group-hover:border-white transition-colors"
+                                <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-mono font-bold bg-sage text-white border border-alabaster/40 group-hover:bg-alabaster group-hover:text-stone-900 group-hover:border-taupe transition-colors"
                                       x-text="cat.number < 10 ? '0' + cat.number : cat.number"></span>
                                 
-                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[#8A5323] text-[#FFF0D4] border border-[#C78D5B]/50 shadow-2xs"
+                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-alabaster text-stone-900 border border-taupe shadow-2xs"
                                       x-text="'Bobot ' + cat.weight + '%'"></span>
                             </div>
 
-                            <h3 class="text-base sm:text-lg font-extrabold text-white group-hover:text-[#FFF0D4] transition-colors leading-snug"
+                            <h3 class="text-base sm:text-lg font-extrabold text-stone-900 transition-colors leading-snug"
                                 x-text="cat.name"></h3>
-                            <p class="text-xs sm:text-[13px] text-[#FFF3E6] mt-2.5 leading-relaxed line-clamp-3 font-normal"
+                            <p class="text-xs sm:text-[13px] text-stone-800 mt-2.5 leading-relaxed line-clamp-3 font-normal"
                                x-text="cat.desc"></p>
                         </div>
 
-                        <div class="mt-6 pt-4 border-t border-[#C78D5B]/50 flex items-center justify-between text-xs">
-                            <span class="text-[#FFEAD6] group-hover:text-white font-medium transition-colors">Lembar Periksa</span>
-                            <span class="inline-flex items-center gap-1 font-bold text-white group-hover:text-[#FFF0D4] group-hover:translate-x-1 transition-all">
+                        <div class="mt-6 pt-4 border-t border-stone-900/15 flex items-center justify-between text-xs">
+                            <span class="text-stone-800 font-medium transition-colors">Lembar Periksa</span>
+                            <span class="inline-flex items-center gap-1 font-bold text-stone-900 group-hover:translate-x-1 transition-transform">
                                 <span>Lihat Selengkapnya</span> &rarr;
                             </span>
                         </div>
@@ -191,19 +191,19 @@
                      x-transition:leave="transition-transform ease-in duration-200 transform"
                      x-transition:leave-start="translate-y-0 sm:translate-y-0 sm:scale-100 sm:opacity-100"
                      x-transition:leave-end="translate-y-full sm:translate-y-4 sm:scale-95 sm:opacity-0"
-                     class="w-full sm:max-w-4xl bg-[#FAF7F0] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[85vh] border border-[#CBB596] pointer-events-auto">
+                     class="w-full sm:max-w-4xl bg-alabaster rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[85vh] border border-taupe pointer-events-auto">
                     
                     <div class="sm:hidden pt-3 pb-1 flex justify-center cursor-pointer" @click="closeDrawer()">
-                        <div class="w-12 h-1.5 bg-[#DECFA6] rounded-full"></div>
+                        <div class="w-12 h-1.5 bg-sand rounded-full"></div>
                     </div>
 
-                    <div class="px-4 sm:px-7 py-4 bg-[#AD7140] border-b border-[#9D6638] flex flex-col gap-2 shrink-0 text-white">
+                    <div class="px-4 sm:px-7 py-4 bg-sage border-b border-taupe flex flex-col gap-2 shrink-0 text-white">
                         <div class="flex items-start justify-between gap-3 sm:gap-4">
                             <div>
                                 <div class="flex items-center gap-2 mb-1.5">
-                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#8A5323] text-[#FFF0D4] border border-[#C78D5B]/60"
+                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-sand text-stone-900 border border-taupe"
                                           x-text="(activeBidangTab === 'bidang_1' ? 'KEP. KWARNAS 179/2013' : 'PETIK PH2530') + ' • ' + (currentCategory.number < 10 ? '0' + currentCategory.number : currentCategory.number)"></span>
-                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#8A5323] text-[#FFF0D4] border border-[#C78D5B]/60"
+                                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-sand text-stone-900 border border-taupe"
                                           x-text="'Bobot ' + currentCategory.weight + '%'"></span>
                                 </div>
                                 <h3 :id="'drawer-title-' + activeCategory"
@@ -213,7 +213,7 @@
 
                             <button type="button" 
                                     @click="closeDrawer()"
-                                    class="w-11 h-11 rounded-full bg-[#8A5323] hover:bg-[#7C481E] text-white border border-[#C78D5B]/60 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer shrink-0"
+                                    class="w-11 h-11 rounded-full bg-sage hover:bg-sage/90 text-white border border-taupe/60 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer shrink-0"
                                     aria-label="Tutup jendela"
                                     title="Tutup (Esc)">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -221,15 +221,15 @@
                                 </svg>
                             </button>
                         </div>
-                        <p class="text-xs text-[#FBEEDF] leading-relaxed" x-text="currentCategory.desc"></p>
+                        <p class="text-xs text-alabaster leading-relaxed" x-text="currentCategory.desc"></p>
                     </div>
 
-                    <div class="px-4 sm:px-7 py-2.5 bg-[#EFE8D8] border-b border-[#DECFA6] flex items-center justify-between gap-3 shrink-0">
+                    <div class="px-4 sm:px-7 py-2.5 bg-alabaster border-b border-sand flex items-center justify-between gap-3 shrink-0">
                         <div class="relative w-full sm:w-72">
                             <input type="text"
                                    x-model="searchQuery"
                                    placeholder="Cari indikator atau eviden..."
-                                   class="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-lg border border-[#CBB596] bg-white text-slate-900 placeholder:text-stone-500 focus:border-[#9D6638] min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]">
+                                   class="w-full pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-lg border border-taupe bg-white text-slate-900 placeholder:text-stone-500 focus:border-sage focus:ring-1 focus:ring-sage min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                             <svg class="w-4 h-4 text-stone-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
@@ -243,33 +243,33 @@
                             </button>
                         </div>
 
-                        <span class="text-xs text-[#5A3820] font-semibold hidden sm:inline">Indikator</span>
+                        <span class="text-xs text-stone-900 font-semibold hidden sm:inline">Indikator</span>
                     </div>
 
-                    <div class="p-3 sm:p-6 flex-1 min-h-0 flex flex-col bg-[#FAF7F0]">
-                        <div class="overflow-auto flex-1 min-h-0 border border-[#CBB596] rounded-xl shadow-xs bg-white">
+                    <div class="p-3 sm:p-6 flex-1 min-h-0 flex flex-col bg-alabaster">
+                        <div class="overflow-auto flex-1 min-h-0 border border-taupe rounded-xl shadow-xs bg-white">
                             <table class="w-full text-left border-separate border-spacing-0 min-w-[580px] sm:min-w-full">
                                 <thead>
-                                    <tr class="bg-[#4A2810] text-white text-xs uppercase tracking-wider font-bold">
-                                        <th scope="col" class="sticky top-0 z-20 bg-[#4A2810] py-3.5 px-3 text-center w-12 sm:w-14 border-b border-[#361C0A] shadow-xs">No</th>
-                                        <th scope="col" class="sticky top-0 z-20 bg-[#4A2810] py-3.5 px-4 min-w-[180px] sm:min-w-[200px] border-b border-[#361C0A] shadow-xs">Indikator Penilaian</th>
-                                        <th scope="col" class="sticky top-0 z-20 bg-[#4A2810] py-3.5 px-3 text-center w-20 sm:w-24 border-b border-[#361C0A] shadow-xs">Bobot (%)</th>
-                                        <th scope="col" class="sticky top-0 z-20 bg-[#4A2810] py-3.5 px-4 min-w-[220px] sm:min-w-[260px] border-b border-[#361C0A] shadow-xs">Eviden / Bukti Fisik yang Diperlukan</th>
+                                    <tr class="bg-sage text-white text-xs uppercase tracking-wider font-bold">
+                                        <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-3 text-center w-12 sm:w-14 border-b border-taupe shadow-xs">No</th>
+                                        <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-4 min-w-[180px] sm:min-w-[200px] border-b border-taupe shadow-xs">Indikator Penilaian</th>
+                                        <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-3 text-center w-20 sm:w-24 border-b border-taupe shadow-xs">Bobot (%)</th>
+                                        <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-4 min-w-[220px] sm:min-w-[260px] border-b border-taupe shadow-xs">Eviden / Bukti Fisik yang Diperlukan</th>
                                     </tr>
                                 </thead>
                                 <tbody class="text-xs sm:text-sm text-slate-700">
                                     <template x-for="(item, itemIdx) in currentCategoryIndicators" :key="item.cat + '-' + item.no">
-                                        <tr :class="itemIdx % 2 === 0 ? 'bg-white' : 'bg-[#FAF5EB]'"
-                                            class="hover:bg-[#F2E8D7] transition-colors">
-                                            <td class="py-3.5 px-3 text-center font-mono font-bold text-[#865127] align-top border-b border-[#E8DEC8]"
+                                        <tr :class="itemIdx % 2 === 0 ? 'bg-white' : 'bg-alabaster'"
+                                            class="hover:bg-alabaster transition-colors">
+                                            <td class="py-3.5 px-3 text-center font-mono font-bold text-sage align-top border-b border-sand"
                                                 x-text="item.no < 10 ? '0' + item.no : item.no"></td>
-                                            <td class="py-3.5 px-4 font-semibold text-slate-900 align-top border-b border-[#E8DEC8]"
+                                            <td class="py-3.5 px-4 font-semibold text-slate-900 align-top border-b border-sand"
                                                 x-text="item.name"></td>
-                                            <td class="py-3.5 px-3 text-center align-top border-b border-[#E8DEC8]">
-                                                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-mono font-bold bg-[#EFE8D8] text-[#6B3E1F] border border-[#DECFA6]"
+                                            <td class="py-3.5 px-3 text-center align-top border-b border-sand">
+                                                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-mono font-bold bg-alabaster text-stone-900 border border-sand"
                                                       x-text="item.points + '%'"></span>
                                             </td>
-                                            <td class="py-3.5 px-4 text-xs text-slate-600 leading-relaxed align-top border-b border-[#E8DEC8]"
+                                            <td class="py-3.5 px-4 text-xs text-slate-600 leading-relaxed align-top border-b border-sand"
                                                 x-text="item.eviden"></td>
                                         </tr>
                                     </template>
@@ -283,24 +283,24 @@
                         </div>
                     </div>
 
-                    <div class="px-4 sm:px-7 py-3 sm:py-3.5 bg-[#EFE8D8] border-t border-[#DECFA6] flex items-center justify-between gap-2 sm:gap-3 shrink-0 text-xs">
+                    <div class="px-4 sm:px-7 py-3 sm:py-3.5 bg-alabaster border-t border-sand flex items-center justify-between gap-2 sm:gap-3 shrink-0 text-xs">
                         <div class="flex items-center gap-2">
                             <button type="button"
                                     @click="goToPrevCategory()"
-                                    class="px-3.5 py-2.5 rounded-lg border border-[#C78D5B]/60 bg-[#AD7140] hover:bg-[#BD804D] text-white font-medium transition cursor-pointer min-h-[44px] flex items-center shadow-2xs">
+                                    class="px-3.5 py-2.5 rounded-lg border border-taupe/60 bg-sage hover:bg-sage/90 text-white font-medium transition cursor-pointer min-h-[44px] flex items-center shadow-2xs">
                                 <span class="hidden sm:inline">&larr; Bidang Sebelumnya</span>
                                 <span class="sm:hidden">&larr; Sebelumnya</span>
                             </button>
                             <button type="button"
                                     @click="goToNextCategory()"
-                                    class="px-3.5 py-2.5 rounded-lg border border-[#C78D5B]/60 bg-[#AD7140] hover:bg-[#BD804D] text-white font-medium transition cursor-pointer min-h-[44px] flex items-center shadow-2xs">
+                                    class="px-3.5 py-2.5 rounded-lg border border-taupe/60 bg-sage hover:bg-sage/90 text-white font-medium transition cursor-pointer min-h-[44px] flex items-center shadow-2xs">
                                 <span class="hidden sm:inline">Bidang Berikutnya &rarr;</span>
                                 <span class="sm:hidden">Berikutnya &rarr;</span>
                             </button>
                         </div>
 
-                        <span class="text-[11px] text-[#5A3820] font-medium hidden sm:inline">
-                            Tekan <kbd class="px-1.5 py-0.5 rounded bg-white border border-[#DECFA6] font-mono text-[10px] text-[#6B3E1F] shadow-2xs">Esc</kbd> untuk menutup
+                        <span class="text-[11px] text-stone-900 font-medium hidden sm:inline">
+                            Tekan <kbd class="px-1.5 py-0.5 rounded bg-white border border-sand font-mono text-[10px] text-stone-900 shadow-2xs">Esc</kbd> untuk menutup
                         </span>
                     </div>
 

@@ -41,9 +41,9 @@
                                 :aria-selected="activeBidangScope === 'bidang_1'"
                                 class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_1' 
-                                    ? 'bg-[#065F46] text-white shadow-xs' 
+                                    ? 'bg-taupe text-stone-900 shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
+                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-stone-900' : 'bg-transparent'"></span>
                             <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
                         <button type="button"
@@ -52,7 +52,7 @@
                                 :aria-selected="activeBidangScope === 'bidang_2'"
                                 class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_2' 
-                                    ? 'bg-[#9D6638] text-white shadow-xs' 
+                                    ? 'bg-sage text-white shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
                             <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-amber-300' : 'bg-transparent'"></span>
                             <span>PETIK PH2530 (40%)</span>
@@ -91,7 +91,7 @@
                     </button>
 
                     <div x-ref="tabScrollEviden"
-                         class="flex overflow-x-auto no-scrollbar rounded-xl p-1.5 gap-1.5 bg-[#7C481E] shadow-inner scroll-smooth"
+                         class="flex overflow-x-auto no-scrollbar rounded-xl p-1.5 gap-1.5 bg-sage shadow-inner scroll-smooth"
                          id="tabContainerEviden">
                         <template x-for="cat in currentCategories" :key="cat.id">
                             <button type="button"
@@ -99,11 +99,11 @@
                                     :data-active="activeTab === cat.id ? 'true' : 'false'"
                                     class="shrink-0 py-2.5 px-3.5 text-xs font-bold rounded-lg transition-[color,background-color,box-shadow,transform] duration-200 cursor-pointer text-center min-h-[40px] flex items-center justify-center gap-1.5 select-none whitespace-nowrap"
                                     :class="activeTab === cat.id 
-                                        ? 'bg-white text-sauran-green shadow-sm font-extrabold' 
-                                        : 'text-stone-300 hover:text-white hover:bg-white/10 font-bold'">
+                                        ? 'bg-white text-stone-900 shadow-sm font-extrabold' 
+                                        : 'text-white hover:bg-white/15 font-bold'">
                                 <span x-text="cat.tab_name"></span>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-normal"
-                                      :class="activeTab === cat.id ? 'bg-sauran-green/10 text-sauran-green font-bold' : 'bg-black/20 text-stone-300'"
+                                <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-semibold"
+                                      :class="activeTab === cat.id ? 'bg-sand text-stone-900 font-bold' : 'bg-black/20 text-white'"
                                       x-text="cat.weight + '%'"></span>
                             </button>
                         </template>
@@ -194,11 +194,11 @@
                              class="rounded-xl border transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-200 overflow-hidden"
                              :class="isAccordionOpen(item.id) 
                                  ? 'border-sauran-green/70 shadow-md ring-1 ring-sauran-green/25 bg-white' 
-                                 : 'border-stone-200/90 hover:border-stone-300 bg-[#FAF7F2] hover:bg-[#F5EFE6] hover:shadow-2xs'">
+                                 : 'border-stone-200/90 hover:border-stone-300 bg-alabaster hover:bg-alabaster hover:shadow-2xs'">
                             <button type="button"
                                     @click="toggleAccordion(item.id)"
                                     class="w-full p-4 text-sm font-semibold text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left cursor-pointer transition select-none"
-                                    :class="isAccordionOpen(item.id) ? 'bg-stone-100/80 border-b border-stone-200' : 'bg-[#FAF7F2] hover:bg-[#F5EFE6]'">
+                                    :class="isAccordionOpen(item.id) ? 'bg-stone-100/80 border-b border-stone-200' : 'bg-alabaster hover:bg-alabaster'">
                                 
                                 <div class="flex items-center gap-3 min-w-0">
                                     <span class="w-7 h-7 rounded-lg text-xs font-mono font-bold flex items-center justify-center shrink-0 border"

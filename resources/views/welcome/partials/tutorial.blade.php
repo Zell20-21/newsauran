@@ -1,27 +1,27 @@
 {{-- ========================================================================= --}}
 {{-- BAGIAN TUTORIAL / MOCKUP VIDEO PENGGUNAAN APLIKASI SAURAN --}}
 {{-- ========================================================================= --}}
-<section id="tutorial" class="scroll-mt-20 py-10 sm:py-16 bg-[#EFE8D8] border-b border-[#DECFA6]">
+<section id="tutorial" class="scroll-mt-20 py-10 sm:py-16 bg-alabaster border-b border-sand">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {{-- Section Header --}}
         <div class="max-w-2xl mb-8 sm:mb-10">
-            <div class="border-l-4 border-[#9D6638] pl-3.5 mb-2.5">
-                <p class="text-xs font-bold uppercase tracking-wider text-[#6B3E1F]">Panduan Video</p>
+            <div class="border-l-4 border-sage pl-3.5 mb-2.5">
+                <p class="text-xs font-bold uppercase tracking-wider text-stone-900">Panduan Video</p>
             </div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#361C0A] mt-1">Tutorial Penggunaan</h2>
-            <p class="text-xs sm:text-sm text-[#5A3820] mt-2 leading-relaxed">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">Tutorial Penggunaan</h2>
+            <p class="text-xs sm:text-sm text-stone-900 mt-2 leading-relaxed">
                 Panduan visual langkah demi langkah pengisian evaluasi mandiri Kwartir Ranting hingga verifikasi berkas penilaian oleh tim asesor.
             </p>
         </div>
 
         {{-- Video Container Mockup --}}
         <div class="max-w-4xl mx-auto">
-            <div class="relative aspect-video rounded-3xl bg-gradient-to-br from-[#2B1607] via-[#361C0A] to-[#4A2810] border-2 border-[#DECFA6] shadow-2xl overflow-hidden flex flex-col items-center justify-center p-6 sm:p-10 text-center group">
+            <div class="relative aspect-video rounded-3xl bg-stone-900 border-2 border-taupe shadow-2xl overflow-hidden flex flex-col items-center justify-center p-6 sm:p-10 text-center group">
                 
                 {{-- Decorative Ambient Mesh --}}
-                <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#9D6638]/20 blur-3xl pointer-events-none"></div>
-                <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#065F46]/20 blur-3xl pointer-events-none"></div>
+                <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-sage/20 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-sage/20 blur-3xl pointer-events-none"></div>
 
                 {{-- Player Controls Top Bar Mockup --}}
                 <div class="absolute top-0 inset-x-0 h-12 bg-black/30 backdrop-blur-xs border-b border-white/10 flex items-center justify-between px-4 sm:px-6 text-white/80 text-xs font-mono">
@@ -29,14 +29,14 @@
                         <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
                         <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
                         <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
-                        <span class="ml-2 text-[11px] text-[#FFD8B3] font-medium hidden sm:inline">Pemutar Video Panduan SAURAN</span>
+                        <span class="ml-2 text-[11px] text-sand font-medium hidden sm:inline">Pemutar Video Panduan SAURAN</span>
                     </div>
                     <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-white/10 text-white/90">Mockup Video</span>
                 </div>
 
                 {{-- Center Play Button & Mockup Narrative --}}
                 <div class="relative z-10 flex flex-col items-center max-w-md space-y-4">
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#9D6638] hover:bg-[#865127] active:scale-[0.98] text-white flex items-center justify-center shadow-xl border-2 border-white/30 backdrop-blur-xs transition-[transform,background-color] select-none"
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sage hover:bg-sage/90 active:scale-[0.98] text-white flex items-center justify-center shadow-xl border-2 border-white/30 backdrop-blur-xs transition-[transform,background-color] select-none"
                          aria-hidden="true">
                         <svg class="w-7 h-7 sm:w-8 sm:h-8 translate-x-0.5 fill-current" viewBox="0 0 24 24">
                             <path d="M8 5v14l11-7z"/>
@@ -45,12 +45,12 @@
 
                     <div class="space-y-1.5">
                         <h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Area Video Tutorial SAURAN</h3>
-                        <p class="text-xs sm:text-sm text-[#FFD8B3] leading-relaxed">
+                        <p class="text-xs sm:text-sm text-sand leading-relaxed">
                             Bagian ini disiapkan untuk penempatan video resmi panduan penggunaan aplikasi dari Kwarcab Kabupaten Bogor.
                         </p>
                     </div>
 
-                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#E2F0D9] bg-[#2D6A2E]/50 px-3 py-1 rounded-full border border-[#C5E1B5]/30">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sand bg-sage px-3 py-1 rounded-full border border-taupe/50">
                         <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                         </svg>

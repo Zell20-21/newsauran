@@ -13,23 +13,23 @@
             <template x-for="entry in top3Entries" :key="entry.name">
                 <button type="button"
                         @click="switchKwarran(entry.name)"
-                        class="w-full text-left p-4 sm:p-5 flex flex-col justify-between gap-3 transition-colors cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#844F24]"
-                        :class="entry.rank === 1 ? 'bg-[#FFFDF9] hover:bg-[#F5ECE1]/70' : 'bg-white hover:bg-stone-50'"
+                        class="w-full text-left p-4 sm:p-5 flex flex-col justify-between gap-3 transition-colors cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sage"
+                        :class="entry.rank === 1 ? 'bg-alabaster hover:bg-alabaster/70' : 'bg-white hover:bg-stone-50'"
                         :title="'Pilih ' + entry.name">
                     <div class="space-y-1.5 min-w-0">
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <span class="px-2 py-0.5 rounded-md font-mono font-bold text-[11px] border"
                                   :class="entry.rank === 1
-                                      ? 'bg-[#844F24] text-white border-[#6D3F1B]'
+                                      ? 'bg-sage text-white border-sage'
                                       : (entry.rank === 2
                                           ? 'bg-stone-200 text-stone-800 border-stone-300'
-                                          : 'bg-[#EFE5D6] text-[#5A3820] border-[#DFCEB7]')"
+                                          : 'bg-sand text-stone-900 border-sand')"
                                   x-text="'#' + entry.rank"></span>
                             <span class="text-stone-500 font-medium whitespace-nowrap"
                                   :title="entry.wilayah"
                                   x-text="formatShortWilayah(entry.wilayah)"></span>
                         </div>
-                        <h4 class="text-base font-bold text-stone-900 tracking-tight group-hover:text-[#844F24] transition-colors truncate"
+                        <h4 class="text-base font-bold text-stone-900 tracking-tight group-hover:text-sage transition-colors truncate"
                             x-text="entry.name"></h4>
                         <p class="text-xs text-stone-500 truncate" x-text="entry.gudep_info || '-'"></p>
                     </div>
@@ -39,9 +39,9 @@
                             <span x-text="Number(entry.scores?.total ?? entry.skor_total ?? 0).toFixed(2)"></span>
                             <span class="text-xs font-normal text-stone-500">Poin</span>
                         </span>
-                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#065F46] whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-sage whitespace-nowrap">
                             <span x-text="entry.predikat || 'Belum Dinilai'"></span>
-                            <span class="text-[#844F24] group-hover:translate-x-0.5 transition-transform" aria-hidden="true">&rarr;</span>
+                            <span class="text-sage group-hover:translate-x-0.5 transition-transform" aria-hidden="true">&rarr;</span>
                         </span>
                     </div>
                 </button>
@@ -57,7 +57,7 @@
         <div class="p-4 bg-stone-50 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div class="flex flex-wrap items-center gap-2">
                 <h4 class="font-bold text-stone-900 text-sm">Matriks Perolehan Skor &amp; Predikat Kwartir Ranting</h4>
-                <span class="px-2 py-0.5 rounded-md bg-[#844F24] text-white font-bold text-[11px] font-mono whitespace-nowrap">Tahun {{ $assessmentYear }}</span>
+                <span class="px-2 py-0.5 rounded-md bg-sage text-white font-bold text-[11px] font-mono whitespace-nowrap">Tahun {{ $assessmentYear }}</span>
                 <span x-show="rekapLastUpdated"
                       x-cloak
                       class="text-[11px] text-stone-500 whitespace-nowrap"
@@ -73,7 +73,7 @@
                            x-model="rekapSearch"
                            aria-label="Cari nama Kwarran, wilayah, atau predikat"
                            placeholder="Cari nama Kwarran..."
-                           class="w-full pl-9 pr-8 py-2 bg-white border border-stone-300 rounded-xl text-xs text-stone-800 placeholder-stone-400 min-h-11 focus:outline-none focus:border-[#9D6638] focus:ring-1 focus:ring-[#9D6638]">
+                           class="w-full pl-9 pr-8 py-2 bg-white border border-stone-300 rounded-xl text-xs text-stone-800 placeholder-stone-400 min-h-11 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage">
                     <button type="button"
                             x-show="rekapSearch"
                             x-cloak
@@ -88,9 +88,9 @@
                         @click="refreshLeaderboard(true)"
                         :disabled="isRefreshingRekap"
                         :aria-busy="isRefreshingRekap ? 'true' : 'false'"
-                        class="min-h-11 px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 disabled:opacity-60 text-stone-700 font-semibold text-xs transition-colors border border-stone-300 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#844F24]"
+                        class="min-h-11 px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 disabled:opacity-60 text-stone-700 font-semibold text-xs transition-colors border border-stone-300 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
                         title="Ambil pembaruan skor terbaru dari server">
-                    <svg class="w-4 h-4 text-[#844F24]"
+                    <svg class="w-4 h-4 text-sage"
                          :class="isRefreshingRekap ? 'animate-spin' : ''"
                          fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -100,9 +100,9 @@
 
                 <button type="button"
                         @click="exportCsv()"
-                        class="min-h-11 px-3.5 py-2 rounded-xl bg-[#EDE3D3] hover:bg-[#E2D5C3] text-[#4A2F1A] font-bold text-xs transition-colors border border-[#D5C2AA] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#844F24]"
+                        class="min-h-11 px-3.5 py-2 rounded-xl bg-sand hover:bg-taupe text-stone-900 font-bold text-xs transition-colors border border-taupe inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
                         title="Unduh seluruh data 40 Kwarran dalam format CSV">
-                    <svg class="w-4 h-4 text-[#5A3820]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg class="w-4 h-4 text-stone-900" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
                     <span>Unduh CSV</span>
@@ -124,7 +124,7 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-[#7D491F] text-white font-bold sticky top-0 z-10">
+                <thead class="bg-sage text-white font-bold sticky top-0 z-10">
                     <tr>
                         <th scope="col" class="px-3.5 py-3 w-14 text-center font-mono whitespace-nowrap">RANK</th>
                         <th scope="col" class="px-3.5 py-3 min-w-[200px]">KWARTIR RANTING</th>
@@ -139,7 +139,7 @@
                 <tbody class="divide-y divide-stone-200">
                     <template x-for="item in filteredLeaderboard" :key="item.name">
                         <tr class="hover:bg-stone-50/90 transition-colors"
-                            :class="String(activeKwarran.name) === String(item.name) ? 'bg-[#E2F0D9]/35' : ''">
+                            :class="String(activeKwarran.name) === String(item.name) ? 'bg-sand/50/35' : ''">
                             <td class="px-3.5 py-3 text-center align-middle">
                                 <span class="w-6 h-6 rounded-md inline-flex items-center justify-center font-black font-mono text-xs border"
                                       :class="item.rank === 1
@@ -161,8 +161,8 @@
                                 :title="item.wilayah"
                                 x-text="formatShortWilayah(item.wilayah)"></td>
                             <td class="px-3.5 py-3 text-right font-mono tabular-nums text-stone-800 whitespace-nowrap align-middle" x-text="Number(item.scores?.subtotal_bidang_1 ?? item.subtotal_bidang_1 ?? 0).toFixed(2)"></td>
-                            <td class="px-3.5 py-3 text-right font-mono tabular-nums text-[#065F46] whitespace-nowrap align-middle" x-text="Number(item.scores?.subtotal_bidang_2 ?? item.subtotal_bidang_2 ?? 0).toFixed(2)"></td>
-                            <td class="px-3.5 py-3 text-right font-black font-mono tabular-nums text-[#065F46] text-sm whitespace-nowrap align-middle" x-text="Number(item.scores?.total ?? item.skor_total ?? 0).toFixed(2)"></td>
+                            <td class="px-3.5 py-3 text-right font-mono tabular-nums text-sage whitespace-nowrap align-middle" x-text="Number(item.scores?.subtotal_bidang_2 ?? item.subtotal_bidang_2 ?? 0).toFixed(2)"></td>
+                            <td class="px-3.5 py-3 text-right font-black font-mono tabular-nums text-sage text-sm whitespace-nowrap align-middle" x-text="Number(item.scores?.total ?? item.skor_total ?? 0).toFixed(2)"></td>
                             <td class="px-3.5 py-3 text-center whitespace-nowrap align-middle">
                                 <span class="inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold border"
                                       :class="item.badge_class"
@@ -172,7 +172,7 @@
                                 <button type="button"
                                         @click="switchKwarran(item.name, 'verifikasi')"
                                         :aria-label="'Buka lembar verifikasi ' + item.name"
-                                        class="p-2 rounded-xl bg-[#EDE3D3] hover:bg-[#844F24] hover:text-white text-[#4A2F1A] border border-[#D5C2AA] transition-colors cursor-pointer min-h-11 min-w-11 inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#844F24]"
+                                        class="p-2 rounded-xl bg-sand hover:bg-sage/90 hover:text-white text-stone-900 border border-taupe transition-colors cursor-pointer min-h-11 min-w-11 inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
                                         title="Buka Lembar Verifikasi Ranting Ini">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -187,7 +187,7 @@
                             <span>Tidak ada kwartir ranting yang cocok dengan pencarian.</span>
                             <button type="button"
                                     @click="rekapSearch = ''"
-                                    class="ml-2 font-bold text-[#844F24] hover:underline cursor-pointer">
+                                    class="ml-2 font-bold text-sage hover:underline cursor-pointer">
                                 Tampilkan Semua
                             </button>
                         </td>

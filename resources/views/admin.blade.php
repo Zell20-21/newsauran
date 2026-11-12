@@ -27,14 +27,14 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F6F1E8] text-stone-900 font-sans antialiased min-h-dvh flex flex-col overflow-x-clip"
+<body class="bg-alabaster text-stone-900 font-sans antialiased min-h-dvh flex flex-col overflow-x-clip"
       data-evidence-url="{{ route('desk.eviden') }}"
       x-data="adminPortalApp()"
       x-cloak>
 
     {{-- Watermark Silhouette --}}
     <div class="fixed bottom-0 left-0 pointer-events-none select-none z-0 overflow-hidden leading-none print:hidden no-print" aria-hidden="true">
-        <svg class="h-48 sm:h-64 md:h-80 w-auto text-[#9D6638] opacity-10" viewBox="0 0 2035 4351" fill="currentColor">
+        <svg class="h-48 sm:h-64 md:h-80 w-auto text-taupe opacity-15" viewBox="0 0 2035 4351" fill="currentColor">
             <path d="M1771 3584c248,-221 217,-508 116,-867 -145,-517 42,-580 90,-1125 87,-981 -237,-819 -281,-1593 -355,451 23,1056 -119,1399 -84,-229 -47,-540 -247,-769 70,383 -215,633 9,1110 248,527 518,1079 365,1534 -127,-358 -389,-671 -780,-618 -536,72 -659,473 -924,693 222,267 171,664 625,838 418,160 898,39 1069,-437 56,118 59,322 124,457 66,136 177,204 218,73 -192,-194 -145,-457 -264,-696z"/>
         </svg>
     </div>

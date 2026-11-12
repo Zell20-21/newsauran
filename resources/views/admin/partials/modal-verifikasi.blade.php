@@ -25,7 +25,7 @@
          class="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col my-auto max-h-[92vh]">
         
         {{-- Modal Header --}}
-        <div class="px-5 py-4 bg-[#7D491F] text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="px-5 py-4 bg-sage text-white flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-lg bg-white/20 font-mono font-bold text-sm flex items-center justify-center text-white shrink-0"
                       x-text="'#' + (activeVerificationItem?.code || activeVerificationItem?.no || '00')"></span>
@@ -51,7 +51,7 @@
             <div class="p-3.5 bg-stone-50 rounded-xl border border-stone-200 space-y-1.5">
                 <div class="flex items-start justify-between gap-2">
                     <span class="text-xs sm:text-sm font-bold text-stone-900" x-text="activeVerificationItem?.name"></span>
-                    <span class="px-2 py-0.5 rounded bg-amber-100 text-[#844F24] font-mono font-bold text-[11px] shrink-0"
+                    <span class="px-2 py-0.5 rounded bg-amber-100 text-sage font-mono font-bold text-[11px] shrink-0"
                           x-text="'Maks: ' + (activeVerificationItem?.bobot || 0) + ' Poin'"></span>
                 </div>
                 <p class="text-xs text-stone-600 leading-relaxed" x-text="activeVerificationItem?.eviden"></p>
@@ -96,7 +96,7 @@
                                    target="_blank"
                                    rel="noopener noreferrer"
                                    x-show="safeUrl(activeVerificationItem?.drive_url) !== '#'"
-                                   class="inline-flex items-center gap-1.5 text-xs text-[#844F24] hover:text-[#5A3314] font-bold hover:underline">
+                                   class="inline-flex items-center gap-1.5 text-xs text-sage hover:text-stone-900 font-bold hover:underline">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                     <span>Buka Berkas Eviden di Google Drive</span>
                                 </a>
@@ -124,7 +124,7 @@
                                    min="0"
                                    max="100"
                                    x-model.number="modalVolMandiri"
-                                   class="w-full text-center text-sm font-bold font-mono p-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:border-[#844F24] focus:ring-1 focus:ring-[#844F24] tabular-nums">
+                                   class="w-full text-center text-sm font-bold font-mono p-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage tabular-nums">
                         </div>
                         <div class="sm:col-span-2">
                             <label for="modal-input-drive-url" class="block text-xs font-bold text-stone-800 mb-1">Tautan Google Drive</label>
@@ -132,7 +132,7 @@
                                    type="url"
                                    x-model="modalDriveUrl"
                                    placeholder="https://drive.google.com/..."
-                                   class="w-full text-xs p-2.5 border border-stone-300 rounded-lg bg-white focus:outline-none focus:border-[#844F24] focus:ring-1 focus:ring-[#844F24]">
+                                   class="w-full text-xs p-2.5 border border-stone-300 rounded-lg bg-white focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage">
                         </div>
                     </div>
                     <div>
@@ -141,7 +141,7 @@
                                   rows="2"
                                   x-model="modalNoteMandiri"
                                   placeholder="Catatan pengantar berkas ranting..."
-                                  class="w-full text-xs p-2.5 border border-stone-300 rounded-lg bg-white focus:outline-none focus:border-[#844F24] focus:ring-1 focus:ring-[#844F24] resize-none"></textarea>
+                                  class="w-full text-xs p-2.5 border border-stone-300 rounded-lg bg-white focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage resize-none"></textarea>
                     </div>
                     <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
                         Mode koreksi aktif: perubahan ajuan ranting ikut tersimpan saat Anda menekan Simpan Verifikasi.
@@ -150,10 +150,10 @@
             </div>
 
             {{-- Blok 2: Verifikasi & Catatan Tim Asesor --}}
-            <div class="p-3.5 bg-[#F4EFE6] rounded-xl border border-[#DFCEB7] space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#DFCEB7]">
-                    <span class="text-[11px] font-bold text-[#844F24] uppercase tracking-wider">Verifikasi &amp; Catatan Tim Asesor</span>
-                    <div class="text-xs font-mono font-bold text-[#844F24]">
+            <div class="p-3.5 bg-alabaster rounded-xl border border-sand space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-sand">
+                    <span class="text-[11px] font-bold text-sage uppercase tracking-wider">Verifikasi &amp; Catatan Tim Asesor</span>
+                    <div class="text-xs font-mono font-bold text-sage">
                         Capaian: <span x-text="((Math.max(0, Math.min(100, parseInt(modalVolAsesor, 10) || 0)) / 100) * (activeVerificationItem?.bobot || 0)).toFixed(2)"></span>
                         / <span x-text="activeVerificationItem?.bobot || 0"></span> Poin
                     </div>
@@ -170,7 +170,7 @@
                                min="0"
                                max="100"
                                x-model.number="modalVolAsesor"
-                               class="w-28 text-center text-sm font-bold font-mono p-2.5 border border-stone-300 rounded-xl bg-white focus:outline-none focus:border-[#844F24] focus:ring-1 focus:ring-[#844F24] tabular-nums">
+                               class="w-28 text-center text-sm font-bold font-mono p-2.5 border border-stone-300 rounded-xl bg-white focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage tabular-nums">
                         
                         {{-- Preset Buttons --}}
                         <div class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -196,7 +196,7 @@
                             </button>
                             <button type="button" 
                                     @click="modalVolAsesor = modalEditMandiriOpen ? (modalVolMandiri || 0) : (activeVerificationItem?.volume || 0)"
-                                    class="px-2.5 py-1.5 rounded-lg border border-[#D5C2AA] bg-[#FFFDF9] hover:bg-[#F3E8D8] text-[#844F24] font-bold text-xs cursor-pointer">
+                                    class="px-2.5 py-1.5 rounded-lg border border-taupe bg-alabaster hover:bg-alabaster text-sage font-bold text-xs cursor-pointer">
                                 Samakan Mandiri
                             </button>
                         </div>
@@ -212,7 +212,7 @@
                               rows="3"
                               x-model="modalNoteAsesor"
                               placeholder="Tuliskan catatan hasil verifikasi fisik dan digital..."
-                              class="w-full text-xs p-3 border border-stone-300 rounded-xl bg-white focus:outline-none focus:border-[#844F24] focus:ring-1 focus:ring-[#844F24] resize-none"></textarea>
+                              class="w-full text-xs p-3 border border-stone-300 rounded-xl bg-white focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage resize-none"></textarea>
                 </div>
             </div>
         </div>
@@ -228,8 +228,8 @@
             <button type="button"
                     @click="saveModalVerification()"
                     :disabled="isSaving"
-                    :class="isSaving ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#6E3F1A] cursor-pointer active:scale-98 shadow-xs'"
-                    class="px-4 py-2 rounded-xl bg-[#844F24] text-white font-bold text-xs transition flex items-center gap-1.5 min-h-[38px] focus-visible:outline-2 focus-visible:outline-[#844F24]">
+                    :class="isSaving ? 'opacity-70 cursor-not-allowed' : 'hover:bg-sage/90 cursor-pointer active:scale-98 shadow-xs'"
+                    class="px-4 py-2 rounded-xl bg-sage text-white font-bold text-xs transition flex items-center gap-1.5 min-h-[38px] focus-visible:outline-2 focus-visible:outline-sage">
                 <svg x-show="!isSaving" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                 <svg x-show="isSaving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                 <span>Simpan Verifikasi</span>

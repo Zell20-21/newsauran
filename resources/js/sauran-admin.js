@@ -424,20 +424,20 @@ export function createSauranAdmin(initialConfig = {}) {
             const isB1 = this.kwarranScope === 'bidang_1';
             const isB2 = this.kwarranScope === 'bidang_2';
 
-            // 60% KEP. KWARNAS = Coklat (#844F24), 40% PETIK PH2530 = Hijau (#065F46)
-            const defaultColor = isB1 ? '#844F24' : (isB2 ? '#065F46' : '#844F24');
-            const pointColors = targetCategories.map(c => c.group === 'bidang_1' ? '#844F24' : '#065F46');
+            // 60% KEP. KWARNAS = Coklat (#C2A68C), 40% PETIK PH2530 = Hijau (#5D866C)
+            const defaultColor = isB1 ? '#C2A68C' : (isB2 ? '#5D866C' : '#C2A68C');
+            const pointColors = targetCategories.map(c => c.group === 'bidang_1' ? '#C2A68C' : '#5D866C');
 
             let datasets = [];
 
             if (isAll) {
                 // Satu polygon utuh 16 sumbu (tidak terputus/kolaps ke tengah)
-                // Garis Kwarnas (0..4) Coklat (#844F24), Garis Petik (5..15) Hijau (#065F46)
+                // Garis Kwarnas (0..4) Coklat (#C2A68C), Garis Petik (5..15) Hijau (#5D866C)
                 datasets = [{
                     label: 'Capaian 16 Bidang & Indikator',
                     data: radarPcts,
-                    backgroundColor: 'rgba(132, 79, 36, 0.08)',
-                    borderColor: '#844F24',
+                    backgroundColor: 'rgba(194, 166, 140, 0.20)',
+                    borderColor: '#C2A68C',
                     borderWidth: 2.5,
                     pointBackgroundColor: pointColors,
                     pointBorderColor: '#FFFFFF',
@@ -450,9 +450,9 @@ export function createSauranAdmin(initialConfig = {}) {
                         borderColor: (ctx) => {
                             const i0 = ctx.p0DataIndex;
                             const i1 = ctx.p1DataIndex;
-                            if (i0 < 5 && i1 < 5) return '#844F24';
-                            if (i0 >= 5 && i1 >= 5) return '#065F46';
-                            return '#844F24';
+                            if (i0 < 5 && i1 < 5) return '#C2A68C';
+                            if (i0 >= 5 && i1 >= 5) return '#5D866C';
+                            return '#C2A68C';
                         }
                     }
                 }];
@@ -460,7 +460,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 datasets = [{
                     label: isB1 ? '60%: KEP. KWARNAS 179/2013' : '40%: PETIK PH2530',
                     data: radarPcts,
-                    backgroundColor: isB1 ? 'rgba(132, 79, 36, 0.16)' : 'rgba(6, 95, 70, 0.16)',
+                    backgroundColor: isB1 ? 'rgba(194, 166, 140, 0.30)' : 'rgba(93, 134, 108, 0.25)',
                     borderColor: defaultColor,
                     pointBackgroundColor: defaultColor,
                     pointBorderColor: '#FFFFFF',

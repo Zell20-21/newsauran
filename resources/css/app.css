@@ -7,50 +7,55 @@
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-scout-dark: #1E3F32;
-    --color-scout-darker: #122820;
-    --color-scout-primary: #245842;
-    --color-scout-green: #2D6A4F;
-    --color-scout-mint: #E8F3EE;
-    --color-scout-mint-hover: #D5E9E0;
+    --color-sage: #5D866C;
+    --color-taupe: #C2A68C;
+    --color-sand: #E6D8C3;
+    --color-alabaster: #F5F5F0;
 
-    --color-scout-cocoa-dark: #3D2619;
-    --color-scout-cocoa: #8D5B3A;
-    --color-scout-tan: #C49A6C;
-    --color-scout-tan-light: #F7EFE8;
+    --color-scout-dark: #5D866C;
+    --color-scout-darker: #5D866C;
+    --color-scout-primary: #5D866C;
+    --color-scout-green: #5D866C;
+    --color-scout-mint: #F5F5F0;
+    --color-scout-mint-hover: #E6D8C3;
 
-    --color-canvas-bg: #F8FAFC;
-    --color-dashboard: #E0ECE1;
-    --color-dashboard-top: #CFD9D0;
-    --color-dashboard-bottom: #DEE0D5;
-    --color-sauran-green: #1E5631;
-    --color-sauran-green-dark: #164326;
-    --color-sauran-brown: #61381E;
-    --color-sauran-brown-alt: #784421;
-    --color-sauran-brown-dark: #382214;
-    --color-sauran-brown-hover: #4D2C17;
-    --color-sauran-brown-deep: #2D1A0F;
-    --color-sauran-brown-border: #3E2415;
-    --color-sauran-teal: #007A87;
-    --color-sauran-orange: #C2410C;
-    --color-sauran-khaki: #EFE8D8;
-    --color-sauran-khaki-light: #F7F3E9;
-    --color-sauran-khaki-dark: #DECFA6;
-    --color-sauran-khaki-border: #DECFA6;
-    --color-sauran-card: #9D6638;
-    --color-sauran-card-hover: #8D572B;
-    --color-sauran-card-dark: #7C481E;
-    --color-sauran-card-border: #B67A47;
-    --color-sauran-nav: #4A2810;
-    --color-sauran-nav-dark: #361C0A;
-    --color-chart-grid: #E7E5E4;
-    --color-chart-muted: #78716C;
+    --color-scout-cocoa-dark: #1C1917;
+    --color-scout-cocoa: #C2A68C;
+    --color-scout-tan: #C2A68C;
+    --color-scout-tan-light: #F5F5F0;
+
+    --color-canvas-bg: #F5F5F0;
+    --color-dashboard: #F5F5F0;
+    --color-dashboard-top: #E6D8C3;
+    --color-dashboard-bottom: #F5F5F0;
+    --color-sauran-green: #5D866C;
+    --color-sauran-green-dark: #5D866C;
+    --color-sauran-brown: #C2A68C;
+    --color-sauran-brown-alt: #C2A68C;
+    --color-sauran-brown-dark: #5D866C;
+    --color-sauran-brown-hover: #C2A68C;
+    --color-sauran-brown-deep: #1C1917;
+    --color-sauran-brown-border: #C2A68C;
+    --color-sauran-teal: #5D866C;
+    --color-sauran-orange: #C2A68C;
+    --color-sauran-khaki: #E6D8C3;
+    --color-sauran-khaki-light: #F5F5F0;
+    --color-sauran-khaki-dark: #C2A68C;
+    --color-sauran-khaki-border: #C2A68C;
+    --color-sauran-card: #C2A68C;
+    --color-sauran-card-hover: #E6D8C3;
+    --color-sauran-card-dark: #C2A68C;
+    --color-sauran-card-border: #C2A68C;
+    --color-sauran-nav: #5D866C;
+    --color-sauran-nav-dark: #5D866C;
+    --color-chart-grid: #E6D8C3;
+    --color-chart-muted: #57534E;
     --color-chart-text: #1C1917;
 }
 
 :root {
-    --chart-green-soft: rgb(30 86 49 / 20%);
-    --chart-brown-soft: rgb(97 56 30 / 20%);
+    --chart-green-soft: rgb(93 134 108 / 22%);
+    --chart-brown-soft: rgb(194 166 140 / 28%);
     --chart-canvas: #FFFFFF;
 }
 
@@ -59,7 +64,7 @@
 }
 
 .bg-sauran-gradient {
-    background: linear-gradient(180deg, #CFD9D0 0%, #DEE0D5 100%) fixed;
+    background: linear-gradient(180deg, #E6D8C3 0%, #F5F5F0 100%) fixed;
 }
 
 .no-scrollbar {
