@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SAURAN Dashboard - Evaluasi Kwarran Tergiat</title>
     <link rel="shortcut icon" href="{{ asset('images/logo_sauran.png') }}">
-    <script>
+    <script @if (Vite::cspNonce()) nonce="{{ Vite::cspNonce() }}" @endif>
         window.sauranDashboardConfig = {{ Js::from([
             'currentView' => $cform === 'entry_eviden' ? 'entry_eviden' : 'dashboard',
             'cmode' => $cmode,

@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SAURAN Admin Portal - Evaluasi Kwarran Tergiat & Akreditasi</title>
     <link rel="shortcut icon" href="{{ asset('images/logo_sauran.png') }}">
-    <script>
+    <script @if (Vite::cspNonce()) nonce="{{ Vite::cspNonce() }}" @endif>
         window.adminPortalConfig = {{ Js::from([
             'activeNavTab' => $activeTab ?? 'input_eviden',
             'evidenceUrl' => route('desk.eviden'),

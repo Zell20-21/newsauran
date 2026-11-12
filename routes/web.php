@@ -13,7 +13,9 @@ Route::post('/login', [AuthSessionController::class, 'store'])->name('login')->m
 Route::get('/captcha/refresh', [CaptchaController::class, 'refresh'])->name('captcha.refresh')->middleware('throttle:30,1');
 
 Route::get('/admin', AdminController::class)->name('admin');
-Route::get('/admin/{tab}', AdminController::class)->name('admin.tab');
+Route::get('/admin/{tab}', AdminController::class)
+    ->whereIn('tab', ['dashboard', 'input_eviden', 'verifikasi', 'master_data', 'rekapitulasi'])
+    ->name('admin.tab');
 
 Route::middleware('sauran.auth')->group(function () {
     Route::get('/desk', DashboardController::class)->name('desk');

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 class SetSecurityHeaders
@@ -15,6 +16,8 @@ class SetSecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $nonce = Vite::useCspNonce();
+
         /** @var Response $response */
         $response = $next($request);
 
@@ -22,7 +25,60 @@ class SetSecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        $response->headers->set('Content-Security-Policy', $this->buildCspPolicy($nonce));
 
         return $response;
+    }
+
+    private function buildCspPolicy(string $nonce): string
+    {
+        // Standard Alpine.js build evaluates directives via new Function(), which requires 'unsafe-eval'.
+        $scriptSources = ["'self'", "'nonce-{$nonce}'", "'unsafe-eval'"];
+        $styleSources = ["'self'", "'unsafe-inline'"];
+        $connectSources = ["'self'"];
+
+        $hotOrigin = $this->resolveViteHotOrigin();
+        if ($hotOrigin !== null) {
+            $scriptSources[] = $hotOrigin['http'];
+            $styleSources[] = $hotOrigin['http'];
+            $connectSources[] = $hotOrigin['http'];
+            $connectSources[] = $hotOrigin['ws'];
+        }
+
+        return implode('; ', [
+            "default-src 'self'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'self'",
+            "object-src 'none'",
+            'script-src '.implode(' ', $scriptSources),
+            "script-src-attr 'none'",
+            'style-src '.implode(' ', $styleSources),
+            "img-src 'self' data:",
+            "font-src 'self' data:",
+            'connect-src '.implode(' ', $connectSources),
+        ]);
+    }
+
+    /** @return array{http: string, ws: string}|null */
+    private function resolveViteHotOrigin(): ?array
+    {
+        if (! app()->isLocal() || ! Vite::isRunningHot()) {
+            return null;
+        }
+
+        $hotUrl = trim((string) @file_get_contents(Vite::hotFile()));
+        $parts = parse_url($hotUrl);
+        if (! is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+            return null;
+        }
+
+        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
+        $wsScheme = $parts['scheme'] === 'https' ? 'wss' : 'ws';
+
+        return [
+            'http' => $parts['scheme'].'://'.$parts['host'].$port,
+            'ws' => $wsScheme.'://'.$parts['host'].$port,
+        ];
     }
 }

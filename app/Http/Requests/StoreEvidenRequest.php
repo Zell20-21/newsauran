@@ -18,23 +18,33 @@ class StoreEvidenRequest extends FormRequest
             $merges['mode'] = 'mandiri';
         }
 
-        if ($this->filled('val_url')) {
-            $url = trim((string) $this->input('val_url'));
-            if ($url !== '' && ! preg_match('#^https?://#i', $url)) {
-                $merges['val_url'] = 'https://'.$url;
-            }
-        }
-
-        if ($this->filled('file_link')) {
-            $link = trim((string) $this->input('file_link'));
-            if ($link !== '' && ! preg_match('#^https?://#i', $link)) {
-                $merges['file_link'] = 'https://'.$link;
+        foreach (['val_url', 'file_link'] as $field) {
+            if ($this->filled($field)) {
+                $normalized = $this->normalizeHttpUrl((string) $this->input($field));
+                if ($normalized !== (string) $this->input($field)) {
+                    $merges[$field] = $normalized;
+                }
             }
         }
 
         if ($merges !== []) {
             $this->merge($merges);
         }
+    }
+
+    private function normalizeHttpUrl(string $rawUrl): string
+    {
+        $url = trim($rawUrl);
+        if ($url === '' || str_starts_with($url, '//')) {
+            return $url;
+        }
+
+        // Preserve explicit schemes (e.g. http:, https:, javascript:, ftp:) so validation strictly allows only http/https.
+        if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $url) === 1) {
+            return $url;
+        }
+
+        return 'https://'.$url;
     }
 
     public function authorize(): bool
