@@ -697,7 +697,7 @@ export function createSauranDashboard(config) {
                 }
 
                 if (mode === 'mandiri') {
-                    item.status = (item.vol_mandiri > 0 && item.url_mandiri) ? 'Lengkap' : (item.vol_mandiri > 0 ? 'Sebagian' : 'Belum Input');
+                    item.status = (item.vol_mandiri > 0 && item.url_mandiri) ? 'Lengkap' : (item.vol_mandiri > 0 ? 'Sebagian' : 'Belum Lengkap');
                 }
 
                 const targetMode = (mode === 'mandiri') ? 'mandiri' : 'akhir';

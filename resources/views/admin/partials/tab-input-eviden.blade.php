@@ -81,8 +81,10 @@
                 <div @click="selectedIndicator = item"
                      :class="selectedIndicator.no === item.no 
                          ? 'border-[#9D6638] ring-2 ring-[#9D6638]/25 bg-[#F5ECE0] shadow-xs' 
-                         : 'border-[#E3D7C5] bg-[#FFFDF9] hover:bg-[#F3E8D8] hover:border-[#9D6638] hover:shadow-2xs hover:-translate-y-0.5'"
-                     class="p-3 rounded-2xl border transition-all duration-150 shadow-2xs cursor-pointer">
+                         : (item.status === 'belum'
+                             ? 'border-rose-200 bg-rose-50/60 hover:bg-rose-50 hover:border-rose-300 hover:shadow-2xs hover:-translate-y-0.5'
+                             : 'border-[#E3D7C5] bg-[#FFFDF9] hover:bg-[#F3E8D8] hover:border-[#9D6638] hover:shadow-2xs hover:-translate-y-0.5')"
+                     class="p-3 rounded-2xl border transition-[color,background-color,border-color,box-shadow,transform] duration-150 shadow-2xs cursor-pointer">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="w-5 h-5 rounded-md bg-[#EFE5D6] text-[#5A3820] text-[10px] font-mono font-bold flex items-center justify-center shrink-0 border border-[#DFCEB7]" 
@@ -116,7 +118,8 @@
                     <div class="flex items-center gap-2 shrink-0">
                         <span class="px-2.5 py-1 rounded-lg bg-[#E5DAC8] text-[#5A3820] border border-[#D5C6B0] text-xs font-bold font-mono" 
                               x-text="'Bobot: ' + selectedIndicator.bobot + ' Poin'"></span>
-                        <span class="px-2.5 py-1 rounded-lg bg-[#E2F0D9] text-[#2D6A2E] border border-[#C5E1B5] text-xs font-bold" 
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap"
+                              :class="selectedIndicator.status_class || 'bg-stone-100 text-stone-700 border border-stone-200'"
                               x-text="selectedIndicator.status_label"></span>
                     </div>
                 </div>

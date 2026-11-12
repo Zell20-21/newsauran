@@ -238,7 +238,7 @@ class BuildDashboardData
                     'no' => (int) $row->order_indikator,
                     'indikator' => (string) $row->name_indikator,
                     'bobot' => (float) $row->bobot_indikator,
-                    'status' => $volume > 0 && $url !== '' ? 'Lengkap' : ($volume > 0 ? 'Sebagian' : 'Belum Input'),
+                    'status' => $volume > 0 && $url !== '' ? 'Lengkap' : ($volume > 0 ? 'Sebagian' : 'Belum Lengkap'),
                     'eviden_desc' => (string) ($row->note_indikator ?: 'Dokumen eviden kegiatan'),
                     'vol_mandiri' => $volume,
                     'url_mandiri' => $url,

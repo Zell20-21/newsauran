@@ -711,7 +711,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 this.selectedIndicator.notes = notes;
                 const hasUrl = driveUrl !== '';
                 this.selectedIndicator.status = (vol > 0 && hasUrl) ? 'lengkap' : (vol > 0 ? 'sebagian' : 'belum');
-                this.selectedIndicator.status_label = (vol > 0 && hasUrl) ? 'Lengkap' : (vol > 0 ? 'Sebagian' : 'Belum Input');
+                this.selectedIndicator.status_label = (vol > 0 && hasUrl) ? 'Lengkap' : (vol > 0 ? 'Sebagian' : 'Belum Lengkap');
                 this.selectedIndicator.status_class = (vol > 0 && hasUrl)
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                     : (vol > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200');

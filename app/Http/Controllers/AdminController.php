@@ -771,7 +771,7 @@ class AdminController extends Controller
                 $driveUrl = preg_match('#^https?://#i', $rawDriveUrl) === 1 ? $rawDriveUrl : '';
                 $hasUrl = $driveUrl !== '';
                 $status = ($vol > 0 && $hasUrl) ? 'lengkap' : ($vol > 0 ? 'sebagian' : 'belum');
-                $statusLabel = ($vol > 0 && $hasUrl) ? 'Lengkap' : ($vol > 0 ? 'Sebagian' : 'Belum Input');
+                $statusLabel = ($vol > 0 && $hasUrl) ? 'Lengkap' : ($vol > 0 ? 'Sebagian' : 'Belum Lengkap');
                 $statusClass = match ($status) {
                     'lengkap' => 'bg-emerald-100 text-emerald-800 border border-emerald-200',
                     'sebagian' => 'bg-amber-100 text-amber-800 border border-amber-200',

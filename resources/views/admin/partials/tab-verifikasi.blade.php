@@ -89,13 +89,14 @@
                         <th class="px-4 py-3 w-28 text-center font-mono">VOL. AJUAN</th>
                         <th class="px-4 py-3 w-32 text-center font-mono">VOL. ASESOR</th>
                         <th class="px-4 py-3 w-64">CATATAN ASESOR</th>
-                        <th class="px-4 py-3 w-28 text-center">STATUS</th>
+                        <th class="px-4 py-3 w-32 text-center">STATUS</th>
                         <th class="px-4 py-3 w-24 text-center">AKSI</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-200">
                     <template x-for="item in currentIndicators" :key="item.id_indikator || item.no">
-                        <tr class="hover:bg-stone-50/80 transition-[background-color]">
+                        <tr class="transition-colors"
+                            :class="item.status === 'belum' ? 'bg-rose-50/60 hover:bg-rose-50' : 'hover:bg-stone-50/80'">
                             <td class="px-4 py-3 text-center font-bold text-stone-600 font-mono" x-text="item.no"></td>
                             <td class="px-4 py-3">
                                 <div class="font-bold text-stone-900 leading-snug" x-text="item.name"></div>
@@ -126,7 +127,7 @@
                                 </div>
                             </td>
                             <td class="px-4 py-3 text-center">
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold" :class="item.status_class" x-text="item.status_label"></span>
+                                <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] font-bold" :class="item.status_class" x-text="item.status_label"></span>
                             </td>
                             <td class="px-4 py-3 text-center">
                                 <button type="button" 
