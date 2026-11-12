@@ -34,7 +34,7 @@
                         Verifikasi Nilai Asesor
                     </h3>
                     <p class="text-[11px] text-amber-100/90 truncate max-w-[320px] sm:max-w-md"
-                       x-text="(activeKwarran?.name || 'Kwartir Ranting') + ' — ' + (activeCategory.toUpperCase())"></p>
+                       x-text="(activeKwarran?.name || 'Kwartir Ranting') + ' — ' + ((categories.find(c => c.id === activeCategory)?.name || activeCategory).toUpperCase())"></p>
                 </div>
             </div>
             <button type="button" 
@@ -57,8 +57,8 @@
                 <p class="text-xs text-stone-600 leading-relaxed" x-text="activeVerificationItem?.eviden"></p>
                 
                 {{-- Google Drive Link --}}
-                <div x-show="activeVerificationItem?.drive_url" class="pt-1.5">
-                    <a :href="activeVerificationItem?.drive_url || '#'" 
+                <div x-show="safeUrl(activeVerificationItem?.drive_url) !== '#'" class="pt-1.5">
+                    <a :href="safeUrl(activeVerificationItem?.drive_url)" 
                        target="_blank"
                        rel="noopener noreferrer"
                        class="inline-flex items-center gap-1.5 text-xs text-[#844F24] hover:text-[#5A3314] font-bold hover:underline">

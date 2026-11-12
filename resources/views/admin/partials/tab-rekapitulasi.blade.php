@@ -118,10 +118,11 @@
                         <th class="px-4 py-3">KWARTIR RANTING</th>
                         <th class="px-4 py-3">WILAYAH</th>
                         <th class="px-4 py-3 text-right font-mono">ORGANISASI (10%)</th>
-                        <th class="px-4 py-3 text-right font-mono">KEU-ADM (25%)</th>
-                        <th class="px-4 py-3 text-right font-mono">HUMAS (20%)</th>
-                        <th class="px-4 py-3 text-right font-mono">PRAMUKA (20%)</th>
+                        <th class="px-4 py-3 text-right font-mono">KEU-ADM (10%)</th>
+                        <th class="px-4 py-3 text-right font-mono">HUMAS (10%)</th>
+                        <th class="px-4 py-3 text-right font-mono">PRAMUKA (15%)</th>
                         <th class="px-4 py-3 text-right font-mono">DIKLAT (15%)</th>
+                        <th class="px-4 py-3 text-right font-mono">PETIK (40%)</th>
                         <th class="px-4 py-3 text-right font-mono">SKOR TOTAL</th>
                         <th class="px-4 py-3 text-center">PREDIKAT</th>
                         <th class="px-4 py-3 text-center w-20">AKSI</th>
@@ -147,18 +148,19 @@
                                 <div class="text-[11px] text-stone-500" x-text="item.gudep_info"></div>
                             </td>
                             <td class="px-4 py-3 text-stone-600" x-text="item.wilayah"></td>
-                            <td class="px-4 py-3 text-right font-mono tabular-nums text-stone-800" x-text="(item.scores ? item.scores.organisasi : item.organisasi).toFixed(2)"></td>
-                            <td class="px-4 py-3 text-right font-mono tabular-nums text-stone-800" x-text="(item.scores ? item.scores.keuangan : item.keuangan).toFixed(2)"></td>
-                            <td class="px-4 py-3 text-right font-mono tabular-nums text-stone-800" x-text="(item.scores ? item.scores.humas : item.humas).toFixed(2)"></td>
-                            <td class="px-4 py-3 text-right font-mono tabular-nums text-stone-800" x-text="(item.scores ? item.scores.pramuka : item.pramuka).toFixed(2)"></td>
-                            <td class="px-4 py-3 text-right font-mono tabular-nums text-stone-800" x-text="(item.scores ? item.scores.diklat : item.diklat).toFixed(2)"></td>
-                            <td class="px-4 py-3 text-right font-black font-mono tabular-nums text-[#065F46] text-sm" x-text="(item.scores ? item.scores.total : item.skor_total).toFixed(2)"></td>
+                            <td class="px-4 py-3 text-right font-mono tabular-nums text-stone-800" x-text="Number(item.scores?.organisasi ?? item.organisasi ?? 0).toFixed(2)"></td>
+                            <td class="px-4 py-3 text-right font-mono tabular-nums text-stone-800" x-text="Number(item.scores?.keuangan ?? item.keuangan ?? 0).toFixed(2)"></td>
+                            <td class="px-4 py-3 text-right font-mono tabular-nums text-stone-800" x-text="Number(item.scores?.humas ?? item.humas ?? 0).toFixed(2)"></td>
+                            <td class="px-4 py-3 text-right font-mono tabular-nums text-stone-800" x-text="Number(item.scores?.pramuka ?? item.pramuka ?? 0).toFixed(2)"></td>
+                            <td class="px-4 py-3 text-right font-mono tabular-nums text-stone-800" x-text="Number(item.scores?.diklat ?? item.diklat ?? 0).toFixed(2)"></td>
+                            <td class="px-4 py-3 text-right font-mono tabular-nums text-[#065F46]" x-text="Number(item.scores?.subtotal_bidang_2 ?? item.subtotal_bidang_2 ?? 0).toFixed(2)"></td>
+                            <td class="px-4 py-3 text-right font-black font-mono tabular-nums text-[#065F46] text-sm" x-text="Number(item.scores?.total ?? item.skor_total ?? 0).toFixed(2)"></td>
                             <td class="px-4 py-3 text-center">
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border" :class="item.badge_class" x-text="item.predikat"></span>
                             </td>
                             <td class="px-4 py-3 text-center">
                                 <button type="button" 
-                                        @click="switchKwarran(item.name); setNavTab('input_eviden')"
+                                        @click="switchKwarran(item.name, 'input_eviden')"
                                         class="p-2 rounded-xl bg-[#EDE3D3] hover:bg-[#844F24] hover:text-white text-[#4A2F1A] border border-[#D5C2AA] transition-all cursor-pointer min-h-11 min-w-11 inline-flex items-center justify-center shadow-2xs active:scale-95 focus-visible:outline-2 focus-visible:outline-[#844F24]"
                                         title="Buka Lembar Eviden Ranting Ini">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

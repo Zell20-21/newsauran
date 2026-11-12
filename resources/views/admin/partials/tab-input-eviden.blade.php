@@ -174,9 +174,10 @@
                                x-model="selectedIndicator.drive_url"
                                placeholder="https://drive.google.com/..." 
                                class="flex-grow text-xs bg-white border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-[#9D6638] focus-visible:ring-2 focus-visible:ring-[#9D6638]/20 shadow-2xs transition-colors">
-                        <a :href="selectedIndicator.drive_url || '#'" 
-                           :target="selectedIndicator.drive_url ? '_blank' : '_self'"
-                           :class="selectedIndicator.drive_url ? 'bg-[#EDE3D3] hover:bg-[#E2D5C3] text-[#4A2F1A] border border-[#D5C2AA] cursor-pointer shadow-2xs' : 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200'"
+                        <a :href="safeUrl(selectedIndicator.drive_url)" 
+                           :target="safeUrl(selectedIndicator.drive_url) !== '#' ? '_blank' : '_self'"
+                           :rel="safeUrl(selectedIndicator.drive_url) !== '#' ? 'noopener noreferrer' : ''"
+                           :class="safeUrl(selectedIndicator.drive_url) !== '#' ? 'bg-[#EDE3D3] hover:bg-[#E2D5C3] text-[#4A2F1A] border border-[#D5C2AA] cursor-pointer shadow-2xs' : 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200'"
                            class="px-3.5 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1.5 shrink-0 min-h-11 active:scale-[0.98]"
                            title="Buka dokumen di tab baru">
                             <span>Buka Drive</span>

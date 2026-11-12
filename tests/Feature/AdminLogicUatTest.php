@@ -1,0 +1,288 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+class AdminLogicUatTest extends TestCase
+{
+    public function test_admin_can_save_all_16_bidangs_for_both_id_slugs_and_codes(): void
+    {
+        $kwarranId = $this->kwarranId('kwarran_babakanmadang');
+        $session = $this->adminSession();
+
+        $adminResponse = $this->withSession($session)->get('/admin/verifikasi');
+        $adminResponse->assertStatus(200);
+
+        $categories = $adminResponse->viewData('categories');
+        $this->assertCount(16, $categories);
+
+        foreach ($categories as $index => $category) {
+            $driveUrl = "https://drive.google.com/uat-cat-{$index}";
+            $mandiriNote = "Catatan mandiri {$category['id']}";
+
+            // Test saving via category slug (e.g. bidang_4, bidang_5, petik_abdimas)
+            $mandiriResponse = $this->withSession($session)->postJson(route('desk.eviden'), [
+                'tab' => $category['id'],
+                'indicator_id' => 1,
+                'val_jum' => 80,
+                'val_url' => $driveUrl,
+                'val_note' => $mandiriNote,
+                'mode' => 'mandiri',
+                'kwarran_id' => $kwarranId,
+            ]);
+
+            $mandiriResponse->assertStatus(200)->assertJson(['success' => true]);
+
+            // Test saving via category code_bidang (e.g. PRAMUKA, DIKLAT, ABDIMAS, SINERGITAS, INFO-DIGITAL, FORUM-PEMBINA, DKR)
+            $asesorNote = "Verifikasi asesor {$category['code']}";
+            $asesorResponse = $this->withSession($session)->postJson(route('desk.eviden'), [
+                'tab' => $category['code'],
+                'indicator_id' => 1,
+                'val_jum1' => 90,
+                'val_note1' => $asesorNote,
+                'mode' => 'asesor',
+                'kwarran_id' => $kwarranId,
+            ]);
+
+            $asesorResponse->assertStatus(200)->assertJson(['success' => true]);
+
+            $this->assertDatabaseHas('app_md_penilaian', [
+                'id_instansi' => $kwarranId,
+                'id_bidang' => $category['id_bidang'],
+                'jum_nilai0' => 80,
+                'url_eviden' => $driveUrl,
+                'note_eviden' => $mandiriNote,
+                'jum_nilai1' => 90,
+                'note_asesor' => $asesorNote,
+            ]);
+        }
+    }
+
+    public function test_admin_leaderboard_stat_cards_and_top3_reflect_real_database_scores_matching_desk(): void
+    {
+        $ciawiId = $this->kwarranId('kwarran_ciawi');
+        $babakanId = $this->kwarranId('kwarran_babakanmadang');
+        $rumpinId = $this->kwarranId('kwarran_rumpin');
+
+        // Give Kwarran Ciawi full score across Organisasi (bidang 1 = 10%) and Pramuka Garuda (bidang 6 = 4%)
+        $orgIndicators = DB::table('app_md_indikator')->where('id_bidang', 1)->where('flag_del', 0)->get();
+        foreach ($orgIndicators as $ind) {
+            DB::table('app_md_penilaian')->insert([
+                'id_periode' => 1,
+                'id_instansi' => $ciawiId,
+                'id_bidang' => 1,
+                'id_indikator' => $ind->id_indikator,
+                'url_eviden' => 'https://drive.google.com/ciawi-org',
+                'note_eviden' => 'Lengkap',
+                'jum_nilai0' => 100,
+                'val_nilai0' => (float) $ind->bobot_indikator,
+                'jum_nilai1' => 100,
+                'val_nilai1' => (float) $ind->bobot_indikator,
+                'note_asesor' => 'Sah Berita Acara',
+                'id_user' => 1,
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ]);
+        }
+
+        $garudaIndicators = DB::table('app_md_indikator')->where('id_bidang', 6)->where('flag_del', 0)->get();
+        foreach ($garudaIndicators as $ind) {
+            DB::table('app_md_penilaian')->insert([
+                'id_periode' => 1,
+                'id_instansi' => $ciawiId,
+                'id_bidang' => 6,
+                'id_indikator' => $ind->id_indikator,
+                'url_eviden' => 'https://drive.google.com/ciawi-garuda',
+                'note_eviden' => 'Lengkap',
+                'jum_nilai0' => 100,
+                'val_nilai0' => (float) $ind->bobot_indikator,
+                'jum_nilai1' => 50,
+                'val_nilai1' => round((float) $ind->bobot_indikator * 0.5, 2),
+                'note_asesor' => 'Terverifikasi 50%',
+                'id_user' => 1,
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ]);
+        }
+
+        // Give Babakan Madang lower score in Organisasi (50% of 10% = 5.00), leave Rumpin at 0.00
+        foreach ($orgIndicators as $ind) {
+            DB::table('app_md_penilaian')->insert([
+                'id_periode' => 1,
+                'id_instansi' => $babakanId,
+                'id_bidang' => 1,
+                'id_indikator' => $ind->id_indikator,
+                'url_eviden' => 'https://drive.google.com/bm-org',
+                'note_eviden' => 'Sebagian',
+                'jum_nilai0' => 50,
+                'val_nilai0' => round((float) $ind->bobot_indikator * 0.5, 2),
+                'jum_nilai1' => 50,
+                'val_nilai1' => round((float) $ind->bobot_indikator * 0.5, 2),
+                'note_asesor' => 'Terverifikasi 50%',
+                'id_user' => 1,
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ]);
+        }
+
+        // Compare Admin calculation against Desk calculation (Single Source of Truth)
+        $deskCiawiResponse = $this->withSession($this->asesorSession())
+            ->get('/desk?kwarran=kwarran_ciawi&cmode=2026_final');
+        $deskCiawiResponse->assertStatus(200);
+        $deskScores = $deskCiawiResponse->viewData('initialCategoryScores');
+        $expectedCiawiTotal = round(array_sum($deskScores), 2);
+        $this->assertEqualsWithDelta(12.00, $expectedCiawiTotal, 0.01);
+
+        $adminCiawiResponse = $this->withSession($this->adminSession())
+            ->get('/admin/dashboard?kwarran=Kwarran%20Ciawi');
+        $adminCiawiResponse->assertStatus(200);
+
+        $leaderboard = $adminCiawiResponse->viewData('leaderboard');
+        $activeKwarran = $adminCiawiResponse->viewData('activeKwarran');
+        $top3 = $adminCiawiResponse->viewData('top3');
+        $statCards = $adminCiawiResponse->viewData('statCards');
+
+        // Rank 1 must be Ciawi (12.00), Rank 2 Babakan Madang (5.00), Rumpin must be 0.00 (not hardcoded 94.0!)
+        $this->assertSame('Kwarran Ciawi', $leaderboard[0]['name']);
+        $this->assertSame(1, $leaderboard[0]['rank']);
+        $this->assertEqualsWithDelta($expectedCiawiTotal, $leaderboard[0]['skor_total'], 0.01);
+
+        $this->assertSame('Kwarran Babakan Madang', $leaderboard[1]['name']);
+        $this->assertEqualsWithDelta(5.00, $leaderboard[1]['skor_total'], 0.01);
+
+        $rumpinRow = collect($leaderboard)->firstWhere('id_instansi', $rumpinId);
+        $this->assertNotNull($rumpinRow);
+        $this->assertEqualsWithDelta(0.00, $rumpinRow['skor_total'], 0.01);
+
+        // Top 3 must reflect true Rank 1 & Rank 2
+        $this->assertSame('Kwarran Ciawi', $top3['rank1']['name']);
+        $this->assertSame('Kwarran Babakan Madang', $top3['rank2']['name']);
+
+        // Active Kwarran & Stat cards must reflect exact Ciawi scores
+        $this->assertEqualsWithDelta(10.00, $activeKwarran['scores']['organisasi'], 0.01);
+        $this->assertEqualsWithDelta(2.00, $activeKwarran['scores']['petik_garuda'], 0.01);
+        $this->assertEqualsWithDelta($expectedCiawiTotal, $activeKwarran['skor_total'], 0.01);
+        $this->assertSame('12.00', $statCards['skor']['current']);
+
+        // Verify live score updates after mutating an indicator via Admin API
+        $this->withSession($this->adminSession())->postJson(route('desk.eviden'), [
+            'tab' => 'KEU-ADM-SAR',
+            'indicator_id' => 1,
+            'val_jum1' => 100,
+            'val_note1' => 'Update nilai keuangan',
+            'mode' => 'asesor',
+            'kwarran_id' => $ciawiId,
+        ])->assertOk();
+
+        $updatedAdminResponse = $this->withSession($this->adminSession())
+            ->get('/admin/dashboard?kwarran=Kwarran%20Ciawi');
+        $updatedActive = $updatedAdminResponse->viewData('activeKwarran');
+        $this->assertGreaterThan(12.00, $updatedActive['skor_total']);
+        $this->assertGreaterThan(0.00, $updatedActive['scores']['keuangan']);
+    }
+
+    public function test_admin_kwarran_exact_lookup_distinguishes_parung_from_parung_panjang(): void
+    {
+        $parungPanjangId = $this->kwarranId('kwarran_parungpanjang');
+        $firstOrgInd = DB::table('app_md_indikator')->where('id_bidang', 1)->where('flag_del', 0)->first();
+
+        // Give Parung Panjang a score so it precedes Parung in the sorted leaderboard
+        DB::table('app_md_penilaian')->insert([
+            'id_periode' => 1,
+            'id_instansi' => $parungPanjangId,
+            'id_bidang' => 1,
+            'id_indikator' => $firstOrgInd->id_indikator,
+            'url_eviden' => 'https://drive.google.com/pp',
+            'note_eviden' => 'Lengkap',
+            'jum_nilai0' => 100,
+            'val_nilai0' => (float) $firstOrgInd->bobot_indikator,
+            'jum_nilai1' => 100,
+            'val_nilai1' => (float) $firstOrgInd->bobot_indikator,
+            'note_asesor' => 'Sah',
+            'id_user' => 1,
+            'tgl_data' => now(),
+            'flag_del' => 0,
+        ]);
+
+        $response = $this->withSession($this->adminSession())
+            ->get('/admin/dashboard?kwarran=Kwarran%20Parung');
+
+        $response->assertStatus(200);
+        $activeKwarran = $response->viewData('activeKwarran');
+        $this->assertSame('Kwarran Parung', $activeKwarran['name']);
+    }
+
+    public function test_admin_master_data_exposes_real_bidang_names_for_all_165_indicators_and_db_configs(): void
+    {
+        if (! Schema::hasTable('app_sys_config')) {
+            Schema::create('app_sys_config', function (Blueprint $table): void {
+                $table->integer('id_config')->primary();
+                $table->string('name_config', 50);
+                $table->string('value_config', 255);
+                $table->string('comt_config', 255)->nullable();
+                $table->string('id_user', 10)->nullable();
+                $table->dateTime('tgl_data')->nullable();
+                $table->unsignedTinyInteger('flag_del')->default(0);
+            });
+        }
+
+        DB::table('app_sys_config')->insertOrIgnore([
+            [
+                'id_config' => 1,
+                'name_config' => 'ENTRY_MODE',
+                'value_config' => '0',
+                'comt_config' => 'Mode Entry Eviden',
+                'id_user' => '1',
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ],
+            [
+                'id_config' => 2,
+                'name_config' => 'VERIFIKASI_MODE',
+                'value_config' => '1',
+                'comt_config' => 'Mode Verifikasi Asesor',
+                'id_user' => '1',
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ],
+        ]);
+
+        $response = $this->withSession($this->adminSession())->get('/admin/master_data');
+        $response->assertStatus(200);
+
+        $masterData = $response->viewData('masterData');
+        $this->assertCount(165, $masterData['indikators']);
+
+        foreach ($masterData['indikators'] as $ind) {
+            $this->assertNotSame('Bidang Penilaian', $ind['bidang'], "Indicator '{$ind['indikator']}' still fell back to generic 'Bidang Penilaian'.");
+        }
+
+        $bidangsShown = collect($masterData['indikators'])->pluck('bidang')->unique()->all();
+        $this->assertContains('Bidang Kegiatan Kepramukaan dan Satuan Karya', $bidangsShown);
+        $this->assertContains('Capaian Pramuka Garuda', $bidangsShown);
+
+        $entryConfig = collect($masterData['configs'])->firstWhere('code', 'ENTRY_MODE');
+        $this->assertNotNull($entryConfig);
+        $this->assertSame('0', $entryConfig['value']);
+    }
+
+    public function test_admin_rekapitulasi_renders_accurate_weights_petik_column_and_fixed_redirect(): void
+    {
+        $response = $this->withSession($this->adminSession())->get('/admin/rekapitulasi');
+
+        $response->assertStatus(200);
+        $response->assertSee('ORGANISASI (10%)');
+        $response->assertSee('KEU-ADM (10%)');
+        $response->assertSee('HUMAS (10%)');
+        $response->assertSee('PRAMUKA (15%)');
+        $response->assertSee('DIKLAT (15%)');
+        $response->assertSee('PETIK (40%)');
+        $response->assertDontSee('KEU-ADM (25%)');
+        $response->assertDontSee('HUMAS (20%)');
+        $response->assertSee("switchKwarran(item.name, 'input_eviden')", false);
+    }
+}

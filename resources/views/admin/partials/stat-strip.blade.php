@@ -14,13 +14,13 @@
             </dt>
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
-                      x-text="activeKwarran.skor_total ? Number(activeKwarran.skor_total).toFixed(2) : (activeKwarran.scores ? Number(activeKwarran.scores.total).toFixed(2) : '85.40')">85.40</span>
+                      x-text="Number(activeKwarran.skor_total ?? activeKwarran.scores?.total ?? 0).toFixed(2)">{{ $statCards['skor']['current'] ?? '0.00' }}</span>
                 <span class="text-xs font-semibold text-stone-500">/ 100.00 Poin</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
-                <span class="text-[#844F24] font-semibold font-mono" x-text="'60%: ' + Number(activeKwarran.subtotal_bidang_1 ?? 50.0).toFixed(2)">60%: 50.00</span>
+                <span class="text-[#844F24] font-semibold font-mono" x-text="'60%: ' + Number(activeKwarran.subtotal_bidang_1 ?? 0).toFixed(2)">60%: {{ $statCards['skor']['subtotal_1'] ?? '0.00' }}</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
-                <span class="text-[#065F46] font-semibold font-mono" x-text="'40%: ' + Number(activeKwarran.subtotal_bidang_2 ?? 35.4).toFixed(2)">40%: 35.40</span>
+                <span class="text-[#065F46] font-semibold font-mono" x-text="'40%: ' + Number(activeKwarran.subtotal_bidang_2 ?? 0).toFixed(2)">40%: {{ $statCards['skor']['subtotal_2'] ?? '0.00' }}</span>
             </dd>
         </div>
 
@@ -34,15 +34,15 @@
             </dt>
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
-                      x-text="activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 18">18</span>
-                <span class="text-xs font-semibold text-stone-500" x-text="'/ ' + (activeKwarran.progress_total ?? 165) + ' Butir Sah'">/ 165 Butir Sah</span>
+                      x-text="activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 0">{{ $statCards['verifikasi']['sah'] ?? 0 }}</span>
+                <span class="text-xs font-semibold text-stone-500" x-text="'/ ' + (activeKwarran.progress_total ?? 165) + ' Butir Terverifikasi'">/ {{ $statCards['verifikasi']['total'] ?? 165 }} Butir Terverifikasi</span>
             </dd>
-            <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
-                <span class="text-emerald-700 font-bold" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 18) + ' Sah'">18 Sah</span>
+            <dd class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-stone-600">
+                <span class="text-emerald-700 font-bold" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 0) + ' Terverifikasi'">{{ $statCards['verifikasi']['sah'] ?? 0 }} Terverifikasi</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
-                <span class="text-amber-700" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.revisi : 2) + ' Revisi'">2 Revisi</span>
+                <span class="text-amber-700" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.revisi : 0) + ' Catatan Asesor'">{{ $statCards['verifikasi']['revisi'] ?? 0 }} Catatan Asesor</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
-                <span class="text-stone-500" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.menunggu : 1) + ' Menunggu'">1 Menunggu</span>
+                <span class="text-stone-500" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.menunggu : 0) + ' Belum Dinilai'">{{ $statCards['verifikasi']['menunggu'] ?? 0 }} Belum Dinilai</span>
             </dd>
         </div>
 
@@ -61,12 +61,12 @@
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
                 <span class="inline-flex items-center gap-1 text-[#2D6A2E] font-semibold"
-                      x-text="activeKwarran.progress_percent ? activeKwarran.progress_percent + '% Terunggah' : '95% Terunggah'">95% Terunggah</span>
+                      x-text="(activeKwarran.progress_percent ?? 0) + '% Terunggah'">{{ $statCards['eviden']['percent'] ?? 0 }}% Terunggah</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
                 <span class="text-stone-500 truncate" 
-                      x-text="((activeKwarran.progress_total ?? 165) - (activeKwarran.progress_filled ?? 156)) > 0 
-                          ? ((activeKwarran.progress_total ?? 165) - (activeKwarran.progress_filled ?? 156)) + ' Belum Terisi'
-                          : 'Semua Terisi'">9 Belum Terisi</span>
+                      x-text="((activeKwarran.progress_total ?? 165) - (activeKwarran.progress_filled ?? 0)) > 0 
+                          ? ((activeKwarran.progress_total ?? 165) - (activeKwarran.progress_filled ?? 0)) + ' Belum Terisi'
+                          : 'Semua Terisi'">{{ $statCards['eviden']['missing'] ?? 0 }} Belum Terisi</span>
             </dd>
         </div>
 
@@ -84,9 +84,9 @@
                 <span class="text-xs font-bold text-[#9D6638]" x-text="activeKwarran.predikat_short ?? (activeKwarran.predikat ?? 'Tergiat Madya')">Tergiat Madya</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
-                <span x-text="activeKwarran.wilayah ?? 'Wilayah V'">Wilayah V</span>
+                <span x-text="activeKwarran.wilayah ?? 'Wilayah I'">{{ $statCards['rank']['wilayah'] ?? '-' }}</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
-                <span class="text-stone-500" x-text="activeKwarran.rank === 1 ? 'Peringkat 1' : ('Selisih: ' + (activeKwarran.gap_to_first ?? 15) + ' Poin')">Selisih: 15 Poin</span>
+                <span class="text-stone-500" x-text="activeKwarran.rank === 1 ? 'Peringkat 1' : ('Selisih: ' + Number(activeKwarran.gap_to_first ?? 0).toFixed(2) + ' Poin')">Selisih: {{ number_format((float) ($statCards['rank']['gap'] ?? 0), 2) }} Poin</span>
             </dd>
         </div>
 

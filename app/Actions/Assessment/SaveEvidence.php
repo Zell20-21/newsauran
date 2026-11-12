@@ -141,7 +141,11 @@ class SaveEvidence
     {
         $definitions = collect(config('sauran.categories', []));
         $rawTab = (string) ($data['tab'] ?? $data['category_id']);
-        $tab = strtolower($rawTab) === 'pramuka' ? 'kepramukaan' : $rawTab;
+        $tab = match (strtolower($rawTab)) {
+            'pramuka', 'bidang_4' => 'kepramukaan',
+            'bidang_5' => 'diklat',
+            default => $rawTab,
+        };
         $definition = $definitions->get($tab)
             ?? $definitions->first(fn (array $category): bool => strcasecmp($category['code'], $rawTab) === 0);
 
@@ -170,6 +174,7 @@ class SaveEvidence
                 $query->where('id_indikator', $indicatorId)
                     ->orWhere('order_indikator', $indicatorId);
             })
+            ->orderByRaw('CASE WHEN id_indikator = ? THEN 0 ELSE 1 END', [$indicatorId])
             ->first();
 
         if ($indicator === null) {

@@ -277,6 +277,22 @@ export function createSauranAdmin(initialConfig = {}) {
         setNavTab(tab) {
             const allowedTabs = ['dashboard', 'input_eviden', 'verifikasi', 'master_data', 'rekapitulasi'];
             this.activeNavTab = allowedTabs.includes(tab) ? tab : 'dashboard';
+
+            const activeCatObj = (this.categories || []).find(c => c.id === this.activeCategory);
+            if (this.activeNavTab === 'input_eviden') {
+                if (activeCatObj && activeCatObj.bidang_group && this.inputEvidenScope !== activeCatObj.bidang_group) {
+                    this.inputEvidenScope = activeCatObj.bidang_group;
+                }
+                const list = this.currentIndicators;
+                if (list.length > 0 && !list.some(i => i.id_indikator === this.selectedIndicator?.id_indikator)) {
+                    this.selectedIndicator = list[0];
+                }
+            } else if (this.activeNavTab === 'verifikasi') {
+                if (this.activeVerifikasiScope !== 'all' && activeCatObj && activeCatObj.bidang_group !== this.activeVerifikasiScope) {
+                    this.activeVerifikasiScope = 'all';
+                }
+            }
+
             const kwarranParam = this.activeKwarran?.name ? '?kwarran=' + encodeURIComponent(this.activeKwarran.name) : '';
             window.history.replaceState({}, '', '/admin/' + this.activeNavTab + kwarranParam);
         },
@@ -338,14 +354,10 @@ export function createSauranAdmin(initialConfig = {}) {
             const volAsesor = Math.max(0, Math.min(100, parseInt(this.modalVolAsesor, 10) || 0));
             const noteAsesor = (this.modalNoteAsesor || '').trim();
 
-            if (!item.evaluator) {
-                item.evaluator = {};
+            const saved = await this.saveAsesorVerification(item, volAsesor, noteAsesor);
+            if (saved) {
+                this.closeVerificationModal();
             }
-            item.evaluator.vol_asesor = volAsesor;
-            item.evaluator.review = noteAsesor;
-
-            await this.saveAsesorVerification(item);
-            this.closeVerificationModal();
         },
 
         renderRadarChart() {
@@ -498,9 +510,10 @@ export function createSauranAdmin(initialConfig = {}) {
             });
         },
 
-        switchKwarran(k) {
+        switchKwarran(k, targetTab = null) {
             const allowedTabs = ['dashboard', 'input_eviden', 'verifikasi', 'master_data', 'rekapitulasi'];
-            const safeTab = allowedTabs.includes(this.activeNavTab) ? this.activeNavTab : 'dashboard';
+            const desiredTab = targetTab || this.activeNavTab;
+            const safeTab = allowedTabs.includes(desiredTab) ? desiredTab : 'dashboard';
             const kwarranName = String(k?.name || k || '').trim();
             this.selectedKwarranName = kwarranName;
             this.closeKwarranModal();
@@ -519,6 +532,126 @@ export function createSauranAdmin(initialConfig = {}) {
             }
         },
 
+        safeUrl(url) {
+            const raw = String(url || '').trim();
+            return /^https?:\/\/.+/i.test(raw) ? raw : '#';
+        },
+
+        resolveActiveCategoryCode() {
+            const catObj = (this.categories || []).find(c => c.id === this.activeCategory);
+            return catObj?.code || this.activeCategory;
+        },
+
+        recalculateActiveKwarranTotals() {
+            if (!this.activeKwarran) return;
+
+            const scoreKeyByCatId = {
+                'organisasi': 'organisasi',
+                'keuangan': 'keuangan',
+                'humas': 'humas',
+                'bidang_4': 'pramuka',
+                'pramuka': 'pramuka',
+                'kepramukaan': 'pramuka',
+                'bidang_5': 'diklat',
+                'diklat': 'diklat',
+                'petik_garuda': 'petik_garuda',
+                'petik_teladan': 'petik_teladan',
+                'petik_pembina': 'petik_pembina',
+                'petik_akreditasi': 'petik_akreditasi',
+                'petik_abdimas': 'petik_abdimas',
+                'petik_kampung': 'petik_kampung',
+                'petik_sinergitas': 'petik_sinergitas',
+                'petik_digital': 'petik_digital',
+                'petik_forum': 'petik_forum',
+                'petik_dkr': 'petik_dkr',
+                'petik_kelola': 'petik_kelola'
+            };
+
+            const scores = Object.assign({}, this.activeKwarran.scores || {});
+            let subtotal1 = 0;
+            let subtotal2 = 0;
+            let filledCount = 0;
+            let sahCount = 0;
+            let revisiCount = 0;
+            let totalCount = 0;
+
+            (this.categories || []).forEach(cat => {
+                const items = (this.indicatorsByCategory && this.indicatorsByCategory[cat.id]) || [];
+                let maxPts = 0;
+                let rawAsesor = 0;
+
+                items.forEach(ind => {
+                    totalCount++;
+                    const bobot = Number(ind.bobot || 0);
+                    maxPts += bobot;
+
+                    const volAsesor = Number(ind.evaluator?.vol_asesor ?? 0);
+                    rawAsesor += Math.round(((bobot * volAsesor) / 100) * 100) / 100;
+
+                    const isFilled = Number(ind.volume || 0) > 0 || String(ind.drive_url || '').trim() !== '';
+                    if (isFilled) filledCount++;
+
+                    if (volAsesor > 0) {
+                        sahCount++;
+                    } else if (ind.evaluator?.status_pengesahan === 'Catatan Asesor') {
+                        revisiCount++;
+                    }
+                });
+
+                const weight = Number(cat.weight || 0);
+                const weighted = maxPts > 0 ? Math.round(((rawAsesor / maxPts) * weight) * 100) / 100 : 0;
+                const scoreKey = scoreKeyByCatId[cat.id] || cat.id;
+                scores[scoreKey] = weighted;
+
+                if ((cat.bidang_group || 'bidang_1') === 'bidang_1') {
+                    subtotal1 += weighted;
+                } else {
+                    subtotal2 += weighted;
+                }
+            });
+
+            subtotal1 = Math.round(subtotal1 * 100) / 100;
+            subtotal2 = Math.round(subtotal2 * 100) / 100;
+            const total = Math.round((subtotal1 + subtotal2) * 100) / 100;
+
+            scores.subtotal_bidang_1 = subtotal1;
+            scores.subtotal_bidang_2 = subtotal2;
+            scores.total = total;
+
+            const menungguCount = Math.max(0, filledCount - sahCount - revisiCount);
+            const denominator = totalCount || this.activeKwarran.progress_total || 165;
+            const pct = denominator > 0 ? Math.min(100, Math.round((filledCount / denominator) * 100)) : 0;
+
+            this.activeKwarran.scores = scores;
+            this.activeKwarran.subtotal_bidang_1 = subtotal1;
+            this.activeKwarran.subtotal_bidang_2 = subtotal2;
+            this.activeKwarran.skor_total = total;
+            this.activeKwarran.total_bobot = Math.round(total * 10);
+            this.activeKwarran.progress_filled = filledCount;
+            this.activeKwarran.progress_total = denominator;
+            this.activeKwarran.progress_percent = pct;
+            this.activeKwarran.verifikasi = {
+                approved: sahCount,
+                sah: sahCount,
+                revisi: revisiCount,
+                menunggu: menungguCount
+            };
+
+            const leaderIdx = (this.leaderboard || []).findIndex(
+                k => String(k.id_instansi || k.name) === String(this.activeKwarran.id_instansi || this.activeKwarran.name)
+            );
+            if (leaderIdx !== -1) {
+                this.leaderboard[leaderIdx].scores = Object.assign({}, scores);
+                this.leaderboard[leaderIdx].subtotal_bidang_1 = subtotal1;
+                this.leaderboard[leaderIdx].subtotal_bidang_2 = subtotal2;
+                this.leaderboard[leaderIdx].skor_total = total;
+            }
+
+            if (this.activeNavTab === 'dashboard') {
+                this.$nextTick(() => this.renderRadarChart());
+            }
+        },
+
         // =====================================================================
         // DATA MUTATION
         // =====================================================================
@@ -529,26 +662,7 @@ export function createSauranAdmin(initialConfig = {}) {
             const tokenEl = document.querySelector('meta[name="csrf-token"]');
             const csrfToken = tokenEl ? tokenEl.getAttribute('content') : '';
 
-            const categoryMap = {
-                'organisasi': 'ORGANISASI',
-                'keuangan': 'KEU-ADM-SAR',
-                'humas': 'HUMAS-ABDIMAS',
-                'pramuka': 'PRAMUKA',
-                'diklat': 'DIKLAT',
-                'petik_garuda': 'PRAMUKA-GARUDA',
-                'petik_teladan': 'PRAMUKA-TELADAN',
-                'petik_pembina': 'PEMBINA-PELATIH',
-                'petik_akreditasi': 'AKREDITASI-GUDEP',
-                'petik_abdimas': 'PENGABDIAN-MASYARAKAT',
-                'petik_kampung': 'KAMPUNG-PRAMUKA',
-                'petik_sinergitas': 'SINERGITAS-KEMITRAAN',
-                'petik_digital': 'DOKUMEN-DIGITAL',
-                'petik_forum': 'FORUM-KOMUNIKASI',
-                'petik_dkr': 'DEWAN-KERJA-RANTING',
-                'petik_kelola': 'TATA-KELOLA'
-            };
-
-            const tabCode = categoryMap[this.activeCategory] || this.activeCategory;
+            const tabCode = this.resolveActiveCategoryCode();
             const kwarranId = this.activeKwarran ? (this.activeKwarran.id_instansi || this.activeKwarran.id) : null;
 
             if (!kwarranId) {
@@ -591,7 +705,7 @@ export function createSauranAdmin(initialConfig = {}) {
                     return;
                 }
 
-                // Update local model state
+                // Update local model state after confirmed persistence
                 this.selectedIndicator.volume = vol;
                 this.selectedIndicator.drive_url = driveUrl;
                 this.selectedIndicator.notes = notes;
@@ -601,7 +715,12 @@ export function createSauranAdmin(initialConfig = {}) {
                 this.selectedIndicator.status_class = (vol > 0 && hasUrl)
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                     : (vol > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200');
+                if (this.selectedIndicator.evaluator) {
+                    const volAsesor = Number(this.selectedIndicator.evaluator.vol_asesor ?? 0);
+                    this.selectedIndicator.evaluator.volume_diakui = volAsesor + ' dari ' + vol + ' diajukan';
+                }
 
+                this.recalculateActiveKwarranTotals();
                 this.showNotificationToast('Data eviden butir #' + (this.selectedIndicator.code || this.selectedIndicator.no) + ' berhasil disimpan.', 'success');
             } catch (err) {
                 this.showNotificationToast('Gangguan koneksi: ' + (err.message || 'Gagal menghubungi server.'), 'error');
@@ -610,43 +729,24 @@ export function createSauranAdmin(initialConfig = {}) {
             }
         },
 
-        async saveAsesorVerification(targetItem) {
+        async saveAsesorVerification(targetItem, overrideVol = null, overrideNote = null) {
             const item = targetItem || this.selectedIndicator;
-            if (!item || this.isSaving) return;
+            if (!item || this.isSaving) return false;
 
             const tokenEl = document.querySelector('meta[name="csrf-token"]');
             const csrfToken = tokenEl ? tokenEl.getAttribute('content') : '';
 
-            const categoryMap = {
-                'organisasi': 'ORGANISASI',
-                'keuangan': 'KEU-ADM-SAR',
-                'humas': 'HUMAS-ABDIMAS',
-                'pramuka': 'PRAMUKA',
-                'diklat': 'DIKLAT',
-                'petik_garuda': 'PRAMUKA-GARUDA',
-                'petik_teladan': 'PRAMUKA-TELADAN',
-                'petik_pembina': 'PEMBINA-PELATIH',
-                'petik_akreditasi': 'AKREDITASI-GUDEP',
-                'petik_abdimas': 'PENGABDIAN-MASYARAKAT',
-                'petik_kampung': 'KAMPUNG-PRAMUKA',
-                'petik_sinergitas': 'SINERGITAS-KEMITRAAN',
-                'petik_digital': 'DOKUMEN-DIGITAL',
-                'petik_forum': 'FORUM-KOMUNIKASI',
-                'petik_dkr': 'DEWAN-KERJA-RANTING',
-                'petik_kelola': 'TATA-KELOLA'
-            };
-
-            const tabCode = categoryMap[this.activeCategory] || this.activeCategory;
+            const tabCode = this.resolveActiveCategoryCode();
             const kwarranId = this.activeKwarran ? (this.activeKwarran.id_instansi || this.activeKwarran.id) : null;
 
             if (!kwarranId) {
                 this.showNotificationToast('Pilih Kwartir Ranting terlebih dahulu.', 'error');
-                return;
+                return false;
             }
 
             const indicatorId = item.id_indikator || item.no;
-            const volAsesor = Math.max(0, Math.min(100, parseInt(item.evaluator?.vol_asesor ?? item.volume, 10) || 0));
-            const noteAsesor = (item.evaluator?.review ?? 'Validasi asesor').trim();
+            const volAsesor = Math.max(0, Math.min(100, parseInt(overrideVol !== null ? overrideVol : (item.evaluator?.vol_asesor ?? item.volume), 10) || 0));
+            const noteAsesor = (overrideNote !== null ? overrideNote : (item.evaluator?.review ?? 'Validasi asesor')).trim();
 
             this.isSaving = true;
 
@@ -674,12 +774,28 @@ export function createSauranAdmin(initialConfig = {}) {
                     const firstError = data?.errors ? Object.values(data.errors).flat()[0] : null;
                     const errorDetail = data?.detail || data?.message || firstError || 'Gagal menyimpan penilaian asesor.';
                     this.showNotificationToast(errorDetail, 'error');
-                    return;
+                    return false;
                 }
 
+                if (!item.evaluator) {
+                    item.evaluator = {};
+                }
+                const bobot = Number(item.bobot || 0);
+                const valAsesor = Number(data?.data?.nilai ?? ((bobot * volAsesor) / 100));
+                item.evaluator.vol_asesor = volAsesor;
+                item.evaluator.review = noteAsesor || (Number(item.volume || 0) > 0 ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.');
+                item.evaluator.volume_diakui = volAsesor + ' dari ' + Number(item.volume || 0) + ' diajukan';
+                item.evaluator.skor_final = valAsesor.toFixed(1) + ' / ' + bobot.toFixed(0) + ' Poin';
+                item.evaluator.status_pengesahan = volAsesor > 0
+                    ? 'Terverifikasi'
+                    : (noteAsesor !== '' ? 'Catatan Asesor' : (Number(item.volume || 0) > 0 ? 'Belum Dinilai' : 'Belum Ada Eviden'));
+
+                this.recalculateActiveKwarranTotals();
                 this.showNotificationToast('Penilaian asesor butir #' + (item.code || item.no) + ' berhasil disimpan.', 'success');
+                return true;
             } catch (err) {
                 this.showNotificationToast('Gangguan koneksi: ' + (err.message || 'Gagal menghubungi server.'), 'error');
+                return false;
             } finally {
                 this.isSaving = false;
             }
@@ -689,54 +805,62 @@ export function createSauranAdmin(initialConfig = {}) {
         // EXPORT & PRINT
         // =====================================================================
 
-        exportCsv() {
-            let csv = 'Rank,Kwarran,Wilayah,Organisasi,Keuangan,Humas,Pramuka,Diklat,Skor Total,Predikat\n';
-            (this.leaderboard || []).forEach(r => {
-                const org = r.scores ? r.scores.organisasi : r.organisasi;
-                const keu = r.scores ? r.scores.keuangan : r.keuangan;
-                const hum = r.scores ? r.scores.humas : r.humas;
-                const pram = r.scores ? r.scores.pramuka : r.pramuka;
-                const dik = r.scores ? r.scores.diklat : r.diklat;
-                const total = r.scores ? r.scores.total : r.skor_total;
-                csv += `"${r.rank}","${r.name}","${r.wilayah}","${org}","${keu}","${hum}","${pram}","${dik}","${total}","${r.predikat}"\n`;
-            });
+        escapeCsvCell(val) {
+            let str = String(val ?? '');
+            if (/^[=+\-@\t\r]/.test(str)) {
+                str = "'" + str;
+            }
+            return `"${str.replace(/"/g, '""')}"`;
+        },
 
+        downloadCsv(csv, filename) {
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.setAttribute('href', url);
-            link.setAttribute('download', 'Rekapitulasi_Nilai_SAURAN_Kwarcab_Bogor_2026.csv');
+            link.setAttribute('download', filename);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
+        },
+
+        exportCsv() {
+            let csv = 'Rank,Kwarran,Wilayah,Organisasi (10%),Keuangan (10%),Humas (10%),Pramuka (15%),Diklat (15%),Subtotal Kwarnas (60%),PETIK PH2530 (40%),Skor Total,Predikat\n';
+            (this.leaderboard || []).forEach(r => {
+                const org = Number(r.scores?.organisasi ?? r.organisasi ?? 0).toFixed(2);
+                const keu = Number(r.scores?.keuangan ?? r.keuangan ?? 0).toFixed(2);
+                const hum = Number(r.scores?.humas ?? r.humas ?? 0).toFixed(2);
+                const pram = Number(r.scores?.pramuka ?? r.pramuka ?? 0).toFixed(2);
+                const dik = Number(r.scores?.diklat ?? r.diklat ?? 0).toFixed(2);
+                const sub1 = Number(r.scores?.subtotal_bidang_1 ?? r.subtotal_bidang_1 ?? 0).toFixed(2);
+                const sub2 = Number(r.scores?.subtotal_bidang_2 ?? r.subtotal_bidang_2 ?? 0).toFixed(2);
+                const total = Number(r.scores?.total ?? r.skor_total ?? 0).toFixed(2);
+                csv += [r.rank, r.name, r.wilayah, org, keu, hum, pram, dik, sub1, sub2, total, r.predikat]
+                    .map(v => this.escapeCsvCell(v))
+                    .join(',') + '\n';
+            });
+
+            this.downloadCsv(csv, 'Rekapitulasi_Nilai_SAURAN_Kwarcab_Bogor_2026.csv');
             this.showNotificationToast('Berkas CSV Rekapitulasi 40 Kwarran berhasil diunduh.', 'success');
         },
 
         exportActiveKwarranSummary() {
             const kName = this.activeKwarran?.name || 'Kwarran';
             let csv = `Rincian Penilaian - ${kName}\n`;
-            csv += 'No,Bidang,Indikator,Bobot,Vol Mandiri,Vol Asesor,Catatan Eviden,Catatan Asesor,Status\n';
+            csv += 'No,Bidang,Indikator,Maks Poin,Vol Mandiri,Vol Asesor,Catatan Eviden,Catatan Asesor,Status\n';
 
             Object.entries(this.indicatorsByCategory || {}).forEach(([catKey, items]) => {
                 items.forEach(i => {
                     const vol0 = i.volume || 0;
                     const vol1 = i.evaluator?.vol_asesor || 0;
-                    const note0 = (i.notes || '').replace(/"/g, '""');
-                    const note1 = (i.evaluator?.review || '').replace(/"/g, '""');
-                    csv += `"${i.code || i.no}","${catKey.toUpperCase()}","${i.name}","${i.bobot}","${vol0}","${vol1}","${note0}","${note1}","${i.status_label}"\n`;
+                    csv += [i.code || i.no, catKey.toUpperCase(), i.name, i.bobot, vol0, vol1, i.notes || '', i.evaluator?.review || '', i.status_label]
+                        .map(v => this.escapeCsvCell(v))
+                        .join(',') + '\n';
                 });
             });
 
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.setAttribute('href', url);
-            link.setAttribute('download', `Ringkasan_${kName.replace(/\s+/g, '_')}_2026.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
+            this.downloadCsv(csv, `Ringkasan_${kName.replace(/\s+/g, '_')}_2026.csv`);
             this.showNotificationToast('Ringkasan berkas ' + kName + ' berhasil diunduh.', 'success');
         },
 

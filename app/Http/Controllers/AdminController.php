@@ -5,16 +5,18 @@ namespace App\Http\Controllers;
 use App\Support\SauranData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Schema;
 
 class AdminController extends Controller
 {
-    public function __invoke(Request $request, ?string $tab = null): View|RedirectResponse
+    public function __invoke(Request $request, ?string $tab = null): Response|RedirectResponse
     {
         $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin') {
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
             if ($role === 'asesor' || $role === 'kwarran') {
                 return redirect()->route('desk')->with('toast', 'Akses ke Panel Admin hanya untuk Administrator Kwarcab.');
             }
@@ -27,7 +29,6 @@ class AdminController extends Controller
         }
 
         // Authenticated user session
-        $sessionUser = $request->session()->get('admin');
         $userName = ! empty($sessionUser['name']) ? (string) $sessionUser['name'] : 'Admin Kwarcab';
         $userRole = 'Admin Kwarcab';
 
@@ -75,65 +76,65 @@ class AdminController extends Controller
             'rank1' => [
                 'rank' => 1,
                 'title' => 'TERGIAT UTAMA',
-                'name' => $r1['name'] ?? 'Kwarran Rumpin',
-                'score' => number_format((float) ($r1['skor_total'] ?? 84.70), 2),
-                'badge' => 'Piala Bergilir Ka Kwarcab',
-                'predikat' => $r1['predikat'] ?? 'Tergiat Utama (A)',
-                'gudep_info' => $r1['gudep_info'] ?? 'Piala Bergilir Ka Kwarcab • 42 Gudep',
-                'wilayah' => $r1['wilayah'] ?? 'Wilayah I',
+                'name' => $r1['name'] ?? '-',
+                'score' => number_format((float) ($r1['skor_total'] ?? 0), 2),
+                'badge' => $r1['predikat'] ?? 'Belum Dinilai',
+                'predikat' => $r1['predikat'] ?? 'Tergiat Utama',
+                'gudep_info' => $r1['gudep_info'] ?? '-',
+                'wilayah' => $r1['wilayah'] ?? '-',
             ],
             'rank2' => [
                 'rank' => 2,
                 'title' => '#2 MADYA',
-                'name' => $r2['name'] ?? 'Kwarran Babakan Madang',
-                'score' => number_format((float) ($r2['skor_total'] ?? 75.25), 2),
-                'badge' => $r2['predikat'] ?? 'Akreditasi A',
-                'predikat' => $r2['predikat'] ?? 'Tergiat Madya (A)',
-                'gudep_info' => $r2['gudep_info'] ?? 'Gudep Terakreditasi: 38 Sekolah',
-                'wilayah' => $r2['wilayah'] ?? 'Wilayah V',
+                'name' => $r2['name'] ?? '-',
+                'score' => number_format((float) ($r2['skor_total'] ?? 0), 2),
+                'badge' => $r2['predikat'] ?? 'Belum Dinilai',
+                'predikat' => $r2['predikat'] ?? 'Tergiat Madya',
+                'gudep_info' => $r2['gudep_info'] ?? '-',
+                'wilayah' => $r2['wilayah'] ?? '-',
             ],
             'rank3' => [
                 'rank' => 3,
                 'title' => '#3 PRATAMA',
-                'name' => $r3['name'] ?? 'Kwarran Ciawi',
-                'score' => number_format((float) ($r3['skor_total'] ?? 71.70), 2),
-                'badge' => $r3['predikat'] ?? 'Akreditasi A',
-                'predikat' => $r3['predikat'] ?? 'Tergiat Pratama (A)',
-                'gudep_info' => $r3['gudep_info'] ?? 'Gudep Terakreditasi: 35 Sekolah',
-                'wilayah' => $r3['wilayah'] ?? 'Wilayah III',
+                'name' => $r3['name'] ?? '-',
+                'score' => number_format((float) ($r3['skor_total'] ?? 0), 2),
+                'badge' => $r3['predikat'] ?? 'Belum Dinilai',
+                'predikat' => $r3['predikat'] ?? 'Tergiat Pratama',
+                'gudep_info' => $r3['gudep_info'] ?? '-',
+                'wilayah' => $r3['wilayah'] ?? '-',
             ],
         ];
 
         // Summary Stat Cards mapped to Active Kwarran
         $statCards = [
             'skor' => [
-                'current' => number_format((float) ($activeKwarran['skor_total'] ?? 85.40), 2),
+                'current' => number_format((float) ($activeKwarran['skor_total'] ?? 0), 2),
                 'max' => '100.00',
                 'label' => 'AKUMULASI SKOR AKHIR',
-                'subtotal_1' => number_format((float) ($activeKwarran['subtotal_bidang_1'] ?? 50.0), 2),
-                'subtotal_2' => number_format((float) ($activeKwarran['subtotal_bidang_2'] ?? 35.4), 2),
+                'subtotal_1' => number_format((float) ($activeKwarran['subtotal_bidang_1'] ?? 0), 2),
+                'subtotal_2' => number_format((float) ($activeKwarran['subtotal_bidang_2'] ?? 0), 2),
             ],
             'verifikasi' => [
-                'approved' => $activeKwarran['verifikasi']['approved'] ?? 18,
+                'approved' => $activeKwarran['verifikasi']['approved'] ?? 0,
                 'total' => $activeKwarran['progress_total'] ?? 165,
                 'label' => 'PROGRES VERIFIKASI',
-                'sah' => $activeKwarran['verifikasi']['sah'] ?? 18,
-                'revisi' => $activeKwarran['verifikasi']['revisi'] ?? 2,
-                'menunggu' => $activeKwarran['verifikasi']['menunggu'] ?? 1,
+                'sah' => $activeKwarran['verifikasi']['sah'] ?? 0,
+                'revisi' => $activeKwarran['verifikasi']['revisi'] ?? 0,
+                'menunggu' => $activeKwarran['verifikasi']['menunggu'] ?? 0,
             ],
             'eviden' => [
-                'filled' => $activeKwarran['progress_filled'] ?? 156,
+                'filled' => $activeKwarran['progress_filled'] ?? 0,
                 'total' => $activeKwarran['progress_total'] ?? 165,
                 'label' => 'KELENGKAPAN EVIDEN',
-                'percent' => $activeKwarran['progress_percent'] ?? 95,
-                'missing' => max(0, ($activeKwarran['progress_total'] ?? 165) - ($activeKwarran['progress_filled'] ?? 156)),
+                'percent' => $activeKwarran['progress_percent'] ?? 0,
+                'missing' => max(0, ($activeKwarran['progress_total'] ?? 165) - ($activeKwarran['progress_filled'] ?? 0)),
             ],
             'rank' => [
-                'current' => '#'.($activeKwarran['rank'] ?? 2),
-                'predikat' => $activeKwarran['predikat_short'] ?? ($activeKwarran['predikat'] ?? 'Tergiat Madya'),
+                'current' => '#'.($activeKwarran['rank'] ?? 1),
+                'predikat' => $activeKwarran['predikat_short'] ?? ($activeKwarran['predikat'] ?? 'Belum Dinilai'),
                 'label' => 'PERINGKAT SEMENTARA',
-                'gap' => ($activeKwarran['gap_to_first'] ?? 15),
-                'wilayah' => $activeKwarran['wilayah'] ?? 'Wilayah V',
+                'gap' => ($activeKwarran['gap_to_first'] ?? 0),
+                'wilayah' => $activeKwarran['wilayah'] ?? '-',
             ],
         ];
 
@@ -157,9 +158,9 @@ class AdminController extends Controller
         $total_kwarran = count($allKwarrans);
 
         // Assessment Year dynamically from database
-        $assessmentYear = (string) (DB::table('app_md_periode')->where('flag_del', 0)->value('th_periode') ?? date('Y'));
+        $assessmentYear = (string) (DB::table('app_md_periode')->where('flag_del', 0)->orderByDesc('th_periode')->orderByDesc('id_periode')->value('th_periode') ?? date('Y'));
 
-        return view('admin', compact(
+        return response()->view('admin', compact(
             'activeTab',
             'allKwarrans',
             'total_kwarran',
@@ -175,7 +176,10 @@ class AdminController extends Controller
             'activeIndicator',
             'user',
             'chartData'
-        ));
+        ))->withHeaders([
+            'Cache-Control' => 'no-cache, private, no-store, must-revalidate',
+            'Pragma' => 'no-cache',
+        ]);
     }
 
     /**
@@ -235,13 +239,27 @@ class AdminController extends Controller
      */
     private function resolveActiveKwarran(array $leaderboard, string $query): array
     {
-        foreach ($leaderboard as $k) {
-            if (stripos($k['name'], $query) !== false || stripos($query, $k['name']) !== false) {
-                return $k;
+        $normalizedQuery = trim($query);
+
+        if ($normalizedQuery !== '') {
+            // Exact match first to prevent substring collisions (e.g. "Kwarran Parung" matching "Kwarran Parung Panjang")
+            foreach ($leaderboard as $k) {
+                if (
+                    strcasecmp(trim($k['name']), $normalizedQuery) === 0
+                    || strcasecmp(trim((string) ($k['district'] ?? '')), $normalizedQuery) === 0
+                ) {
+                    return $k;
+                }
+            }
+
+            foreach ($leaderboard as $k) {
+                if (stripos($k['name'], $normalizedQuery) !== false || stripos($normalizedQuery, $k['name']) !== false) {
+                    return $k;
+                }
             }
         }
 
-        // Default to Babakan Madang (Rank 2) or first
+        // Default to Babakan Madang or top ranked
         foreach ($leaderboard as $k) {
             if (stripos($k['name'], 'Babakan Madang') !== false) {
                 return $k;
@@ -260,535 +278,158 @@ class AdminController extends Controller
      */
     private function buildLeaderboard(array $kwarrans): array
     {
-        // Live DB aggregation for verification and filled progress per Kwarran
-        $dbStats = DB::table('app_md_penilaian')
+        $periode = DB::table('app_md_periode')
             ->where('flag_del', 0)
-            ->groupBy('id_instansi')
+            ->orderByDesc('th_periode')
+            ->orderByDesc('id_periode')
+            ->first();
+        $periodeId = $periode?->id_periode ?? 1;
+
+        $bidangs = DB::table('app_md_bidang')
+            ->where('flag_del', 0)
+            ->orderBy('order_bidang')
+            ->get();
+
+        $bidangMaxPoints = DB::table('app_md_indikator')
+            ->where('flag_del', 0)
+            ->groupBy('id_bidang')
             ->select([
-                'id_instansi',
-                DB::raw('count(case when (jum_nilai0 > 0 or (url_eviden is not null and url_eviden != "")) then 1 end) as db_filled'),
-                DB::raw('count(case when (val_nilai1 > 0 or jum_nilai1 > 0) then 1 end) as db_sah'),
-                DB::raw('count(case when ((note_asesor is not null and note_asesor != "") and val_nilai1 = 0 and jum_nilai1 = 0) then 1 end) as db_revisi'),
+                'id_bidang',
+                DB::raw('COALESCE(SUM(bobot_indikator), 0) as max_pts'),
+                DB::raw('COUNT(*) as cnt'),
+            ])
+            ->get()
+            ->keyBy('id_bidang');
+
+        $totalIndicatorsCount = (int) ($bidangMaxPoints->sum('cnt') ?: 165);
+
+        $scoreKeyByBidangId = [
+            1 => 'organisasi',
+            2 => 'keuangan',
+            3 => 'humas',
+            4 => 'pramuka',
+            5 => 'diklat',
+            6 => 'petik_garuda',
+            7 => 'petik_teladan',
+            8 => 'petik_pembina',
+            9 => 'petik_akreditasi',
+            10 => 'petik_abdimas',
+            11 => 'petik_kampung',
+            12 => 'petik_sinergitas',
+            13 => 'petik_digital',
+            14 => 'petik_forum',
+            15 => 'petik_dkr',
+            16 => 'petik_kelola',
+        ];
+
+        // Aggregate real assessment sums from app_md_penilaian per instansi & bidang
+        $penilaianSums = DB::table('app_md_penilaian as pen')
+            ->join('app_md_indikator as ind', function ($join): void {
+                $join->on('ind.id_indikator', '=', 'pen.id_indikator')
+                    ->where('ind.flag_del', 0);
+            })
+            ->where('pen.id_periode', $periodeId)
+            ->where('pen.flag_del', 0)
+            ->groupBy('pen.id_instansi', 'ind.id_bidang')
+            ->select([
+                'pen.id_instansi',
+                'ind.id_bidang',
+                DB::raw('COALESCE(SUM(pen.val_nilai0), 0) as sum_self'),
+                DB::raw('COALESCE(SUM(pen.val_nilai1), 0) as sum_asesor'),
+            ])
+            ->get()
+            ->groupBy('id_instansi');
+
+        // Aggregate filled & verification statuses from app_md_penilaian per instansi
+        $dbStats = DB::table('app_md_penilaian as pen')
+            ->join('app_md_indikator as ind', function ($join): void {
+                $join->on('ind.id_indikator', '=', 'pen.id_indikator')
+                    ->where('ind.flag_del', 0);
+            })
+            ->where('pen.id_periode', $periodeId)
+            ->where('pen.flag_del', 0)
+            ->groupBy('pen.id_instansi')
+            ->select([
+                'pen.id_instansi',
+                DB::raw("COUNT(CASE WHEN (pen.jum_nilai0 > 0 OR (pen.url_eviden IS NOT NULL AND pen.url_eviden != '')) THEN 1 END) as db_filled"),
+                DB::raw('COUNT(CASE WHEN (pen.val_nilai1 > 0 OR pen.jum_nilai1 > 0) THEN 1 END) as db_sah'),
+                DB::raw("COUNT(CASE WHEN ((pen.note_asesor IS NOT NULL AND pen.note_asesor != '') AND pen.val_nilai1 = 0 AND pen.jum_nilai1 = 0) THEN 1 END) as db_revisi"),
             ])
             ->get()
             ->keyBy('id_instansi');
 
-        $totalIndicatorsCount = (int) (DB::table('app_md_indikator')->where('flag_del', 0)->count() ?: 165);
-
-        // Benchmarks for Top Kwarrans with Dual-Scope Evaluation (60% KEP. KWARNAS 179/2013 & 40% PETIK PH2530)
-        $topBenchmarks = [
-            1 => [
-                'name' => 'Kwarran Rumpin',
-                'wilayah' => 'Wilayah I',
-                'gudep_count' => 42,
-                // Bidang 1 (60%):
-                'org' => 9.20,
-                'keu' => 9.40,
-                'hum' => 9.10,
-                'pram' => 13.90,
-                'dik' => 13.80,
-                // Bidang 2: PETIK PH2530 (40%):
-                'petik_garuda' => 3.80,
-                'petik_teladan' => 3.70,
-                'petik_pembina' => 2.40,
-                'petik_akreditasi' => 3.80,
-                'petik_abdimas' => 3.90,
-                'petik_kampung' => 3.60,
-                'petik_sinergitas' => 2.30,
-                'petik_digital' => 3.40,
-                'petik_forum' => 3.30,
-                'petik_dkr' => 3.80,
-                'petik_kelola' => 3.70,
-                'total_bobot' => 940,
-                'predikat' => 'Tergiat Utama (A)',
-                'predikat_short' => 'Tergiat Utama',
-                'badge_class' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                'zone_badge' => 'Zona Emas',
-                'gap' => 0,
-                'filled' => 48,
-                'sah' => 45,
-                'revisi' => 2,
-                'menunggu' => 1,
-                'folders' => 48,
-                'last_sync' => 'Sinkron 5m lalu',
-            ],
-            2 => [
-                'name' => 'Kwarran Babakan Madang',
-                'wilayah' => 'Wilayah V',
-                'gudep_count' => 38,
-                // Bidang 1 (60%):
-                'org' => 8.80,
-                'keu' => 8.90,
-                'hum' => 8.60,
-                'pram' => 12.80,
-                'dik' => 12.50,
-                // Bidang 2: PETIK PH2530 (40%):
-                'petik_garuda' => 3.40,
-                'petik_teladan' => 3.30,
-                'petik_pembina' => 2.10,
-                'petik_akreditasi' => 3.50,
-                'petik_abdimas' => 3.60,
-                'petik_kampung' => 3.20,
-                'petik_sinergitas' => 2.10,
-                'petik_digital' => 3.00,
-                'petik_forum' => 2.90,
-                'petik_dkr' => 3.40,
-                'petik_kelola' => 3.30,
-                'total_bobot' => 880,
-                'predikat' => 'Tergiat Madya (A)',
-                'predikat_short' => 'Tergiat Madya',
-                'badge_class' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                'zone_badge' => 'Zona Emas',
-                'gap' => 7.7,
-                'filled' => 45,
-                'sah' => 41,
-                'revisi' => 3,
-                'menunggu' => 1,
-                'folders' => 45,
-                'last_sync' => 'Sinkron 12m lalu',
-            ],
-            3 => [
-                'name' => 'Kwarran Ciawi',
-                'wilayah' => 'Wilayah III',
-                'gudep_count' => 35,
-                // Bidang 1 (60%):
-                'org' => 8.40,
-                'keu' => 8.50,
-                'hum' => 8.20,
-                'pram' => 12.00,
-                'dik' => 11.80,
-                // Bidang 2: PETIK PH2530 (40%):
-                'petik_garuda' => 3.10,
-                'petik_teladan' => 3.00,
-                'petik_pembina' => 1.90,
-                'petik_akreditasi' => 3.20,
-                'petik_abdimas' => 3.20,
-                'petik_kampung' => 2.90,
-                'petik_sinergitas' => 1.90,
-                'petik_digital' => 2.70,
-                'petik_forum' => 2.60,
-                'petik_dkr' => 3.10,
-                'petik_kelola' => 3.00,
-                'total_bobot' => 815,
-                'predikat' => 'Tergiat Pratama (A)',
-                'predikat_short' => 'Tergiat Pratama',
-                'badge_class' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                'zone_badge' => 'Zona Emas',
-                'gap' => 13.6,
-                'filled' => 42,
-                'sah' => 38,
-                'revisi' => 2,
-                'menunggu' => 2,
-                'folders' => 42,
-                'last_sync' => 'Sinkron 15m lalu',
-            ],
-            4 => [
-                'name' => 'Kwarran Cibinong',
-                'wilayah' => 'Wilayah I',
-                'gudep_count' => 51,
-                // Bidang 1 (60%):
-                'org' => 8.10,
-                'keu' => 8.20,
-                'hum' => 7.90,
-                'pram' => 11.60,
-                'dik' => 11.30,
-                // Bidang 2: PETIK PH2530 (40%):
-                'petik_garuda' => 2.90,
-                'petik_teladan' => 2.90,
-                'petik_pembina' => 1.80,
-                'petik_akreditasi' => 3.00,
-                'petik_abdimas' => 3.00,
-                'petik_kampung' => 2.80,
-                'petik_sinergitas' => 1.80,
-                'petik_digital' => 2.50,
-                'petik_forum' => 2.50,
-                'petik_dkr' => 2.90,
-                'petik_kelola' => 2.90,
-                'total_bobot' => 785,
-                'predikat' => 'Akreditasi A',
-                'predikat_short' => 'Akreditasi A',
-                'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                'zone_badge' => 'Zona Emas',
-                'gap' => 17.0,
-                'filled' => 39,
-                'sah' => 35,
-                'revisi' => 3,
-                'menunggu' => 1,
-                'folders' => 39,
-                'last_sync' => 'Sinkron 20m lalu',
-            ],
-            5 => [
-                'name' => 'Kwarran Citeureup',
-                'wilayah' => 'Wilayah I',
-                'gudep_count' => 33,
-                // Bidang 1 (60%):
-                'org' => 8.00,
-                'keu' => 8.00,
-                'hum' => 7.80,
-                'pram' => 11.20,
-                'dik' => 11.00,
-                // Bidang 2: PETIK PH2530 (40%):
-                'petik_garuda' => 2.80,
-                'petik_teladan' => 2.80,
-                'petik_pembina' => 1.70,
-                'petik_akreditasi' => 2.90,
-                'petik_abdimas' => 2.90,
-                'petik_kampung' => 2.70,
-                'petik_sinergitas' => 1.70,
-                'petik_digital' => 2.40,
-                'petik_forum' => 2.40,
-                'petik_dkr' => 2.80,
-                'petik_kelola' => 2.80,
-                'total_bobot' => 765,
-                'predikat' => 'Akreditasi A',
-                'predikat_short' => 'Akreditasi A',
-                'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                'zone_badge' => 'Zona Perak',
-                'gap' => 19.2,
-                'filled' => 38,
-                'sah' => 34,
-                'revisi' => 3,
-                'menunggu' => 1,
-                'folders' => 38,
-                'last_sync' => 'Sinkron 25m lalu',
-            ],
-            6 => [
-                'name' => 'Kwarran Cileungsi',
-                'wilayah' => 'Wilayah II',
-                'gudep_count' => 47,
-                // Bidang 1 (60%):
-                'org' => 7.90,
-                'keu' => 7.90,
-                'hum' => 7.60,
-                'pram' => 11.00,
-                'dik' => 10.80,
-                // Bidang 2: PETIK PH2530 (40%):
-                'petik_garuda' => 2.70,
-                'petik_teladan' => 2.70,
-                'petik_pembina' => 1.60,
-                'petik_akreditasi' => 2.80,
-                'petik_abdimas' => 2.80,
-                'petik_kampung' => 2.60,
-                'petik_sinergitas' => 1.60,
-                'petik_digital' => 2.30,
-                'petik_forum' => 2.30,
-                'petik_dkr' => 2.70,
-                'petik_kelola' => 2.70,
-                'total_bobot' => 745,
-                'predikat' => 'Akreditasi A',
-                'predikat_short' => 'Akreditasi A',
-                'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                'zone_badge' => 'Zona Perak',
-                'gap' => 21.1,
-                'filled' => 37,
-                'sah' => 33,
-                'revisi' => 3,
-                'menunggu' => 1,
-                'folders' => 37,
-                'last_sync' => 'Sinkron 30m lalu',
-            ],
-            7 => [
-                'name' => 'Kwarran Bojong Gede',
-                'wilayah' => 'Wilayah I',
-                'gudep_count' => 29,
-                // Bidang 1 (60%):
-                'org' => 7.50,
-                'keu' => 7.60,
-                'hum' => 7.40,
-                'pram' => 10.60,
-                'dik' => 10.50,
-                // Bidang 2: PETIK PH2530 (40%):
-                'petik_garuda' => 2.60,
-                'petik_teladan' => 2.60,
-                'petik_pembina' => 1.50,
-                'petik_akreditasi' => 2.70,
-                'petik_abdimas' => 2.70,
-                'petik_kampung' => 2.50,
-                'petik_sinergitas' => 1.50,
-                'petik_digital' => 2.20,
-                'petik_forum' => 2.20,
-                'petik_dkr' => 2.60,
-                'petik_kelola' => 2.60,
-                'total_bobot' => 725,
-                'predikat' => 'Akreditasi A',
-                'predikat_short' => 'Akreditasi A',
-                'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                'zone_badge' => 'Zona Perak',
-                'gap' => 23.8,
-                'filled' => 35,
-                'sah' => 31,
-                'revisi' => 3,
-                'menunggu' => 1,
-                'folders' => 35,
-                'last_sync' => 'Sinkron 35m lalu',
-            ],
-            8 => [
-                'name' => 'Kwarran Gunung Putri',
-                'wilayah' => 'Wilayah II',
-                'gudep_count' => 39,
-                // Bidang 1 (60%):
-                'org' => 7.40,
-                'keu' => 7.50,
-                'hum' => 7.20,
-                'pram' => 10.40,
-                'dik' => 10.20,
-                // Bidang 2: PETIK PH2530 (40%):
-                'petik_garuda' => 2.50,
-                'petik_teladan' => 2.50,
-                'petik_pembina' => 1.50,
-                'petik_akreditasi' => 2.60,
-                'petik_abdimas' => 2.60,
-                'petik_kampung' => 2.40,
-                'petik_sinergitas' => 1.50,
-                'petik_digital' => 2.10,
-                'petik_forum' => 2.10,
-                'petik_dkr' => 2.50,
-                'petik_kelola' => 2.50,
-                'total_bobot' => 705,
-                'predikat' => 'Akreditasi B',
-                'predikat_short' => 'Akreditasi B',
-                'badge_class' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'zone_badge' => 'Zona Perak',
-                'gap' => 25.6,
-                'filled' => 34,
-                'sah' => 30,
-                'revisi' => 3,
-                'menunggu' => 1,
-                'folders' => 34,
-                'last_sync' => 'Sinkron 40m lalu',
-            ],
-        ];
-
         $leaderboard = [];
-        $usedNames = [];
 
-        // Build top 8
-        foreach ($topBenchmarks as $rank => $item) {
-            $subtotal1 = round($item['org'] + $item['keu'] + $item['hum'] + $item['pram'] + $item['dik'], 2);
-            $subtotal2 = round(
-                ($item['petik_garuda'] ?? 0) +
-                ($item['petik_teladan'] ?? 0) +
-                ($item['petik_pembina'] ?? 0) +
-                ($item['petik_akreditasi'] ?? 0) +
-                ($item['petik_abdimas'] ?? 0) +
-                ($item['petik_kampung'] ?? 0) +
-                ($item['petik_sinergitas'] ?? 0) +
-                ($item['petik_digital'] ?? 0) +
-                ($item['petik_forum'] ?? 0) +
-                ($item['petik_dkr'] ?? 0) +
-                ($item['petik_kelola'] ?? 0),
-                2
-            );
-            $total = round($subtotal1 + $subtotal2, 2);
-            $usedNames[] = $item['name'];
-
-            $matchKwarran = collect($kwarrans)->first(function ($k) use ($item): bool {
-                $kName = $k['name'] ?? '';
-                $kDist = $k['district'] ?? '';
-                $cleanItemName = trim(str_replace('Kwarran', '', $item['name']));
-
-                return strcasecmp(trim($kName), trim($item['name'])) === 0
-                    || strcasecmp(trim($kDist), $cleanItemName) === 0;
-            });
-
-            $instId = $matchKwarran['id_instansi'] ?? null;
-            $filled = $item['filled'];
-            $sah = $item['sah'];
-            $revisi = $item['revisi'];
-            $menunggu = $item['menunggu'];
-            $folders = $item['folders'];
-
-            if ($instId && $dbStats->has($instId)) {
-                $stat = $dbStats->get($instId);
-                if ($stat && ($stat->db_filled > 0 || $stat->db_sah > 0)) {
-                    $filled = (int) $stat->db_filled;
-                    $sah = (int) $stat->db_sah;
-                    $revisi = (int) $stat->db_revisi;
-                    $menunggu = max(0, $filled - $sah - $revisi);
-                    $folders = max(1, $filled);
-                }
-            }
-
-            $leaderboard[] = [
-                'rank' => $rank,
-                'id' => str_pad((string) $rank, 2, '0', STR_PAD_LEFT).'.'.str_pad((string) $rank, 2, '0', STR_PAD_LEFT),
-                'id_instansi' => $instId,
-                'name' => $item['name'],
-                'district' => trim(str_replace('Kwarran', '', $item['name'])),
-                'wilayah' => $item['wilayah'],
-                'gudep_info' => 'Gudep Terakreditasi: '.$item['gudep_count'].' Sekolah',
-                'total_bobot' => $item['total_bobot'],
-                'subtotal_bidang_1' => $subtotal1,
-                'subtotal_bidang_2' => $subtotal2,
-                'scores' => [
-                    'organisasi' => $item['org'],
-                    'keuangan' => $item['keu'],
-                    'humas' => $item['hum'],
-                    'pramuka' => $item['pram'],
-                    'diklat' => $item['dik'],
-                    'subtotal_bidang_1' => $subtotal1,
-
-                    'petik_garuda' => $item['petik_garuda'] ?? 0,
-                    'petik_teladan' => $item['petik_teladan'] ?? 0,
-                    'petik_pembina' => $item['petik_pembina'] ?? 0,
-                    'petik_akreditasi' => $item['petik_akreditasi'] ?? 0,
-                    'petik_abdimas' => $item['petik_abdimas'] ?? 0,
-                    'petik_kampung' => $item['petik_kampung'] ?? 0,
-                    'petik_sinergitas' => $item['petik_sinergitas'] ?? 0,
-                    'petik_digital' => $item['petik_digital'] ?? 0,
-                    'petik_forum' => $item['petik_forum'] ?? 0,
-                    'petik_dkr' => $item['petik_dkr'] ?? 0,
-                    'petik_kelola' => $item['petik_kelola'] ?? 0,
-                    'subtotal_bidang_2' => $subtotal2,
-
-                    'total' => $total,
-                ],
-                'skor_total' => $total,
-                'predikat' => $item['predikat'],
-                'predikat_short' => $item['predikat_short'],
-                'badge_class' => $item['badge_class'],
-                'zone_badge' => $item['zone_badge'],
-                'gap_to_first' => $item['gap'],
-                'progress' => [
-                    'filled' => $filled,
-                    'total' => $totalIndicatorsCount,
-                    'percent' => min(100, round(($filled / $totalIndicatorsCount) * 100)),
-                ],
-                'progress_filled' => $filled,
-                'progress_total' => $totalIndicatorsCount,
-                'progress_percent' => min(100, round(($filled / $totalIndicatorsCount) * 100)),
-                'deadline' => '4 Hari Lagi',
-                'verifikasi' => [
-                    'approved' => $sah,
-                    'sah' => $sah,
-                    'revisi' => $revisi,
-                    'menunggu' => $menunggu,
-                ],
-                'documents' => [
-                    'folders' => $folders,
-                    'status' => 'Google Drive API Aktif',
-                    'last_sync' => $item['last_sync'],
-                ],
-                'radar_percents' => [
-                    'organisasi' => round(($item['org'] / 10.0) * 100),
-                    'keuangan' => round(($item['keu'] / 10.0) * 100),
-                    'humas' => round(($item['hum'] / 10.0) * 100),
-                    'pramuka' => round(($item['pram'] / 15.0) * 100),
-                    'diklat' => round(($item['dik'] / 15.0) * 100),
-                ],
-                'radar_percents_petik' => [
-                    'garuda' => round((($item['petik_garuda'] ?? 0) / 4.0) * 100),
-                    'teladan' => round((($item['petik_teladan'] ?? 0) / 4.0) * 100),
-                    'pembina' => round((($item['petik_pembina'] ?? 0) / 2.5) * 100),
-                    'akreditasi' => round((($item['petik_akreditasi'] ?? 0) / 4.0) * 100),
-                    'abdimas' => round((($item['petik_abdimas'] ?? 0) / 4.0) * 100),
-                    'kampung' => round((($item['petik_kampung'] ?? 0) / 4.0) * 100),
-                    'sinergitas' => round((($item['petik_sinergitas'] ?? 0) / 2.5) * 100),
-                    'digital' => round((($item['petik_digital'] ?? 0) / 3.5) * 100),
-                    'forum' => round((($item['petik_forum'] ?? 0) / 3.5) * 100),
-                    'dkr' => round((($item['petik_dkr'] ?? 0) / 4.0) * 100),
-                    'kelola' => round((($item['petik_kelola'] ?? 0) / 4.0) * 100),
-                ],
-            ];
-        }
-
-        // Fill remaining Kwarrans (9 to 40)
-        $rank = 9;
         foreach ($kwarrans as $k) {
-            $name = $k['name'];
-            if (in_array($name, $usedNames, true)) {
-                continue;
-            }
-
-            $factor = max(0.48, 1 - ($rank * 0.014));
-            $org = round(7.0 * $factor, 2);
-            $keu = round(7.2 * $factor, 2);
-            $hum = round(6.9 * $factor, 2);
-            $pram = round(9.8 * $factor, 2);
-            $dik = round(9.5 * $factor, 2);
-            $subtotal1 = round($org + $keu + $hum + $pram + $dik, 2);
-
-            $petik_garuda = round(2.4 * $factor, 2);
-            $petik_teladan = round(2.4 * $factor, 2);
-            $petik_pembina = round(1.5 * $factor, 2);
-            $petik_akreditasi = round(2.5 * $factor, 2);
-            $petik_abdimas = round(2.5 * $factor, 2);
-            $petik_kampung = round(2.3 * $factor, 2);
-            $petik_sinergitas = round(1.5 * $factor, 2);
-            $petik_digital = round(2.0 * $factor, 2);
-            $petik_forum = round(2.0 * $factor, 2);
-            $petik_dkr = round(2.4 * $factor, 2);
-            $petik_kelola = round(2.4 * $factor, 2);
-            $subtotal2 = round($petik_garuda + $petik_teladan + $petik_pembina + $petik_akreditasi + $petik_abdimas + $petik_kampung + $petik_sinergitas + $petik_digital + $petik_forum + $petik_dkr + $petik_kelola, 2);
-            $total = round($subtotal1 + $subtotal2, 2);
-            $totalBobot = round($total * 10);
-
-            $predikat = $total >= 70.0 ? 'Akreditasi A' : ($total >= 55.0 ? 'Akreditasi B' : 'Akreditasi C');
-            $predikatShort = $predikat;
-            $badgeClass = $total >= 70.0
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : ($total >= 55.0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-stone-100 text-stone-700 border-stone-200');
-
-            $zoneBadge = $rank <= 15 ? 'Zona Perak' : 'Zona Perunggu';
-            $gap = round(93.10 - $total, 1);
-            $filled = max(18, round(36 * $factor));
-            $sah = max(15, round(32 * $factor));
-            $revisi = max(1, round(5 * (1 - $factor)));
-            $menunggu = max(0, round(3 * (1 - $factor)));
-            $folders = max(18, round(36 * $factor));
-
             $instId = $k['id_instansi'] ?? null;
-            if ($instId && $dbStats->has($instId)) {
-                $stat = $dbStats->get($instId);
-                if ($stat && ($stat->db_filled > 0 || $stat->db_sah > 0)) {
-                    $filled = (int) $stat->db_filled;
-                    $sah = (int) $stat->db_sah;
-                    $revisi = (int) $stat->db_revisi;
-                    $menunggu = max(0, $filled - $sah - $revisi);
-                    $folders = max(1, $filled);
+            $name = (string) ($k['name'] ?? '');
+            $instSums = $instId !== null
+                ? ($penilaianSums->get($instId, collect())->keyBy('id_bidang'))
+                : collect();
+
+            $scores = array_fill_keys(array_values($scoreKeyByBidangId), 0.0);
+            $radarKwarnas = [];
+            $radarPetik = [];
+            $subtotal1 = 0.0;
+            $subtotal2 = 0.0;
+
+            foreach ($bidangs as $bidang) {
+                $bidangId = (int) $bidang->id_bidang;
+                $scoreKey = $scoreKeyByBidangId[$bidangId] ?? null;
+                if ($scoreKey === null) {
+                    continue;
+                }
+
+                $weight = (float) $bidang->bobot_bidang;
+                $maxPts = (float) ($bidangMaxPoints->get($bidangId)?->max_pts ?? 0);
+                $rawAsesor = (float) ($instSums->get($bidangId)?->sum_asesor ?? 0);
+                $weightedScore = $maxPts > 0.0 ? round(($rawAsesor / $maxPts) * $weight, 2) : 0.0;
+                $pct = $weight > 0.0 ? min(100, (int) round(($weightedScore / $weight) * 100)) : 0;
+
+                $scores[$scoreKey] = $weightedScore;
+
+                if ($bidangId <= 5) {
+                    $subtotal1 += $weightedScore;
+                    $radarKwarnas[$scoreKey] = $pct;
+                } else {
+                    $subtotal2 += $weightedScore;
+                    $petikShortKey = str_replace('petik_', '', $scoreKey);
+                    $radarPetik[$petikShortKey] = $pct;
                 }
             }
 
+            $subtotal1 = round($subtotal1, 2);
+            $subtotal2 = round($subtotal2, 2);
+            $total = round($subtotal1 + $subtotal2, 2);
+
+            $scores['subtotal_bidang_1'] = $subtotal1;
+            $scores['subtotal_bidang_2'] = $subtotal2;
+            $scores['total'] = $total;
+
+            $stat = $instId !== null ? $dbStats->get($instId) : null;
+            $filled = $stat ? (int) $stat->db_filled : 0;
+            $sah = $stat ? (int) $stat->db_sah : 0;
+            $revisi = $stat ? (int) $stat->db_revisi : 0;
+            $menunggu = max(0, $filled - $sah - $revisi);
+
             $leaderboard[] = [
-                'rank' => $rank,
-                'id' => str_pad((string) $rank, 2, '0', STR_PAD_LEFT).'.'.str_pad((string) $rank, 2, '0', STR_PAD_LEFT),
+                'rank' => 0,
+                'id' => '',
                 'id_instansi' => $instId,
                 'name' => $name,
                 'district' => $k['district'] ?? trim(str_replace('Kwarran', '', $name)),
-                'wilayah' => $k['zone_label'] ?? 'Wilayah IV',
-                'gudep_info' => 'Gudep Terakreditasi: '.(20 + ($rank % 16)).' Sekolah',
-                'total_bobot' => $totalBobot,
+                'wilayah' => $k['zone_label'] ?? 'Wilayah I',
+                'gudep_info' => (string) ($k['address'] ?? ($k['zone_label'] ?? '')),
+                'total_bobot' => (int) round($total * 10),
                 'subtotal_bidang_1' => $subtotal1,
                 'subtotal_bidang_2' => $subtotal2,
-                'scores' => [
-                    'organisasi' => $org,
-                    'keuangan' => $keu,
-                    'humas' => $hum,
-                    'pramuka' => $pram,
-                    'diklat' => $dik,
-                    'subtotal_bidang_1' => $subtotal1,
-
-                    'petik_garuda' => $petik_garuda,
-                    'petik_teladan' => $petik_teladan,
-                    'petik_pembina' => $petik_pembina,
-                    'petik_akreditasi' => $petik_akreditasi,
-                    'petik_abdimas' => $petik_abdimas,
-                    'petik_kampung' => $petik_kampung,
-                    'petik_sinergitas' => $petik_sinergitas,
-                    'petik_digital' => $petik_digital,
-                    'petik_forum' => $petik_forum,
-                    'petik_dkr' => $petik_dkr,
-                    'petik_kelola' => $petik_kelola,
-                    'subtotal_bidang_2' => $subtotal2,
-
-                    'total' => $total,
-                ],
+                'scores' => $scores,
                 'skor_total' => $total,
-                'predikat' => $predikat,
-                'predikat_short' => $predikatShort,
-                'badge_class' => $badgeClass,
-                'zone_badge' => $zoneBadge,
-                'gap_to_first' => $gap,
+                'predikat' => 'Belum Dinilai',
+                'predikat_short' => 'Belum Dinilai',
+                'badge_class' => 'bg-stone-100 text-stone-600 border-stone-200',
+                'zone_badge' => 'Zona Pembinaan',
+                'gap_to_first' => 0.0,
                 'progress' => [
                     'filled' => $filled,
                     'total' => $totalIndicatorsCount,
@@ -797,7 +438,6 @@ class AdminController extends Controller
                 'progress_filled' => $filled,
                 'progress_total' => $totalIndicatorsCount,
                 'progress_percent' => min(100, round(($filled / $totalIndicatorsCount) * 100)),
-                'deadline' => '4 Hari Lagi',
                 'verifikasi' => [
                     'approved' => $sah,
                     'sah' => $sah,
@@ -805,39 +445,118 @@ class AdminController extends Controller
                     'menunggu' => $menunggu,
                 ],
                 'documents' => [
-                    'folders' => $folders,
-                    'status' => 'Google Drive API Aktif',
-                    'last_sync' => 'Sinkron '.(15 + $rank).'m lalu',
+                    'folders' => $filled,
+                    'status' => $filled > 0 ? 'Tautan Terisi' : 'Belum Ada Berkas',
                 ],
-                'radar_percents' => [
-                    'organisasi' => round(($org / 10.0) * 100),
-                    'keuangan' => round(($keu / 10.0) * 100),
-                    'humas' => round(($hum / 10.0) * 100),
-                    'pramuka' => round(($pram / 15.0) * 100),
-                    'diklat' => round(($dik / 15.0) * 100),
-                ],
-                'radar_percents_petik' => [
-                    'garuda' => round(($petik_garuda / 4.0) * 100),
-                    'teladan' => round(($petik_teladan / 4.0) * 100),
-                    'pembina' => round(($petik_pembina / 2.5) * 100),
-                    'akreditasi' => round(($petik_akreditasi / 4.0) * 100),
-                    'abdimas' => round(($petik_abdimas / 4.0) * 100),
-                    'kampung' => round(($petik_kampung / 4.0) * 100),
-                    'sinergitas' => round(($petik_sinergitas / 2.5) * 100),
-                    'digital' => round(($petik_digital / 3.5) * 100),
-                    'forum' => round(($petik_forum / 3.5) * 100),
-                    'dkr' => round(($petik_dkr / 4.0) * 100),
-                    'kelola' => round(($petik_kelola / 4.0) * 100),
-                ],
+                'radar_percents' => $radarKwarnas,
+                'radar_percents_petik' => $radarPetik,
             ];
-
-            $rank++;
-            if ($rank > 40) {
-                break;
-            }
         }
 
-        return $leaderboard;
+        usort($leaderboard, function (array $a, array $b): int {
+            $cmpScore = ($b['skor_total'] <=> $a['skor_total']);
+            if ($cmpScore !== 0) {
+                return $cmpScore;
+            }
+
+            $cmpFilled = ($b['progress_filled'] <=> $a['progress_filled']);
+            if ($cmpFilled !== 0) {
+                return $cmpFilled;
+            }
+
+            return strcmp($a['name'], $b['name']);
+        });
+
+        $topScore = (float) ($leaderboard[0]['skor_total'] ?? 0.0);
+
+        foreach ($leaderboard as $idx => &$entry) {
+            $rank = $idx + 1;
+            $entry['rank'] = $rank;
+            $padded = str_pad((string) $rank, 2, '0', STR_PAD_LEFT);
+            $entry['id'] = "{$padded}.{$padded}";
+            $entry['gap_to_first'] = round(max(0.0, $topScore - (float) $entry['skor_total']), 2);
+
+            [$predikat, $predikatShort, $badgeClass, $zoneBadge] = $this->resolvePredikatMetadata(
+                $rank,
+                (float) $entry['skor_total'],
+            );
+            $entry['predikat'] = $predikat;
+            $entry['predikat_short'] = $predikatShort;
+            $entry['badge_class'] = $badgeClass;
+            $entry['zone_badge'] = $zoneBadge;
+        }
+        unset($entry);
+
+        return array_slice($leaderboard, 0, 40);
+    }
+
+    /**
+     * Determine official predikat and styling badge from rank and score.
+     *
+     * @return array{0: string, 1: string, 2: string, 3: string}
+     */
+    private function resolvePredikatMetadata(int $rank, float $total): array
+    {
+        if ($total <= 0.0) {
+            return [
+                'Belum Dinilai',
+                'Belum Dinilai',
+                'bg-stone-100 text-stone-600 border-stone-200',
+                'Zona Pembinaan',
+            ];
+        }
+
+        if ($rank === 1) {
+            return [
+                'Tergiat Utama (A)',
+                'Tergiat Utama',
+                'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Zona Emas',
+            ];
+        }
+
+        if ($rank === 2) {
+            return [
+                'Tergiat Madya (A)',
+                'Tergiat Madya',
+                'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Zona Emas',
+            ];
+        }
+
+        if ($rank === 3) {
+            return [
+                'Tergiat Pratama (A)',
+                'Tergiat Pratama',
+                'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Zona Emas',
+            ];
+        }
+
+        if ($total >= 70.0) {
+            return [
+                'Akreditasi A',
+                'Akreditasi A',
+                'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Zona Perak',
+            ];
+        }
+
+        if ($total >= 55.0) {
+            return [
+                'Akreditasi B',
+                'Akreditasi B',
+                'bg-amber-50 text-amber-800 border-amber-200',
+                'Zona Perak',
+            ];
+        }
+
+        return [
+            'Akreditasi C',
+            'Akreditasi C',
+            'bg-stone-100 text-stone-700 border-stone-200',
+            'Zona Perunggu',
+        ];
     }
 
     /**
@@ -889,18 +608,47 @@ class AdminController extends Controller
             ])
             ->all();
 
-        // 3. Configs from app_md_periode
-        $periode = DB::table('app_md_periode')->where('flag_del', 0)->first();
-        $thPeriode = $periode?->th_periode ?? '2026';
+        // 3. Configs from app_sys_config & app_md_periode
+        $periode = DB::table('app_md_periode')
+            ->where('flag_del', 0)
+            ->orderByDesc('th_periode')
+            ->orderByDesc('id_periode')
+            ->first();
+        $thPeriode = $periode?->th_periode ?? date('Y');
 
-        $configs = [
-            ['id' => 1, 'code' => 'ENTRY_MODE', 'name' => 'Mode Entry Eviden', 'value' => '1', 'status' => 'Aktif (Terbuka)'],
-            ['id' => 2, 'code' => 'VERIFIKASI_MODE', 'name' => 'Mode Verifikasi Asesor', 'value' => '1', 'status' => 'Aktif (Terbuka)'],
-            ['id' => 3, 'code' => 'TH_PERIODE', 'name' => 'Tahun Periode Evaluasi', 'value' => (string) $thPeriode, 'status' => 'Periode Aktif'],
+        $configs = [];
+        if (Schema::hasTable('app_sys_config')) {
+            $configs = DB::table('app_sys_config')
+                ->where('flag_del', 0)
+                ->orderBy('id_config')
+                ->get()
+                ->map(fn ($cfg): array => [
+                    'id' => (int) $cfg->id_config,
+                    'code' => (string) $cfg->name_config,
+                    'name' => (string) ($cfg->comt_config ?: $cfg->name_config),
+                    'value' => (string) $cfg->value_config,
+                    'status' => ((string) $cfg->value_config === '1') ? 'Aktif (Terbuka)' : 'Nonaktif (Terkunci)',
+                ])
+                ->all();
+        }
+
+        if ($configs === []) {
+            $configs = [
+                ['id' => 1, 'code' => 'ENTRY_MODE', 'name' => 'Mode Entry Eviden', 'value' => '1', 'status' => 'Aktif (Terbuka)'],
+                ['id' => 2, 'code' => 'VERIFIKASI_MODE', 'name' => 'Mode Verifikasi Asesor', 'value' => '1', 'status' => 'Aktif (Terbuka)'],
+            ];
+        }
+
+        $configs[] = [
+            'id' => count($configs) + 1,
+            'code' => 'TH_PERIODE',
+            'name' => 'Tahun Periode Evaluasi',
+            'value' => (string) $thPeriode,
+            'status' => 'Periode Aktif',
         ];
 
         // 4. Indikators for master table view
-        $allIndikatorsTable = $this->getAllIndikatorsFlat();
+        $allIndikatorsTable = $this->getAllIndikatorsFlat($bidangs);
 
         return [
             'bidangs' => $bidangs,
@@ -927,8 +675,15 @@ class AdminController extends Controller
             $barValues[] = (float) $item['skor_total'];
         }
 
+        $firstScores = $leaderboard[0]['scores'] ?? [];
         $radarLabels = ['ORGANISASI', 'KEU-ADM-SAR', 'HUMAS-ABDIMAS', 'PRAMUKA', 'DIKLAT'];
-        $radarValues = [8.80, 22.50, 14.80, 16.40, 12.75];
+        $radarValues = [
+            (float) ($firstScores['organisasi'] ?? 0),
+            (float) ($firstScores['keuangan'] ?? 0),
+            (float) ($firstScores['humas'] ?? 0),
+            (float) ($firstScores['pramuka'] ?? 0),
+            (float) ($firstScores['diklat'] ?? 0),
+        ];
 
         return [
             'barLabels' => $barLabels,
@@ -945,15 +700,19 @@ class AdminController extends Controller
      */
     private function getIndicatorsGroupedByCategory(?int $kwarranId = null): array
     {
-        $periode = DB::table('app_md_periode')->where('flag_del', 0)->first();
+        $periode = DB::table('app_md_periode')
+            ->where('flag_del', 0)
+            ->orderByDesc('th_periode')
+            ->orderByDesc('id_periode')
+            ->first();
         $periodeId = $periode?->id_periode ?? 1;
 
         $idMap = config('sauran.category_id_map', [
             1 => 'organisasi',
             2 => 'keuangan',
             3 => 'humas',
-            4 => 'pramuka',
-            5 => 'diklat',
+            4 => 'bidang_4',
+            5 => 'bidang_5',
         ]);
 
         $query = DB::table('app_md_indikator as ind')
@@ -1008,7 +767,8 @@ class AdminController extends Controller
             $rows = $grouped->get($bidangId, collect());
             $indicatorsByCategory[$slug] = $rows->map(function ($row): array {
                 $vol = (int) ($row->jum_nilai0 ?? 0);
-                $driveUrl = (string) ($row->url_eviden ?? '');
+                $rawDriveUrl = trim((string) ($row->url_eviden ?? ''));
+                $driveUrl = preg_match('#^https?://#i', $rawDriveUrl) === 1 ? $rawDriveUrl : '';
                 $hasUrl = $driveUrl !== '';
                 $status = ($vol > 0 && $hasUrl) ? 'lengkap' : ($vol > 0 ? 'sebagian' : 'belum');
                 $statusLabel = ($vol > 0 && $hasUrl) ? 'Lengkap' : ($vol > 0 ? 'Sebagian' : 'Belum Input');
@@ -1023,6 +783,10 @@ class AdminController extends Controller
                 $valAsesor = (float) ($row->val_nilai1 ?? 0);
                 $bobot = (float) $row->bobot_indikator;
                 $notes = (string) ($row->note_eviden ?? '');
+                $rawNoteAsesor = (string) ($row->note_asesor ?? '');
+                $statusPengesahan = $volAsesor > 0
+                    ? 'Terverifikasi'
+                    : ($rawNoteAsesor !== '' ? 'Catatan Asesor' : ($vol > 0 ? 'Belum Dinilai' : 'Belum Ada Eviden'));
 
                 return [
                     'no' => (int) $row->order_indikator,
@@ -1050,8 +814,8 @@ class AdminController extends Controller
                         'volume_diakui' => $volAsesor.' dari '.$vol.' diajukan',
                         'vol_asesor' => $volAsesor,
                         'skor_final' => number_format($valAsesor, 1).' / '.number_format($bobot, 0).' Poin',
-                        'status_pengesahan' => $volAsesor > 0 ? 'Sah Berita Acara' : ($vol > 0 ? 'Menunggu Verifikasi' : 'Belum Ada Eviden'),
-                        'review' => (string) (($row->note_asesor ?? '') ?: ($vol > 0 ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.')),
+                        'status_pengesahan' => $statusPengesahan,
+                        'review' => $rawNoteAsesor !== '' ? $rawNoteAsesor : ($vol > 0 ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.'),
                     ],
                 ];
             })->values()->all();
@@ -1061,23 +825,28 @@ class AdminController extends Controller
     }
 
     /**
-     * Get all 117 indicators for master table
+     * Get all active indicators flattened for master table view
      *
+     * @param  array<int, array<string, mixed>>  $bidangs
      * @return array<int, array<string, mixed>>
      */
-    private function getAllIndikatorsFlat(): array
+    private function getAllIndikatorsFlat(array $bidangs = []): array
     {
         $grouped = $this->getIndicatorsGroupedByCategory();
+        $idMap = config('sauran.category_id_map', []);
+
+        $categoryNames = [];
+        foreach ($bidangs as $b) {
+            $id = (int) ($b['id'] ?? 0);
+            $slug = $idMap[$id] ?? strtolower(str_replace([' ', '-', '_'], '', (string) ($b['code'] ?? '')));
+            if ($slug === 'kepramukaan') {
+                $slug = 'pramuka';
+            }
+            $categoryNames[$slug] = (string) ($b['name'] ?? 'Bidang Penilaian');
+        }
+
         $flat = [];
         $id = 1;
-
-        $categoryNames = [
-            'organisasi' => 'Bidang Organisasi',
-            'keuangan' => 'Bidang Keuangan, Administrasi, dan Sarana',
-            'humas' => 'Bidang Humas dan Abdi Masyarakat',
-            'pramuka' => 'Bidang Kegiatan Kepramukaan dan SAKA',
-            'diklat' => 'Bidang Pendidikan, Pelatihan dan Penelitian',
-        ];
 
         foreach ($grouped as $catKey => $items) {
             foreach ($items as $item) {
@@ -1086,7 +855,7 @@ class AdminController extends Controller
                     'bidang' => $categoryNames[$catKey] ?? 'Bidang Penilaian',
                     'indikator' => $item['name'],
                     'eviden' => $item['eviden'],
-                    'bobot' => $item['bobot'].'.00',
+                    'bobot' => number_format((float) $item['bobot'], 2),
                     'order' => $id,
                 ];
                 $id++;

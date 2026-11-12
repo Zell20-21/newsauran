@@ -103,9 +103,10 @@
                             </td>
                             <td class="px-4 py-3 max-w-xs">
                                 <div class="line-clamp-2 text-stone-700 leading-relaxed" x-text="item.eviden"></div>
-                                <a :href="item.drive_url || '#'" 
-                                   :target="item.drive_url ? '_blank' : '_self'" 
-                                   x-show="item.drive_url"
+                                <a :href="safeUrl(item.drive_url)" 
+                                   :target="safeUrl(item.drive_url) !== '#' ? '_blank' : '_self'" 
+                                   :rel="safeUrl(item.drive_url) !== '#' ? 'noopener noreferrer' : ''"
+                                   x-show="safeUrl(item.drive_url) !== '#'"
                                    class="text-[11px] text-[#844F24] font-bold hover:text-[#5A3314] hover:underline inline-flex items-center gap-1 mt-1">
                                     <span>Buka Drive</span>
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

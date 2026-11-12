@@ -114,7 +114,7 @@ class AuthenticateSauranAccount
                     ->orWhere('name_instansi', $rawId)
                     ->orWhereRaw('LOWER(name_instansi) = ?', [Str::lower($rawId)])
                     ->orWhereRaw('LOWER(name_instansi) = ?', ['kwarran '.Str::lower($cleanedCode)])
-                    ->orWhereRaw('LOWER(REPLACE(name_instansi, " ", "")) = ?', [Str::lower(str_replace(' ', '', $rawId))]);
+                    ->orWhereRaw("LOWER(REPLACE(name_instansi, ' ', '')) = ?", [Str::lower(str_replace(' ', '', $rawId))]);
             })
             ->where('cat_instansi', 'KWARRAN')
             ->where('status_aktif', 'AKTIF')

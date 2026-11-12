@@ -56,7 +56,7 @@ class StoreEvidenRequest extends FormRequest
         $tabs = array_unique(array_merge(
             array_keys($categories),
             array_column($categories, 'code'),
-            ['pramuka', 'kepramukaan', 'PRAMUKA']
+            ['pramuka', 'kepramukaan', 'PRAMUKA', 'bidang_4', 'bidang_5']
         ));
 
         return [
@@ -73,7 +73,7 @@ class StoreEvidenRequest extends FormRequest
             'val_note1' => ['nullable', 'string', 'max:300'],
             'mode' => ['required', 'string', Rule::in(['mandiri', 'asesor', 'akhir'])],
             'kwarran_id' => [
-                Rule::requiredIf(fn (): bool => in_array($this->input('mode'), ['asesor', 'akhir'], true)),
+                Rule::requiredIf(fn (): bool => in_array($this->input('mode'), ['asesor', 'akhir'], true) || in_array(session('user_role'), ['admin', 'asesor'], true)),
                 'nullable',
                 'integer',
                 'min:1',
@@ -96,7 +96,7 @@ class StoreEvidenRequest extends FormRequest
 
     protected function failedAuthorization(): void
     {
-        $authenticated = session()->has('kwarran') || session()->has('asesor');
+        $authenticated = session()->has('kwarran') || session()->has('asesor') || session()->has('admin');
         $status = $authenticated ? 403 : 401;
         $title = $authenticated ? 'Akses ditolak' : 'Autentikasi diperlukan';
         $detail = $authenticated
