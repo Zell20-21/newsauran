@@ -275,14 +275,11 @@ class AdminLogicUatTest extends TestCase
         $response = $this->withSession($this->adminSession())->get('/admin/rekapitulasi');
 
         $response->assertStatus(200);
-        $response->assertSee('ORGANISASI (10%)');
-        $response->assertSee('KEU-ADM (10%)');
-        $response->assertSee('HUMAS (10%)');
-        $response->assertSee('PRAMUKA (15%)');
-        $response->assertSee('DIKLAT (15%)');
+        $response->assertSee('KWARNAS (60%)');
         $response->assertSee('PETIK (40%)');
+        $response->assertSee('SKOR TOTAL');
         $response->assertDontSee('KEU-ADM (25%)');
         $response->assertDontSee('HUMAS (20%)');
-        $response->assertSee("switchKwarran(item.name, 'input_eviden')", false);
+        $response->assertSee("switchKwarran(item.name, 'verifikasi')", false);
     }
 }

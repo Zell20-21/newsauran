@@ -32,20 +32,12 @@
                     <span>Dashboard Evaluasi</span>
                 </button>
                 <button type="button"
-                        @click="setNavTab('input_eviden')"
-                        role="tab"
-                        :aria-selected="activeNavTab === 'input_eviden'"
-                        :class="activeNavTab === 'input_eviden' ? 'bg-white text-[#9D6638] shadow-xs font-bold' : 'text-[#FFD8B3] hover:text-white hover:bg-white/10'"
-                        class="px-3.5 py-2 rounded-lg transition-[color,background-color] cursor-pointer min-h-[38px] flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white">
-                    <span>Input Data Eviden</span>
-                </button>
-                <button type="button"
                         @click="setNavTab('verifikasi')"
                         role="tab"
                         :aria-selected="activeNavTab === 'verifikasi'"
                         :class="activeNavTab === 'verifikasi' ? 'bg-white text-[#9D6638] shadow-xs font-bold' : 'text-[#FFD8B3] hover:text-white hover:bg-white/10'"
                         class="px-3.5 py-2 rounded-lg transition-[color,background-color] cursor-pointer min-h-[38px] flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white">
-                    <span>Verifikasi Asesor</span>
+                    <span>Verifikasi</span>
                 </button>
                 <button type="button"
                         @click="setNavTab('master_data')"
@@ -99,8 +91,7 @@
         {{-- Mobile & Tablet Segmented Tab Bar (xl:hidden) --}}
         <div class="xl:hidden py-2 border-t border-[#865127] flex overflow-x-auto no-scrollbar gap-1 text-xs">
             <button type="button" @click="setNavTab('dashboard')" :class="activeNavTab === 'dashboard' ? 'bg-white text-[#9D6638] font-bold shadow-xs' : 'bg-[#865127] text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Dashboard</button>
-            <button type="button" @click="setNavTab('input_eviden')" :class="activeNavTab === 'input_eviden' ? 'bg-white text-[#9D6638] font-bold shadow-xs' : 'bg-[#865127] text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Input Eviden</button>
-            <button type="button" @click="setNavTab('verifikasi')" :class="activeNavTab === 'verifikasi' ? 'bg-white text-[#9D6638] font-bold shadow-xs' : 'bg-[#865127] text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Verifikasi Asesor</button>
+            <button type="button" @click="setNavTab('verifikasi')" :class="activeNavTab === 'verifikasi' ? 'bg-white text-[#9D6638] font-bold shadow-xs' : 'bg-[#865127] text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Verifikasi</button>
             <button type="button" @click="setNavTab('master_data')" :class="activeNavTab === 'master_data' ? 'bg-white text-[#9D6638] font-bold shadow-xs' : 'bg-[#865127] text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Master Data</button>
             <button type="button" @click="setNavTab('rekapitulasi')" :class="activeNavTab === 'rekapitulasi' ? 'bg-white text-[#9D6638] font-bold shadow-xs' : 'bg-[#865127] text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Rekapitulasi</button>
         </div>

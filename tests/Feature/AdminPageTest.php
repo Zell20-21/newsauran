@@ -14,7 +14,8 @@ class AdminPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('SAURAN');
         $response->assertSee('Kwarcab Bogor 2026');
-        $response->assertSee('Input Data Eviden');
+        $response->assertSee('Verifikasi');
+        $response->assertDontSee('Input Data Eviden');
         $response->assertSee('Rekapitulasi Nilai');
         $response->assertSee($session['admin']['name']);
         $response->assertSee('AKUMULASI SKOR AKHIR');
@@ -28,11 +29,11 @@ class AdminPageTest extends TestCase
         $response = $this->withSession($this->adminSession())->get('/admin/rekapitulasi');
 
         $response->assertStatus(200);
-        $response->assertSee('Top 3 Kwarran Tergiat');
+        $response->assertSee('Peringkat Teratas Kwartir Ranting');
         $response->assertSee('Kwarran Rumpin');
         $response->assertSee('Kwarran Babakan Madang');
         $response->assertSee('Kwarran Ciawi');
-        $response->assertSee('Analisis Radar Profil Kwarran');
+        $response->assertDontSee('Analisis Radar Profil Kwarran');
         $response->assertSee('Matriks Perolehan Skor');
     }
 
@@ -97,10 +98,14 @@ class AdminPageTest extends TestCase
         $response->assertSee('Admin Kwarcab');
     }
 
-    public function test_admin_portal_renders_evidence_url_and_dynamic_indicators(): void
+    public function test_admin_portal_redirects_legacy_input_eviden_and_renders_evidence_url(): void
     {
-        $response = $this->withSession($this->adminSession())->get('/admin/input_eviden?kwarran=Kwarran%20Babakan%20Madang');
+        $redirectRes = $this->withSession($this->adminSession())
+            ->get('/admin/input_eviden?kwarran=Kwarran%20Babakan%20Madang');
+        $redirectRes->assertRedirect('/admin/verifikasi?kwarran=Kwarran%20Babakan%20Madang');
 
+        $response = $this->withSession($this->adminSession())
+            ->get('/admin/verifikasi?kwarran=Kwarran%20Babakan%20Madang');
         $response->assertStatus(200);
         $response->assertSee('desk/eviden');
         $response->assertSee('Penyebaran Informasi');

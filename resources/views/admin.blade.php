@@ -8,8 +8,9 @@
     <link rel="shortcut icon" href="{{ asset('images/logo_sauran.png') }}">
     <script @if (Vite::cspNonce()) nonce="{{ Vite::cspNonce() }}" @endif>
         window.adminPortalConfig = {{ Js::from([
-            'activeNavTab' => $activeTab ?? 'input_eviden',
+            'activeNavTab' => $activeTab ?? 'verifikasi',
             'evidenceUrl' => route('desk.eviden'),
+            'rekapitulasiDataUrl' => route('admin.rekapitulasi.data'),
             'allKwarrans' => $allKwarrans,
             'leaderboard' => $leaderboard,
             'categories' => $categories,
@@ -52,7 +53,6 @@
 
         {{-- Workspace Tabs --}}
         @include('admin.partials.tab-dashboard')
-        @include('admin.partials.tab-input-eviden')
         @include('admin.partials.tab-verifikasi')
         @include('admin.partials.tab-master-data')
         @include('admin.partials.tab-rekapitulasi')
@@ -64,7 +64,7 @@
     @include('admin.partials.toast')
 
     {{-- Footer --}}
-    @include('admin.partials.footer')
+    <x-workspace-footer container-class="max-w-[1520px]" />
 
 </body>
 </html>

@@ -2,7 +2,9 @@
 
 namespace App\Actions\Assessment;
 
+use App\Http\Controllers\AdminController;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -102,6 +104,8 @@ class SaveEvidence
                 $updates,
             );
         }, attempts: 3);
+
+        Cache::forget(AdminController::LEADERBOARD_CACHE_KEY);
 
         return [
             'id_instansi' => (int) $instansi->id_instansi,

@@ -149,10 +149,8 @@ export function createSauranDashboard(config) {
             if (this.activeBidangScope === scope) return;
             this.activeBidangScope = scope;
             const cats = this.currentCategories;
-            if (cats.length > 0) {
-                if (!cats.some(c => c.id === this.activeTab)) {
-                    this.activeTab = cats[0].id;
-                }
+            if (cats.length > 0 && !cats.some(c => c.id === this.activeTab)) {
+                this.activeTab = cats[0].id;
                 if (this.currentEvidenList && this.currentEvidenList[0]) {
                     this.openAccordions = { [this.currentEvidenList[0].id]: true };
                 }
