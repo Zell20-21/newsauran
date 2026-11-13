@@ -94,6 +94,11 @@ class SauranData
         return SauranFallbackData::getKwarranList();
     }
 
+    public static function getKwarrans(): array
+    {
+        return self::getKwarranList();
+    }
+
     public static function clearLandingCache(): void
     {
         Cache::forget('sauran.landing_period');

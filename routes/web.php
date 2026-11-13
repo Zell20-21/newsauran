@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthSessionController;
 use App\Http\Controllers\CaptchaController;
@@ -13,6 +14,9 @@ Route::post('/login', [AuthSessionController::class, 'store'])->name('login')->m
 Route::get('/captcha/refresh', [CaptchaController::class, 'refresh'])->name('captcha.refresh')->middleware('throttle:30,1');
 
 Route::get('/admin', AdminController::class)->name('admin');
+Route::get('/admin/dashboard/data', [AdminDashboardController::class, 'data'])
+    ->name('admin.dashboard.data')
+    ->middleware('throttle:60,1');
 Route::get('/admin/rekapitulasi/data', [AdminController::class, 'rekapitulasiData'])
     ->name('admin.rekapitulasi.data')
     ->middleware('throttle:60,1');

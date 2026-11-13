@@ -17,5 +17,12 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SauranDatabaseSeeder::class,
         ]);
+
+        // Seeder evaluasi dummy hanya dijalankan pada environment local dan testing
+        if (app()->environment('local', 'testing')) {
+            $this->call([
+                AssessmentEvaluationSeeder::class,
+            ]);
+        }
     }
 }
