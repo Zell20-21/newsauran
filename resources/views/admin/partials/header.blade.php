@@ -34,6 +34,14 @@
                     <span>Dashboard Evaluasi</span>
                 </button>
                 <button type="button"
+                        x-show="!dashboardIsKwarcab"
+                        x-transition:enter="transition duration-200 ease-out"
+                        x-transition:enter-start="opacity-0 scale-95"
+                        x-transition:enter-end="opacity-100 scale-100"
+                        x-transition:leave="transition duration-150 ease-in"
+                        x-transition:leave-start="opacity-100 scale-100"
+                        x-transition:leave-end="opacity-0 scale-95"
+                        x-cloak
                         @click="setNavTab('verifikasi')"
                         role="tab"
                         :aria-selected="activeNavTab === 'verifikasi'"
@@ -93,7 +101,20 @@
         {{-- Mobile & Tablet Segmented Tab Bar (xl:hidden) --}}
         <div class="xl:hidden py-2 border-t border-white/20 flex overflow-x-auto no-scrollbar gap-1 text-xs">
             <button type="button" @click="setNavTab('dashboard')" :class="activeNavTab === 'dashboard' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Dashboard</button>
-            <button type="button" @click="setNavTab('verifikasi')" :class="activeNavTab === 'verifikasi' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Verifikasi</button>
+            <button type="button"
+                    x-show="!dashboardIsKwarcab"
+                    x-transition:enter="transition duration-200 ease-out"
+                    x-transition:enter-start="opacity-0 scale-95"
+                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:leave="transition duration-150 ease-in"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-95"
+                    x-cloak
+                    @click="setNavTab('verifikasi')"
+                    :class="activeNavTab === 'verifikasi' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white'"
+                    class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">
+                Verifikasi
+            </button>
             <button type="button" @click="setNavTab('master_data')" :class="activeNavTab === 'master_data' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Master Data</button>
             <button type="button" @click="setNavTab('rekapitulasi')" :class="activeNavTab === 'rekapitulasi' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Rekapitulasi</button>
         </div>

@@ -146,8 +146,8 @@
                         <th class="px-4 py-3 w-12 text-center">#</th>
                         <th class="px-4 py-3">INDIKATOR PENILAIAN</th>
                         <th class="px-4 py-3">AJUAN &amp; CATATAN RANTING</th>
-                        <th class="px-4 py-3 w-28 text-center font-mono">VOL. AJUAN</th>
-                        <th class="px-4 py-3 w-32 text-center font-mono">VOL. ASESOR</th>
+                        <th class="px-4 py-3 w-28 text-right font-mono">NILAI MANDIRI</th>
+                        <th class="px-4 py-3 w-32 text-right font-mono">NILAI AKHIR</th>
                         <th class="px-4 py-3 w-64">CATATAN ASESOR</th>
                         <th class="px-4 py-3 w-32 text-center">STATUS</th>
                         <th class="px-4 py-3 w-24 text-center">AKSI</th>
@@ -178,10 +178,12 @@
                                     </svg>
                                 </a>
                             </td>
-                            <td class="px-4 py-3 text-center font-black text-stone-900 font-mono tabular-nums" x-text="item.volume"></td>
-                            <td class="px-4 py-3 text-center">
-                                <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-stone-100 font-mono font-bold text-stone-800 text-xs tabular-nums border border-stone-200"
-                                      x-text="item.evaluator && (item.evaluator.vol_asesor !== undefined && item.evaluator.vol_asesor !== null) ? item.evaluator.vol_asesor : item.volume">
+                            <td class="px-4 py-3 text-right font-black text-taupe font-mono tabular-nums"
+                                x-text="Number(item.nilai_mandiri !== undefined ? item.nilai_mandiri : (item.volume || 0)).toFixed(2)">
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <span class="inline-flex items-center justify-end px-2.5 py-1 rounded-lg bg-stone-100 font-mono font-bold text-sage text-xs tabular-nums border border-stone-200"
+                                      x-text="Number(item.nilai_akhir !== undefined ? item.nilai_akhir : (item.evaluator && item.evaluator.vol_asesor !== undefined ? item.evaluator.vol_asesor : (item.volume || 0))).toFixed(2)">
                                 </span>
                             </td>
                             <td class="px-4 py-3">

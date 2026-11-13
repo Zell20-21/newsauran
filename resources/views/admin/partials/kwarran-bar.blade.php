@@ -100,17 +100,6 @@
                 </div>
             </div>
         </div>
-
-        {{-- Progress Badge --}}
-        <div class="flex items-center gap-2 text-xs">
-            <span class="px-2.5 py-1 rounded-lg bg-sand/50 text-sage font-bold border border-sage/40 text-[11px] font-mono tabular-nums">
-                Progres Eviden: <span x-text="(activeKwarran.progress_filled ?? 21) + '/' + (activeKwarran.progress_total ?? 25) + ' Butir (' + (activeKwarran.progress_percent ?? 84) + '%)'">21/25 Butir (84%)</span>
-            </span>
-            <span class="px-2 py-1 rounded-lg bg-stone-100 text-stone-600 font-semibold border border-stone-200 text-[11px] hidden sm:inline"
-                  x-text="activeKwarran.wilayah ?? 'Wilayah V'">
-                Wilayah V
-            </span>
-        </div>
     </div>
 
 </section>

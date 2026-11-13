@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Support\SauranData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -59,7 +60,7 @@ class AdminController extends Controller
             }
         }
 
-        $activeTab = $tab ?? $request->query('tab', 'verifikasi');
+        $activeTab = $tab ?? $request->query('tab', 'dashboard');
         if ($activeTab === 'input_eviden') {
             $params = ['tab' => 'verifikasi'];
             if ($request->filled('kwarran')) {
@@ -70,7 +71,7 @@ class AdminController extends Controller
         }
 
         if (! in_array($activeTab, ['dashboard', 'verifikasi', 'master_data', 'rekapitulasi'], true)) {
-            $activeTab = 'verifikasi';
+            $activeTab = 'dashboard';
         }
 
         // 40 Kwartir Ranting raw list
@@ -85,8 +86,17 @@ class AdminController extends Controller
         // 40 Kwarran complete leaderboard dataset (Single Source of Truth)
         $leaderboard = $this->getCachedLeaderboard($allKwarrans);
 
-        // Active Kwarran (default: Babakan Madang, or from query/selection)
-        $selectedKwarranQuery = $request->query('kwarran', 'Kwarran Babakan Madang');
+        // Active Kwarran (default: from query, verification session, or dashboard kwartir focus)
+        $selectedKwarranQuery = (string) $request->query('kwarran', $request->session()->get('admin_verification_kwarran', ''));
+        if ($selectedKwarranQuery === '') {
+            $dashKwartir = (string) $request->session()->get('admin_dashboard_kwartir', '');
+            if ($dashKwartir !== '' && strtolower($dashKwartir) !== 'kwarcab' && strtolower($dashKwartir) !== 'all') {
+                $selectedKwarranQuery = $dashKwartir;
+            }
+        }
+        if ($selectedKwarranQuery !== '') {
+            $request->session()->put('admin_verification_kwarran', $selectedKwarranQuery);
+        }
         $activeKwarran = $this->resolveActiveKwarran($leaderboard, $selectedKwarranQuery);
 
         // Indicators for all 5 categories (117 total)
@@ -186,6 +196,19 @@ class AdminController extends Controller
         // Assessment Year dynamically from database
         $assessmentYear = (string) (DB::table('app_md_periode')->where('flag_del', 0)->orderByDesc('th_periode')->orderByDesc('id_periode')->value('th_periode') ?? date('Y'));
 
+        // Dashboard Data (Aggregated dynamically via AdminDashboardController)
+        $dashboardData = app(AdminDashboardController::class)->getDashboardViewData($request);
+
+        if ($activeTab === 'verifikasi') {
+            $dashboardData['isKwarcab'] = false;
+            if (! empty($activeKwarran['name'])) {
+                $dashboardData['activeProfile'] = [
+                    'name' => $activeKwarran['name'],
+                    'wilayah' => $activeKwarran['wilayah'] ?? '',
+                ];
+            }
+        }
+
         return response()->view('admin', compact(
             'activeTab',
             'allKwarrans',
@@ -201,7 +224,8 @@ class AdminController extends Controller
             'statCards',
             'activeIndicator',
             'user',
-            'chartData'
+            'chartData',
+            'dashboardData',
         ))->withHeaders(self::NO_STORE_HEADERS);
     }
 
@@ -1297,13 +1321,7 @@ class AdminController extends Controller
             }
         }
 
-        // Default to Babakan Madang or top ranked
-        foreach ($leaderboard as $k) {
-            if (stripos($k['name'], 'Babakan Madang') !== false) {
-                return $k;
-            }
-        }
-
+        // Default to first ranked kwarran
         return $leaderboard[0] ?? [];
     }
 
@@ -1885,6 +1903,7 @@ class AdminController extends Controller
 
                 $targetMin = 100;
                 $volAsesor = (int) ($row->jum_nilai1 ?? 0);
+                $valSelf = (float) ($row->val_nilai0 ?? 0);
                 $valAsesor = (float) ($row->val_nilai1 ?? 0);
                 $bobot = (float) $row->bobot_indikator;
                 $notes = (string) ($row->note_eviden ?? '');
@@ -1905,6 +1924,8 @@ class AdminController extends Controller
                     'eviden' => (string) ($row->note_indikator ?: 'Dokumen eviden dan berkas pendukung kegiatan'),
                     'bobot' => $bobot,
                     'volume' => $vol,
+                    'nilai_mandiri' => round($valSelf, 2),
+                    'nilai_akhir' => round($valAsesor, 2),
                     'target_min' => $targetMin,
                     'unit' => 'Dokumen / Kegiatan',
                     'percent' => $targetMin > 0 ? round(($vol / $targetMin) * 100) : 0,
