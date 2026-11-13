@@ -63,7 +63,7 @@ class AdminPageTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('NILAI KWARTIR RANTING');
-        $response->assertSee('HASIL NILAI EVALUASI');
+        $response->assertSee('EVALUASI KWARCAB');
         $response->assertSee('KESELURUHAN (100%)');
         $response->assertSee('KEP. KWARNAS 179/2013 (60%)');
         $response->assertSee('PETIK PH2530 (40%)');
@@ -81,7 +81,7 @@ class AdminPageTest extends TestCase
         $response->assertSee('PETIK PH2530 (40%)');
         $response->assertSee('Cari indikator');
         $response->assertSee('INDIKATOR PENILAIAN');
-        $response->assertSee('VOL. ASESOR');
+        $response->assertSee('NILAI AKHIR');
         $response->assertSee('Verifikasi Nilai Asesor');
     }
 
