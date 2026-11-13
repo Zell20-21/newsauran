@@ -342,19 +342,13 @@
             <template x-if="!dashboardIsKwarcab">
                 <div class="flex flex-col h-full space-y-3">
                     {{-- Header Kwartir Terpilih --}}
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-200">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-sage inline-block"></span>
-                                <h3 class="text-sm font-black text-stone-900 uppercase tracking-tight"
-                                    x-text="dashboardActiveProfile.name || 'KWARRAN'">
-                                    KWARRAN
-                                </h3>
-                            </div>
-                            <p class="text-xs text-stone-500 mt-0.5"
-                               x-text="(dashboardActiveProfile.wilayah || 'Wilayah') + ' · Peringkat #' + (dashboardActiveProfile.rank || '-') + ' (' + (dashboardActiveProfile.predikat || 'Belum Dinilai') + ')'">
-                                Fokus Evaluasi
-                            </p>
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-200">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sage inline-block"></span>
+                            <h3 class="text-sm font-black text-stone-900 uppercase tracking-tight"
+                                x-text="dashboardActiveProfile.name || 'KWARRAN'">
+                                KWARRAN
+                            </h3>
                         </div>
                     </div>
 
