@@ -11,6 +11,8 @@
             'activeNavTab' => $activeTab ?? 'verifikasi',
             'evidenceUrl' => route('desk.eviden'),
             'rekapitulasiDataUrl' => route('admin.rekapitulasi.data'),
+            'dashboardDataUrl' => route('admin.dashboard.data'),
+            'dashboardData' => $dashboardData ?? null,
             'allKwarrans' => $allKwarrans,
             'leaderboard' => $leaderboard,
             'categories' => $categories,
@@ -50,8 +52,10 @@
             @include('admin.partials.stat-strip')
         </div>
 
-        {{-- Kwarran Context Bar & Modal Switcher Trigger --}}
-        @include('admin.partials.kwarran-bar')
+        {{-- Kwarran Context Bar & Modal Switcher Trigger (Hanya untuk Tab Verifikasi agar tidak duplikat dengan Kwartir selector pada Tab Dashboard) --}}
+        <div x-show="activeNavTab === 'verifikasi'" x-cloak>
+            @include('admin.partials.kwarran-bar')
+        </div>
 
         {{-- Workspace Tabs --}}
         @include('admin.partials.tab-dashboard')
