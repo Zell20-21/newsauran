@@ -5,8 +5,7 @@
             {{-- Sisi Kiri: Narasi Institusional & CTA --}}
             <div class="lg:col-span-5 space-y-6 sm:space-y-7">
                 <div class="space-y-3">
-                    <span class="inline-flex items-center gap-2 text-xs font-semibold text-stone-900 bg-sand px-3 py-1 rounded-md border border-taupe">
-                        <span class="w-2 h-2 rounded-full bg-sage"></span>
+                    <span class="inline-flex items-center text-xs font-semibold text-stone-900 bg-sand px-3 py-1 rounded-md border border-taupe">
                         <span>Kwarcab Kabupaten Bogor · Periode Penilaian {{ $assessmentYear ?? date('Y') }}</span>
                     </span>
 
@@ -32,48 +31,45 @@
                 @endif
             </div>
 
-            {{-- Sisi Kanan: Panel Rekapitulasi Bidang Penilaian --}}
-            <div class="lg:col-span-7">
-                <div class="border border-taupe rounded-2xl bg-taupe text-stone-900 overflow-hidden shadow-xl"
-                     x-data="{ activeHeroTab: 'bidang_1' }">
-                    <div class="bg-sage px-5 py-4 border-b border-taupe flex flex-wrap items-center justify-between gap-2 text-white">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-white">Bidang Penilaian</h2>
-                        <span class="text-[11px] font-mono font-bold text-stone-900 bg-sand px-2.5 py-0.5 rounded-lg border border-taupe">
-                            Total Bobot: 100%
-                        </span>
-                    </div>
-
-                    {{-- Dua Tombol Tab Pengalih (KEP. KWARNAS 179/2013 vs PETIK PH2530) --}}
-                    <div class="grid grid-cols-2 border-b border-taupe bg-sand text-xs sm:text-sm font-bold">
+            {{-- Sisi Kanan: Panel Rekapitulasi Indikator Penilaian --}}
+            <div class="lg:col-span-7" x-data="{ activeHeroTab: 'bidang_1' }">
+                {{-- Switch Pengalih di bagian atas kotak --}}
+                <div class="flex items-center justify-start mb-3.5 sm:mb-4 overflow-x-auto max-w-full pb-1 sm:pb-0">
+                    <div class="inline-flex items-center p-1 sm:p-1.5 rounded-full bg-white border border-taupe shadow-xs"
+                         role="tablist"
+                         aria-label="Pilihan Indikator Penilaian">
                         <button type="button"
                                 @click="activeHeroTab = 'bidang_1'"
                                 role="tab"
                                 :aria-selected="activeHeroTab === 'bidang_1'"
-                                class="px-4 sm:px-5 py-3 flex items-center justify-between gap-2 transition-colors cursor-pointer border-r border-taupe select-none"
                                 :class="activeHeroTab === 'bidang_1' 
-                                    ? 'bg-taupe text-stone-900 border-b-2 border-sage font-extrabold' 
-                                    : 'text-stone-700 hover:text-stone-900 hover:bg-alabaster/60'">
-                            <span class="tracking-wide uppercase truncate">KEP. KWARNAS 179/2013</span>
-                            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded border shrink-0"
-                                  :class="activeHeroTab === 'bidang_1' ? 'text-white bg-sage border-sage' : 'text-stone-800 bg-alabaster border-taupe'">
-                                60%
-                            </span>
+                                    ? 'bg-sage text-white shadow-xs font-bold' 
+                                    : 'text-stone-900 hover:text-stone-900 font-semibold'"
+                                class="inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer select-none">
+                            <span x-show="activeHeroTab === 'bidang_1'" class="w-2 h-2 rounded-full bg-white inline-block shadow-2xs"></span>
+                            <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
-
                         <button type="button"
                                 @click="activeHeroTab = 'bidang_2'"
                                 role="tab"
                                 :aria-selected="activeHeroTab === 'bidang_2'"
-                                class="px-4 sm:px-5 py-3 flex items-center justify-between gap-2 transition-colors cursor-pointer select-none"
                                 :class="activeHeroTab === 'bidang_2' 
-                                    ? 'bg-taupe text-stone-900 border-b-2 border-sage font-extrabold' 
-                                    : 'text-stone-700 hover:text-stone-900 hover:bg-alabaster/60'">
-                            <span class="tracking-wide uppercase truncate">PETIK PH2530</span>
-                            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded border shrink-0"
-                                  :class="activeHeroTab === 'bidang_2' ? 'text-white bg-sage border-sage' : 'text-stone-800 bg-alabaster border-taupe'">
-                                40%
-                            </span>
+                                    ? 'bg-sage text-white shadow-xs font-bold' 
+                                    : 'text-stone-900 hover:text-stone-900 font-semibold'"
+                                class="inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer select-none">
+                            <span x-show="activeHeroTab === 'bidang_2'" class="w-2 h-2 rounded-full bg-white inline-block shadow-2xs"></span>
+                            <span>PETIK PH2530 (40%)</span>
                         </button>
+                    </div>
+                </div>
+
+                {{-- Kotak Rekapitulasi: isinya sesuai toggle yang aktif --}}
+                <div class="border border-taupe rounded-2xl bg-taupe text-stone-900 overflow-hidden shadow-xl">
+                    <div class="bg-sage px-5 py-4 border-b border-taupe flex flex-wrap items-center justify-between gap-2 text-white">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-white">Indikator Penilaian</h2>
+                        <span class="text-[11px] font-mono font-bold text-stone-900 bg-sand px-2.5 py-0.5 rounded-lg border border-taupe">
+                            Total Bobot: 100%
+                        </span>
                     </div>
 
                     {{-- Isi Tab 1: KEP. KWARNAS 179/2013 (60%) --}}

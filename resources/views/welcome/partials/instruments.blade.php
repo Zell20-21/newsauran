@@ -99,7 +99,7 @@
                 </div>
 
                 <div class="shrink-0">
-                    <div class="inline-flex items-center p-1 sm:p-1.5 rounded-full bg-sand border border-taupe shadow-inner"
+                    <div class="inline-flex items-center p-1 sm:p-1.5 rounded-full bg-white border border-taupe shadow-xs"
                          role="tablist"
                          aria-label="Pilihan Bidang Instrumen">
                         <button type="button"
@@ -110,7 +110,7 @@
                                     ? 'bg-sage text-white shadow-xs font-bold' 
                                     : 'text-stone-900 hover:text-stone-900 font-semibold'"
                                 class="inline-flex items-center gap-2 px-3 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
-                            <span x-show="activeBidangTab === 'bidang_1'" class="w-2 h-2 rounded-full bg-sand inline-block shadow-2xs"></span>
+                            <span x-show="activeBidangTab === 'bidang_1'" class="w-2 h-2 rounded-full bg-white inline-block shadow-2xs"></span>
                             <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
                         <button type="button"
@@ -121,7 +121,7 @@
                                     ? 'bg-sage text-white shadow-xs font-bold' 
                                     : 'text-stone-900 hover:text-stone-900 font-semibold'"
                                 class="inline-flex items-center gap-2 px-3 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
-                            <span x-show="activeBidangTab === 'bidang_2'" class="w-2 h-2 rounded-full bg-sand inline-block shadow-2xs"></span>
+                            <span x-show="activeBidangTab === 'bidang_2'" class="w-2 h-2 rounded-full bg-white inline-block shadow-2xs"></span>
                             <span>PETIK PH2530 (40%)</span>
                         </button>
                     </div>
@@ -136,14 +136,14 @@
                          :class="activeBidangTab === 'bidang_2' 
                              ? 'md:col-span-1 lg:col-span-2' 
                              : (idx < 3 ? (idx === 2 ? 'md:col-span-2 lg:col-span-2' : 'md:col-span-1 lg:col-span-2') : 'md:col-span-1 lg:col-span-3')"
-                         class="bg-taupe text-stone-900 rounded-2xl border border-taupe hover:bg-sand hover:-translate-y-1 p-6 transition-[transform,background-color,box-shadow] duration-200 cursor-pointer flex flex-col justify-between group shadow-md hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
+                         class="bg-sand text-stone-900 rounded-2xl border border-taupe hover:bg-white hover:-translate-y-1 p-6 transition-[transform,background-color,box-shadow] duration-200 cursor-pointer flex flex-col justify-between group shadow-md hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                         
                         <div>
                             <div class="flex items-center justify-between mb-4">
-                                <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-mono font-bold bg-sage text-white border border-alabaster/40 group-hover:bg-alabaster group-hover:text-stone-900 group-hover:border-taupe transition-colors"
+                                <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-mono font-bold bg-sage text-white border border-alabaster/40 group-hover:bg-white group-hover:text-stone-900 group-hover:border-taupe transition-colors"
                                       x-text="cat.number < 10 ? '0' + cat.number : cat.number"></span>
                                 
-                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-alabaster text-stone-900 border border-taupe shadow-2xs"
+                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-white text-stone-900 border border-taupe shadow-2xs"
                                       x-text="'Bobot ' + cat.weight + '%'"></span>
                             </div>
 
@@ -202,13 +202,13 @@
                             <div>
                                 <div class="flex items-center gap-2 mb-1.5">
                                     <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-sand text-stone-900 border border-taupe"
-                                          x-text="(activeBidangTab === 'bidang_1' ? 'KEP. KWARNAS 179/2013' : 'PETIK PH2530') + ' • ' + (currentCategory.number < 10 ? '0' + currentCategory.number : currentCategory.number)"></span>
+                                          x-text="activeBidangTab === 'bidang_1' ? 'KEP. KWARNAS 179/2013' : 'PETIK PH2530'"></span>
                                     <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-sand text-stone-900 border border-taupe"
                                           x-text="'Bobot ' + currentCategory.weight + '%'"></span>
                                 </div>
                                 <h3 :id="'drawer-title-' + activeCategory"
                                     class="text-base sm:text-xl font-extrabold text-white tracking-tight leading-snug"
-                                    x-text="currentCategory.name"></h3>
+                                    x-text="'#' + (currentCategory.number < 10 ? '0' + currentCategory.number : currentCategory.number) + ' ' + currentCategory.name"></h3>
                             </div>
 
                             <button type="button" 
@@ -242,8 +242,6 @@
                                 ✕
                             </button>
                         </div>
-
-                        <span class="text-xs text-stone-900 font-semibold hidden sm:inline">Indikator</span>
                     </div>
 
                     <div class="p-3 sm:p-6 flex-1 min-h-0 flex flex-col bg-alabaster">

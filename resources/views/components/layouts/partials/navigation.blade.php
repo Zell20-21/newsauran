@@ -1,4 +1,4 @@
-<nav class="sticky top-0 z-40 bg-sage border-b border-taupe/40 shadow-md">
+<nav class="sticky top-0 z-40 bg-gradient-to-r from-[#6b967a] via-sage to-[#4a6d56] border-b border-taupe/40 shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-18">
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group">
