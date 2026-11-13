@@ -13,7 +13,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
 </head>
-<body class="bg-[#EFE8D8] text-stone-900 font-sans antialiased min-h-dvh overflow-x-clip selection:bg-sauran-card selection:text-white"
+<body class="bg-alabaster text-stone-900 font-sans antialiased min-h-dvh overflow-x-clip selection:bg-sage selection:text-white"
       x-data="{
           loginModalOpen: {{ (session('login_feedback') && !session('login_feedback')['success']) || $errors->any() ? 'true' : 'false' }},
           activeRole: @js(session('login_feedback')['role'] ?? 'kwarran'),

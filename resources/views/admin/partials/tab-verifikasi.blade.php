@@ -1,10 +1,10 @@
 {{-- ========================================================================= --}}
-{{-- TAB 3: VERIFIKASI ASESOR (Lembar Verifikasi Sidang Lapangan) --}}
+{{-- TAB 2: VERIFIKASI & MONITORING EVIDEN (Unified Monitoring Matrix) --}}
 {{-- ========================================================================= --}}
 <section x-show="activeNavTab === 'verifikasi'" x-cloak class="space-y-4">
     
-    {{-- Scope Switcher & Search Bar Toolbar --}}
-    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-default">
+    {{-- Scope Switcher, Status Filter & Search Bar Toolbar --}}
+    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3 cursor-default">
         {{-- Dual-Scope Buttons --}}
         <div class="flex flex-wrap items-center gap-1.5 p-1 bg-stone-100 rounded-xl border border-stone-200"
              role="group"
@@ -12,80 +12,140 @@
             <button type="button"
                     @click="setVerifikasiScope('all')"
                     :class="activeVerifikasiScope === 'all'
-                        ? 'bg-[#065F46] text-white font-bold shadow-xs'
+                        ? 'bg-sage text-white font-bold shadow-xs'
                         : 'bg-transparent text-stone-700 hover:text-stone-900 hover:bg-stone-200/70 font-semibold'"
-                    class="px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5 min-h-[36px] focus-visible:outline-2 focus-visible:outline-[#065F46]">
+                    class="px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5 min-h-[36px] focus-visible:outline-2 focus-visible:outline-sage">
                 <span class="w-2 h-2 rounded-full" :class="activeVerifikasiScope === 'all' ? 'bg-emerald-300' : 'bg-stone-400'"></span>
                 <span>KESELURUHAN (100%)</span>
             </button>
             <button type="button"
                     @click="setVerifikasiScope('bidang_1')"
                     :class="activeVerifikasiScope === 'bidang_1'
-                        ? 'bg-[#844F24] text-white font-bold shadow-xs'
+                        ? 'bg-taupe text-stone-900 font-bold shadow-xs'
                         : 'bg-transparent text-stone-700 hover:text-stone-900 hover:bg-stone-200/70 font-semibold'"
-                    class="px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5 min-h-[36px] focus-visible:outline-2 focus-visible:outline-[#844F24]">
-                <span class="w-2 h-2 rounded-full" :class="activeVerifikasiScope === 'bidang_1' ? 'bg-amber-300' : 'bg-stone-400'"></span>
+                    class="px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5 min-h-[36px] focus-visible:outline-2 focus-visible:outline-sage">
+                <span class="w-2 h-2 rounded-full" :class="activeVerifikasiScope === 'bidang_1' ? 'bg-stone-900' : 'bg-stone-400'"></span>
                 <span>KEP. KWARNAS 179/2013 (60%)</span>
             </button>
             <button type="button"
                     @click="setVerifikasiScope('bidang_2')"
                     :class="activeVerifikasiScope === 'bidang_2'
-                        ? 'bg-[#065F46] text-white font-bold shadow-xs'
+                        ? 'bg-sage text-white font-bold shadow-xs'
                         : 'bg-transparent text-stone-700 hover:text-stone-900 hover:bg-stone-200/70 font-semibold'"
-                    class="px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5 min-h-[36px] focus-visible:outline-2 focus-visible:outline-[#065F46]">
+                    class="px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5 min-h-[36px] focus-visible:outline-2 focus-visible:outline-sage">
                 <span class="w-2 h-2 rounded-full" :class="activeVerifikasiScope === 'bidang_2' ? 'bg-emerald-300' : 'bg-stone-400'"></span>
                 <span>PETIK PH2530 (40%)</span>
             </button>
         </div>
 
-        {{-- Search Input --}}
-        <div class="relative w-full md:w-80">
-            <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
-            <input type="text"
-                   x-model="verifikasiSearch"
-                   placeholder="Cari indikator atau eviden verifikasi..."
-                   class="w-full pl-9 pr-8 py-2 bg-stone-50 hover:bg-white focus:bg-white border border-stone-300 rounded-xl text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:border-[#844F24] focus:ring-1 focus:ring-[#844F24] transition-colors">
-            <button type="button"
-                    x-show="verifikasiSearch"
-                    @click="verifikasiSearch = ''"
-                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-0.5 cursor-pointer"
-                    aria-label="Hapus pencarian">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+        {{-- Status Filter & Search Input --}}
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+            <select x-model="verifikasiStatusFilter"
+                    aria-label="Filter status kelengkapan eviden"
+                    class="px-3 py-2 bg-stone-50 hover:bg-white focus:bg-white border border-stone-300 rounded-xl text-xs font-semibold text-stone-700 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage min-h-[38px] cursor-pointer">
+                <option value="all">Semua Status</option>
+                <option value="belum">Belum Lengkap</option>
+                <option value="sebagian">Sebagian</option>
+                <option value="lengkap">Lengkap</option>
+            </select>
+
+            <div class="relative w-full sm:w-72">
+                <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input type="text"
+                       x-model="verifikasiSearch"
+                       placeholder="Cari indikator, catatan, atau eviden..."
+                       class="w-full pl-9 pr-8 py-2 bg-stone-50 hover:bg-white focus:bg-white border border-stone-300 rounded-xl text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage transition-colors">
+                <button type="button"
+                        x-show="verifikasiSearch"
+                        @click="verifikasiSearch = ''"
+                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-0.5 cursor-pointer"
+                        aria-label="Hapus pencarian">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
         </div>
     </div>
 
-    {{-- Bidang Selector Pills (Cards Interaktif yang Bisa Diklik) --}}
-    <div id="verifikasiCategoryPills"
-         class="flex overflow-x-auto gap-2 pb-1 no-scrollbar text-xs"
-         role="tablist"
-         aria-label="Pilihan Kategori Verifikasi">
-        <template x-for="cat in currentVerifikasiCategories" :key="cat.id">
-            <button type="button" 
-                    @click="activeCategory = cat.id"
-                    role="tab"
-                    :aria-selected="activeCategory === cat.id"
-                    :class="activeCategory === cat.id 
-                        ? 'bg-[#9D6638] text-white shadow-xs font-bold border-[#865127]' 
-                        : 'bg-[#FFFDF9] text-stone-800 hover:bg-[#F3E8D8] hover:border-[#9D6638] hover:shadow-2xs border-[#DFCEB7]'"
-                    class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-150 cursor-pointer border min-h-[36px] flex items-center gap-1.5 shadow-2xs focus-visible:outline-2 focus-visible:outline-[#9D6638]">
-                <span x-text="cat.name"></span>
-                <span class="opacity-75 font-mono text-[10px]" x-text="'(' + cat.weight_label + ')'"></span>
-            </button>
-        </template>
+    {{-- Bidang Selector Pills dengan Slider Kiri/Kanan --}}
+    <div class="relative"
+         x-data="horizontalTabSlider({
+             refName: 'verifikasiPillsScroll',
+             watchKeys: ['activeVerifikasiScope', 'activeCategory'],
+             visibleWatch: { key: 'activeNavTab', value: 'verifikasi' }
+         })"
+         @resize.window.debounce.100ms="checkScroll()">
+
+        {{-- Tombol Geser Kiri --}}
+        <button type="button"
+                x-show="canScrollLeft"
+                x-cloak
+                x-transition:enter="transition ease-out duration-150"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-100"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                @click="scrollTabs('left')"
+                class="absolute -left-2.5 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-sand text-sage hover:text-stone-900 hover:bg-alabaster flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-sage"
+                title="Geser bidang ke kiri"
+                aria-label="Geser bidang ke kiri">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </button>
+
+        <div id="verifikasiCategoryPills"
+             x-ref="verifikasiPillsScroll"
+             class="flex overflow-x-auto gap-2 py-0.5 px-1 no-scrollbar text-xs scroll-smooth"
+             role="tablist"
+             aria-label="Pilihan Kategori Verifikasi">
+            <template x-for="cat in currentVerifikasiCategories" :key="cat.id">
+                <button type="button" 
+                        @click="activeCategory = cat.id"
+                        role="tab"
+                        :data-active="activeCategory === cat.id ? 'true' : 'false'"
+                        :aria-selected="activeCategory === cat.id"
+                        :class="activeCategory === cat.id 
+                            ? 'bg-sage text-white shadow-xs font-bold border-sage' 
+                            : 'bg-alabaster text-stone-800 hover:bg-alabaster hover:-sage hover:shadow-2xs border-sand'"
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-200 cursor-pointer border min-h-[36px] flex items-center gap-1.5 shadow-2xs shrink-0 focus-visible:outline-2 focus-visible:outline-sage">
+                    <span x-text="cat.name"></span>
+                    <span class="opacity-75 font-mono text-[10px]" x-text="'(' + cat.weight_label + ')'"></span>
+                </button>
+            </template>
+        </div>
+
+        {{-- Tombol Geser Kanan --}}
+        <button type="button"
+                x-show="canScrollRight"
+                x-cloak
+                x-transition:enter="transition ease-out duration-150"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-100"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                @click="scrollTabs('right')"
+                class="absolute -right-2.5 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-sand text-sage hover:text-stone-900 hover:bg-alabaster flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-sage"
+                title="Geser bidang ke kanan"
+                aria-label="Geser bidang ke kanan">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
     </div>
 
-    {{-- Verification Matrix Table (Statis - Read Only dengan Tombol Aksi Edit) --}}
+    {{-- Unified Monitoring & Verification Matrix Table --}}
     <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-[#7D491F] text-white font-bold sticky top-0 z-10">
+                <thead class="bg-sage text-white font-bold sticky top-0 z-10">
                     <tr>
                         <th class="px-4 py-3 w-12 text-center">#</th>
                         <th class="px-4 py-3">INDIKATOR PENILAIAN</th>
-                        <th class="px-4 py-3">EVIDEN RANTING</th>
+                        <th class="px-4 py-3">AJUAN &amp; CATATAN RANTING</th>
                         <th class="px-4 py-3 w-28 text-center font-mono">VOL. AJUAN</th>
                         <th class="px-4 py-3 w-32 text-center font-mono">VOL. ASESOR</th>
                         <th class="px-4 py-3 w-64">CATATAN ASESOR</th>
@@ -102,13 +162,16 @@
                                 <div class="font-bold text-stone-900 leading-snug" x-text="item.name"></div>
                                 <div class="text-[11px] text-stone-500 font-mono mt-0.5" x-text="'Maks: ' + item.bobot + ' Poin'"></div>
                             </td>
-                            <td class="px-4 py-3 max-w-xs">
+                            <td class="px-4 py-3 max-w-xs space-y-1">
                                 <div class="line-clamp-2 text-stone-700 leading-relaxed" x-text="item.eviden"></div>
+                                <p x-show="item.notes"
+                                   class="text-[11px] text-stone-500 line-clamp-1"
+                                   x-text="'Catatan ranting: ' + item.notes"></p>
                                 <a :href="safeUrl(item.drive_url)" 
                                    :target="safeUrl(item.drive_url) !== '#' ? '_blank' : '_self'" 
                                    :rel="safeUrl(item.drive_url) !== '#' ? 'noopener noreferrer' : ''"
                                    x-show="safeUrl(item.drive_url) !== '#'"
-                                   class="text-[11px] text-[#844F24] font-bold hover:text-[#5A3314] hover:underline inline-flex items-center gap-1 mt-1">
+                                   class="text-[11px] text-sage font-bold hover:text-stone-900 hover:underline inline-flex items-center gap-1">
                                     <span>Buka Drive</span>
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -123,7 +186,7 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="text-stone-700 text-xs line-clamp-2"
-                                     x-text="item.evaluator && item.evaluator.review ? item.evaluator.review : (item.notes || 'Berkas fisik dan eviden digital terverifikasi')">
+                                     x-text="item.evaluator && item.evaluator.review ? item.evaluator.review : 'Belum ada catatan khusus dari tim penilai.'">
                                 </div>
                             </td>
                             <td class="px-4 py-3 text-center">
@@ -132,7 +195,7 @@
                             <td class="px-4 py-3 text-center">
                                 <button type="button" 
                                         @click="openVerificationModal(item)"
-                                        class="px-3 py-1.5 rounded-lg bg-[#844F24] hover:bg-[#6E3F1A] text-white font-bold text-xs transition-all cursor-pointer shadow-2xs active:scale-95 min-h-[32px] inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#844F24]">
+                                        class="px-3 py-1.5 rounded-lg bg-sage hover:bg-sage/90 text-white font-bold text-xs transition-colors cursor-pointer shadow-2xs active:scale-95 min-h-[32px] inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-sage">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                                     </svg>

@@ -7,7 +7,7 @@
         {{-- Metrik 1: Akumulasi Skor Akhir --}}
         <div class="lg:px-6 first:lg:pl-0">
             <dt class="flex items-center gap-1.5 text-xs font-bold text-stone-500 uppercase tracking-wider">
-                <svg class="w-3.5 h-3.5 text-[#9D6638]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg class="w-3.5 h-3.5 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <span>Akumulasi Skor Akhir</span>
@@ -18,16 +18,16 @@
                 <span class="text-xs font-semibold text-stone-500">/ 100.00 Poin</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
-                <span class="text-[#844F24] font-semibold font-mono" x-text="'60%: ' + Number(activeKwarran.subtotal_bidang_1 ?? 0).toFixed(2)">60%: {{ $statCards['skor']['subtotal_1'] ?? '0.00' }}</span>
+                <span class="text-sage font-semibold font-mono" x-text="'60%: ' + Number(activeKwarran.subtotal_bidang_1 ?? 0).toFixed(2)">60%: {{ $statCards['skor']['subtotal_1'] ?? '0.00' }}</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
-                <span class="text-[#065F46] font-semibold font-mono" x-text="'40%: ' + Number(activeKwarran.subtotal_bidang_2 ?? 0).toFixed(2)">40%: {{ $statCards['skor']['subtotal_2'] ?? '0.00' }}</span>
+                <span class="text-sage font-semibold font-mono" x-text="'40%: ' + Number(activeKwarran.subtotal_bidang_2 ?? 0).toFixed(2)">40%: {{ $statCards['skor']['subtotal_2'] ?? '0.00' }}</span>
             </dd>
         </div>
 
         {{-- Metrik 2: Progres Verifikasi Asesor --}}
         <div class="lg:px-6">
             <dt class="flex items-center gap-1.5 text-xs font-bold text-stone-500 uppercase tracking-wider">
-                <svg class="w-3.5 h-3.5 text-[#065F46]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg class="w-3.5 h-3.5 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                 </svg>
                 <span>Progres Verifikasi</span>
@@ -60,7 +60,7 @@
                 <span class="text-xs font-semibold text-stone-500" x-text="'/ ' + (activeKwarran.progress_total ?? 165) + ' Berkas'">/ 165 Berkas</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
-                <span class="inline-flex items-center gap-1 text-[#2D6A2E] font-semibold"
+                <span class="inline-flex items-center gap-1 text-sage font-semibold"
                       x-text="(activeKwarran.progress_percent ?? 0) + '% Terunggah'">{{ $statCards['eviden']['percent'] ?? 0 }}% Terunggah</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
                 <span class="text-stone-500 truncate" 
@@ -81,7 +81,7 @@
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
                       x-text="'#' + (activeKwarran.rank ?? 2)">#2</span>
-                <span class="text-xs font-bold text-[#9D6638]" x-text="activeKwarran.predikat_short ?? (activeKwarran.predikat ?? 'Tergiat Madya')">Tergiat Madya</span>
+                <span class="text-xs font-bold text-sage" x-text="activeKwarran.predikat_short ?? (activeKwarran.predikat ?? 'Tergiat Madya')">Tergiat Madya</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
                 <span x-text="activeKwarran.wilayah ?? 'Wilayah I'">{{ $statCards['rank']['wilayah'] ?? '-' }}</span>

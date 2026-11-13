@@ -12,9 +12,10 @@ export function createSauranAdmin(initialConfig = {}) {
 
     return {
         // Active view states
-        activeNavTab: cfg.activeNavTab || 'input_eviden',
+        activeNavTab: cfg.activeNavTab || 'verifikasi',
         activeCategory: (cfg.categories && cfg.categories[0] && cfg.categories[0].id) || 'organisasi',
         evidenceUrl: cfg.evidenceUrl || '/desk/eviden',
+        rekapitulasiDataUrl: cfg.rekapitulasiDataUrl || '/admin/rekapitulasi/data',
         
         // Datasets passed from AdminController
         categories: cfg.categories || [],
@@ -36,11 +37,15 @@ export function createSauranAdmin(initialConfig = {}) {
         masterSubTab: 'bidang',
         dashboardMode: '2026_final',
         kwarranScope: 'all',
-        inputEvidenScope: 'bidang_1',
         activeVerifikasiScope: 'all',
+        verifikasiStatusFilter: 'all',
         verifikasiSearch: '',
         verificationModalOpen: false,
         activeVerificationItem: null,
+        modalEditMandiriOpen: false,
+        modalVolMandiri: 0,
+        modalDriveUrl: '',
+        modalNoteMandiri: '',
         modalVolAsesor: 0,
         modalNoteAsesor: '',
         globalSearch: '',
@@ -49,16 +54,15 @@ export function createSauranAdmin(initialConfig = {}) {
         
         // Async pending states
         isSaving: false,
+        isRefreshingRekap: false,
+        rekapLastUpdated: '',
+        rekapRefreshError: '',
+        rekapPollTimer: null,
+        lastRekapFetchAt: 0,
         toast: { visible: false, message: '', type: 'success' },
         toastTimeout: null,
 
         init() {
-            // Ensure inputEvidenScope aligns with initial category
-            const initialCatObj = (this.categories || []).find(c => c.id === this.activeCategory);
-            if (initialCatObj && initialCatObj.bidang_group) {
-                this.inputEvidenScope = initialCatObj.bidang_group;
-            }
-
             // Ensure first indicator is selected
             if ((!this.selectedIndicator || !this.selectedIndicator.name) && this.currentIndicators.length > 0) {
                 this.selectedIndicator = this.currentIndicators[0];
@@ -81,7 +85,25 @@ export function createSauranAdmin(initialConfig = {}) {
                         this.renderRadarChart();
                     });
                 }
+                if (val === 'rekapitulasi') {
+                    this.refreshLeaderboard(false);
+                    this.startRekapPolling();
+                } else {
+                    this.stopRekapPolling();
+                }
             });
+
+            if (this.activeNavTab === 'rekapitulasi') {
+                this.startRekapPolling();
+            }
+
+            if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && this.activeNavTab === 'rekapitulasi') {
+                        this.refreshLeaderboard(false);
+                    }
+                });
+            }
             this.$watch('activeKwarran', () => {
                 this.$nextTick(() => this.renderRadarChart());
             });
@@ -114,13 +136,6 @@ export function createSauranAdmin(initialConfig = {}) {
             });
         },
 
-        get currentInputEvidenCategories() {
-            if (this.inputEvidenScope === 'bidang_2') {
-                return (this.categories || []).filter(c => (c.bidang_group || 'bidang_1') === 'bidang_2');
-            }
-            return (this.categories || []).filter(c => (c.bidang_group || 'bidang_1') === 'bidang_1');
-        },
-
         get currentVerifikasiCategories() {
             if (this.activeVerifikasiScope === 'bidang_1') {
                 return (this.categories || []).filter(c => (c.bidang_group || 'bidang_1') === 'bidang_1');
@@ -132,17 +147,26 @@ export function createSauranAdmin(initialConfig = {}) {
         },
 
         get currentIndicators() {
-            const list = this.indicatorsByCategory[this.activeCategory] || this.indicators || [];
+            let list = this.indicatorsByCategory[this.activeCategory] || this.indicators || [];
+            if (this.activeNavTab === 'verifikasi' && this.verifikasiStatusFilter && this.verifikasiStatusFilter !== 'all') {
+                list = list.filter(item => item.status === this.verifikasiStatusFilter);
+            }
             const query = (this.activeNavTab === 'verifikasi' ? this.verifikasiSearch : this.globalSearch) || '';
             if (!query) {
                 return list;
             }
             const q = query.toLowerCase().trim();
-            return list.filter(item => 
-                (item.name && item.name.toLowerCase().includes(q)) || 
-                (item.eviden && item.eviden.toLowerCase().includes(q)) || 
+            return list.filter(item =>
+                (item.name && item.name.toLowerCase().includes(q)) ||
+                (item.eviden && item.eviden.toLowerCase().includes(q)) ||
+                (item.notes && item.notes.toLowerCase().includes(q)) ||
+                (item.evaluator?.review && item.evaluator.review.toLowerCase().includes(q)) ||
                 (item.code && item.code.toLowerCase().includes(q))
             );
+        },
+
+        get top3Entries() {
+            return (this.leaderboard || []).slice(0, 3);
         },
 
         get filteredLeaderboard() {
@@ -275,19 +299,12 @@ export function createSauranAdmin(initialConfig = {}) {
         // =====================================================================
 
         setNavTab(tab) {
-            const allowedTabs = ['dashboard', 'input_eviden', 'verifikasi', 'master_data', 'rekapitulasi'];
-            this.activeNavTab = allowedTabs.includes(tab) ? tab : 'dashboard';
+            const normalizedTab = tab === 'input_eviden' ? 'verifikasi' : tab;
+            const allowedTabs = ['dashboard', 'verifikasi', 'master_data', 'rekapitulasi'];
+            this.activeNavTab = allowedTabs.includes(normalizedTab) ? normalizedTab : 'verifikasi';
 
             const activeCatObj = (this.categories || []).find(c => c.id === this.activeCategory);
-            if (this.activeNavTab === 'input_eviden') {
-                if (activeCatObj && activeCatObj.bidang_group && this.inputEvidenScope !== activeCatObj.bidang_group) {
-                    this.inputEvidenScope = activeCatObj.bidang_group;
-                }
-                const list = this.currentIndicators;
-                if (list.length > 0 && !list.some(i => i.id_indikator === this.selectedIndicator?.id_indikator)) {
-                    this.selectedIndicator = list[0];
-                }
-            } else if (this.activeNavTab === 'verifikasi') {
+            if (this.activeNavTab === 'verifikasi') {
                 if (this.activeVerifikasiScope !== 'all' && activeCatObj && activeCatObj.bidang_group !== this.activeVerifikasiScope) {
                     this.activeVerifikasiScope = 'all';
                 }
@@ -306,44 +323,33 @@ export function createSauranAdmin(initialConfig = {}) {
             this.kwarranModalOpen = false;
         },
 
-        setInputEvidenScope(scope) {
-            this.inputEvidenScope = scope;
-            const valid = this.currentInputEvidenCategories;
-            if (valid.length > 0) {
-                this.activeCategory = valid[0].id;
-                const list = this.indicatorsByCategory[this.activeCategory] || this.indicators || [];
-                this.selectedIndicator = list[0] || {};
-            }
-        },
-
         setVerifikasiScope(scope) {
             this.activeVerifikasiScope = scope;
             const valid = this.currentVerifikasiCategories;
-            if (valid.length > 0) {
+            if (valid.length > 0 && !valid.some(c => c.id === this.activeCategory)) {
                 this.activeCategory = valid[0].id;
                 this.selectedIndicator = (this.indicatorsByCategory[this.activeCategory] || [])[0] || null;
             }
-            this.$nextTick(() => {
-                const container = document.getElementById('verifikasiCategoryPills');
-                if (container) {
-                    container.scrollLeft = 0;
-                }
-            });
         },
 
         openVerificationModal(item) {
             this.activeVerificationItem = item;
+            this.modalEditMandiriOpen = false;
+            this.modalVolMandiri = Number(item.volume || 0);
+            this.modalDriveUrl = item.drive_url || '';
+            this.modalNoteMandiri = item.notes || '';
             this.modalVolAsesor = (item.evaluator && item.evaluator.vol_asesor !== undefined && item.evaluator.vol_asesor !== null)
                 ? item.evaluator.vol_asesor
                 : (item.volume || 0);
             this.modalNoteAsesor = (item.evaluator && item.evaluator.review)
                 ? item.evaluator.review
-                : (item.notes || 'Berkas fisik dan eviden digital terverifikasi');
+                : '';
             this.verificationModalOpen = true;
         },
 
         closeVerificationModal() {
             this.verificationModalOpen = false;
+            this.modalEditMandiriOpen = false;
             this.activeVerificationItem = null;
         },
 
@@ -351,6 +357,14 @@ export function createSauranAdmin(initialConfig = {}) {
             if (!this.activeVerificationItem || this.isSaving) return;
 
             const item = this.activeVerificationItem;
+            if (this.modalEditMandiriOpen) {
+                const volMandiri = Math.max(0, Math.min(100, parseInt(this.modalVolMandiri, 10) || 0));
+                const driveUrl = (this.modalDriveUrl || '').trim();
+                const noteMandiri = (this.modalNoteMandiri || '').trim();
+                const mandiriSaved = await this.saveMandiriCorrection(item, volMandiri, driveUrl, noteMandiri);
+                if (!mandiriSaved) return;
+            }
+
             const volAsesor = Math.max(0, Math.min(100, parseInt(this.modalVolAsesor, 10) || 0));
             const noteAsesor = (this.modalNoteAsesor || '').trim();
 
@@ -410,20 +424,20 @@ export function createSauranAdmin(initialConfig = {}) {
             const isB1 = this.kwarranScope === 'bidang_1';
             const isB2 = this.kwarranScope === 'bidang_2';
 
-            // 60% KEP. KWARNAS = Coklat (#844F24), 40% PETIK PH2530 = Hijau (#065F46)
-            const defaultColor = isB1 ? '#844F24' : (isB2 ? '#065F46' : '#844F24');
-            const pointColors = targetCategories.map(c => c.group === 'bidang_1' ? '#844F24' : '#065F46');
+            // 60% KEP. KWARNAS = Coklat (#C2A68C), 40% PETIK PH2530 = Hijau (#5D866C)
+            const defaultColor = isB1 ? '#C2A68C' : (isB2 ? '#5D866C' : '#C2A68C');
+            const pointColors = targetCategories.map(c => c.group === 'bidang_1' ? '#C2A68C' : '#5D866C');
 
             let datasets = [];
 
             if (isAll) {
                 // Satu polygon utuh 16 sumbu (tidak terputus/kolaps ke tengah)
-                // Garis Kwarnas (0..4) Coklat (#844F24), Garis Petik (5..15) Hijau (#065F46)
+                // Garis Kwarnas (0..4) Coklat (#C2A68C), Garis Petik (5..15) Hijau (#5D866C)
                 datasets = [{
                     label: 'Capaian 16 Bidang & Indikator',
                     data: radarPcts,
-                    backgroundColor: 'rgba(132, 79, 36, 0.08)',
-                    borderColor: '#844F24',
+                    backgroundColor: 'rgba(194, 166, 140, 0.20)',
+                    borderColor: '#C2A68C',
                     borderWidth: 2.5,
                     pointBackgroundColor: pointColors,
                     pointBorderColor: '#FFFFFF',
@@ -436,9 +450,9 @@ export function createSauranAdmin(initialConfig = {}) {
                         borderColor: (ctx) => {
                             const i0 = ctx.p0DataIndex;
                             const i1 = ctx.p1DataIndex;
-                            if (i0 < 5 && i1 < 5) return '#844F24';
-                            if (i0 >= 5 && i1 >= 5) return '#065F46';
-                            return '#844F24';
+                            if (i0 < 5 && i1 < 5) return '#C2A68C';
+                            if (i0 >= 5 && i1 >= 5) return '#5D866C';
+                            return '#C2A68C';
                         }
                     }
                 }];
@@ -446,7 +460,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 datasets = [{
                     label: isB1 ? '60%: KEP. KWARNAS 179/2013' : '40%: PETIK PH2530',
                     data: radarPcts,
-                    backgroundColor: isB1 ? 'rgba(132, 79, 36, 0.16)' : 'rgba(6, 95, 70, 0.16)',
+                    backgroundColor: isB1 ? 'rgba(194, 166, 140, 0.30)' : 'rgba(93, 134, 108, 0.25)',
                     borderColor: defaultColor,
                     pointBackgroundColor: defaultColor,
                     pointBorderColor: '#FFFFFF',
@@ -511,9 +525,9 @@ export function createSauranAdmin(initialConfig = {}) {
         },
 
         switchKwarran(k, targetTab = null) {
-            const allowedTabs = ['dashboard', 'input_eviden', 'verifikasi', 'master_data', 'rekapitulasi'];
-            const desiredTab = targetTab || this.activeNavTab;
-            const safeTab = allowedTabs.includes(desiredTab) ? desiredTab : 'dashboard';
+            const allowedTabs = ['dashboard', 'verifikasi', 'master_data', 'rekapitulasi'];
+            const desiredTab = (targetTab || this.activeNavTab) === 'input_eviden' ? 'verifikasi' : (targetTab || this.activeNavTab);
+            const safeTab = allowedTabs.includes(desiredTab) ? desiredTab : 'verifikasi';
             const kwarranName = String(k?.name || k || '').trim();
             this.selectedKwarranName = kwarranName;
             this.closeKwarranModal();
@@ -645,10 +659,139 @@ export function createSauranAdmin(initialConfig = {}) {
                 this.leaderboard[leaderIdx].subtotal_bidang_1 = subtotal1;
                 this.leaderboard[leaderIdx].subtotal_bidang_2 = subtotal2;
                 this.leaderboard[leaderIdx].skor_total = total;
+                this.leaderboard[leaderIdx].progress_filled = filledCount;
+                this.syncLeaderboardRankings();
             }
+            this.lastRekapFetchAt = 0;
 
             if (this.activeNavTab === 'dashboard') {
                 this.$nextTick(() => this.renderRadarChart());
+            }
+        },
+
+        formatShortWilayah(label) {
+            if (!label || label === '-') {
+                return '-';
+            }
+            return String(label)
+                .replace(/^Wilayah\s+/i, 'Wil. ')
+                .replace(/\s*\(([^)]+)\)/, ' · $1');
+        },
+
+        resolvePredikatClient(rank, total) {
+            const score = Number(total || 0);
+            if (score <= 0) {
+                return { predikat: 'Belum Dinilai', badge_class: 'bg-stone-100 text-stone-600 border-stone-200' };
+            }
+            if (rank === 1) {
+                return { predikat: 'Tergiat Utama (A)', badge_class: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+            }
+            if (rank === 2) {
+                return { predikat: 'Tergiat Madya (A)', badge_class: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+            }
+            if (rank === 3) {
+                return { predikat: 'Tergiat Pratama (A)', badge_class: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+            }
+            if (score >= 70) {
+                return { predikat: 'Akreditasi A', badge_class: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+            }
+            if (score >= 55) {
+                return { predikat: 'Akreditasi B', badge_class: 'bg-amber-50 text-amber-800 border-amber-200' };
+            }
+            return { predikat: 'Akreditasi C', badge_class: 'bg-stone-100 text-stone-700 border-stone-200' };
+        },
+
+        syncLeaderboardRankings() {
+            if (!Array.isArray(this.leaderboard) || this.leaderboard.length === 0) {
+                return;
+            }
+            this.leaderboard.sort((a, b) => {
+                const scoreDiff = Number(b.skor_total ?? b.scores?.total ?? 0) - Number(a.skor_total ?? a.scores?.total ?? 0);
+                if (Math.abs(scoreDiff) > 0.0001) {
+                    return scoreDiff;
+                }
+                const progDiff = Number(b.progress_filled ?? 0) - Number(a.progress_filled ?? 0);
+                if (progDiff !== 0) {
+                    return progDiff;
+                }
+                return String(a.name || '').localeCompare(String(b.name || ''));
+            });
+
+            let prevScore = null;
+            this.leaderboard.forEach((row, index) => {
+                const rank = index + 1;
+                const score = Number(row.skor_total ?? row.scores?.total ?? 0);
+                const meta = this.resolvePredikatClient(rank, score);
+                row.rank = rank;
+                row.predikat = meta.predikat;
+                row.badge_class = meta.badge_class;
+                row.gap_to_prev = prevScore !== null ? Number((prevScore - score).toFixed(2)) : 0;
+                prevScore = score;
+            });
+        },
+
+        async refreshLeaderboard(force = false) {
+            if (this.isRefreshingRekap) {
+                return false;
+            }
+            const now = Date.now();
+            if (!force && this.lastRekapFetchAt > 0 && (now - this.lastRekapFetchAt) < 10000) {
+                return true;
+            }
+
+            this.isRefreshingRekap = true;
+            try {
+                const res = await fetch(this.rekapitulasiDataUrl, {
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || !data.success || !Array.isArray(data.leaderboard)) {
+                    const detail = data?.message || 'Gagal memuat pembaruan rekapitulasi.';
+                    this.rekapRefreshError = detail;
+                    if (force) {
+                        this.showNotificationToast(detail, 'error');
+                    }
+                    return false;
+                }
+
+                this.leaderboard = data.leaderboard;
+                if (data.statCards) {
+                    this.statCards = data.statCards;
+                }
+                this.rekapRefreshError = '';
+                this.lastRekapFetchAt = Date.now();
+                this.rekapLastUpdated = new Date().toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                return true;
+            } catch (err) {
+                this.rekapRefreshError = 'Koneksi terganggu saat menyegarkan rekapitulasi.';
+                if (force) {
+                    this.showNotificationToast(this.rekapRefreshError, 'error');
+                }
+                return false;
+            } finally {
+                this.isRefreshingRekap = false;
+            }
+        },
+
+        startRekapPolling() {
+            this.stopRekapPolling();
+            this.rekapPollTimer = setInterval(() => {
+                const isVisible = typeof document === 'undefined' || !document.hidden;
+                if (this.activeNavTab === 'rekapitulasi' && isVisible) {
+                    this.refreshLeaderboard(false);
+                }
+            }, 30000);
+        },
+
+        stopRekapPolling() {
+            if (this.rekapPollTimer !== null) {
+                clearInterval(this.rekapPollTimer);
+                this.rekapPollTimer = null;
             }
         },
 
@@ -656,27 +799,27 @@ export function createSauranAdmin(initialConfig = {}) {
         // DATA MUTATION
         // =====================================================================
 
-        async saveIndicator() {
-            if (!this.selectedIndicator || this.isSaving) return;
+        applyMandiriState(item, vol, driveUrl, notes) {
+            item.volume = vol;
+            item.drive_url = driveUrl;
+            item.notes = notes;
+            const hasUrl = driveUrl !== '';
+            item.status = (vol > 0 && hasUrl) ? 'lengkap' : (vol > 0 ? 'sebagian' : 'belum');
+            item.status_label = (vol > 0 && hasUrl) ? 'Lengkap' : (vol > 0 ? 'Sebagian' : 'Belum Lengkap');
+            item.status_class = (vol > 0 && hasUrl)
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                : (vol > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200');
+            if (item.evaluator) {
+                const volAsesor = Number(item.evaluator.vol_asesor ?? 0);
+                item.evaluator.volume_diakui = volAsesor + ' dari ' + vol + ' diajukan';
+            }
+        },
 
+        async postEvidencePayload(payload, fallbackErrorMessage) {
             const tokenEl = document.querySelector('meta[name="csrf-token"]');
             const csrfToken = tokenEl ? tokenEl.getAttribute('content') : '';
 
-            const tabCode = this.resolveActiveCategoryCode();
-            const kwarranId = this.activeKwarran ? (this.activeKwarran.id_instansi || this.activeKwarran.id) : null;
-
-            if (!kwarranId) {
-                this.showNotificationToast('Pilih Kwartir Ranting terlebih dahulu.', 'error');
-                return;
-            }
-
-            const indicatorId = this.selectedIndicator.id_indikator || this.selectedIndicator.no;
-            const vol = Math.max(0, Math.min(100, parseInt(this.selectedIndicator.volume, 10) || 0));
-            const driveUrl = (this.selectedIndicator.drive_url || '').trim();
-            const notes = (this.selectedIndicator.notes || '').trim();
-
             this.isSaving = true;
-
             try {
                 const res = await fetch(this.evidenceUrl, {
                     method: 'POST',
@@ -685,120 +828,93 @@ export function createSauranAdmin(initialConfig = {}) {
                         'X-CSRF-TOKEN': csrfToken,
                         'Accept': 'application/json'
                     },
-                    body: JSON.stringify({
-                        tab: tabCode,
-                        indicator_id: indicatorId,
-                        val_jum: vol,
-                        val_url: driveUrl,
-                        val_note: notes,
-                        mode: 'mandiri',
-                        kwarran_id: parseInt(kwarranId, 10)
-                    })
+                    body: JSON.stringify(payload)
                 });
 
                 const data = await res.json().catch(() => null);
-
                 if (!res.ok || !data || !data.success) {
                     const firstError = data?.errors ? Object.values(data.errors).flat()[0] : null;
-                    const errorDetail = data?.detail || data?.message || firstError || 'Gagal menyimpan perubahan eviden.';
+                    const errorDetail = data?.detail || data?.message || firstError || fallbackErrorMessage;
                     this.showNotificationToast(errorDetail, 'error');
-                    return;
+                    return null;
                 }
 
-                // Update local model state after confirmed persistence
-                this.selectedIndicator.volume = vol;
-                this.selectedIndicator.drive_url = driveUrl;
-                this.selectedIndicator.notes = notes;
-                const hasUrl = driveUrl !== '';
-                this.selectedIndicator.status = (vol > 0 && hasUrl) ? 'lengkap' : (vol > 0 ? 'sebagian' : 'belum');
-                this.selectedIndicator.status_label = (vol > 0 && hasUrl) ? 'Lengkap' : (vol > 0 ? 'Sebagian' : 'Belum Lengkap');
-                this.selectedIndicator.status_class = (vol > 0 && hasUrl)
-                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                    : (vol > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200');
-                if (this.selectedIndicator.evaluator) {
-                    const volAsesor = Number(this.selectedIndicator.evaluator.vol_asesor ?? 0);
-                    this.selectedIndicator.evaluator.volume_diakui = volAsesor + ' dari ' + vol + ' diajukan';
-                }
-
-                this.recalculateActiveKwarranTotals();
-                this.showNotificationToast('Data eviden butir #' + (this.selectedIndicator.code || this.selectedIndicator.no) + ' berhasil disimpan.', 'success');
+                return data;
             } catch (err) {
                 this.showNotificationToast('Gangguan koneksi: ' + (err.message || 'Gagal menghubungi server.'), 'error');
+                return null;
             } finally {
                 this.isSaving = false;
             }
+        },
+
+        async saveMandiriCorrection(targetItem, vol, driveUrl, notes) {
+            const item = targetItem || this.selectedIndicator;
+            if (!item || this.isSaving) return false;
+
+            const kwarranId = this.activeKwarran ? (this.activeKwarran.id_instansi || this.activeKwarran.id) : null;
+            if (!kwarranId) {
+                this.showNotificationToast('Pilih Kwartir Ranting terlebih dahulu.', 'error');
+                return false;
+            }
+
+            const data = await this.postEvidencePayload({
+                tab: this.resolveActiveCategoryCode(),
+                indicator_id: item.id_indikator || item.no,
+                val_jum: vol,
+                val_url: driveUrl,
+                val_note: notes,
+                mode: 'mandiri',
+                kwarran_id: parseInt(kwarranId, 10)
+            }, 'Gagal menyimpan koreksi data ranting.');
+
+            if (!data) return false;
+
+            this.applyMandiriState(item, vol, driveUrl, notes);
+            this.recalculateActiveKwarranTotals();
+            return true;
         },
 
         async saveAsesorVerification(targetItem, overrideVol = null, overrideNote = null) {
             const item = targetItem || this.selectedIndicator;
             if (!item || this.isSaving) return false;
 
-            const tokenEl = document.querySelector('meta[name="csrf-token"]');
-            const csrfToken = tokenEl ? tokenEl.getAttribute('content') : '';
-
-            const tabCode = this.resolveActiveCategoryCode();
             const kwarranId = this.activeKwarran ? (this.activeKwarran.id_instansi || this.activeKwarran.id) : null;
-
             if (!kwarranId) {
                 this.showNotificationToast('Pilih Kwartir Ranting terlebih dahulu.', 'error');
                 return false;
             }
 
-            const indicatorId = item.id_indikator || item.no;
             const volAsesor = Math.max(0, Math.min(100, parseInt(overrideVol !== null ? overrideVol : (item.evaluator?.vol_asesor ?? item.volume), 10) || 0));
             const noteAsesor = (overrideNote !== null ? overrideNote : (item.evaluator?.review ?? 'Validasi asesor')).trim();
 
-            this.isSaving = true;
+            const data = await this.postEvidencePayload({
+                tab: this.resolveActiveCategoryCode(),
+                indicator_id: item.id_indikator || item.no,
+                val_jum1: volAsesor,
+                val_note1: noteAsesor,
+                mode: 'asesor',
+                kwarran_id: parseInt(kwarranId, 10)
+            }, 'Gagal menyimpan penilaian asesor.');
 
-            try {
-                const res = await fetch(this.evidenceUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        tab: tabCode,
-                        indicator_id: indicatorId,
-                        val_jum1: volAsesor,
-                        val_note1: noteAsesor,
-                        mode: 'asesor',
-                        kwarran_id: parseInt(kwarranId, 10)
-                    })
-                });
+            if (!data) return false;
 
-                const data = await res.json().catch(() => null);
-
-                if (!res.ok || !data || !data.success) {
-                    const firstError = data?.errors ? Object.values(data.errors).flat()[0] : null;
-                    const errorDetail = data?.detail || data?.message || firstError || 'Gagal menyimpan penilaian asesor.';
-                    this.showNotificationToast(errorDetail, 'error');
-                    return false;
-                }
-
-                if (!item.evaluator) {
-                    item.evaluator = {};
-                }
-                const bobot = Number(item.bobot || 0);
-                const valAsesor = Number(data?.data?.nilai ?? ((bobot * volAsesor) / 100));
-                item.evaluator.vol_asesor = volAsesor;
-                item.evaluator.review = noteAsesor || (Number(item.volume || 0) > 0 ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.');
-                item.evaluator.volume_diakui = volAsesor + ' dari ' + Number(item.volume || 0) + ' diajukan';
-                item.evaluator.skor_final = valAsesor.toFixed(1) + ' / ' + bobot.toFixed(0) + ' Poin';
-                item.evaluator.status_pengesahan = volAsesor > 0
-                    ? 'Terverifikasi'
-                    : (noteAsesor !== '' ? 'Catatan Asesor' : (Number(item.volume || 0) > 0 ? 'Belum Dinilai' : 'Belum Ada Eviden'));
-
-                this.recalculateActiveKwarranTotals();
-                this.showNotificationToast('Penilaian asesor butir #' + (item.code || item.no) + ' berhasil disimpan.', 'success');
-                return true;
-            } catch (err) {
-                this.showNotificationToast('Gangguan koneksi: ' + (err.message || 'Gagal menghubungi server.'), 'error');
-                return false;
-            } finally {
-                this.isSaving = false;
+            if (!item.evaluator) {
+                item.evaluator = {};
             }
+            const bobot = Number(item.bobot || 0);
+            const valAsesor = Number(data?.data?.nilai ?? ((bobot * volAsesor) / 100));
+            item.evaluator.vol_asesor = volAsesor;
+            item.evaluator.review = noteAsesor || (Number(item.volume || 0) > 0 ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.');
+            item.evaluator.volume_diakui = volAsesor + ' dari ' + Number(item.volume || 0) + ' diajukan';
+            item.evaluator.skor_final = valAsesor.toFixed(1) + ' / ' + bobot.toFixed(0) + ' Poin';
+            item.evaluator.status_pengesahan = volAsesor > 0
+                ? 'Terverifikasi'
+                : (noteAsesor !== '' ? 'Catatan Asesor' : (Number(item.volume || 0) > 0 ? 'Belum Dinilai' : 'Belum Ada Eviden'));
+
+            this.recalculateActiveKwarranTotals();
+            this.showNotificationToast('Penilaian asesor butir #' + (item.code || item.no) + ' berhasil disimpan.', 'success');
+            return true;
         },
 
         // =====================================================================

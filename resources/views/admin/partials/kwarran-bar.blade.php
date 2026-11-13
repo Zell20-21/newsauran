@@ -17,17 +17,17 @@
             {{-- Trigger Button (Card Interaktif yang Bisa Diklik) --}}
             <button type="button" 
                     @click="popoverOpen = !popoverOpen; if(popoverOpen) { search = ''; $nextTick(() => $refs.kwarranSearchInput?.focus()); }"
-                    class="min-h-11 px-3.5 py-2 rounded-xl bg-[#FFFDF9] hover:bg-[#F3E8D8] text-stone-900 border border-[#9D6638] flex items-center justify-between gap-3 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-2xs hover:shadow-xs min-w-[210px] sm:min-w-[270px] max-w-[320px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]"
+                    class="min-h-11 px-3.5 py-2 rounded-xl bg-alabaster hover:bg-alabaster text-stone-900 border border-sage flex items-center justify-between gap-3 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-2xs hover:shadow-xs min-w-[210px] sm:min-w-[270px] max-w-[320px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
                     aria-haspopup="listbox"
                     :aria-expanded="popoverOpen"
                     title="Pilih Kwartir Ranting Evaluasi (40 Ranting)">
                 <div class="flex items-center gap-2 min-w-0">
-                    <svg class="w-4 h-4 text-[#844F24] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg class="w-4 h-4 text-sage shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
                     <span class="truncate" x-text="activeKwarran.name">{{ $activeKwarran['name'] ?? 'KWARRAN BABAKAN MADANG' }}</span>
                 </div>
-                <svg class="w-4 h-4 text-[#844F24] shrink-0 transition-transform duration-200" :class="popoverOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg class="w-4 h-4 text-sage shrink-0 transition-transform duration-200" :class="popoverOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
                 </svg>
             </button>
@@ -55,7 +55,7 @@
                                type="text" 
                                x-model="search" 
                                placeholder="Ketik nama ranting (mis: Rumpin, Ciawi)..."
-                               class="w-full pl-9 pr-8 py-2 bg-white border border-stone-300 rounded-xl text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:border-[#9D6638] focus:ring-1 focus:ring-[#9D6638]">
+                               class="w-full pl-9 pr-8 py-2 bg-white border border-stone-300 rounded-xl text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage">
                         <button type="button" 
                                 x-show="search" 
                                 @click="search = ''; $refs.kwarranSearchInput?.focus()" 
@@ -73,14 +73,14 @@
                                 role="option"
                                 :aria-selected="String(activeKwarran.name) === String(item.name)"
                                 @click="switchKwarran(item.name); popoverOpen = false"
-                                class="w-full px-4 py-2.5 text-left hover:bg-[#F6F1E8] flex items-center justify-between transition cursor-pointer group"
-                                :class="String(activeKwarran.name) === String(item.name) ? 'bg-[#E2F0D9]/50 font-bold text-[#2D6A2E]' : 'text-stone-800'">
+                                class="w-full px-4 py-2.5 text-left hover:bg-alabaster flex items-center justify-between transition cursor-pointer group"
+                                :class="String(activeKwarran.name) === String(item.name) ? 'bg-sand/50/50 font-bold text-sage' : 'text-stone-800'">
                             <div class="min-w-0 pr-2">
-                                <div class="font-bold text-xs group-hover:text-[#9D6638] truncate" x-text="item.name"></div>
+                                <div class="font-bold text-xs group-hover:text-sage truncate" x-text="item.name"></div>
                                 <div class="text-[10px] text-stone-400 truncate" x-text="item.zone_label || item.wilayah"></div>
                             </div>
                             <span x-show="String(activeKwarran.name) === String(item.name)" 
-                                  class="shrink-0 text-[10px] bg-[#2D6A2E] text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
+                                  class="shrink-0 text-[10px] bg-sage text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
                                 <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                                 <span>Aktif</span>
                             </span>
@@ -103,7 +103,7 @@
 
         {{-- Progress Badge --}}
         <div class="flex items-center gap-2 text-xs">
-            <span class="px-2.5 py-1 rounded-lg bg-[#E2F0D9] text-[#2D6A2E] font-bold border border-[#C5E1B5] text-[11px] font-mono tabular-nums">
+            <span class="px-2.5 py-1 rounded-lg bg-sand/50 text-sage font-bold border border-sage/40 text-[11px] font-mono tabular-nums">
                 Progres Eviden: <span x-text="(activeKwarran.progress_filled ?? 21) + '/' + (activeKwarran.progress_total ?? 25) + ' Butir (' + (activeKwarran.progress_percent ?? 84) + '%)'">21/25 Butir (84%)</span>
             </span>
             <span class="px-2 py-1 rounded-lg bg-stone-100 text-stone-600 font-semibold border border-stone-200 text-[11px] hidden sm:inline"

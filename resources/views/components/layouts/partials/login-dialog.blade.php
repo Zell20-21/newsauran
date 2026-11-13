@@ -47,17 +47,17 @@
                         <button type="button"
                                 @click="activeRole = 'kwarran'"
                                 :class="activeRole === 'kwarran' 
-                                    ? 'bg-white text-[#9D6638] shadow-2xs font-bold border border-stone-200/80' 
+                                    ? 'bg-white text-sage shadow-2xs font-bold border border-stone-200/80' 
                                     : 'text-stone-600 hover:text-stone-900 font-medium'"
-                                class="py-1.5 px-3 rounded-md text-xs text-center transition-[color,background-color,border-color,box-shadow,transform,opacity] cursor-pointer min-h-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]">
+                                class="py-1.5 px-3 rounded-md text-xs text-center transition-[color,background-color,border-color,box-shadow,transform,opacity] cursor-pointer min-h-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                             Pengurus Ranting
                         </button>
                         <button type="button"
                                 @click="activeRole = 'asesor'"
                                 :class="activeRole === 'asesor' 
-                                    ? 'bg-white text-[#4A2810] shadow-2xs font-bold border border-stone-200/80' 
+                                    ? 'bg-white text-stone-900 shadow-2xs font-bold border border-stone-200/80' 
                                     : 'text-stone-600 hover:text-stone-900 font-medium'"
-                                class="py-1.5 px-3 rounded-md text-xs text-center transition-[color,background-color,border-color,box-shadow,transform,opacity] cursor-pointer min-h-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A2810]">
+                                class="py-1.5 px-3 rounded-md text-xs text-center transition-[color,background-color,border-color,box-shadow,transform,opacity] cursor-pointer min-h-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                             <span class="sm:hidden">Penilai & Admin</span>
                             <span class="hidden sm:inline">Tim Penilai & Admin</span>
                         </button>
@@ -257,7 +257,7 @@
                                 </label>
                                 <button type="button" 
                                         @click="refreshCaptcha()" 
-                                        class="text-[11px] text-[#9D6638] hover:text-[#7C481E] font-medium flex items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]"
+                                        class="text-[11px] text-sage hover:text-sage font-medium flex items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
                                         title="Muat ulang kode keamanan">
                                     <svg class="w-3.5 h-3.5 transition-transform" :class="captchaLoading ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -267,7 +267,7 @@
                             </div>
 
                             <div class="grid grid-cols-2 gap-2 items-center">
-                                <div class="h-11 rounded-lg border border-[#DFCEB7] bg-[#F6F1E8] flex items-center justify-center overflow-hidden p-1 select-none">
+                                <div class="h-11 rounded-lg border border-sand bg-alabaster flex items-center justify-center overflow-hidden p-1 select-none">
                                     <template x-if="captchaSvg">
                                         <div class="w-full h-full flex items-center justify-center" x-html="captchaSvg"></div>
                                     </template>
@@ -275,7 +275,7 @@
                                         <span class="text-xs text-stone-400">Memuat kode...</span>
                                     </template>
                                     <template x-if="!captchaSvg && !captchaLoading">
-                                        <button type="button" @click="refreshCaptcha()" class="text-xs text-[#9D6638] underline">Klik muat captcha</button>
+                                        <button type="button" @click="refreshCaptcha()" class="text-xs text-sage underline">Klik muat captcha</button>
                                     </template>
                                 </div>
                                 <div>
@@ -285,7 +285,7 @@
                                            required 
                                            autocomplete="off"
                                            placeholder="Ketik 5 kode di samping" 
-                                           class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-stone-50/50 text-slate-900 placeholder:text-stone-400 text-xs sm:text-sm focus:bg-white transition-[color,background-color,border-color,box-shadow,transform,opacity] min-h-11 font-mono uppercase tracking-widest text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]">
+                                           class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-stone-50/50 text-slate-900 placeholder:text-stone-400 text-xs sm:text-sm focus:bg-white transition-[color,background-color,border-color,box-shadow,transform,opacity] min-h-11 font-mono uppercase tracking-widest text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                                 </div>
                             </div>
                         </div>
@@ -294,9 +294,9 @@
                             <button type="submit" 
                                     :disabled="isSubmitting"
                                     :class="activeRole === 'kwarran' 
-                                        ? 'bg-[#9D6638] hover:bg-[#865127] active:scale-[0.99] focus:ring-[#9D6638]/25' 
-                                        : 'bg-[#4A2810] hover:bg-[#361C0A] active:scale-[0.99] focus:ring-[#4A2810]/25'"
-                                    class="w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm shadow-sm hover:shadow transition-[color,background-color,border-color,box-shadow,transform,opacity] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]">
+                                        ? 'bg-sage hover:bg-sage/90 active:scale-[0.99] focus:ring-sage/25' 
+                                        : 'bg-sage hover:bg-sage/90 active:scale-[0.99] focus:ring-sage/25'"
+                                    class="w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm shadow-sm hover:shadow transition-[color,background-color,border-color,box-shadow,transform,opacity] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                                 <svg x-show="isSubmitting" class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>

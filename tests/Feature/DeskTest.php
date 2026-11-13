@@ -32,7 +32,7 @@ class DeskTest extends TestCase
         $response->assertSee('Export To PDF');
         $response->assertSee('5.00');
         $response->assertSee('bg-sauran-gradient', false);
-        $response->assertSee('linear-gradient(180deg, #CFD9D0 0%, #DEE0D5 100%)', false);
+        $response->assertSee('linear-gradient(180deg, #E6D8C3 0%, #F5F5F0 100%)', false);
         $response->assertSee('Tunas Kelapa Watermark Silhouette', false);
         $response->assertDontSee('style="background-color: #E0ECE1;"', false);
     }
@@ -62,7 +62,7 @@ class DeskTest extends TestCase
         $response->assertSee('Export To PDF');
         $response->assertSee('5.00');
         $response->assertSee('bg-sauran-gradient', false);
-        $response->assertSee('linear-gradient(180deg, #CFD9D0 0%, #DEE0D5 100%)', false);
+        $response->assertSee('linear-gradient(180deg, #E6D8C3 0%, #F5F5F0 100%)', false);
         $response->assertSee('Tunas Kelapa Watermark Silhouette', false);
         $response->assertDontSee('style="background-color: #E0ECE1;"', false);
     }

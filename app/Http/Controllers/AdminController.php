@@ -3,14 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Support\SauranData;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class AdminController extends Controller
 {
+    public const LEADERBOARD_CACHE_KEY = 'sauran:admin:leaderboard';
+
+    /** @var array<string, string> */
+    private const NO_STORE_HEADERS = [
+        'Cache-Control' => 'no-cache, private, no-store, must-revalidate',
+        'Pragma' => 'no-cache',
+    ];
+
     public function __invoke(Request $request, ?string $tab = null): Response|RedirectResponse
     {
         $role = $request->session()->get('user_role');
@@ -42,9 +52,18 @@ class AdminController extends Controller
             }
         }
 
-        $activeTab = $tab ?? $request->query('tab', 'input_eviden');
-        if (! in_array($activeTab, ['dashboard', 'input_eviden', 'verifikasi', 'master_data', 'rekapitulasi'], true)) {
-            $activeTab = 'input_eviden';
+        $activeTab = $tab ?? $request->query('tab', 'verifikasi');
+        if ($activeTab === 'input_eviden') {
+            $params = ['tab' => 'verifikasi'];
+            if ($request->filled('kwarran')) {
+                $params['kwarran'] = (string) $request->query('kwarran');
+            }
+
+            return redirect()->route('admin.tab', $params);
+        }
+
+        if (! in_array($activeTab, ['dashboard', 'verifikasi', 'master_data', 'rekapitulasi'], true)) {
+            $activeTab = 'verifikasi';
         }
 
         // 40 Kwartir Ranting raw list
@@ -57,7 +76,7 @@ class AdminController extends Controller
         $categories = $this->getCategories();
 
         // 40 Kwarran complete leaderboard dataset (Single Source of Truth)
-        $leaderboard = $this->buildLeaderboard($allKwarrans);
+        $leaderboard = $this->getCachedLeaderboard($allKwarrans);
 
         // Active Kwarran (default: Babakan Madang, or from query/selection)
         $selectedKwarranQuery = $request->query('kwarran', 'Kwarran Babakan Madang');
@@ -176,10 +195,57 @@ class AdminController extends Controller
             'activeIndicator',
             'user',
             'chartData'
-        ))->withHeaders([
-            'Cache-Control' => 'no-cache, private, no-store, must-revalidate',
-            'Pragma' => 'no-cache',
-        ]);
+        ))->withHeaders(self::NO_STORE_HEADERS);
+    }
+
+    public function rekapitulasiData(Request $request): JsonResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            $authenticated = $request->session()->has('kwarran')
+                || $request->session()->has('asesor')
+                || $request->session()->has('admin');
+            $status = $authenticated ? 403 : 401;
+
+            return response()->json([
+                'success' => false,
+                'message' => $authenticated
+                    ? 'Akses endpoint admin ditolak.'
+                    : 'Sesi Anda telah berakhir. Silakan masuk kembali.',
+            ], $status, self::NO_STORE_HEADERS);
+        }
+
+        $allKwarrans = SauranData::getKwarranList();
+        if (empty($allKwarrans)) {
+            $allKwarrans = SauranData::getFallbackKwarranList();
+        }
+
+        $leaderboard = $this->getCachedLeaderboard($allKwarrans);
+        $selectedKwarranQuery = $request->query('kwarran', 'Kwarran Babakan Madang');
+        $activeKwarran = $this->resolveActiveKwarran($leaderboard, $selectedKwarranQuery);
+
+        return response()->json([
+            'success' => true,
+            'leaderboard' => $leaderboard,
+            'active_kwarran' => $activeKwarran,
+            'updated_at' => now()->format('H:i:s'),
+        ], 200, self::NO_STORE_HEADERS);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $kwarrans
+     * @return array<int, array<string, mixed>>
+     */
+    private function getCachedLeaderboard(array $kwarrans): array
+    {
+        // Cache brief 15s window invalidated on writes so concurrent polling avoids repeated aggregations.
+        return Cache::remember(
+            self::LEADERBOARD_CACHE_KEY,
+            now()->addSeconds(15),
+            fn (): array => $this->buildLeaderboard($kwarrans),
+        );
     }
 
     /**

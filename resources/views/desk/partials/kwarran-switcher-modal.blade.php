@@ -30,9 +30,9 @@
              class="relative bg-white rounded-2xl text-left overflow-hidden border border-stone-200 max-w-2xl w-full z-10 max-h-[88dvh] flex flex-col">
 
             {{-- Modal Header --}}
-            <div class="px-5 py-4 border-b border-stone-200 bg-[#FAF7F2] flex items-center justify-between gap-3 shrink-0">
+            <div class="px-5 py-4 border-b border-stone-200 bg-alabaster flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-[#9D6638]/10 text-[#9D6638] flex items-center justify-center shrink-0 border border-[#9D6638]/20">
+                    <div class="w-10 h-10 rounded-xl bg-sage/10 text-sage flex items-center justify-center shrink-0 border border-sage/20">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                         </svg>
@@ -49,7 +49,7 @@
 
                 <button type="button" 
                         @click="closeKwarranModal()"
-                        class="w-11 h-11 rounded-full text-stone-500 hover:text-stone-800 hover:bg-stone-200/60 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638] cursor-pointer shrink-0"
+                        class="w-11 h-11 rounded-full text-stone-500 hover:text-stone-800 hover:bg-stone-200/60 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage cursor-pointer shrink-0"
                         aria-label="Tutup jendela pemilih ranting">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -70,7 +70,7 @@
                            type="text" 
                            x-model="kwarranSearch"
                            placeholder="Ketik nama ranting atau kecamatan (contoh: Cibinong, Ciawi, Jonggol)..." 
-                           class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-stone-300 bg-stone-50/70 text-slate-900 placeholder:text-stone-400 text-xs sm:text-sm focus:bg-white focus:border-[#9D6638] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638] min-h-11 transition-[color,background-color,border-color,box-shadow]">
+                           class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-stone-300 bg-stone-50/70 text-slate-900 placeholder:text-stone-400 text-xs sm:text-sm focus:bg-white focus:border-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage min-h-11 transition-[color,background-color,border-color,box-shadow]">
                     <button type="button" 
                             x-show="kwarranSearch"
                             @click="kwarranSearch = ''; $nextTick(() => $el.previousElementSibling.focus())"
@@ -88,7 +88,7 @@
                     <button type="button"
                             @click="kwarranZoneFilter = 'all'"
                             :class="kwarranZoneFilter === 'all' 
-                                ? 'bg-[#9D6638] text-white font-bold shadow-2xs' 
+                                ? 'bg-sage text-white font-bold shadow-2xs' 
                                 : 'bg-stone-100 text-stone-600 hover:bg-stone-200 font-medium'"
                             class="px-3 py-1 rounded-lg transition-colors cursor-pointer shrink-0 min-h-[32px] flex items-center">
                         Semua (40)
@@ -96,7 +96,7 @@
                     <button type="button"
                             @click="kwarranZoneFilter = 'wilayah_1'"
                             :class="kwarranZoneFilter === 'wilayah_1' 
-                                ? 'bg-[#9D6638] text-white font-bold shadow-2xs' 
+                                ? 'bg-sage text-white font-bold shadow-2xs' 
                                 : 'bg-stone-100 text-stone-600 hover:bg-stone-200 font-medium'"
                             class="px-2.5 py-1 rounded-lg transition-colors cursor-pointer shrink-0 min-h-[32px] flex items-center">
                         Wilayah I
@@ -104,7 +104,7 @@
                     <button type="button"
                             @click="kwarranZoneFilter = 'wilayah_2'"
                             :class="kwarranZoneFilter === 'wilayah_2' 
-                                ? 'bg-[#9D6638] text-white font-bold shadow-2xs' 
+                                ? 'bg-sage text-white font-bold shadow-2xs' 
                                 : 'bg-stone-100 text-stone-600 hover:bg-stone-200 font-medium'"
                             class="px-2.5 py-1 rounded-lg transition-colors cursor-pointer shrink-0 min-h-[32px] flex items-center">
                         Wilayah II
@@ -112,7 +112,7 @@
                     <button type="button"
                             @click="kwarranZoneFilter = 'wilayah_3'"
                             :class="kwarranZoneFilter === 'wilayah_3' 
-                                ? 'bg-[#9D6638] text-white font-bold shadow-2xs' 
+                                ? 'bg-sage text-white font-bold shadow-2xs' 
                                 : 'bg-stone-100 text-stone-600 hover:bg-stone-200 font-medium'"
                             class="px-2.5 py-1 rounded-lg transition-colors cursor-pointer shrink-0 min-h-[32px] flex items-center">
                         Wilayah III
@@ -120,7 +120,7 @@
                     <button type="button"
                             @click="kwarranZoneFilter = 'wilayah_4'"
                             :class="kwarranZoneFilter === 'wilayah_4' 
-                                ? 'bg-[#9D6638] text-white font-bold shadow-2xs' 
+                                ? 'bg-sage text-white font-bold shadow-2xs' 
                                 : 'bg-stone-100 text-stone-600 hover:bg-stone-200 font-medium'"
                             class="px-2.5 py-1 rounded-lg transition-colors cursor-pointer shrink-0 min-h-[32px] flex items-center">
                         Wilayah IV
@@ -128,7 +128,7 @@
                     <button type="button"
                             @click="kwarranZoneFilter = 'wilayah_5'"
                             :class="kwarranZoneFilter === 'wilayah_5' 
-                                ? 'bg-[#9D6638] text-white font-bold shadow-2xs' 
+                                ? 'bg-sage text-white font-bold shadow-2xs' 
                                 : 'bg-stone-100 text-stone-600 hover:bg-stone-200 font-medium'"
                             class="px-2.5 py-1 rounded-lg transition-colors cursor-pointer shrink-0 min-h-[32px] flex items-center">
                         Wilayah V
@@ -158,7 +158,7 @@
                     </p>
                     <button type="button"
                             @click="kwarranSearch = ''; kwarranZoneFilter = 'all'"
-                            class="mt-2 text-xs font-bold text-[#9D6638] hover:underline cursor-pointer">
+                            class="mt-2 text-xs font-bold text-sage hover:underline cursor-pointer">
                         Reset Pencarian
                     </button>
                 </div>
@@ -170,21 +170,21 @@
                         <button type="button"
                                 @click="switchKwarran(item)"
                                 :class="String(activeKwarran.id_instansi) === String(item.id_instansi) 
-                                    ? 'bg-[#E2F0D9]/60 border-[#2D6A2E] text-[#1C4E20] ring-1 ring-[#2D6A2E]/30 font-bold' 
-                                    : 'bg-white hover:bg-[#FAF7F2] border-stone-200 text-slate-800 hover:border-[#9D6638]/40'"
-                                class="w-full p-3 rounded-xl border text-left transition-[color,background-color,border-color,box-shadow,transform] flex items-center justify-between gap-3 min-h-11 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]">
+                                    ? 'bg-sand/50/60 border-sage text-sage ring-1 ring-sage/30 font-bold' 
+                                    : 'bg-white hover:bg-alabaster border-stone-200 text-slate-800 hover:-sage/40'"
+                                class="w-full p-3 rounded-xl border text-left transition-[color,background-color,border-color,box-shadow,transform] flex items-center justify-between gap-3 min-h-11 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                             
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="w-7 h-7 rounded-lg text-[11px] font-mono font-bold flex items-center justify-center shrink-0 border"
                                       :class="String(activeKwarran.id_instansi) === String(item.id_instansi) 
-                                          ? 'bg-[#2D6A2E] text-white border-[#2D6A2E]' 
-                                          : 'bg-stone-100 text-stone-600 border-stone-200 group-hover:bg-[#9D6638] group-hover:text-white group-hover:border-[#9D6638]'">
+                                          ? 'bg-sage text-white border-sage' 
+                                          : 'bg-stone-100 text-stone-600 border-stone-200 group-hover:bg-sage/90 group-hover:text-white group-hover:-sage'">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                                     </svg>
                                 </span>
                                 <div class="min-w-0">
-                                    <div class="text-xs font-bold truncate group-hover:text-[#9D6638]" x-text="item.name"></div>
+                                    <div class="text-xs font-bold truncate group-hover:text-sage" x-text="item.name"></div>
                                     <div class="text-[10px] text-stone-400 truncate" x-text="item.zone_label || ('Wilayah ' + (item.id_panduwil || ''))"></div>
                                 </div>
                             </div>
@@ -192,14 +192,14 @@
                             {{-- Active Badge / Arrow indicator --}}
                             <div class="shrink-0 flex items-center gap-1.5">
                                 <span x-show="String(activeKwarran.id_instansi) === String(item.id_instansi)" 
-                                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#2D6A2E] text-white flex items-center gap-1">
+                                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage text-white flex items-center gap-1">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                                     </svg>
                                     <span>Aktif</span>
                                 </span>
                                 <svg x-show="String(activeKwarran.id_instansi) !== String(item.id_instansi)" 
-                                     class="w-4 h-4 text-stone-300 group-hover:text-[#9D6638] group-hover:translate-x-0.5 transition-transform" 
+                                     class="w-4 h-4 text-stone-300 group-hover:text-sage group-hover:translate-x-0.5 transition-transform" 
                                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                                 </svg>
@@ -210,11 +210,11 @@
             </div>
 
             {{-- Modal Footer --}}
-            <div class="px-5 py-3 border-t border-stone-200 bg-[#FAF7F2] flex items-center justify-between text-xs text-stone-500 shrink-0">
+            <div class="px-5 py-3 border-t border-stone-200 bg-alabaster flex items-center justify-between text-xs text-stone-500 shrink-0">
                 <span>Ranting aktif: <strong class="text-slate-800 font-bold" x-text="activeKwarran.name"></strong></span>
                 <button type="button"
                         @click="closeKwarranModal()"
-                        class="px-4 py-2 rounded-lg bg-stone-200 hover:bg-stone-300 text-slate-800 font-semibold transition-colors cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D6638]">
+                        class="px-4 py-2 rounded-lg bg-stone-200 hover:bg-stone-300 text-slate-800 font-semibold transition-colors cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                     Tutup
                 </button>
             </div>

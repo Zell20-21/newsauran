@@ -38,10 +38,10 @@ export function createSauranDashboard(config) {
         resizeHandler: null,
         initialized: false,
         chartColors: {
-            green: color('--color-sauran-green') || '#1E5631',
-            greenSoft: color('--chart-green-soft') || 'rgba(30, 86, 49, 0.2)',
-            brown: color('--color-sauran-brown') || '#61381E',
-            brownSoft: color('--chart-brown-soft') || 'rgba(97, 56, 30, 0.2)',
+            green: color('--color-sauran-green') || '#5D866C',
+            greenSoft: color('--chart-green-soft') || 'rgba(93, 134, 108, 0.25)',
+            brown: color('--color-sauran-brown') || '#C2A68C',
+            brownSoft: color('--chart-brown-soft') || 'rgba(194, 166, 140, 0.28)',
             canvas: color('--chart-canvas') || '#FFFFFF',
             grid: color('--color-chart-grid') || '#E7E5E4',
             muted: color('--color-chart-muted') || '#78716C',
@@ -149,10 +149,8 @@ export function createSauranDashboard(config) {
             if (this.activeBidangScope === scope) return;
             this.activeBidangScope = scope;
             const cats = this.currentCategories;
-            if (cats.length > 0) {
-                if (!cats.some(c => c.id === this.activeTab)) {
-                    this.activeTab = cats[0].id;
-                }
+            if (cats.length > 0 && !cats.some(c => c.id === this.activeTab)) {
+                this.activeTab = cats[0].id;
                 if (this.currentEvidenList && this.currentEvidenList[0]) {
                     this.openAccordions = { [this.currentEvidenList[0].id]: true };
                 }
@@ -799,8 +797,8 @@ export function createSauranDashboard(config) {
                 datasets = [{
                     label: 'KEP. KWARNAS 179/2013 (60%)',
                     data: [scoreB1],
-                    backgroundColor: '#065F46',
-                    hoverBackgroundColor: '#044E39',
+                    backgroundColor: '#5D866C',
+                    hoverBackgroundColor: '#5D866C',
                     borderWidth: 1,
                     borderColor: '#ffffff',
                     borderRadius: 6,
@@ -812,8 +810,8 @@ export function createSauranDashboard(config) {
                 datasets = [{
                     label: 'PETIK PH2530 (40%)',
                     data: [scoreB2],
-                    backgroundColor: '#9D6638',
-                    hoverBackgroundColor: '#865127',
+                    backgroundColor: '#C2A68C',
+                    hoverBackgroundColor: '#C2A68C',
                     borderWidth: 1,
                     borderColor: '#ffffff',
                     borderRadius: 6,
@@ -826,8 +824,8 @@ export function createSauranDashboard(config) {
                     {
                         label: 'KEP. KWARNAS 179/2013 (60%)',
                         data: [scoreB1],
-                        backgroundColor: '#065F46',
-                        hoverBackgroundColor: '#044E39',
+                        backgroundColor: '#5D866C',
+                        hoverBackgroundColor: '#5D866C',
                         borderWidth: 1,
                         borderColor: '#ffffff',
                         borderRadius: scoreB2 > 0 ? { topLeft: 6, bottomLeft: 6, topRight: 0, bottomRight: 0 } : 6,
@@ -836,8 +834,8 @@ export function createSauranDashboard(config) {
                     {
                         label: 'PETIK PH2530 (40%)',
                         data: [scoreB2],
-                        backgroundColor: '#9D6638',
-                        hoverBackgroundColor: '#865127',
+                        backgroundColor: '#C2A68C',
+                        hoverBackgroundColor: '#C2A68C',
                         borderWidth: 1,
                         borderColor: '#ffffff',
                         borderRadius: { topLeft: 0, bottomLeft: 0, topRight: 6, bottomRight: 6 },
@@ -925,22 +923,22 @@ export function createSauranDashboard(config) {
             const isB1 = this.activeBidangScope === 'bidang_1';
             const isB2 = this.activeBidangScope === 'bidang_2';
 
-            // 60% KEP. KWARNAS = Coklat (#844F24), 40% PETIK PH2530 = Hijau (#065F46)
-            const defaultColor = isB1 ? '#844F24' : (isB2 ? '#065F46' : '#844F24');
+            // 60% KEP. KWARNAS = Coklat (#C2A68C), 40% PETIK PH2530 = Hijau (#5D866C)
+            const defaultColor = isB1 ? '#C2A68C' : (isB2 ? '#5D866C' : '#C2A68C');
             const pointColors = targetCategories.map(c => 
-                (c.bidang_group || 'bidang_1') === 'bidang_1' ? '#844F24' : '#065F46'
+                (c.bidang_group || 'bidang_1') === 'bidang_1' ? '#C2A68C' : '#5D866C'
             );
 
             let datasets = [];
 
             if (isAll) {
                 // Satu polygon utuh 16 sumbu (tidak terputus/kolaps ke tengah)
-                // Garis Kwarnas (0..4) Coklat (#844F24), Garis Petik (5..15) Hijau (#065F46)
+                // Garis Kwarnas (0..4) Coklat (#C2A68C), Garis Petik (5..15) Hijau (#5D866C)
                 datasets = [{
                     label: 'Capaian 16 Bidang & Indikator',
                     data: radarPcts,
-                    backgroundColor: 'rgba(132, 79, 36, 0.08)',
-                    borderColor: '#844F24',
+                    backgroundColor: 'rgba(194, 166, 140, 0.20)',
+                    borderColor: '#C2A68C',
                     borderWidth: 2.5,
                     pointBackgroundColor: pointColors,
                     pointBorderColor: '#FFFFFF',
@@ -953,9 +951,9 @@ export function createSauranDashboard(config) {
                         borderColor: (ctx) => {
                             const i0 = ctx.p0DataIndex;
                             const i1 = ctx.p1DataIndex;
-                            if (i0 < 5 && i1 < 5) return '#844F24';
-                            if (i0 >= 5 && i1 >= 5) return '#065F46';
-                            return '#844F24';
+                            if (i0 < 5 && i1 < 5) return '#C2A68C';
+                            if (i0 >= 5 && i1 >= 5) return '#5D866C';
+                            return '#C2A68C';
                         }
                     }
                 }];
@@ -963,7 +961,7 @@ export function createSauranDashboard(config) {
                 datasets = [{
                     label: isB1 ? '60%: KEP. KWARNAS 179/2013' : '40%: PETIK PH2530',
                     data: radarPcts,
-                    backgroundColor: isB1 ? 'rgba(132, 79, 36, 0.16)' : 'rgba(6, 95, 70, 0.16)',
+                    backgroundColor: isB1 ? 'rgba(194, 166, 140, 0.30)' : 'rgba(93, 134, 108, 0.25)',
                     borderColor: defaultColor,
                     pointBackgroundColor: defaultColor,
                     pointBorderColor: '#FFFFFF',

@@ -1,4 +1,4 @@
-<header class="bg-[#9D6638] border-b border-[#865127] sticky top-0 z-40 shadow-md no-print screen-only">
+<header class="bg-sage border-b border-taupe/40 sticky top-0 z-40 shadow-md no-print screen-only">
     <div class="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8">
         <div class="h-16 flex items-center justify-between gap-2 sm:gap-4">
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -15,16 +15,16 @@
                 <div x-show="userRole === 'asesor' || userRole === 'admin'" x-cloak class="relative">
                     <button type="button" 
                             @click="openKwarranModal()"
-                            class="min-h-11 px-3 py-1.5 rounded-xl bg-[#7C481E] hover:bg-[#683A14] text-white border border-[#B67A47]/60 flex items-center gap-2 text-xs font-bold transition-[color,background-color,border-color] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                            class="min-h-11 px-3 py-1.5 rounded-xl bg-alabaster hover:bg-sand text-stone-900 border border-taupe flex items-center gap-2 text-xs font-bold transition-[color,background-color,border-color] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                             aria-haspopup="dialog"
                             :aria-expanded="kwarranModalOpen"
                             title="Klik untuk memilih Kwartir Ranting yang dinilai">
-                        <svg class="w-3.5 h-3.5 text-[#FFD8B3] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg class="w-3.5 h-3.5 text-sage shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                         </svg>
                         <span class="max-w-[120px] sm:max-w-[200px] truncate" x-text="activeKwarran.name">KWARRAN</span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E2F0D9] text-[#2D6A2E] hidden sm:inline shrink-0">Ganti Ranting</span>
-                        <svg class="w-3.5 h-3.5 text-white/70 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sand text-stone-900 hidden sm:inline shrink-0">Ganti Ranting</span>
+                        <svg class="w-3.5 h-3.5 text-stone-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>
@@ -34,7 +34,7 @@
             <div class="hidden md:flex items-center gap-4 lg:gap-5 text-xs sm:text-sm font-bold no-print shrink-0">
                 <button type="button" 
                         @click="currentView = (currentView === 'entry_eviden' ? 'dashboard' : 'entry_eviden')"
-                        class="min-h-11 text-white hover:text-white/80 hover:underline tracking-wider uppercase transition-colors cursor-pointer flex items-center gap-1.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        class="min-h-11 text-white hover:text-sand hover:underline tracking-wider uppercase transition-colors cursor-pointer flex items-center gap-1.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <svg x-show="currentView !== 'entry_eviden'" class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
@@ -46,7 +46,7 @@
 
                 <button type="button" 
                         @click="reloadData()"
-                        class="min-h-11 text-white hover:text-white/80 hover:underline tracking-wider uppercase transition-colors cursor-pointer flex items-center gap-1.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        class="min-h-11 text-white hover:text-sand hover:underline tracking-wider uppercase transition-colors cursor-pointer flex items-center gap-1.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
@@ -55,8 +55,8 @@
 
                 @if(session('user_role') === 'admin' || ($userRole ?? '') === 'admin')
                     <a href="{{ route('admin') }}"
-                       class="min-h-11 text-amber-200 hover:text-white hover:underline tracking-wider uppercase transition-colors flex items-center gap-1.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                        <svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       class="min-h-11 text-alabaster hover:text-white hover:underline tracking-wider uppercase transition-colors flex items-center gap-1.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        <svg class="w-4 h-4 text-alabaster" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
@@ -69,8 +69,8 @@
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
-                            class="min-h-11 text-white hover:text-[#FFD8B3] hover:underline tracking-wider uppercase transition-colors flex items-center gap-1.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                        <svg class="w-4 h-4 text-[#FFD8B3]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            class="min-h-11 text-white hover:text-sand hover:underline tracking-wider uppercase transition-colors flex items-center gap-1.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        <svg class="w-4 h-4 text-alabaster" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                         </svg>
                         <span>KELUAR</span>
@@ -81,9 +81,9 @@
             <div class="flex items-center gap-1 sm:gap-2 md:hidden no-print">
                 <button type="button"
                         @click="currentView = 'entry_eviden'"
-                        class="min-h-11 min-w-11 p-2 rounded-lg bg-[#7C481E] text-white text-xs font-semibold flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        class="min-h-11 min-w-11 p-2 rounded-lg bg-alabaster text-stone-900 text-xs font-semibold flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                         title="Isi eviden">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg class="w-4 h-4 text-stone-900" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
                 </button>
@@ -112,23 +112,23 @@
          x-transition:leave-start="opacity-100 translate-y-0"
          x-transition:leave-end="opacity-0 -translate-y-2"
          @click.outside="mobileNavOpen = false"
-         class="md:hidden border-t border-[#865127] bg-[#9D6638] px-4 pt-3 pb-4 shadow-lg space-y-2 no-print">
+         class="md:hidden border-t border-white/20 bg-sage px-4 pt-3 pb-4 shadow-lg space-y-2 no-print">
         
-        <div class="text-[11px] font-semibold tracking-wider text-[#FFD8B3] uppercase px-1">
+        <div class="text-[11px] font-semibold tracking-wider text-alabaster uppercase px-1">
             Kwartir Ranting Aktif: <span class="text-white font-bold" x-text="activeKwarran.name"></span>
         </div>
 
         <div x-show="userRole === 'asesor' || userRole === 'admin'" x-cloak class="px-1 pt-1 pb-1">
             <button type="button" 
                     @click="openKwarranModal(); mobileNavOpen = false"
-                    class="w-full py-2 px-3 rounded-lg bg-[#7C481E] hover:bg-[#683A14] text-white text-xs font-bold border border-[#B67A47]/60 flex items-center justify-between transition-colors min-h-11">
+                    class="w-full py-2 px-3 rounded-lg bg-alabaster hover:bg-sand text-stone-900 text-xs font-bold border border-taupe flex items-center justify-between transition-colors min-h-11">
                 <span class="flex items-center gap-2 truncate">
-                    <svg class="w-4 h-4 text-[#FFD8B3] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-sage shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
                     <span class="truncate">Ganti Ranting Penilaian (40)</span>
                 </span>
-                <span class="text-[10px] font-mono text-[#FFD8B3] bg-white/10 px-2 py-0.5 rounded shrink-0">Pilih &rarr;</span>
+                <span class="text-[10px] font-mono text-stone-900 bg-sand px-2 py-0.5 rounded shrink-0">Pilih &rarr;</span>
             </button>
         </div>
 
@@ -162,12 +162,12 @@
             <span>Cetak PDF</span>
         </button>
 
-        <div class="pt-2 border-t border-[#865127]">
+        <div class="pt-2 border-t border-white/20">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit"
                         class="min-h-11 w-full flex items-center gap-2.5 py-2 px-3 rounded-lg hover:bg-white/10 text-white text-xs font-bold uppercase transition-colors text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                    <svg class="w-4 h-4 text-[#FFD8B3]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg class="w-4 h-4 text-alabaster" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                     </svg>
                     <span>KELUAR</span>

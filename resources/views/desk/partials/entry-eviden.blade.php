@@ -41,9 +41,9 @@
                                 :aria-selected="activeBidangScope === 'bidang_1'"
                                 class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_1' 
-                                    ? 'bg-[#065F46] text-white shadow-xs' 
+                                    ? 'bg-taupe text-stone-900 shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-[#00DF89]' : 'bg-transparent'"></span>
+                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-stone-900' : 'bg-transparent'"></span>
                             <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
                         <button type="button"
@@ -52,7 +52,7 @@
                                 :aria-selected="activeBidangScope === 'bidang_2'"
                                 class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_2' 
-                                    ? 'bg-[#9D6638] text-white shadow-xs' 
+                                    ? 'bg-sage text-white shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
                             <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-amber-300' : 'bg-transparent'"></span>
                             <span>PETIK PH2530 (40%)</span>
@@ -64,67 +64,17 @@
             <div class="bg-white rounded-2xl shadow-2xs border border-stone-200 p-4 sm:p-6">
                 <!-- Navigasi Tab Bidang Eviden dengan Smooth Horizontal Slider & Chevron -->
                 <div class="relative mb-6"
-                     x-data="{
-                         canScrollLeft: false,
-                         canScrollRight: false,
-                         checkScroll() {
-                             const el = this.$refs.tabScrollEviden;
-                             if (!el || el.clientWidth === 0) return;
-                             this.canScrollLeft = el.scrollLeft > 6;
-                             this.canScrollRight = el.scrollLeft < (el.scrollWidth - el.clientWidth - 6);
-                         },
-                         scrollTabs(dir) {
-                             const el = this.$refs.tabScrollEviden;
-                             if (!el) return;
-                             const offset = dir === 'left' ? -260 : 260;
-                             el.scrollBy({ left: offset, behavior: 'smooth' });
-                             setTimeout(() => this.checkScroll(), 280);
-                         },
-                         centerActiveTab() {
-                             const el = this.$refs.tabScrollEviden;
-                             if (!el || el.clientWidth === 0) return;
-                             const activeEl = el.querySelector('[data-active=\'true\']');
-                             if (activeEl) {
-                                 const elLeft = activeEl.offsetLeft;
-                                 const elWidth = activeEl.offsetWidth;
-                                 const containerWidth = el.clientWidth;
-                                 el.scrollTo({ left: elLeft - (containerWidth / 2) + (elWidth / 2), behavior: 'smooth' });
-                                 setTimeout(() => this.checkScroll(), 280);
-                             }
-                         }
-                     }"
-                     x-init="
-                         const sync = () => {
-                             $nextTick(() => {
-                                 setTimeout(() => {
-                                     checkScroll();
-                                     centerActiveTab();
-                                 }, 50);
-                             });
-                         };
-
-                         sync();
-                         if (window.ResizeObserver && $refs.tabScrollEviden) {
-                             new ResizeObserver(() => checkScroll()).observe($refs.tabScrollEviden);
-                         }
-                         window.addEventListener('resize', () => checkScroll());
-                         $watch('currentView', (view) => {
-                             if (view === 'entry_eviden') {
-                                 sync();
-                             }
-                         });
-                         $watch('activeBidangScope', () => {
-                             sync();
-                         });
-                         $watch('activeTab', () => {
-                             sync();
-                         });
-                     "
+                     x-data="horizontalTabSlider({
+                         refName: 'tabScrollEviden',
+                         watchKeys: ['activeBidangScope', 'activeTab'],
+                         visibleWatch: { key: 'currentView', value: 'entry_eviden' }
+                     })"
                      @resize.window.debounce.100ms="checkScroll()">
 
                     <!-- Tombol Geser Kiri -->
                     <button type="button"
                             x-show="canScrollLeft"
+                            x-cloak
                             x-transition:enter="transition ease-out duration-150"
                             x-transition:enter-start="opacity-0 scale-95"
                             x-transition:enter-end="opacity-100 scale-100"
@@ -141,26 +91,19 @@
                     </button>
 
                     <div x-ref="tabScrollEviden"
-                         @scroll.passive="checkScroll()"
-                         class="overflow-x-auto no-scrollbar rounded-xl p-1.5 gap-1.5 bg-[#7C481E] shadow-inner scroll-smooth"
-                         :class="(activeBidangScope === 'all' || currentCategories.length > 5) 
-                             ? 'flex' 
-                             : (currentCategories.length === 5 ? 'grid grid-cols-2 sm:grid-cols-5' : 'grid grid-cols-1 sm:grid-cols-3')"
+                         class="flex overflow-x-auto no-scrollbar rounded-xl p-1.5 gap-1.5 bg-sage shadow-inner scroll-smooth"
                          id="tabContainerEviden">
                         <template x-for="cat in currentCategories" :key="cat.id">
                             <button type="button"
-                                    @click="setActiveTab(cat.id); $nextTick(() => centerActiveTab())"
+                                    @click="setActiveTab(cat.id)"
                                     :data-active="activeTab === cat.id ? 'true' : 'false'"
-                                    class="py-2.5 px-3.5 text-xs font-bold rounded-lg transition-all duration-200 cursor-pointer text-center min-h-[40px] flex items-center justify-center gap-1.5 select-none whitespace-nowrap"
-                                    :class="[
-                                        (activeBidangScope === 'all' || currentCategories.length > 5) ? 'shrink-0 min-w-max' : 'w-full',
-                                        activeTab === cat.id 
-                                            ? 'bg-white text-sauran-green shadow-sm font-extrabold' 
-                                            : 'text-stone-300 hover:text-white hover:bg-white/10 font-bold'
-                                    ]">
+                                    class="shrink-0 py-2.5 px-3.5 text-xs font-bold rounded-lg transition-[color,background-color,box-shadow,transform] duration-200 cursor-pointer text-center min-h-[40px] flex items-center justify-center gap-1.5 select-none whitespace-nowrap"
+                                    :class="activeTab === cat.id 
+                                        ? 'bg-white text-stone-900 shadow-sm font-extrabold' 
+                                        : 'text-white hover:bg-white/15 font-bold'">
                                 <span x-text="cat.tab_name"></span>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-normal"
-                                      :class="activeTab === cat.id ? 'bg-sauran-green/10 text-sauran-green font-bold' : 'bg-black/20 text-stone-300'"
+                                <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-semibold"
+                                      :class="activeTab === cat.id ? 'bg-sand text-stone-900 font-bold' : 'bg-black/20 text-white'"
                                       x-text="cat.weight + '%'"></span>
                             </button>
                         </template>
@@ -169,6 +112,7 @@
                     <!-- Tombol Geser Kanan -->
                     <button type="button"
                             x-show="canScrollRight"
+                            x-cloak
                             x-transition:enter="transition ease-out duration-150"
                             x-transition:enter-start="opacity-0 scale-95"
                             x-transition:enter-end="opacity-100 scale-100"
@@ -250,11 +194,11 @@
                              class="rounded-xl border transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-200 overflow-hidden"
                              :class="isAccordionOpen(item.id) 
                                  ? 'border-sauran-green/70 shadow-md ring-1 ring-sauran-green/25 bg-white' 
-                                 : 'border-stone-200/90 hover:border-stone-300 bg-[#FAF7F2] hover:bg-[#F5EFE6] hover:shadow-2xs'">
+                                 : 'border-stone-200/90 hover:border-stone-300 bg-alabaster hover:bg-alabaster hover:shadow-2xs'">
                             <button type="button"
                                     @click="toggleAccordion(item.id)"
                                     class="w-full p-4 text-sm font-semibold text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left cursor-pointer transition select-none"
-                                    :class="isAccordionOpen(item.id) ? 'bg-stone-100/80 border-b border-stone-200' : 'bg-[#FAF7F2] hover:bg-[#F5EFE6]'">
+                                    :class="isAccordionOpen(item.id) ? 'bg-stone-100/80 border-b border-stone-200' : 'bg-alabaster hover:bg-alabaster'">
                                 
                                 <div class="flex items-center gap-3 min-w-0">
                                     <span class="w-7 h-7 rounded-lg text-xs font-mono font-bold flex items-center justify-center shrink-0 border"

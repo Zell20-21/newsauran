@@ -1,50 +1,41 @@
-# Lingkungan Operasional, Konfigurasi, dan Pengujian SAURAN
+# Environment Setup, Caching, and Testing
 
-Dokumen ini memuat panduan komprehensif penyiapan lingkungan kerja lokal, konfigurasi variabel lingkungan, manajemen seeder kredensial, serta prosedur pengujian otomatis untuk platform Sistem Analisis Unggulan Ranting (SAURAN).
-
----
-
-## 1. Prasyarat Sistem
-
-Perangkat lunak pendukung minimum:
-
-- **PHP**: Versi 8.3 atau lebih baru (dengan ekstensi `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `bcmath`, `curl`).
-- **Composer**: Versi 2.x untuk manajemen dependensi PHP.
-- **Node.js & npm**: Versi 20.x LTS untuk kompilasi pustaka antarmuka pengguna.
-- **Basis Data Operasional**: MySQL versi 8.0 atau MariaDB versi 10.5+ untuk peladen lokal.
-- **Basis Data Pengujian**: SQLite dalam memori (*in-memory*) untuk eksekusi pengujian otomatis.
+Operational guide covering local environment configuration, database seeding behavior, cache management, automated PHPUnit testing, and security verification.
 
 ---
 
-## 2. Prosedur Pemasangan Lingkungan Lokal
+## 1. System Requirements
 
-Jalankan urutan perintah berikut pada terminal direktori proyek:
+- **PHP**: 8.3 or newer with `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `bcmath`, and `curl` extensions
+- **Composer**: 2.6+
+- **Node.js & npm**: Node.js 20 LTS+ for Vite and Tailwind CSS v4 builds
+- **Runtime Database**: MySQL 8.0+ or MariaDB 10.5+
+- **Test Database**: SQLite in-memory (configured automatically in `phpunit.xml`)
+
+---
+
+## 2. Local Environment Setup
 
 ```bash
-# 1. Unduh pustaka dependensi PHP dan pustaka antarmuka
 composer install
 npm install
-
-# 2. Salin berkas konfigurasi lingkungan
 cp .env.example .env
-
-# 3. Terbitkan kunci aplikasi unik
 php artisan key:generate
-
-# 4. Jalankan migrasi tabel basis data
 php artisan migrate
-
-# 5. Bangun aset antarmuka produksi
 npm run build
 ```
 
-Jika menggunakan lingkungan Laragon, arahkan *virtual host* langsung ke subdirektori `public`. Pengembang juga dapat menjalankan peladen bawaan Laravel melalui perintah `php artisan serve`.
+Serve locally with:
+
+```bash
+php artisan serve
+```
+
+When developing frontend templates or Alpine modules, keep `npm run dev` running or rebuild with `npm run build` after switching Git branches so `public/build/` reflects the active branch.
 
 ---
 
-## 3. Konfigurasi Variabel Lingkungan (.env)
-
-Sesuaikan parameter koneksi basis data operasional pada berkas `.env`:
+## 3. Database Configuration (`.env`)
 
 ```env
 DB_CONNECTION=mysql
@@ -57,92 +48,79 @@ DB_PASSWORD=
 
 ---
 
-## 4. Perilaku Seeder Basis Data
+## 4. Seeder Safety and Development Credentials
 
-Kelas `SauranDatabaseSeeder` dirancang aman dan tidak merusak akun yang sudah ada:
+`SauranDatabaseSeeder` is non-destructive toward pre-existing passwords:
 
-- **Pada Basis Data Hasil Impor Salinan Resmi (*SQL Dump*)**:
-  Jika Anda mengimpor berkas SQL resmi, basis data tersebut sudah lengkap dan Anda **tidak perlu menjalankan `db:seed`**. Namun jika seeder tetap tidak sengaja dijalankan, seeder bersifat aman dan **tidak akan pernah menimpa kata sandi akun yang sudah ada**.
-- **Pada Basis Data Kosong (*Fresh Setup*)**:
-  Saat pengembang tidak memiliki berkas dump SQL dan memulai dari basis data kosong, jalankan `php artisan migrate --seed`. Seeder otomatis membuat 40 kwarran, indikator, serta akun pengujian lokal bawaan (`123456`, `asesor2026`, `admin2026`).
+- **With an Official SQL Dump**: Do not run `db:seed`. If triggered accidentally, existing institution and user password hashes are preserved. To activate local test credentials only for `Kwarran Babakan Madang`, `asesor_tergiat`, and `superadmin` without modifying the other 39 councils, run:
+  ```bash
+  php artisan sauran:dev-account
+  ```
+- **With an Empty Database**: Run `php artisan migrate --seed` to populate domains, 165 indicators, 40 District Councils, and local development credentials.
 
----
-
-## 5. Kredensial Akun Pengujian Lokal
-
-Gunakan akun berikut untuk menguji alur kerja pada lingkungan lokal:
-
-| Peran | Tab / Panel Login | Wilayah / Lokasi Dropdown | Nama Akun / Pilihan Ranting | Kata Sandi / PIN | Hak Akses |
-|---|---|---|---|---|---|
-| **Kwartir Ranting** | Tab "Kwartir Ranting" | Wilayah I (Cibinong Raya) | `Kwarran Babakan Madang` | `123456` | Pengisian evaluasi mandiri dan unggah berkas bukti |
-| **Tim Penilai (Asesor)** | Tab "Tim Penilai (Asesor)" | - | `asesor_tergiat` | `asesor2026` | Verifikasi faktual dan penetapan nilai akhir |
-| **Administrator** | Panel Pengelola (`/admin`) | - | `superadmin` | `admin2026` | Pengaturan instrumen, periode, dan rekapitulasi |
-
-### Penyiapan Cepat Akun Pengujian pada Database Impor
-
-Jika Anda baru saja mengimpor berkas SQL resmi dari Kwartir Cabang dan memerlukan akun testing yang siap pakai tanpa mengganggu akun 39 ranting lainnya, jalankan satu perintah:
-
-```bash
-php artisan sauran:dev-account
-```
-
-Perintah ini secara aman menyetel kata sandi Kwarran Babakan Madang ke `123456`, asesor `asesor_tergiat` ke `asesor2026`, dan admin `superadmin` ke `admin2026`. Akun 39 ranting lainnya tetap utuh dan terlindungi.
+| Role | Selector / Panel | Account | Password / PIN |
+|---|---|---|---|
+| **District Council** | Zone I (Cibinong Raya) | `Kwarran Babakan Madang` | `123456` |
+| **Assessor Team** | Assessor tab | `asesor_tergiat` | `asesor2026` |
+| **Administrator** | Staff / Admin login | `superadmin` | `admin2026` |
 
 ---
 
-## 6. Manajemen Tembolok Aplikasi
+## 5. Cache Behavior
 
-Data publik seperti daftar 40 Kwartir Ranting, butir indikator, dan kategori bidang disimpan dalam tembolok selama 15 menit untuk memangkas waktu kueri basis data. Seeder secara otomatis membersihkan tembolok ini setelah memperbarui data induk.
-
-Untuk membersihkan tembolok secara manual:
-```bash
-php artisan cache:clear
-```
-
-Dasbor privat evaluasi tidak menggunakan data tembolok publik; seluruh data penilaian selalu ditarik langsung secara konsisten dari basis data relasional.
+- **Public Landing Metadata**: `SauranData` caches `sauran.landing_period`, `sauran.landing_categories`, `sauran.landing_indicators`, and `sauran.landing_kwarrans` for 15 minutes.
+- **Admin Leaderboard Feed**: `AdminController` caches the computed 40-council leaderboard under `sauran:admin:leaderboard` (`15` seconds TTL) to prevent repeated heavy aggregations during live tab polling.
+- **Automatic Cache Invalidation**: `SaveEvidence` calls `Cache::forget(AdminController::LEADERBOARD_CACHE_KEY)` after committing any assessment write so the Rekapitulasi tab and JSON feed immediately serve updated scores.
+- **Manual Flush**:
+  ```bash
+  php artisan cache:clear
+  ```
 
 ---
 
-## 6. Prosedur Pengujian Otomatis
+## 6. Automated Test Suite
 
-Seluruh pengujian otomatis dijalankan secara terisolasi tanpa menyentuh basis data kerja MySQL:
+`phpunit.xml` forces SQLite in-memory isolation so test execution never modifies local MySQL data:
 
-### Isolasi Pengujian
-Konfigurasi pada berkas `phpunit.xml` mengunci koneksi basis data ke SQLite dalam memori:
 ```xml
 <env name="DB_CONNECTION" value="sqlite" force="true"/>
 <env name="DB_DATABASE" value=":memory:" force="true"/>
 ```
-Setiap pengujian menggunakan sifat (*trait*) `RefreshDatabase` yang menjalankan seeder di memori dan mengisolasi setiap kasus uji di dalam transaksi sementara yang langsung dibatalkan setelah selesai. Kredensial uji murni bernilai acak/dummy sehingga tidak membocorkan kata sandi produksi ke repositori kode.
 
-### Menjalankan Pengujian
+Every feature test uses `RefreshDatabase` to wrap test cases in isolated transactions.
+
 ```bash
-# Menjalankan seluruh rangkaian tes dengan tampilan ringkas
+# Run full suite (135 PHPUnit tests, 1,539 assertions)
 php artisan test --compact
 
-# Menjalankan tes dengan urutan acak untuk membuktikan ketiadaan ketergantungan antar-tes
+# Verify test order independence
 php artisan test --compact --order-by=random
 
-# Menjalankan pengujian spesifik
-php artisan test --filter=CaptchaLoginTest
+# Run a targeted security or feature suite
+php artisan test --compact --filter=AdminSecurityAndPentestTest
 ```
 
 ---
 
-## 7. Pemeriksaan Kualitas dan Keamanan Tambahan
+## 7. Security Audit and Verification Checklist
 
-Sebelum menyerahkan perubahan kode ke repositori, jalankan rangkaian verifikasi berikut:
+Run the following verification checks before committing or merging:
 
 ```bash
-# 1. Format kode otomatis sesuai standar PSR-12 / Laravel Pint
+# 1. Format modified PHP files to project style rules
 vendor/bin/pint --dirty --format agent
 
-# 2. Audit kerentanan pustaka PHP
-composer audit
+# 2. Check PHP dependencies for security advisories
+composer audit --no-interaction
 
-# 3. Audit kerentanan pustaka JavaScript
-npm audit
+# 3. Check production Node dependencies for vulnerabilities
+npm audit --omit=dev
 
-# 4. Validasi kompilasi aset frontend
+# 4. Run full test suite in random order
+php artisan test --compact --order-by=random
+
+# 5. Build production frontend assets
 npm run build
 ```
+
+Note on automated DAST scanners: static security scanners (`nuclei`, `trivy`, `schemathesis`) are not bundled in this repository; runtime HTTP checks for security headers, nonce CSP, CSRF rejection, BOLA/BFLA, URL validation, and rate limiting are enforced through the PHPUnit security suites (`AdminSecurityAndPentestTest`, `DeskSecurityBoundaryTest`, `FullSystemUatAndPentestTest`) and can be exercised against a local server instance.
