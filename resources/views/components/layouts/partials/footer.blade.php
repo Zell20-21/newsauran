@@ -3,9 +3,11 @@
         <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-taupe/40">
             <div class="md:col-span-6 space-y-4">
                 <div class="flex items-center gap-3">
-                    <img src="{{ asset('images/logo_sauran.png') }}" 
-                         alt="Logo SAURAN Kwarcab Bogor" 
-                         class="h-12 w-auto object-contain">
+                    <div class="h-12 w-12 rounded-full bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
+                        <img src="{{ asset('images/logo_sauran.png') }}" 
+                             alt="Logo SAURAN Kwarcab Bogor" 
+                             class="h-full w-full object-contain">
+                    </div>
                     <div>
                         <span class="text-xl font-bold text-white block">SAURAN Kabupaten Bogor</span>
                         <span class="text-xs text-sand font-medium">Sistem Analisis Unggulan Ranting (PH-2530)</span>

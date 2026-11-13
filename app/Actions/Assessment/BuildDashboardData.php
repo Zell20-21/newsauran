@@ -2,6 +2,7 @@
 
 namespace App\Actions\Assessment;
 
+use App\Models\SysConfig;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -97,6 +98,16 @@ class BuildDashboardData
             : $defaultMode;
         $isFinal = $mode === '2026_final';
 
+        $weight1 = 0.0;
+        $weight2 = 0.0;
+        foreach ($categories as $cat) {
+            if (($cat['bidang_group'] ?? 'bidang_1') === 'bidang_2') {
+                $weight2 += (float) ($cat['weight'] ?? 0);
+            } else {
+                $weight1 += (float) ($cat['weight'] ?? 0);
+            }
+        }
+
         return [
             'kwarrans' => $kwarrans->values()->all(),
             'activeKwarran' => $activeKwarran,
@@ -104,17 +115,17 @@ class BuildDashboardData
             'bidangGroups' => [
                 'bidang_1' => [
                     'id' => 'bidang_1',
-                    'name' => 'KEP. KWARNAS 179/2013 (60%)',
+                    'name' => 'KEP. KWARNAS 179/2013 ('.(fmod($weight1, 1.0) === 0.0 ? (int) $weight1 : number_format($weight1, 1)).'%)',
                     'label' => 'KEP. KWARNAS 179/2013',
                     'full_name' => 'KEP. KWARNAS 179/2013: Portofolio & Administrasi Kwartir Ranting',
-                    'weight' => 60.0,
+                    'weight' => $weight1 ?: 60.0,
                 ],
                 'bidang_2' => [
                     'id' => 'bidang_2',
-                    'name' => 'PETIK PH2530 (40%)',
+                    'name' => 'PETIK PH2530 ('.(fmod($weight2, 1.0) === 0.0 ? (int) $weight2 : number_format($weight2, 1)).'%)',
                     'label' => 'PETIK PH2530',
                     'full_name' => 'PETIK PH2530: Visitasi Lapangan & Faktual',
-                    'weight' => 40.0,
+                    'weight' => $weight2 ?: 40.0,
                 ],
             ],
             'indicators' => $isFinal ? $indicatorsFinal : $indicatorsSelf,
@@ -137,6 +148,8 @@ class BuildDashboardData
             'cmode' => $mode,
             'cform' => $form,
             'userRole' => $role,
+            'isEntryModeOpen' => SysConfig::isEntryModeOpen(),
+            'isVerifikasiModeOpen' => SysConfig::isVerifikasiModeOpen(),
             'evidenData' => $evidence,
         ];
     }
@@ -181,6 +194,7 @@ class BuildDashboardData
     private function mapAssessmentData(Collection $bidangs, Collection $indicatorRows): array
     {
         $definitions = collect(config('sauran.categories', []))->keyBy('code');
+        $idMap = config('sauran.category_id_map', []);
         $categories = [];
         $self = [];
         $final = [];
@@ -191,13 +205,18 @@ class BuildDashboardData
         foreach ($bidangs as $bidang) {
             $definition = $definitions->get($bidang->code_bidang);
 
-            if ($definition === null) {
-                continue;
-            }
-
             $slug = (string) collect(config('sauran.categories'))->search(
                 fn (array $category): bool => $category['code'] === $bidang->code_bidang,
             );
+
+            if ($slug === '' && isset($idMap[$bidang->id_bidang])) {
+                $slug = (string) $idMap[$bidang->id_bidang];
+            }
+
+            if ($slug === '') {
+                $slug = Str::slug($bidang->code_bidang ?: ('bidang_'.$bidang->id_bidang), '_');
+            }
+
             $weight = (float) $bidang->bobot_bidang;
             $rows = $indicatorRows->get($bidang->id_bidang, collect());
             $self[$slug] = [];
@@ -248,6 +267,15 @@ class BuildDashboardData
                 ];
             }
 
+            $groupVal = (string) ($bidang->group_bidang ?? '');
+            if (in_array($groupVal, ['bidang_2', '2', '40%'], true)) {
+                $bidangGroup = 'bidang_2';
+            } elseif (in_array($groupVal, ['bidang_1', '1', '60%'], true)) {
+                $bidangGroup = 'bidang_1';
+            } else {
+                $bidangGroup = (string) ($definition['bidang_group'] ?? ((int) $bidang->id_bidang <= 5 ? 'bidang_1' : 'bidang_2'));
+            }
+
             $categories[] = [
                 'id' => $slug,
                 'tab_name' => (string) $bidang->code_bidang,
@@ -255,7 +283,7 @@ class BuildDashboardData
                 'subtitle' => 'Penilaian '.$bidang->name_bidang.' (Bobot = '.number_format($weight, 2).' %)',
                 'weight' => $weight,
                 'weight_label' => number_format($weight, 2).' %',
-                'bidang_group' => (string) ($definition['bidang_group'] ?? 'bidang_1'),
+                'bidang_group' => $bidangGroup,
             ];
             $selfPercentage = $totalMaxPoints > 0 ? ($selfRaw / $totalMaxPoints) : 0.0;
             $finalPercentage = $totalMaxPoints > 0 ? ($finalRaw / $totalMaxPoints) : 0.0;

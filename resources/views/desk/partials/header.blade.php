@@ -3,9 +3,11 @@
         <div class="h-16 flex items-center justify-between gap-2 sm:gap-4">
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <a href="{{ route('desk') }}" class="flex items-center gap-2.5 shrink-0">
-                    <img src="{{ asset('images/logo_sauran.png') }}" 
-                         alt="Logo Gerakan Pramuka SAURAN" 
-                         class="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0">
+                    <div class="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
+                        <img src="{{ asset('images/logo_sauran.png') }}" 
+                             alt="Logo Gerakan Pramuka SAURAN" 
+                             class="h-full w-full object-contain">
+                    </div>
                     <span class="text-white font-black text-sm sm:text-lg tracking-tight whitespace-nowrap">
                         SAURAN <span class="hidden sm:inline">Dashboard</span>
                     </span>

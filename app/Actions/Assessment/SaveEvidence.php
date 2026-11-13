@@ -3,6 +3,7 @@
 namespace App\Actions\Assessment;
 
 use App\Http\Controllers\AdminController;
+use App\Models\SysConfig;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,12 @@ class SaveEvidence
         $isVerification = in_array($mode, ['asesor', 'akhir'], true);
 
         if ($isVerification) {
+            if (! SysConfig::isVerifikasiModeOpen()) {
+                throw ValidationException::withMessages([
+                    'mode' => ['Mode Verifikasi Asesor sedang ditutup oleh Administrator Kwarcab.'],
+                ]);
+            }
+
             $rawVolume = (int) ($data['val_jum1'] ?? $data['volume'] ?? 0);
             $volume = max(0, min(100, $rawVolume));
             $score = $volume > 0
@@ -47,6 +54,12 @@ class SaveEvidence
                 'note_asesor' => (string) ($data['val_note1'] ?? ''),
             ];
         } else {
+            if (! SysConfig::isEntryModeOpen()) {
+                throw ValidationException::withMessages([
+                    'mode' => ['Mode Entry Eviden sedang ditutup oleh Administrator Kwarcab.'],
+                ]);
+            }
+
             $rawVolume = (int) ($data['val_jum'] ?? $data['volume'] ?? 0);
             $volume = max(0, min(100, $rawVolume));
             $score = $volume > 0
@@ -143,26 +156,54 @@ class SaveEvidence
     /** @param array<string, mixed> $data */
     private function resolveIndicator(array $data): array
     {
-        $definitions = collect(config('sauran.categories', []));
         $rawTab = (string) ($data['tab'] ?? $data['category_id']);
-        $tab = match (strtolower($rawTab)) {
+        $tabLower = strtolower(trim($rawTab));
+        $tab = match ($tabLower) {
             'pramuka', 'bidang_4' => 'kepramukaan',
             'bidang_5' => 'diklat',
             default => $rawTab,
         };
-        $definition = $definitions->get($tab)
-            ?? $definitions->first(fn (array $category): bool => strcasecmp($category['code'], $rawTab) === 0);
 
-        if ($definition === null) {
-            throw ValidationException::withMessages([
-                'tab' => ['Bidang penilaian tidak valid.'],
-            ]);
+        // 1. Direct query in app_md_bidang by code_bidang or id_bidang
+        $bidang = DB::table('app_md_bidang')
+            ->where('flag_del', 0)
+            ->where(function ($q) use ($rawTab, $tabLower) {
+                $q->whereRaw('LOWER(code_bidang) = ?', [$tabLower])
+                    ->orWhereRaw('LOWER(code_bidang) = ?', [strtolower(str_replace('_', '-', $tabLower))])
+                    ->orWhere('name_bidang', $rawTab);
+                if (preg_match('/^bidang_(\d+)$/', $tabLower, $matches)) {
+                    $q->orWhere('id_bidang', (int) $matches[1]);
+                }
+            })
+            ->first();
+
+        // 2. If not found, resolve via config('sauran.categories') or category_id_map
+        if ($bidang === null) {
+            $definitions = collect(config('sauran.categories', []));
+            $definition = $definitions->get($tab)
+                ?? $definitions->first(fn (array $category): bool => strcasecmp($category['code'], $rawTab) === 0);
+
+            if ($definition !== null) {
+                $bidang = DB::table('app_md_bidang')
+                    ->where('flag_del', 0)
+                    ->where(function ($q) use ($definition) {
+                        $q->where('code_bidang', $definition['code']);
+                        if (isset($definition['database_id'])) {
+                            $q->orWhere('id_bidang', $definition['database_id']);
+                        }
+                    })
+                    ->first();
+            }
         }
 
-        $bidang = DB::table('app_md_bidang')
-            ->where('code_bidang', $definition['code'])
-            ->where('flag_del', 0)
-            ->first();
+        // 3. Fallback to indicator's parent bidang
+        if ($bidang === null && ! empty($data['indicator_id'])) {
+            $indicatorId = (int) $data['indicator_id'];
+            $ind = DB::table('app_md_indikator')->where('id_indikator', $indicatorId)->where('flag_del', 0)->first();
+            if ($ind) {
+                $bidang = DB::table('app_md_bidang')->where('id_bidang', $ind->id_bidang)->where('flag_del', 0)->first();
+            }
+        }
 
         if ($bidang === null) {
             throw ValidationException::withMessages([

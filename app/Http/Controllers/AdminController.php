@@ -10,6 +10,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -20,6 +21,12 @@ class AdminController extends Controller
         'Cache-Control' => 'no-cache, private, no-store, must-revalidate',
         'Pragma' => 'no-cache',
     ];
+
+    public function clearMasterDataCaches(): void
+    {
+        SauranData::clearLandingCache();
+        Cache::forget(self::LEADERBOARD_CACHE_KEY);
+    }
 
     public function __invoke(Request $request, ?string $tab = null): Response|RedirectResponse
     {
@@ -234,6 +241,969 @@ class AdminController extends Controller
         ], 200, self::NO_STORE_HEADERS);
     }
 
+    public function storeBidang(Request $request): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'name_bidang' => ['required', 'string', 'max:100'],
+            'code_bidang' => ['required', 'string', 'max:50'],
+            'group_bidang' => ['required', 'string', 'in:bidang_1,bidang_2,60%,40%'],
+            'bobot_bidang' => ['required', 'numeric', 'min:0', 'max:100'],
+            'order_bidang' => ['required', 'integer', 'min:1', 'max:255'],
+        ]);
+
+        $group = in_array($validated['group_bidang'], ['bidang_1', '60%'], true) ? 'bidang_1' : 'bidang_2';
+        $nextId = ((int) (DB::table('app_md_bidang')->max('id_bidang') ?? 0)) + 1;
+
+        $newBidang = [
+            'id_bidang' => $nextId,
+            'name_bidang' => trim((string) $validated['name_bidang']),
+            'code_bidang' => strtoupper(trim((string) $validated['code_bidang'])),
+            'group_bidang' => $group,
+            'bobot_bidang' => (float) $validated['bobot_bidang'],
+            'order_bidang' => (int) $validated['order_bidang'],
+            'id_user' => (int) ($sessionUser['id'] ?? 1),
+            'tgl_data' => now(),
+            'flag_del' => 0,
+        ];
+
+        DB::table('app_md_bidang')->insert($newBidang);
+        $this->clearMasterDataCaches();
+
+        $isB1 = ($group === 'bidang_1');
+        $formatted = [
+            'id' => $nextId,
+            'code' => $newBidang['code_bidang'],
+            'name' => $newBidang['name_bidang'],
+            'bobot' => number_format((float) $newBidang['bobot_bidang'], 2),
+            'bobot_raw' => (float) $newBidang['bobot_bidang'],
+            'order' => (int) $newBidang['order_bidang'],
+            'group' => $group,
+            'jenis' => $isB1 ? '60%' : '40%',
+            'jenis_label' => $isB1 ? '60%: KEP. KWARNAS 179/2013' : '40%: PETIK PH2530',
+            'jenis_short' => $isB1 ? '60% Kwarnas' : '40% Petik',
+        ];
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Bidang berhasil ditambahkan.',
+                'data' => $formatted,
+            ], 201, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Bidang berhasil ditambahkan.');
+    }
+
+    public function updateBidang(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $bidang = DB::table('app_md_bidang')->where('id_bidang', $id)->where('flag_del', 0)->first();
+        if (! $bidang) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Bidang tidak ditemukan.'], 404, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Bidang tidak ditemukan.');
+        }
+
+        $validated = $request->validate([
+            'name_bidang' => ['sometimes', 'required', 'string', 'max:100'],
+            'code_bidang' => ['sometimes', 'required', 'string', 'max:50'],
+            'group_bidang' => ['sometimes', 'required', 'string', 'in:bidang_1,bidang_2,60%,40%'],
+            'bobot_bidang' => ['sometimes', 'required', 'numeric', 'min:0', 'max:100'],
+            'order_bidang' => ['sometimes', 'required', 'integer', 'min:1', 'max:255'],
+        ]);
+
+        $updateData = ['tgl_data' => now()];
+        if (isset($validated['name_bidang'])) {
+            $updateData['name_bidang'] = trim((string) $validated['name_bidang']);
+        }
+        if (isset($validated['code_bidang'])) {
+            $updateData['code_bidang'] = strtoupper(trim((string) $validated['code_bidang']));
+        }
+        if (isset($validated['group_bidang'])) {
+            $updateData['group_bidang'] = in_array($validated['group_bidang'], ['bidang_1', '60%'], true) ? 'bidang_1' : 'bidang_2';
+        }
+        if (isset($validated['bobot_bidang'])) {
+            $updateData['bobot_bidang'] = (float) $validated['bobot_bidang'];
+        }
+        if (isset($validated['order_bidang'])) {
+            $updateData['order_bidang'] = (int) $validated['order_bidang'];
+        }
+
+        DB::table('app_md_bidang')->where('id_bidang', $id)->update($updateData);
+        $this->clearMasterDataCaches();
+
+        $updated = DB::table('app_md_bidang')->where('id_bidang', $id)->first();
+        $group = (string) ($updated->group_bidang ?? (((int) $updated->id_bidang <= 5) ? 'bidang_1' : 'bidang_2'));
+        $isB1 = ($group === 'bidang_1');
+
+        $formatted = [
+            'id' => (int) $updated->id_bidang,
+            'code' => (string) $updated->code_bidang,
+            'name' => (string) $updated->name_bidang,
+            'bobot' => number_format((float) $updated->bobot_bidang, 2),
+            'bobot_raw' => (float) $updated->bobot_bidang,
+            'order' => (int) $updated->order_bidang,
+            'group' => $group,
+            'jenis' => $isB1 ? '60%' : '40%',
+            'jenis_label' => $isB1 ? '60%: KEP. KWARNAS 179/2013' : '40%: PETIK PH2530',
+            'jenis_short' => $isB1 ? '60% Kwarnas' : '40% Petik',
+        ];
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Bidang berhasil diperbarui.',
+                'data' => $formatted,
+            ], 200, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Bidang berhasil diperbarui.');
+    }
+
+    public function destroyBidang(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $bidang = DB::table('app_md_bidang')->where('id_bidang', $id)->where('flag_del', 0)->first();
+        if (! $bidang) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Bidang tidak ditemukan.'], 404, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Bidang tidak ditemukan.');
+        }
+
+        DB::table('app_md_bidang')->where('id_bidang', $id)->update([
+            'flag_del' => 1,
+            'tgl_data' => now(),
+        ]);
+        $this->clearMasterDataCaches();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Bidang berhasil dihapus.',
+                'id' => $id,
+            ], 200, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Bidang berhasil dihapus.');
+    }
+
+    public function storeIndikator(Request $request): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'id_bidang' => ['required', 'integer', 'exists:app_md_bidang,id_bidang'],
+            'name_indikator' => ['required', 'string', 'max:255'],
+            'note_indikator' => ['nullable', 'string'],
+            'bobot_indikator' => ['required', 'numeric', 'min:0'],
+            'order_indikator' => ['required', 'integer', 'min:1', 'max:255'],
+        ]);
+
+        $bidang = DB::table('app_md_bidang')->where('id_bidang', $validated['id_bidang'])->first();
+        $group = (string) ($bidang->group_bidang ?? (((int) $bidang->id_bidang <= 5) ? 'bidang_1' : 'bidang_2'));
+        $isB1 = ($group === 'bidang_1' || $group === '60%');
+
+        $nextId = ((int) (DB::table('app_md_indikator')->max('id_indikator') ?? 0)) + 1;
+
+        $newIndikator = [
+            'id_indikator' => $nextId,
+            'id_bidang' => (int) $validated['id_bidang'],
+            'name_indikator' => trim((string) $validated['name_indikator']),
+            'note_indikator' => trim((string) ($validated['note_indikator'] ?? '')),
+            'bobot_indikator' => (float) $validated['bobot_indikator'],
+            'order_indikator' => (int) $validated['order_indikator'],
+            'id_user' => (int) ($sessionUser['id'] ?? 1),
+            'tgl_data' => now(),
+            'flag_del' => 0,
+        ];
+
+        DB::table('app_md_indikator')->insert($newIndikator);
+        $this->clearMasterDataCaches();
+
+        $formatted = [
+            'id' => $nextId,
+            'id_bidang' => (int) $newIndikator['id_bidang'],
+            'bidang' => (string) ($bidang->name_bidang ?? 'Bidang'),
+            'bidang_code' => (string) ($bidang->code_bidang ?? ''),
+            'indikator' => $newIndikator['name_indikator'],
+            'eviden' => $newIndikator['note_indikator'],
+            'bobot' => number_format((float) $newIndikator['bobot_indikator'], 2),
+            'bobot_raw' => (float) $newIndikator['bobot_indikator'],
+            'order' => (int) $newIndikator['order_indikator'],
+            'group' => $isB1 ? 'bidang_1' : 'bidang_2',
+            'jenis' => $isB1 ? 'KEP. KWARNAS' : 'PETIK PH2530',
+            'jenis_short' => $isB1 ? 'Kwarnas' : 'Petik',
+        ];
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Indikator berhasil ditambahkan.',
+                'data' => $formatted,
+            ], 201, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Indikator berhasil ditambahkan.');
+    }
+
+    public function updateIndikator(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $indikator = DB::table('app_md_indikator')->where('id_indikator', $id)->where('flag_del', 0)->first();
+        if (! $indikator) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Indikator tidak ditemukan.'], 404, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Indikator tidak ditemukan.');
+        }
+
+        $validated = $request->validate([
+            'id_bidang' => ['sometimes', 'required', 'integer', 'exists:app_md_bidang,id_bidang'],
+            'name_indikator' => ['sometimes', 'required', 'string', 'max:255'],
+            'note_indikator' => ['nullable', 'string'],
+            'bobot_indikator' => ['sometimes', 'required', 'numeric', 'min:0'],
+            'order_indikator' => ['sometimes', 'required', 'integer', 'min:1', 'max:255'],
+        ]);
+
+        $updateData = ['tgl_data' => now()];
+        if (isset($validated['id_bidang'])) {
+            $updateData['id_bidang'] = (int) $validated['id_bidang'];
+        }
+        if (isset($validated['name_indikator'])) {
+            $updateData['name_indikator'] = trim((string) $validated['name_indikator']);
+        }
+        if (array_key_exists('note_indikator', $validated)) {
+            $updateData['note_indikator'] = trim((string) ($validated['note_indikator'] ?? ''));
+        }
+        if (isset($validated['bobot_indikator'])) {
+            $updateData['bobot_indikator'] = (float) $validated['bobot_indikator'];
+        }
+        if (isset($validated['order_indikator'])) {
+            $updateData['order_indikator'] = (int) $validated['order_indikator'];
+        }
+
+        DB::table('app_md_indikator')->where('id_indikator', $id)->update($updateData);
+        $this->clearMasterDataCaches();
+
+        $updated = DB::table('app_md_indikator')->where('id_indikator', $id)->first();
+        $bidang = DB::table('app_md_bidang')->where('id_bidang', $updated->id_bidang)->first();
+        $group = (string) ($bidang->group_bidang ?? (((int) $bidang->id_bidang <= 5) ? 'bidang_1' : 'bidang_2'));
+        $isB1 = ($group === 'bidang_1' || $group === '60%');
+
+        $formatted = [
+            'id' => (int) $updated->id_indikator,
+            'id_bidang' => (int) $updated->id_bidang,
+            'bidang' => (string) ($bidang->name_bidang ?? 'Bidang'),
+            'bidang_code' => (string) ($bidang->code_bidang ?? ''),
+            'indikator' => (string) $updated->name_indikator,
+            'eviden' => (string) ($updated->note_indikator ?? ''),
+            'bobot' => number_format((float) $updated->bobot_indikator, 2),
+            'bobot_raw' => (float) $updated->bobot_indikator,
+            'order' => (int) $updated->order_indikator,
+            'group' => $isB1 ? 'bidang_1' : 'bidang_2',
+            'jenis' => $isB1 ? 'KEP. KWARNAS' : 'PETIK PH2530',
+            'jenis_short' => $isB1 ? 'Kwarnas' : 'Petik',
+        ];
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Indikator berhasil diperbarui.',
+                'data' => $formatted,
+            ], 200, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Indikator berhasil diperbarui.');
+    }
+
+    public function destroyIndikator(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $indikator = DB::table('app_md_indikator')->where('id_indikator', $id)->where('flag_del', 0)->first();
+        if (! $indikator) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Indikator tidak ditemukan.'], 404, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Indikator tidak ditemukan.');
+        }
+
+        DB::table('app_md_indikator')->where('id_indikator', $id)->update([
+            'flag_del' => 1,
+            'tgl_data' => now(),
+        ]);
+        $this->clearMasterDataCaches();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Indikator berhasil dihapus.',
+                'id' => $id,
+            ], 200, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Indikator berhasil dihapus.');
+    }
+
+    public function storePenugasanAsesor(Request $request): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'name_tim' => ['required', 'string', 'max:100'],
+            'wilayah_tugas' => ['required', 'string', 'max:150'],
+            'kwarrans' => ['required', 'string'],
+            'order_penugasan' => ['required', 'integer', 'min:1', 'max:255'],
+        ]);
+
+        $nextId = ((int) (DB::table('app_md_penugasan_asesor')->max('id_penugasan') ?? 0)) + 1;
+
+        $new = [
+            'id_penugasan' => $nextId,
+            'name_tim' => trim((string) $validated['name_tim']),
+            'wilayah_tugas' => trim((string) $validated['wilayah_tugas']),
+            'kwarrans' => trim((string) $validated['kwarrans']),
+            'order_penugasan' => (int) $validated['order_penugasan'],
+            'id_user' => (int) ($sessionUser['id'] ?? 1),
+            'tgl_data' => now(),
+            'flag_del' => 0,
+        ];
+
+        DB::table('app_md_penugasan_asesor')->insert($new);
+        $this->clearMasterDataCaches();
+
+        $formatted = [
+            'id' => $nextId,
+            'name' => $new['name_tim'],
+            'wilayah' => $new['wilayah_tugas'],
+            'kwarrans' => $new['kwarrans'],
+            'order' => $new['order_penugasan'],
+        ];
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Penugasan asesor berhasil ditambahkan.',
+                'data' => $formatted,
+            ], 201, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Penugasan asesor berhasil ditambahkan.');
+    }
+
+    public function updatePenugasanAsesor(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $item = DB::table('app_md_penugasan_asesor')->where('id_penugasan', $id)->where('flag_del', 0)->first();
+        if (! $item) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Penugasan asesor tidak ditemukan.'], 404, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Penugasan asesor tidak ditemukan.');
+        }
+
+        $validated = $request->validate([
+            'name_tim' => ['sometimes', 'required', 'string', 'max:100'],
+            'wilayah_tugas' => ['sometimes', 'required', 'string', 'max:150'],
+            'kwarrans' => ['sometimes', 'required', 'string'],
+            'order_penugasan' => ['sometimes', 'required', 'integer', 'min:1', 'max:255'],
+        ]);
+
+        $updateData = ['tgl_data' => now()];
+        if (isset($validated['name_tim'])) {
+            $updateData['name_tim'] = trim((string) $validated['name_tim']);
+        }
+        if (isset($validated['wilayah_tugas'])) {
+            $updateData['wilayah_tugas'] = trim((string) $validated['wilayah_tugas']);
+        }
+        if (isset($validated['kwarrans'])) {
+            $updateData['kwarrans'] = trim((string) $validated['kwarrans']);
+        }
+        if (isset($validated['order_penugasan'])) {
+            $updateData['order_penugasan'] = (int) $validated['order_penugasan'];
+        }
+
+        DB::table('app_md_penugasan_asesor')->where('id_penugasan', $id)->update($updateData);
+        $this->clearMasterDataCaches();
+
+        $updated = DB::table('app_md_penugasan_asesor')->where('id_penugasan', $id)->first();
+        $formatted = [
+            'id' => (int) $updated->id_penugasan,
+            'name' => (string) $updated->name_tim,
+            'wilayah' => (string) $updated->wilayah_tugas,
+            'kwarrans' => (string) $updated->kwarrans,
+            'order' => (int) ($updated->order_penugasan ?? 1),
+        ];
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Penugasan asesor berhasil diperbarui.',
+                'data' => $formatted,
+            ], 200, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Penugasan asesor berhasil diperbarui.');
+    }
+
+    public function destroyPenugasanAsesor(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $item = DB::table('app_md_penugasan_asesor')->where('id_penugasan', $id)->where('flag_del', 0)->first();
+        if (! $item) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Penugasan asesor tidak ditemukan.'], 404, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Penugasan asesor tidak ditemukan.');
+        }
+
+        DB::table('app_md_penugasan_asesor')->where('id_penugasan', $id)->update([
+            'flag_del' => 1,
+            'tgl_data' => now(),
+        ]);
+        $this->clearMasterDataCaches();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Penugasan asesor berhasil dihapus.',
+                'id' => $id,
+            ], 200, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Penugasan asesor berhasil dihapus.');
+    }
+
+    public function storeKomisiAsesor(Request $request): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'name_asesor' => ['required', 'string', 'max:200'],
+            'jab_asesor' => ['required', 'string', 'max:150'],
+            'note_asesor' => ['nullable', 'string', 'max:255'],
+            'foto_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'foto_asesor' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $nextId = ((int) (DB::table('app_md_asesor')->max('id_asesor') ?? 0)) + 1;
+        $fotoPath = null;
+
+        if ($request->hasFile('foto_file')) {
+            $file = $request->file('foto_file');
+            $storedPath = $file->store('asesor', 'public');
+            $fotoPath = Storage::url($storedPath);
+        } elseif (! empty($validated['foto_asesor'])) {
+            $fotoPath = trim((string) $validated['foto_asesor']);
+        }
+
+        $new = [
+            'id_asesor' => $nextId,
+            'name_asesor' => trim((string) $validated['name_asesor']),
+            'jab_asesor' => trim((string) $validated['jab_asesor']),
+            'note_asesor' => trim((string) ($validated['note_asesor'] ?? '')),
+            'foto_asesor' => $fotoPath,
+            'id_user' => (int) ($sessionUser['id'] ?? 1),
+            'tgl_data' => now(),
+            'flag_del' => 0,
+        ];
+
+        DB::table('app_md_asesor')->insert($new);
+        $this->clearMasterDataCaches();
+
+        $formatted = [
+            'id' => $nextId,
+            'name' => $new['name_asesor'],
+            'jabatan' => $new['jab_asesor'],
+            'tugas' => $new['note_asesor'],
+            'foto' => $new['foto_asesor'],
+        ];
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Anggota komisi evaluasi berhasil ditambahkan.',
+                'data' => $formatted,
+            ], 201, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Anggota komisi evaluasi berhasil ditambahkan.');
+    }
+
+    public function updateKomisiAsesor(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $item = DB::table('app_md_asesor')->where('id_asesor', $id)->where('flag_del', 0)->first();
+        if (! $item) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Anggota komisi tidak ditemukan.'], 404, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Anggota komisi tidak ditemukan.');
+        }
+
+        $validated = $request->validate([
+            'name_asesor' => ['sometimes', 'required', 'string', 'max:200'],
+            'jab_asesor' => ['sometimes', 'required', 'string', 'max:150'],
+            'note_asesor' => ['nullable', 'string', 'max:255'],
+            'foto_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'foto_asesor' => ['nullable', 'string', 'max:500'],
+            'remove_foto' => ['nullable', 'boolean'],
+        ]);
+
+        $updateData = ['tgl_data' => now()];
+        if (isset($validated['name_asesor'])) {
+            $updateData['name_asesor'] = trim((string) $validated['name_asesor']);
+        }
+        if (isset($validated['jab_asesor'])) {
+            $updateData['jab_asesor'] = trim((string) $validated['jab_asesor']);
+        }
+        if (array_key_exists('note_asesor', $validated)) {
+            $updateData['note_asesor'] = trim((string) ($validated['note_asesor'] ?? ''));
+        }
+
+        if ($request->hasFile('foto_file')) {
+            $file = $request->file('foto_file');
+            $storedPath = $file->store('asesor', 'public');
+            $updateData['foto_asesor'] = Storage::url($storedPath);
+        } elseif (! empty($validated['remove_foto'])) {
+            $updateData['foto_asesor'] = null;
+        } elseif (array_key_exists('foto_asesor', $validated)) {
+            $updateData['foto_asesor'] = ! empty($validated['foto_asesor']) ? trim((string) $validated['foto_asesor']) : null;
+        }
+
+        DB::table('app_md_asesor')->where('id_asesor', $id)->update($updateData);
+        $this->clearMasterDataCaches();
+
+        $updated = DB::table('app_md_asesor')->where('id_asesor', $id)->first();
+        $formatted = [
+            'id' => (int) $updated->id_asesor,
+            'name' => (string) $updated->name_asesor,
+            'jabatan' => (string) $updated->jab_asesor,
+            'tugas' => (string) $updated->note_asesor,
+            'foto' => ! empty($updated->foto_asesor) ? (string) $updated->foto_asesor : null,
+        ];
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Anggota komisi evaluasi berhasil diperbarui.',
+                'data' => $formatted,
+            ], 200, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Anggota komisi evaluasi berhasil diperbarui.');
+    }
+
+    public function destroyKomisiAsesor(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $item = DB::table('app_md_asesor')->where('id_asesor', $id)->where('flag_del', 0)->first();
+        if (! $item) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Anggota komisi tidak ditemukan.'], 404, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Anggota komisi tidak ditemukan.');
+        }
+
+        DB::table('app_md_asesor')->where('id_asesor', $id)->update([
+            'flag_del' => 1,
+            'tgl_data' => now(),
+        ]);
+        $this->clearMasterDataCaches();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Anggota komisi evaluasi berhasil dihapus.',
+                'id' => $id,
+            ], 200, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Anggota komisi evaluasi berhasil dihapus.');
+    }
+
+    public function storeConfig(Request $request): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'name_config' => ['required', 'string', 'max:50'],
+            'comt_config' => ['required', 'string', 'max:255'],
+            'value_config' => ['required', 'string', 'max:255'],
+        ]);
+
+        $code = strtoupper(trim((string) $validated['name_config']));
+        $comt = trim((string) $validated['comt_config']);
+        $val = trim((string) $validated['value_config']);
+
+        $existing = DB::table('app_sys_config')
+            ->where('name_config', $code)
+            ->where('flag_del', 0)
+            ->first();
+
+        if ($existing) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => "Kode konfigurasi {$code} sudah ada."], 422, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', "Kode konfigurasi {$code} sudah ada.");
+        }
+
+        $nextId = ((int) (DB::table('app_sys_config')->max('id_config') ?? 0)) + 1;
+
+        $new = [
+            'id_config' => $nextId,
+            'name_config' => $code,
+            'comt_config' => $comt,
+            'value_config' => $val,
+            'id_user' => (int) ($sessionUser['id'] ?? 1),
+            'tgl_data' => now(),
+            'flag_del' => 0,
+        ];
+
+        DB::table('app_sys_config')->insert($new);
+
+        if ($code === 'TH_PERIODE') {
+            DB::table('app_md_periode')->where('flag_del', 0)->update(['th_periode' => $val]);
+        }
+        $this->clearMasterDataCaches();
+        $this->clearMasterDataCaches();
+
+        $status = match ($code) {
+            'ENTRY_MODE', 'VERIFIKASI_MODE' => ($val === '1') ? 'Aktif (Terbuka)' : 'Nonaktif (Terkunci)',
+            'TH_PERIODE' => 'Periode Aktif',
+            default => ($val === '1') ? 'Aktif (Terbuka)' : (($val === '0') ? 'Nonaktif (Terkunci)' : 'Aktif'),
+        };
+
+        $formatted = [
+            'id' => $nextId,
+            'code' => $code,
+            'name' => $comt,
+            'value' => $val,
+            'status' => $status,
+        ];
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Konfigurasi sistem berhasil ditambahkan.',
+                'data' => $formatted,
+            ], 201, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Konfigurasi sistem berhasil ditambahkan.');
+    }
+
+    public function updateConfig(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $item = DB::table('app_sys_config')->where('id_config', $id)->where('flag_del', 0)->first();
+        if (! $item) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Konfigurasi tidak ditemukan.'], 404, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Konfigurasi tidak ditemukan.');
+        }
+
+        $validated = $request->validate([
+            'name_config' => ['sometimes', 'required', 'string', 'max:50'],
+            'comt_config' => ['sometimes', 'required', 'string', 'max:255'],
+            'value_config' => ['sometimes', 'required', 'string', 'max:255'],
+        ]);
+
+        $updateData = ['tgl_data' => now()];
+        if (isset($validated['name_config'])) {
+            $updateData['name_config'] = strtoupper(trim((string) $validated['name_config']));
+        }
+        if (isset($validated['comt_config'])) {
+            $updateData['comt_config'] = trim((string) $validated['comt_config']);
+        }
+        if (isset($validated['value_config'])) {
+            $updateData['value_config'] = trim((string) $validated['value_config']);
+        }
+
+        DB::table('app_sys_config')->where('id_config', $id)->update($updateData);
+
+        $updated = DB::table('app_sys_config')->where('id_config', $id)->first();
+        $code = (string) $updated->name_config;
+        $val = (string) $updated->value_config;
+
+        if ($code === 'TH_PERIODE') {
+            DB::table('app_md_periode')->where('flag_del', 0)->update(['th_periode' => $val]);
+        }
+        $this->clearMasterDataCaches();
+
+        $status = match ($code) {
+            'ENTRY_MODE', 'VERIFIKASI_MODE' => ($val === '1') ? 'Aktif (Terbuka)' : 'Nonaktif (Terkunci)',
+            'TH_PERIODE' => 'Periode Aktif',
+            default => ($val === '1') ? 'Aktif (Terbuka)' : (($val === '0') ? 'Nonaktif (Terkunci)' : 'Aktif'),
+        };
+
+        $formatted = [
+            'id' => (int) $updated->id_config,
+            'code' => $code,
+            'name' => (string) $updated->comt_config,
+            'value' => $val,
+            'status' => $status,
+        ];
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Konfigurasi sistem berhasil diperbarui.',
+                'data' => $formatted,
+            ], 200, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Konfigurasi sistem berhasil diperbarui.');
+    }
+
+    public function destroyConfig(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $role = $request->session()->get('user_role');
+        $sessionUser = $request->session()->get('admin');
+
+        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('home')->with('login_feedback', [
+                'success' => false,
+                'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
+                'role' => 'asesor',
+            ]);
+        }
+
+        $item = DB::table('app_sys_config')->where('id_config', $id)->where('flag_del', 0)->first();
+        if (! $item) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Konfigurasi tidak ditemukan.'], 404, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Konfigurasi tidak ditemukan.');
+        }
+
+        DB::table('app_sys_config')->where('id_config', $id)->update([
+            'flag_del' => 1,
+            'tgl_data' => now(),
+        ]);
+        $this->clearMasterDataCaches();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Konfigurasi sistem berhasil dihapus.',
+                'id' => $id,
+            ], 200, self::NO_STORE_HEADERS);
+        }
+
+        return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Konfigurasi sistem berhasil dihapus.');
+    }
+
     /**
      * @param  array<int, array<string, mixed>>  $kwarrans
      * @return array<int, array<string, mixed>>
@@ -281,7 +1251,9 @@ class AdminController extends Controller
             }
             $weight = (float) $b->bobot_bidang;
             $def = $definitions->get($slug) ?? $definitions->first(fn ($c) => ($c['database_id'] ?? null) === $id);
-            $group = $def['bidang_group'] ?? ($id <= 5 ? 'bidang_1' : 'bidang_2');
+            $group = ! empty($b->group_bidang)
+                ? (in_array((string) $b->group_bidang, ['bidang_2', '2', '40%'], true) ? 'bidang_2' : 'bidang_1')
+                : ($def['bidang_group'] ?? ($id <= 5 ? 'bidang_1' : 'bidang_2'));
 
             return [
                 'id' => $slug,
@@ -369,7 +1341,7 @@ class AdminController extends Controller
 
         $totalIndicatorsCount = (int) ($bidangMaxPoints->sum('cnt') ?: 165);
 
-        $scoreKeyByBidangId = [
+        $defaultScoreKeys = [
             1 => 'organisasi',
             2 => 'keuangan',
             3 => 'humas',
@@ -387,6 +1359,15 @@ class AdminController extends Controller
             15 => 'petik_dkr',
             16 => 'petik_kelola',
         ];
+        $idMap = config('sauran.category_id_map', []);
+        $scoreKeyByBidangId = $defaultScoreKeys;
+        foreach ($bidangs as $b) {
+            $bId = (int) $b->id_bidang;
+            if (! isset($scoreKeyByBidangId[$bId])) {
+                $mapped = $idMap[$bId] ?? strtolower(str_replace([' ', '-', '_'], '', (string) $b->code_bidang));
+                $scoreKeyByBidangId[$bId] = $mapped ?: ('bidang_'.$bId);
+            }
+        }
 
         // Aggregate real assessment sums from app_md_penilaian per instansi & bidang
         $penilaianSums = DB::table('app_md_penilaian as pen')
@@ -454,7 +1435,8 @@ class AdminController extends Controller
 
                 $scores[$scoreKey] = $weightedScore;
 
-                if ($bidangId <= 5) {
+                $isGroup1 = in_array((string) ($bidang->group_bidang ?? 'bidang_1'), ['bidang_1', '1', '60%'], true) || $bidangId <= 5;
+                if ($isGroup1) {
                     $subtotal1 += $weightedScore;
                     $radarKwarnas[$scoreKey] = $pct;
                 } else {
@@ -637,31 +1619,61 @@ class AdminController extends Controller
         $bidangs = DB::table('app_md_bidang')
             ->where('flag_del', 0)
             ->orderBy('order_bidang')
+            ->orderBy('id_bidang')
             ->get()
-            ->map(fn ($b): array => [
-                'id' => (int) $b->id_bidang,
-                'code' => (string) $b->code_bidang,
-                'name' => (string) $b->name_bidang,
-                'bobot' => number_format((float) $b->bobot_bidang, 2),
-                'order' => (int) $b->order_bidang,
-            ])
+            ->map(function ($b): array {
+                $group = (string) ($b->group_bidang ?? (((int) $b->id_bidang <= 5) ? 'bidang_1' : 'bidang_2'));
+                $isB1 = ($group === 'bidang_1' || $group === '60%');
+
+                return [
+                    'id' => (int) $b->id_bidang,
+                    'code' => (string) $b->code_bidang,
+                    'name' => (string) $b->name_bidang,
+                    'bobot' => number_format((float) $b->bobot_bidang, 2),
+                    'bobot_raw' => (float) $b->bobot_bidang,
+                    'order' => (int) $b->order_bidang,
+                    'group' => $isB1 ? 'bidang_1' : 'bidang_2',
+                    'jenis' => $isB1 ? '60%' : '40%',
+                    'jenis_label' => $isB1 ? '60%: KEP. KWARNAS 179/2013' : '40%: PETIK PH2530',
+                    'jenis_short' => $isB1 ? '60% Kwarnas' : '40% Petik',
+                ];
+            })
             ->all();
 
-        // 2. Asesors (10 Territory Penugasan + 5 Komisi Inti)
-        $asesorTerritories = [
-            ['id' => 1, 'name' => 'Asesor #1', 'wilayah' => 'Wilayah Penugasan I', 'kwarrans' => 'KWARRAN BABAKAN MADANG, BOJONG GEDE, CARINGIN, CARIU'],
-            ['id' => 2, 'name' => 'Asesor #2', 'wilayah' => 'Wilayah Penugasan II', 'kwarrans' => 'KWARRAN CIAMPEA, CIAWI, CIBINONG, CIBUNGBULANG'],
-            ['id' => 3, 'name' => 'Asesor #3', 'wilayah' => 'Wilayah Penugasan III', 'kwarrans' => 'KWARRAN CIGOMBONG, CIGUDEG, CIJERUK, CILEUNGSI'],
-            ['id' => 4, 'name' => 'Asesor #4', 'wilayah' => 'Wilayah Penugasan IV', 'kwarrans' => 'KWARRAN CIOMAS, CISARUA, CISEENG, CITEUREUP'],
-            ['id' => 5, 'name' => 'Asesor #5', 'wilayah' => 'Wilayah Penugasan V', 'kwarrans' => 'KWARRAN DRAMAGA, GUNUNG PUTRI, GUNUNG SINDUR, JASINGA'],
-            ['id' => 6, 'name' => 'Asesor #6', 'wilayah' => 'Wilayah Penugasan VI', 'kwarrans' => 'KWARRAN JONGGOL, KEMANG, KLAPANUNGGAL, LEUWILIANG'],
-            ['id' => 7, 'name' => 'Asesor #7', 'wilayah' => 'Wilayah Penugasan VII', 'kwarrans' => 'KWARRAN LEUWISADENG, MEGAMENDUNG, NANGGUNG, PAMIJAHAN'],
-            ['id' => 8, 'name' => 'Asesor #8', 'wilayah' => 'Wilayah Penugasan VIII', 'kwarrans' => 'KWARRAN PARUNG, PARUNG PANJANG, RANCABUNGUR, RUMPIN'],
-            ['id' => 9, 'name' => 'Asesor #9', 'wilayah' => 'Wilayah Penugasan IX', 'kwarrans' => 'KWARRAN SUKAJAYA, SUKAMAKMUR, SUKARAJA, TAJURHALANG'],
-            ['id' => 10, 'name' => 'Asesor #10', 'wilayah' => 'Wilayah Penugasan X', 'kwarrans' => 'KWARRAN TAMANSARI, TANJUNGSARI, TENJO, TENJOLAYA'],
-        ];
+        // 2. Asesors (Wilayah Penugasan from app_md_penugasan_asesor + Komisi Inti from app_md_asesor)
+        $asesorTerritories = [];
+        if (Schema::hasTable('app_md_penugasan_asesor')) {
+            $asesorTerritories = DB::table('app_md_penugasan_asesor')
+                ->where('flag_del', 0)
+                ->orderBy('order_penugasan')
+                ->orderBy('id_penugasan')
+                ->get()
+                ->map(fn ($t): array => [
+                    'id' => (int) $t->id_penugasan,
+                    'name' => (string) $t->name_tim,
+                    'wilayah' => (string) $t->wilayah_tugas,
+                    'kwarrans' => (string) $t->kwarrans,
+                    'order' => (int) ($t->order_penugasan ?? 1),
+                ])
+                ->all();
+        }
 
-        // 5 Komisi Inti from app_md_asesor
+        if ($asesorTerritories === []) {
+            $asesorTerritories = [
+                ['id' => 1, 'name' => 'Asesor #1', 'wilayah' => 'Wilayah Penugasan I', 'kwarrans' => 'KWARRAN BABAKAN MADANG, BOJONG GEDE, CARINGIN, CARIU', 'order' => 1],
+                ['id' => 2, 'name' => 'Asesor #2', 'wilayah' => 'Wilayah Penugasan II', 'kwarrans' => 'KWARRAN CIAMPEA, CIAWI, CIBINONG, CIBUNGBULANG', 'order' => 2],
+                ['id' => 3, 'name' => 'Asesor #3', 'wilayah' => 'Wilayah Penugasan III', 'kwarrans' => 'KWARRAN CIGOMBONG, CIGUDEG, CIJERUK, CILEUNGSI', 'order' => 3],
+                ['id' => 4, 'name' => 'Asesor #4', 'wilayah' => 'Wilayah Penugasan IV', 'kwarrans' => 'KWARRAN CIOMAS, CISARUA, CISEENG, CITEUREUP', 'order' => 4],
+                ['id' => 5, 'name' => 'Asesor #5', 'wilayah' => 'Wilayah Penugasan V', 'kwarrans' => 'KWARRAN DRAMAGA, GUNUNG PUTRI, GUNUNG SINDUR, JASINGA', 'order' => 5],
+                ['id' => 6, 'name' => 'Asesor #6', 'wilayah' => 'Wilayah Penugasan VI', 'kwarrans' => 'KWARRAN JONGGOL, KEMANG, KLAPANUNGGAL, LEUWILIANG', 'order' => 6],
+                ['id' => 7, 'name' => 'Asesor #7', 'wilayah' => 'Wilayah Penugasan VII', 'kwarrans' => 'KWARRAN LEUWISADENG, MEGAMENDUNG, NANGGUNG, PAMIJAHAN', 'order' => 7],
+                ['id' => 8, 'name' => 'Asesor #8', 'wilayah' => 'Wilayah Penugasan VIII', 'kwarrans' => 'KWARRAN PARUNG, PARUNG PANJANG, RANCABUNGUR, RUMPIN', 'order' => 8],
+                ['id' => 9, 'name' => 'Asesor #9', 'wilayah' => 'Wilayah Penugasan IX', 'kwarrans' => 'KWARRAN SUKAJAYA, SUKAMAKMUR, SUKARAJA, TAJURHALANG', 'order' => 9],
+                ['id' => 10, 'name' => 'Asesor #10', 'wilayah' => 'Wilayah Penugasan X', 'kwarrans' => 'KWARRAN TAMANSARI, TANJUNGSARI, TENJO, TENJOLAYA', 'order' => 10],
+            ];
+        }
+
+        // Komisi Inti from app_md_asesor
         $komisiInti = DB::table('app_md_asesor')
             ->where('flag_del', 0)
             ->orderBy('id_asesor')
@@ -671,6 +1683,7 @@ class AdminController extends Controller
                 'name' => (string) $a->name_asesor,
                 'jabatan' => (string) $a->jab_asesor,
                 'tugas' => (string) $a->note_asesor,
+                'foto' => ! empty($a->foto_asesor) ? (string) $a->foto_asesor : null,
             ])
             ->all();
 
@@ -682,19 +1695,30 @@ class AdminController extends Controller
             ->first();
         $thPeriode = $periode?->th_periode ?? date('Y');
 
+        // 3. Configs from app_sys_config
         $configs = [];
         if (Schema::hasTable('app_sys_config')) {
             $configs = DB::table('app_sys_config')
                 ->where('flag_del', 0)
                 ->orderBy('id_config')
                 ->get()
-                ->map(fn ($cfg): array => [
-                    'id' => (int) $cfg->id_config,
-                    'code' => (string) $cfg->name_config,
-                    'name' => (string) ($cfg->comt_config ?: $cfg->name_config),
-                    'value' => (string) $cfg->value_config,
-                    'status' => ((string) $cfg->value_config === '1') ? 'Aktif (Terbuka)' : 'Nonaktif (Terkunci)',
-                ])
+                ->map(function ($cfg): array {
+                    $code = (string) $cfg->name_config;
+                    $val = (string) $cfg->value_config;
+                    $status = match ($code) {
+                        'ENTRY_MODE', 'VERIFIKASI_MODE' => ($val === '1') ? 'Aktif (Terbuka)' : 'Nonaktif (Terkunci)',
+                        'TH_PERIODE' => 'Periode Aktif',
+                        default => ($val === '1') ? 'Aktif (Terbuka)' : (($val === '0') ? 'Nonaktif (Terkunci)' : 'Aktif'),
+                    };
+
+                    return [
+                        'id' => (int) $cfg->id_config,
+                        'code' => $code,
+                        'name' => (string) ($cfg->comt_config ?: $cfg->name_config),
+                        'value' => $val,
+                        'status' => $status,
+                    ];
+                })
                 ->all();
         }
 
@@ -702,18 +1726,25 @@ class AdminController extends Controller
             $configs = [
                 ['id' => 1, 'code' => 'ENTRY_MODE', 'name' => 'Mode Entry Eviden', 'value' => '1', 'status' => 'Aktif (Terbuka)'],
                 ['id' => 2, 'code' => 'VERIFIKASI_MODE', 'name' => 'Mode Verifikasi Asesor', 'value' => '1', 'status' => 'Aktif (Terbuka)'],
+                ['id' => 3, 'code' => 'TH_PERIODE', 'name' => 'Tahun Periode Evaluasi', 'value' => (string) $thPeriode, 'status' => 'Periode Aktif'],
             ];
         }
 
-        $configs[] = [
-            'id' => count($configs) + 1,
-            'code' => 'TH_PERIODE',
-            'name' => 'Tahun Periode Evaluasi',
-            'value' => (string) $thPeriode,
-            'status' => 'Periode Aktif',
-        ];
+        // 4. All Kwarrans list for Asesor Territory selection
+        $allKwarrans = [];
+        if (Schema::hasTable('app_md_instansi')) {
+            $allKwarrans = DB::table('app_md_instansi')
+                ->where('cat_instansi', 'KWARRAN')
+                ->where('flag_del', 0)
+                ->orderBy('name_instansi')
+                ->pluck('name_instansi')
+                ->all();
+        }
+        if (empty($allKwarrans)) {
+            $allKwarrans = array_column(SauranData::getKwarrans(), 'name');
+        }
 
-        // 4. Indikators for master table view
+        // 5. Indikators for master table view
         $allIndikatorsTable = $this->getAllIndikatorsFlat($bidangs);
 
         return [
@@ -722,6 +1753,7 @@ class AdminController extends Controller
             'komisi' => $komisiInti,
             'configs' => $configs,
             'indikators' => $allIndikatorsTable,
+            'all_kwarrans' => $allKwarrans,
         ];
     }
 
@@ -828,8 +1860,15 @@ class AdminController extends Controller
         $grouped = $query->get()->groupBy('id_bidang');
         $indicatorsByCategory = [];
 
-        foreach ($idMap as $bidangId => $catKey) {
-            $slug = $catKey === 'kepramukaan' ? 'pramuka' : $catKey;
+        $bidangs = DB::table('app_md_bidang')
+            ->where('flag_del', 0)
+            ->orderBy('order_bidang')
+            ->get();
+
+        foreach ($bidangs as $b) {
+            $bidangId = (int) $b->id_bidang;
+            $catKey = $idMap[$bidangId] ?? strtolower(str_replace([' ', '-', '_'], '', (string) $b->code_bidang));
+            $slug = $catKey === 'kepramukaan' ? 'pramuka' : ($catKey ?: ('bidang_'.$bidangId));
             $rows = $grouped->get($bidangId, collect());
             $indicatorsByCategory[$slug] = $rows->map(function ($row): array {
                 $vol = (int) ($row->jum_nilai0 ?? 0);
@@ -898,36 +1937,44 @@ class AdminController extends Controller
      */
     private function getAllIndikatorsFlat(array $bidangs = []): array
     {
-        $grouped = $this->getIndicatorsGroupedByCategory();
-        $idMap = config('sauran.category_id_map', []);
+        $rows = DB::table('app_md_indikator as ind')
+            ->join('app_md_bidang as b', 'ind.id_bidang', '=', 'b.id_bidang')
+            ->where('ind.flag_del', 0)
+            ->where('b.flag_del', 0)
+            ->orderBy('b.order_bidang')
+            ->orderBy('ind.order_indikator')
+            ->orderBy('ind.id_indikator')
+            ->select([
+                'ind.id_indikator',
+                'ind.id_bidang',
+                'ind.name_indikator',
+                'ind.note_indikator',
+                'ind.bobot_indikator',
+                'ind.order_indikator',
+                'b.name_bidang',
+                'b.code_bidang',
+                'b.group_bidang',
+            ])
+            ->get();
 
-        $categoryNames = [];
-        foreach ($bidangs as $b) {
-            $id = (int) ($b['id'] ?? 0);
-            $slug = $idMap[$id] ?? strtolower(str_replace([' ', '-', '_'], '', (string) ($b['code'] ?? '')));
-            if ($slug === 'kepramukaan') {
-                $slug = 'pramuka';
-            }
-            $categoryNames[$slug] = (string) ($b['name'] ?? 'Bidang Penilaian');
-        }
+        return $rows->map(function ($row): array {
+            $group = (string) ($row->group_bidang ?? (((int) $row->id_bidang <= 5) ? 'bidang_1' : 'bidang_2'));
+            $isB1 = ($group === 'bidang_1' || $group === '60%');
 
-        $flat = [];
-        $id = 1;
-
-        foreach ($grouped as $catKey => $items) {
-            foreach ($items as $item) {
-                $flat[] = [
-                    'id' => $id,
-                    'bidang' => $categoryNames[$catKey] ?? 'Bidang Penilaian',
-                    'indikator' => $item['name'],
-                    'eviden' => $item['eviden'],
-                    'bobot' => number_format((float) $item['bobot'], 2),
-                    'order' => $id,
-                ];
-                $id++;
-            }
-        }
-
-        return $flat;
+            return [
+                'id' => (int) $row->id_indikator,
+                'id_bidang' => (int) $row->id_bidang,
+                'bidang' => (string) $row->name_bidang,
+                'bidang_code' => (string) $row->code_bidang,
+                'indikator' => (string) $row->name_indikator,
+                'eviden' => (string) ($row->note_indikator ?? ''),
+                'bobot' => number_format((float) $row->bobot_indikator, 2),
+                'bobot_raw' => (float) $row->bobot_indikator,
+                'order' => (int) $row->order_indikator,
+                'group' => $isB1 ? 'bidang_1' : 'bidang_2',
+                'jenis' => $isB1 ? 'KEP. KWARNAS' : 'PETIK PH2530',
+                'jenis_short' => $isB1 ? 'Kwarnas' : 'Petik',
+            ];
+        })->all();
     }
 }

@@ -2,9 +2,11 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-18">
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                    <img src="{{ asset('images/logo_sauran.png') }}" 
-                         alt="Logo Resmi SAURAN Kwarcab Bogor" 
-                         class="h-10 sm:h-11 w-auto object-contain drop-shadow-sm">
+                    <div class="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
+                        <img src="{{ asset('images/logo_sauran.png') }}" 
+                             alt="Logo Resmi SAURAN Kwarcab Bogor" 
+                             class="h-full w-full object-contain">
+                    </div>
                     <div>
                         <span class="block text-xl font-extrabold tracking-tight text-white leading-none group-hover:text-sand transition-colors">SAURAN</span>
                         <span class="block text-xs text-alabaster font-medium mt-1">Kwarcab Kabupaten Bogor</span>

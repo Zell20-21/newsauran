@@ -16,6 +16,45 @@ Route::get('/admin', AdminController::class)->name('admin');
 Route::get('/admin/rekapitulasi/data', [AdminController::class, 'rekapitulasiData'])
     ->name('admin.rekapitulasi.data')
     ->middleware('throttle:60,1');
+Route::post('/admin/master-data/bidang', [AdminController::class, 'storeBidang'])
+    ->name('admin.master.bidang.store');
+Route::match(['put', 'patch', 'post'], '/admin/master-data/bidang/{id}', [AdminController::class, 'updateBidang'])
+    ->name('admin.master.bidang.update');
+Route::match(['delete', 'post'], '/admin/master-data/bidang/{id}/delete', [AdminController::class, 'destroyBidang'])
+    ->name('admin.master.bidang.destroy');
+Route::delete('/admin/master-data/bidang/{id}', [AdminController::class, 'destroyBidang']);
+
+Route::post('/admin/master-data/indikator', [AdminController::class, 'storeIndikator'])
+    ->name('admin.master.indikator.store');
+Route::match(['put', 'patch', 'post'], '/admin/master-data/indikator/{id}', [AdminController::class, 'updateIndikator'])
+    ->name('admin.master.indikator.update');
+Route::match(['delete', 'post'], '/admin/master-data/indikator/{id}/delete', [AdminController::class, 'destroyIndikator'])
+    ->name('admin.master.indikator.destroy');
+Route::delete('/admin/master-data/indikator/{id}', [AdminController::class, 'destroyIndikator']);
+
+Route::post('/admin/master-data/penugasan-asesor', [AdminController::class, 'storePenugasanAsesor'])
+    ->name('admin.master.penugasan.store');
+Route::match(['put', 'patch', 'post'], '/admin/master-data/penugasan-asesor/{id}', [AdminController::class, 'updatePenugasanAsesor'])
+    ->name('admin.master.penugasan.update');
+Route::match(['delete', 'post'], '/admin/master-data/penugasan-asesor/{id}/delete', [AdminController::class, 'destroyPenugasanAsesor'])
+    ->name('admin.master.penugasan.destroy');
+Route::delete('/admin/master-data/penugasan-asesor/{id}', [AdminController::class, 'destroyPenugasanAsesor']);
+
+Route::post('/admin/master-data/komisi-asesor', [AdminController::class, 'storeKomisiAsesor'])
+    ->name('admin.master.komisi.store');
+Route::match(['put', 'patch', 'post'], '/admin/master-data/komisi-asesor/{id}', [AdminController::class, 'updateKomisiAsesor'])
+    ->name('admin.master.komisi.update');
+Route::match(['delete', 'post'], '/admin/master-data/komisi-asesor/{id}/delete', [AdminController::class, 'destroyKomisiAsesor'])
+    ->name('admin.master.komisi.destroy');
+Route::delete('/admin/master-data/komisi-asesor/{id}', [AdminController::class, 'destroyKomisiAsesor']);
+
+Route::post('/admin/master-data/config', [AdminController::class, 'storeConfig'])
+    ->name('admin.master.config.store');
+Route::match(['put', 'patch', 'post'], '/admin/master-data/config/{id}', [AdminController::class, 'updateConfig'])
+    ->name('admin.master.config.update');
+Route::match(['delete', 'post'], '/admin/master-data/config/{id}/delete', [AdminController::class, 'destroyConfig'])
+    ->name('admin.master.config.destroy');
+Route::delete('/admin/master-data/config/{id}', [AdminController::class, 'destroyConfig']);
 Route::get('/admin/{tab}', AdminController::class)
     ->whereIn('tab', ['dashboard', 'input_eviden', 'verifikasi', 'master_data', 'rekapitulasi'])
     ->name('admin.tab');

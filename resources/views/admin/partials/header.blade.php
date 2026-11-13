@@ -8,7 +8,9 @@
             {{-- Brand Left --}}
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <a href="{{ route('admin') }}" class="flex items-center gap-2.5 group">
-                    <img src="{{ asset('images/logo_sauran.png') }}" alt="Logo SAURAN Pramuka" class="h-9 w-9 sm:h-10 sm:w-10 object-contain shrink-0">
+                    <div class="h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
+                        <img src="{{ asset('images/logo_sauran.png') }}" alt="Logo SAURAN Pramuka" class="h-full w-full object-contain">
+                    </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
                             <span class="text-base sm:text-lg font-black text-white tracking-tight">SAURAN</span>

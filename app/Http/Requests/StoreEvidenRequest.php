@@ -69,6 +69,27 @@ class StoreEvidenRequest extends FormRequest
             ['pramuka', 'kepramukaan', 'PRAMUKA', 'bidang_4', 'bidang_5']
         ));
 
+        try {
+            $dbBidangs = DB::table('app_md_bidang')
+                ->where('flag_del', 0)
+                ->select(['id_bidang', 'code_bidang', 'name_bidang'])
+                ->get();
+
+            $dbCodes = [];
+            foreach ($dbBidangs as $b) {
+                $code = (string) $b->code_bidang;
+                $dbCodes[] = $code;
+                $dbCodes[] = strtolower($code);
+                $dbCodes[] = Str::slug($code, '_');
+                $dbCodes[] = strtolower(str_replace([' ', '-', '_'], '', $code));
+                $dbCodes[] = 'bidang_'.$b->id_bidang;
+                $dbCodes[] = (string) $b->name_bidang;
+            }
+            $tabs = array_unique(array_merge($tabs, $dbCodes));
+        } catch (\Throwable) {
+            // Keep fallback tabs if DB is unavailable
+        }
+
         return [
             'category_id' => ['nullable', 'string', Rule::in($tabs)],
             'indicator_id' => ['required', 'integer', 'min:1'],

@@ -230,7 +230,7 @@ class AdminLogicUatTest extends TestCase
             });
         }
 
-        DB::table('app_sys_config')->insertOrIgnore([
+        DB::table('app_sys_config')->upsert([
             [
                 'id_config' => 1,
                 'name_config' => 'ENTRY_MODE',
@@ -249,7 +249,7 @@ class AdminLogicUatTest extends TestCase
                 'tgl_data' => now(),
                 'flag_del' => 0,
             ],
-        ]);
+        ], ['id_config'], ['value_config', 'comt_config', 'id_user', 'tgl_data', 'flag_del']);
 
         $response = $this->withSession($this->adminSession())->get('/admin/master_data');
         $response->assertStatus(200);
@@ -281,5 +281,79 @@ class AdminLogicUatTest extends TestCase
         $response->assertDontSee('KEU-ADM (25%)');
         $response->assertDontSee('HUMAS (20%)');
         $response->assertSee("switchKwarran(item.name, 'verifikasi')", false);
+    }
+
+    public function test_master_data_changes_dynamically_propagate_to_kwarran_asesor_and_dashboard_views(): void
+    {
+        $admin = $this->adminSession();
+        $kwarran = $this->kwarranSession('kwarran_babakanmadang');
+        $asesor = $this->asesorSession();
+
+        // 1. Admin updates Bidang 1 (Name & Bobot) in Master Data
+        $updateBidangRes = $this->withSession($admin)->putJson('/admin/master-data/bidang/1', [
+            'name_bidang' => 'Bidang Organisasi Dinamis',
+            'code_bidang' => 'ORGANISASI',
+            'group_bidang' => 'bidang_1',
+            'bobot_bidang' => 12.5,
+            'order_bidang' => 1,
+        ]);
+        $updateBidangRes->assertStatus(200)->assertJson(['success' => true]);
+
+        // Verify Kwarran desk view reflects updated bidang name and weight
+        $kwarranDeskRes = $this->withSession($kwarran)->get('/desk?cform=entry_eviden');
+        $kwarranDeskRes->assertStatus(200);
+        $kwarranCategories = $kwarranDeskRes->viewData('categories');
+        $cat1 = collect($kwarranCategories)->firstWhere('id', 'organisasi');
+        $this->assertNotNull($cat1);
+        $this->assertSame('Bidang Organisasi Dinamis', $cat1['full_name']);
+        $this->assertEquals(12.5, $cat1['weight']);
+
+        // Verify Asesor desk view also reflects updated bidang name and weight
+        $asesorDeskRes = $this->withSession($asesor)->get('/desk?cform=entry_eviden');
+        $asesorDeskRes->assertStatus(200);
+        $asesorCategories = $asesorDeskRes->viewData('categories');
+        $cat1Asesor = collect($asesorCategories)->firstWhere('id', 'organisasi');
+        $this->assertSame('Bidang Organisasi Dinamis', $cat1Asesor['full_name']);
+        $this->assertEquals(12.5, $cat1Asesor['weight']);
+
+        // Verify Public Landing Page reflects updated bidang name and weight
+        $homeRes = $this->get('/');
+        $homeRes->assertStatus(200);
+        $homeCategories = $homeRes->viewData('categories');
+        $homeCat1 = collect($homeCategories)->firstWhere('tab_name', 'ORGANISASI');
+        $this->assertSame('Bidang Organisasi Dinamis', $homeCat1['name']);
+        $this->assertEquals(12.5, $homeCat1['weight']);
+
+        // 2. Admin updates Indikator in Master Data
+        $updateIndRes = $this->withSession($admin)->putJson('/admin/master-data/indikator/1', [
+            'name_indikator' => 'Indikator Organisasi Terupdate UAT',
+            'note_indikator' => 'Eviden Berkas Terupdate UAT',
+            'bobot_indikator' => 55.0,
+            'order_indikator' => 1,
+        ]);
+        $updateIndRes->assertStatus(200)->assertJson(['success' => true]);
+
+        // Verify Kwarran desk evidenData has the updated indicator name and note
+        $kwarranDeskRes2 = $this->withSession($kwarran)->get('/desk?cform=entry_eviden');
+        $evidenData = $kwarranDeskRes2->viewData('evidenData');
+        $ind1 = collect($evidenData['organisasi'])->firstWhere('id_indikator', 1);
+        $this->assertNotNull($ind1);
+        $this->assertSame('Indikator Organisasi Terupdate UAT', $ind1['indikator']);
+        $this->assertSame('Eviden Berkas Terupdate UAT', $ind1['eviden_desc']);
+
+        // 3. Admin updates Config TH_PERIODE
+        $updateConfigRes = $this->withSession($admin)->putJson('/admin/master-data/config/3', [
+            'name_config' => 'TH_PERIODE',
+            'comt_config' => 'Tahun Periode Evaluasi',
+            'value_config' => '2028',
+        ]);
+        $updateConfigRes->assertStatus(200)->assertJson(['success' => true]);
+
+        // Verify desk views and landing page show updated assessment year
+        $kwarranDeskRes3 = $this->withSession($kwarran)->get('/desk');
+        $this->assertSame(2028, $kwarranDeskRes3->viewData('assessmentYear'));
+
+        $homeRes2 = $this->get('/');
+        $this->assertSame(2028, $homeRes2->viewData('assessmentYear'));
     }
 }

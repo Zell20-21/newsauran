@@ -20,6 +20,7 @@ class Bidang extends Model
         'id_bidang',
         'name_bidang',
         'code_bidang',
+        'group_bidang',
         'bobot_bidang',
         'order_bidang',
         'id_user',

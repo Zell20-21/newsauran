@@ -51,6 +51,49 @@ export function createSauranAdmin(initialConfig = {}) {
         globalSearch: '',
         rekapSearch: '',
         masterIndikatorSearch: '',
+        masterBidangSearch: '',
+        modalBidangOpen: false,
+        modalBidangMode: 'create',
+        modalBidangForm: { id: null, name: '', code: '', group: 'bidang_1', bobot: 10, order: 1 },
+        modalConfirmSaveBidangOpen: false,
+        modalDeleteBidangOpen: false,
+        bidangToDelete: null,
+        isSavingBidang: false,
+        modalIndikatorOpen: false,
+        modalIndikatorMode: 'create',
+        modalIndikatorForm: { id: null, id_bidang: 1, name: '', eviden: '', bobot: 100, order: 1 },
+        modalConfirmSaveIndikatorOpen: false,
+        modalDeleteIndikatorOpen: false,
+        indikatorToDelete: null,
+        isSavingIndikator: false,
+
+        masterAsesorSearch: '',
+        kwarranSearchQuery: '',
+        modalAsesorOpen: false,
+        modalAsesorMode: 'create',
+        modalAsesorForm: { id: null, name: '', wilayah: '', kwarrans: '', order: 1, selectedKwarrans: [] },
+        modalConfirmSaveAsesorOpen: false,
+        modalDeleteAsesorOpen: false,
+        asesorToDelete: null,
+        isSavingAsesor: false,
+
+        masterConfigSearch: '',
+        modalConfigOpen: false,
+        modalConfigMode: 'create',
+        modalConfigForm: { id: null, code: '', name: '', value: '1' },
+        modalConfirmSaveConfigOpen: false,
+        modalDeleteConfigOpen: false,
+        configToDelete: null,
+        isSavingConfig: false,
+
+        masterKomisiSearch: '',
+        modalKomisiOpen: false,
+        modalKomisiMode: 'create',
+        modalKomisiForm: { id: null, name: '', jabatan: '', tugas: '', foto: null, foto_preview: null, foto_file: null, remove_foto: false },
+        modalConfirmSaveKomisiOpen: false,
+        modalDeleteKomisiOpen: false,
+        komisiToDelete: null,
+        isSavingKomisi: false,
         
         // Async pending states
         isSaving: false,
@@ -190,7 +233,67 @@ export function createSauranAdmin(initialConfig = {}) {
             return list.filter(item => 
                 (item.indikator && item.indikator.toLowerCase().includes(q)) || 
                 (item.bidang && item.bidang.toLowerCase().includes(q)) || 
-                (item.eviden && item.eviden.toLowerCase().includes(q))
+                (item.eviden && item.eviden.toLowerCase().includes(q)) ||
+                (item.jenis && item.jenis.toLowerCase().includes(q))
+            );
+        },
+
+        get filteredMasterBidangs() {
+            let list = (this.masterData && this.masterData.bidangs) || [];
+            if (this.masterBidangSearch && this.masterBidangSearch.trim()) {
+                const q = this.masterBidangSearch.toLowerCase().trim();
+                list = list.filter(b => 
+                    (b.name && b.name.toLowerCase().includes(q)) || 
+                    (b.code && b.code.toLowerCase().includes(q)) || 
+                    (b.jenis && b.jenis.toLowerCase().includes(q)) ||
+                    (b.jenis_label && b.jenis_label.toLowerCase().includes(q))
+                );
+            }
+            return [...list].sort((a, b) => Number(a.order) - Number(b.order));
+        },
+
+        get filteredMasterAsesors() {
+            let list = (this.masterData && this.masterData.asesors) || [];
+            if (this.masterAsesorSearch && this.masterAsesorSearch.trim()) {
+                const q = this.masterAsesorSearch.toLowerCase().trim();
+                list = list.filter(a => 
+                    (a.name && a.name.toLowerCase().includes(q)) || 
+                    (a.wilayah && a.wilayah.toLowerCase().includes(q)) || 
+                    (a.kwarrans && a.kwarrans.toLowerCase().includes(q))
+                );
+            }
+            return [...list].sort((a, b) => Number(a.order || a.id) - Number(b.order || b.id));
+        },
+
+        get filteredMasterKomisi() {
+            let list = (this.masterData && this.masterData.komisi) || [];
+            if (this.masterKomisiSearch && this.masterKomisiSearch.trim()) {
+                const q = this.masterKomisiSearch.toLowerCase().trim();
+                list = list.filter(k => 
+                    (k.name && k.name.toLowerCase().includes(q)) || 
+                    (k.jabatan && k.jabatan.toLowerCase().includes(q)) || 
+                    (k.tugas && k.tugas.toLowerCase().includes(q))
+                );
+            }
+            return list;
+        },
+
+        get filteredKwarransList() {
+            const q = (this.kwarranSearchQuery || '').trim().toLowerCase();
+            const list = (this.masterData && this.masterData.all_kwarrans) || [];
+            if (!q) return list;
+            return list.filter(k => String(k).toLowerCase().includes(q));
+        },
+
+        get filteredMasterConfigs() {
+            const list = (this.masterData && this.masterData.configs) || [];
+            const q = (this.masterConfigSearch || '').trim().toLowerCase();
+            if (!q) return list;
+            return list.filter(c => 
+                (c.code && c.code.toLowerCase().includes(q)) ||
+                (c.name && c.name.toLowerCase().includes(q)) ||
+                (c.value && String(c.value).toLowerCase().includes(q)) ||
+                (c.status && c.status.toLowerCase().includes(q))
             );
         },
 
@@ -982,6 +1085,676 @@ export function createSauranAdmin(initialConfig = {}) {
 
         printReport() {
             window.print();
+        },
+
+        openCreateBidangModal() {
+            const list = (this.masterData && this.masterData.bidangs) || [];
+            const maxOrder = list.reduce((m, b) => Math.max(m, Number(b.order) || 0), 0);
+            this.modalBidangMode = 'create';
+            this.modalBidangForm = { id: null, name: '', code: '', group: 'bidang_1', bobot: 10, order: maxOrder + 1 };
+            this.modalBidangOpen = true;
+        },
+
+        openEditBidangModal(b) {
+            this.modalBidangMode = 'edit';
+            this.modalBidangForm = {
+                id: b.id,
+                name: b.name || '',
+                code: b.code || '',
+                group: b.group || (b.jenis === '40%' ? 'bidang_2' : 'bidang_1'),
+                bobot: b.bobot_raw !== undefined ? b.bobot_raw : parseFloat(b.bobot) || 0,
+                order: Number(b.order) || 1,
+            };
+            this.modalBidangOpen = true;
+        },
+
+        promptSaveBidang() {
+            const f = this.modalBidangForm;
+            if (!f.name?.trim() || !f.code?.trim()) {
+                this.showNotificationToast('Nama dan kode bidang wajib diisi.', 'error');
+                return;
+            }
+            this.modalConfirmSaveBidangOpen = true;
+        },
+
+        async saveBidang() {
+            if (this.isSavingBidang) return;
+            const f = this.modalBidangForm;
+            if (!f.name?.trim() || !f.code?.trim()) {
+                this.showNotificationToast('Nama dan kode bidang wajib diisi.', 'error');
+                return;
+            }
+            this.isSavingBidang = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const isCreate = (this.modalBidangMode === 'create');
+            const url = isCreate ? '/admin/master-data/bidang' : `/admin/master-data/bidang/${f.id}`;
+            try {
+                const res = await fetch(url, {
+                    method: isCreate ? 'POST' : 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        name_bidang: f.name.trim(),
+                        code_bidang: f.code.trim(),
+                        group_bidang: f.group,
+                        bobot_bidang: parseFloat(f.bobot) || 0,
+                        order_bidang: parseInt(f.order, 10) || 1,
+                    })
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menyimpan bidang.');
+                if (!this.masterData.bidangs) this.masterData.bidangs = [];
+                if (isCreate && data.data) {
+                    this.masterData.bidangs.push(data.data);
+                } else if (data.data) {
+                    const idx = this.masterData.bidangs.findIndex(b => b.id === data.data.id);
+                    if (idx !== -1) this.masterData.bidangs[idx] = data.data;
+                }
+                this.modalConfirmSaveBidangOpen = false;
+                this.modalBidangOpen = false;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingBidang = false;
+            }
+        },
+
+        confirmDeleteBidang(b) {
+            this.bidangToDelete = b;
+            this.modalDeleteBidangOpen = true;
+        },
+
+        confirmDeleteBidangFromModal() {
+            if (!this.modalBidangForm.id) return;
+            this.bidangToDelete = {
+                id: this.modalBidangForm.id,
+                name: this.modalBidangForm.name,
+            };
+            this.modalDeleteBidangOpen = true;
+        },
+
+        async deleteBidang() {
+            if (!this.bidangToDelete || this.isSavingBidang) return;
+            this.isSavingBidang = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const id = this.bidangToDelete.id;
+            try {
+                const res = await fetch(`/admin/master-data/bidang/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menghapus bidang.');
+                if (this.masterData.bidangs) {
+                    this.masterData.bidangs = this.masterData.bidangs.filter(b => b.id !== id);
+                }
+                this.modalDeleteBidangOpen = false;
+                this.modalBidangOpen = false;
+                this.bidangToDelete = null;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingBidang = false;
+            }
+        },
+
+        openCreateIndikatorModal() {
+            const bidangs = (this.masterData && this.masterData.bidangs) || [];
+            const defaultBidangId = bidangs.length > 0 ? bidangs[0].id : 1;
+            const list = (this.masterData && this.masterData.indikators) || [];
+            const maxOrder = list.reduce((m, i) => Math.max(m, Number(i.order) || 0), 0);
+            this.modalIndikatorMode = 'create';
+            this.modalIndikatorForm = {
+                id: null,
+                id_bidang: defaultBidangId,
+                name: '',
+                eviden: '',
+                bobot: 100,
+                order: maxOrder + 1,
+            };
+            this.modalIndikatorOpen = true;
+        },
+
+        openEditIndikatorModal(item) {
+            this.modalIndikatorMode = 'edit';
+            this.modalIndikatorForm = {
+                id: item.id,
+                id_bidang: item.id_bidang || 1,
+                name: item.indikator || '',
+                eviden: item.eviden || '',
+                bobot: item.bobot_raw !== undefined ? item.bobot_raw : parseFloat(item.bobot) || 0,
+                order: Number(item.order) || 1,
+            };
+            this.modalIndikatorOpen = true;
+        },
+
+        promptSaveIndikator() {
+            const f = this.modalIndikatorForm;
+            if (!f.name?.trim()) {
+                this.showNotificationToast('Nama indikator penilaian wajib diisi.', 'error');
+                return;
+            }
+            this.modalConfirmSaveIndikatorOpen = true;
+        },
+
+        async saveIndikator() {
+            if (this.isSavingIndikator) return;
+            const f = this.modalIndikatorForm;
+            if (!f.name?.trim()) {
+                this.showNotificationToast('Nama indikator penilaian wajib diisi.', 'error');
+                return;
+            }
+            this.isSavingIndikator = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const isCreate = (this.modalIndikatorMode === 'create');
+            const url = isCreate ? '/admin/master-data/indikator' : `/admin/master-data/indikator/${f.id}`;
+            try {
+                const res = await fetch(url, {
+                    method: isCreate ? 'POST' : 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        id_bidang: parseInt(f.id_bidang, 10),
+                        name_indikator: f.name.trim(),
+                        note_indikator: f.eviden?.trim() || '',
+                        bobot_indikator: parseFloat(f.bobot) || 0,
+                        order_indikator: parseInt(f.order, 10) || 1,
+                    })
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menyimpan indikator.');
+                if (!this.masterData.indikators) this.masterData.indikators = [];
+                if (isCreate && data.data) {
+                    this.masterData.indikators.push(data.data);
+                } else if (data.data) {
+                    const idx = this.masterData.indikators.findIndex(i => i.id === data.data.id);
+                    if (idx !== -1) this.masterData.indikators[idx] = data.data;
+                }
+                this.modalConfirmSaveIndikatorOpen = false;
+                this.modalIndikatorOpen = false;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingIndikator = false;
+            }
+        },
+
+        confirmDeleteIndikator(item) {
+            this.indikatorToDelete = item;
+            this.modalDeleteIndikatorOpen = true;
+        },
+
+        confirmDeleteIndikatorFromModal() {
+            if (!this.modalIndikatorForm.id) return;
+            this.indikatorToDelete = {
+                id: this.modalIndikatorForm.id,
+                indikator: this.modalIndikatorForm.name,
+            };
+            this.modalDeleteIndikatorOpen = true;
+        },
+
+        async deleteIndikator() {
+            if (!this.indikatorToDelete || this.isSavingIndikator) return;
+            this.isSavingIndikator = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const id = this.indikatorToDelete.id;
+            try {
+                const res = await fetch(`/admin/master-data/indikator/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menghapus indikator.');
+                if (this.masterData.indikators) {
+                    this.masterData.indikators = this.masterData.indikators.filter(i => i.id !== id);
+                }
+                this.modalDeleteIndikatorOpen = false;
+                this.modalIndikatorOpen = false;
+                this.indikatorToDelete = null;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingIndikator = false;
+            }
+        },
+
+        // --- PENUGASAN ASESOR (TERRITORIES) ---
+        isKwarranSelected(kw) {
+            if (!this.modalAsesorForm.selectedKwarrans) return false;
+            const cleanKw = String(kw).replace(/^KWARRAN\s+/i, '').trim().toUpperCase();
+            return this.modalAsesorForm.selectedKwarrans.some(item => {
+                const cleanItem = String(item).replace(/^KWARRAN\s+/i, '').trim().toUpperCase();
+                return cleanItem === cleanKw;
+            });
+        },
+
+        toggleKwarranSelection(kw) {
+            if (!this.modalAsesorForm.selectedKwarrans) {
+                this.modalAsesorForm.selectedKwarrans = [];
+            }
+            const cleanKw = String(kw).replace(/^KWARRAN\s+/i, '').trim().toUpperCase();
+            const idx = this.modalAsesorForm.selectedKwarrans.findIndex(item => {
+                const cleanItem = String(item).replace(/^KWARRAN\s+/i, '').trim().toUpperCase();
+                return cleanItem === cleanKw;
+            });
+            if (idx >= 0) {
+                this.modalAsesorForm.selectedKwarrans.splice(idx, 1);
+            } else {
+                this.modalAsesorForm.selectedKwarrans.push(kw);
+            }
+            this.modalAsesorForm.kwarrans = this.modalAsesorForm.selectedKwarrans.join(', ');
+        },
+
+        selectAllKwarrans() {
+            const all = (this.masterData && this.masterData.all_kwarrans) || [];
+            this.modalAsesorForm.selectedKwarrans = [...all];
+            this.modalAsesorForm.kwarrans = this.modalAsesorForm.selectedKwarrans.join(', ');
+        },
+
+        clearAllKwarrans() {
+            this.modalAsesorForm.selectedKwarrans = [];
+            this.modalAsesorForm.kwarrans = '';
+        },
+
+        openCreateAsesorModal() {
+            const list = (this.masterData && this.masterData.asesors) || [];
+            const maxOrder = list.reduce((m, a) => Math.max(m, Number(a.order) || 0), 0);
+            this.modalAsesorMode = 'create';
+            this.modalAsesorForm = {
+                id: null,
+                name: 'Asesor #' + (maxOrder + 1),
+                wilayah: 'Wilayah Penugasan ' + (maxOrder + 1),
+                kwarrans: '',
+                selectedKwarrans: [],
+                order: maxOrder + 1,
+            };
+            this.kwarranSearchQuery = '';
+            this.modalAsesorOpen = true;
+        },
+
+        openEditAsesorModal(a) {
+            this.modalAsesorMode = 'edit';
+            const rawKwarrans = (a.kwarrans || '').split(',').map(s => s.trim()).filter(Boolean);
+            const all = (this.masterData && this.masterData.all_kwarrans) || [];
+            const matched = rawKwarrans.map(raw => {
+                const cleanRaw = raw.replace(/^KWARRAN\s+/i, '').trim().toUpperCase();
+                const found = all.find(k => k.replace(/^KWARRAN\s+/i, '').trim().toUpperCase() === cleanRaw);
+                return found || raw;
+            });
+
+            this.modalAsesorForm = {
+                id: a.id,
+                name: a.name || '',
+                wilayah: a.wilayah || '',
+                kwarrans: a.kwarrans || '',
+                selectedKwarrans: matched,
+                order: Number(a.order || a.id) || 1,
+            };
+            this.kwarranSearchQuery = '';
+            this.modalAsesorOpen = true;
+        },
+
+        promptSaveAsesor() {
+            const f = this.modalAsesorForm;
+            if (!f.name?.trim() || !f.wilayah?.trim()) {
+                this.showNotificationToast('Nama tim dan wilayah tugas wajib diisi.', 'error');
+                return;
+            }
+            if (!f.selectedKwarrans || f.selectedKwarrans.length === 0) {
+                this.showNotificationToast('Pilih minimal satu Kwartir Ranting binaan.', 'error');
+                return;
+            }
+            f.kwarrans = f.selectedKwarrans.join(', ');
+            this.modalConfirmSaveAsesorOpen = true;
+        },
+
+        async saveAsesor() {
+            if (this.isSavingAsesor) return;
+            const f = this.modalAsesorForm;
+            if (!f.name?.trim() || !f.wilayah?.trim()) {
+                this.showNotificationToast('Nama tim dan wilayah tugas wajib diisi.', 'error');
+                return;
+            }
+            if (!f.selectedKwarrans || f.selectedKwarrans.length === 0) {
+                this.showNotificationToast('Pilih minimal satu Kwartir Ranting binaan.', 'error');
+                return;
+            }
+            f.kwarrans = f.selectedKwarrans.join(', ');
+            this.isSavingAsesor = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const isCreate = (this.modalAsesorMode === 'create');
+            const url = isCreate ? '/admin/master-data/penugasan-asesor' : `/admin/master-data/penugasan-asesor/${f.id}`;
+            try {
+                const res = await fetch(url, {
+                    method: isCreate ? 'POST' : 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        name_tim: f.name.trim(),
+                        wilayah_tugas: f.wilayah.trim(),
+                        kwarrans: f.kwarrans.trim(),
+                        order_penugasan: parseInt(f.order, 10) || 1,
+                    })
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menyimpan penugasan asesor.');
+                if (!this.masterData.asesors) this.masterData.asesors = [];
+                if (isCreate && data.data) {
+                    this.masterData.asesors.push(data.data);
+                } else if (data.data) {
+                    const idx = this.masterData.asesors.findIndex(a => a.id === data.data.id);
+                    if (idx !== -1) this.masterData.asesors[idx] = data.data;
+                }
+                this.modalConfirmSaveAsesorOpen = false;
+                this.modalAsesorOpen = false;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingAsesor = false;
+            }
+        },
+
+        confirmDeleteAsesorFromModal() {
+            if (!this.modalAsesorForm.id) return;
+            this.asesorToDelete = {
+                id: this.modalAsesorForm.id,
+                name: this.modalAsesorForm.name,
+                wilayah: this.modalAsesorForm.wilayah,
+            };
+            this.modalDeleteAsesorOpen = true;
+        },
+
+        async deleteAsesor() {
+            if (!this.asesorToDelete || this.isSavingAsesor) return;
+            this.isSavingAsesor = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const id = this.asesorToDelete.id;
+            try {
+                const res = await fetch(`/admin/master-data/penugasan-asesor/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menghapus penugasan asesor.');
+                if (this.masterData.asesors) {
+                    this.masterData.asesors = this.masterData.asesors.filter(a => a.id !== id);
+                }
+                this.modalDeleteAsesorOpen = false;
+                this.modalAsesorOpen = false;
+                this.asesorToDelete = null;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingAsesor = false;
+            }
+        },
+
+        // --- PIMPINAN & KOMISI EVALUASI ---
+        openCreateKomisiModal() {
+            this.modalKomisiMode = 'create';
+            this.modalKomisiForm = {
+                id: null,
+                name: '',
+                jabatan: '',
+                tugas: '',
+                foto: null,
+                foto_preview: null,
+                foto_file: null,
+                remove_foto: false,
+            };
+            this.modalKomisiOpen = true;
+        },
+
+        openEditKomisiModal(km) {
+            this.modalKomisiMode = 'edit';
+            this.modalKomisiForm = {
+                id: km.id,
+                name: km.name || '',
+                jabatan: km.jabatan || '',
+                tugas: km.tugas || '',
+                foto: km.foto || null,
+                foto_preview: km.foto || null,
+                foto_file: null,
+                remove_foto: false,
+            };
+            this.modalKomisiOpen = true;
+        },
+
+        handleKomisiFotoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                this.showNotificationToast('Ukuran foto maksimal 2MB.', 'error');
+                event.target.value = '';
+                return;
+            }
+            this.modalKomisiForm.foto_file = file;
+            this.modalKomisiForm.foto_preview = URL.createObjectURL(file);
+            this.modalKomisiForm.remove_foto = false;
+        },
+
+        removeKomisiFoto() {
+            this.modalKomisiForm.foto = null;
+            this.modalKomisiForm.foto_preview = null;
+            this.modalKomisiForm.foto_file = null;
+            this.modalKomisiForm.remove_foto = true;
+            const input = document.getElementById('komisi-foto-input');
+            if (input) input.value = '';
+        },
+
+        promptSaveKomisi() {
+            const f = this.modalKomisiForm;
+            if (!f.name?.trim() || !f.jabatan?.trim()) {
+                this.showNotificationToast('Nama dan jabatan komisi wajib diisi.', 'error');
+                return;
+            }
+            this.modalConfirmSaveKomisiOpen = true;
+        },
+
+        async saveKomisi() {
+            if (this.isSavingKomisi) return;
+            const f = this.modalKomisiForm;
+            if (!f.name?.trim() || !f.jabatan?.trim()) {
+                this.showNotificationToast('Nama dan jabatan komisi wajib diisi.', 'error');
+                return;
+            }
+            this.isSavingKomisi = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const isCreate = (this.modalKomisiMode === 'create');
+            const url = isCreate ? '/admin/master-data/komisi-asesor' : `/admin/master-data/komisi-asesor/${f.id}`;
+            
+            const formData = new FormData();
+            formData.append('name_asesor', f.name.trim());
+            formData.append('jab_asesor', f.jabatan.trim());
+            formData.append('note_asesor', f.tugas?.trim() || '');
+            if (f.foto_file) {
+                formData.append('foto_file', f.foto_file);
+            }
+            if (f.remove_foto) {
+                formData.append('remove_foto', '1');
+            }
+            if (!isCreate) {
+                formData.append('_method', 'PUT');
+            }
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                    body: formData,
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menyimpan anggota komisi.');
+                if (!this.masterData.komisi) this.masterData.komisi = [];
+                if (isCreate && data.data) {
+                    this.masterData.komisi.push(data.data);
+                } else if (data.data) {
+                    const idx = this.masterData.komisi.findIndex(k => k.id === data.data.id);
+                    if (idx !== -1) this.masterData.komisi[idx] = data.data;
+                }
+                this.modalConfirmSaveKomisiOpen = false;
+                this.modalKomisiOpen = false;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingKomisi = false;
+            }
+        },
+
+        confirmDeleteKomisiFromModal() {
+            if (!this.modalKomisiForm.id) return;
+            this.komisiToDelete = {
+                id: this.modalKomisiForm.id,
+                name: this.modalKomisiForm.name,
+                jabatan: this.modalKomisiForm.jabatan,
+            };
+            this.modalDeleteKomisiOpen = true;
+        },
+
+        async deleteKomisi() {
+            if (!this.komisiToDelete || this.isSavingKomisi) return;
+            this.isSavingKomisi = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const id = this.komisiToDelete.id;
+            try {
+                const res = await fetch(`/admin/master-data/komisi-asesor/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menghapus anggota komisi.');
+                if (this.masterData.komisi) {
+                    this.masterData.komisi = this.masterData.komisi.filter(k => k.id !== id);
+                }
+                this.modalDeleteKomisiOpen = false;
+                this.modalKomisiOpen = false;
+                this.komisiToDelete = null;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingKomisi = false;
+            }
+        },
+
+        // --- MASTER DATA CONFIGURATION CRUD ---
+        openCreateConfigModal() {
+            this.modalConfigMode = 'create';
+            this.modalConfigForm = {
+                id: null,
+                code: '',
+                name: '',
+                value: '1',
+            };
+            this.modalConfigOpen = true;
+        },
+
+        openEditConfigModal(cfg) {
+            this.modalConfigMode = 'edit';
+            this.modalConfigForm = {
+                id: cfg.id,
+                code: cfg.code,
+                name: cfg.name,
+                value: String(cfg.value),
+            };
+            this.modalConfigOpen = true;
+        },
+
+        promptSaveConfig() {
+            const f = this.modalConfigForm;
+            if (!f.code?.trim() || !f.name?.trim() || f.value === undefined || f.value === null || f.value === '') {
+                this.showNotificationToast('Kode, nama, dan nilai konfigurasi wajib diisi.', 'error');
+                return;
+            }
+            this.modalConfirmSaveConfigOpen = true;
+        },
+
+        async saveConfig() {
+            if (this.isSavingConfig) return;
+            const f = this.modalConfigForm;
+            if (!f.code?.trim() || !f.name?.trim() || f.value === undefined || f.value === null || f.value === '') {
+                this.showNotificationToast('Kode, nama, dan nilai konfigurasi wajib diisi.', 'error');
+                return;
+            }
+            this.isSavingConfig = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const isCreate = (this.modalConfigMode === 'create');
+            const url = isCreate ? '/admin/master-data/config' : `/admin/master-data/config/${f.id}`;
+
+            try {
+                const res = await fetch(url, {
+                    method: isCreate ? 'POST' : 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        name_config: f.code.trim().toUpperCase(),
+                        comt_config: f.name.trim(),
+                        value_config: String(f.value).trim(),
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menyimpan konfigurasi.');
+
+                if (!this.masterData.configs) this.masterData.configs = [];
+                if (isCreate && data.data) {
+                    this.masterData.configs.push(data.data);
+                } else if (data.data) {
+                    const idx = this.masterData.configs.findIndex(c => c.id === data.data.id || c.code === data.data.code);
+                    if (idx !== -1) {
+                        this.masterData.configs[idx] = data.data;
+                    }
+                }
+                this.modalConfirmSaveConfigOpen = false;
+                this.modalConfigOpen = false;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingConfig = false;
+            }
+        },
+
+        confirmDeleteConfigFromModal() {
+            if (!this.modalConfigForm.id) return;
+            if (['ENTRY_MODE', 'VERIFIKASI_MODE', 'TH_PERIODE'].includes(this.modalConfigForm.code)) {
+                this.showNotificationToast('Konfigurasi sistem inti tidak boleh dihapus.', 'warning');
+                return;
+            }
+            this.configToDelete = {
+                id: this.modalConfigForm.id,
+                code: this.modalConfigForm.code,
+                name: this.modalConfigForm.name,
+            };
+            this.modalDeleteConfigOpen = true;
+        },
+
+        async deleteConfig() {
+            if (this.isSavingConfig || !this.configToDelete) return;
+            this.isSavingConfig = true;
+            const id = this.configToDelete.id;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch(`/admin/master-data/config/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                });
+                const data = await res.json();
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menghapus konfigurasi.');
+                if (this.masterData.configs) {
+                    this.masterData.configs = this.masterData.configs.filter(c => c.id !== id);
+                }
+                this.modalDeleteConfigOpen = false;
+                this.modalConfigOpen = false;
+                this.configToDelete = null;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingConfig = false;
+            }
         },
 
         showNotificationToast(msg, type = 'success') {

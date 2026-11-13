@@ -20,6 +20,7 @@ class Asesor extends Model
         'name_asesor',
         'jab_asesor',
         'note_asesor',
+        'foto_asesor',
         'id_user',
         'tgl_data',
         'flag_del',

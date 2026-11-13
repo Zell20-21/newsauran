@@ -1,5 +1,26 @@
         <div x-show="currentView === 'entry_eviden'" x-cloak x-transition:enter="transition duration-150" class="space-y-5 sm:space-y-6 no-print screen-only">
             <h2 class="sr-only">INPUT DATA EVALUASI</h2>
+
+            {{-- Status Banner jika Mode Entry / Verifikasi Sedang Ditutup --}}
+            <div x-show="userRole !== 'asesor' && !isEntryModeOpen" x-cloak class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center gap-3 shadow-2xs">
+                <div class="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <div>
+                    <p class="font-bold text-stone-900">Mode Entry Eviden Sedang Ditutup</p>
+                    <p class="text-stone-600 text-[11px] mt-0.5">Administrator Kwarcab sedang menutup mode pengisian eviden. Dokumen eviden saat ini bersifat hanya baca (read-only).</p>
+                </div>
+            </div>
+
+            <div x-show="userRole === 'asesor' && !isVerifikasiModeOpen" x-cloak class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center gap-3 shadow-2xs">
+                <div class="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <div>
+                    <p class="font-bold text-stone-900">Mode Verifikasi Asesor Sedang Ditutup</p>
+                    <p class="text-stone-600 text-[11px] mt-0.5">Administrator Kwarcab sedang menutup mode verifikasi asesor. Pengubahan nilai dan verifikasi eviden saat ini dikunci.</p>
+                </div>
+            </div>
             <section class="screen-only bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-5 lg:p-6 mb-5 sm:mb-6">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
@@ -249,6 +270,9 @@
                                                     <span class="w-2 h-2 rounded-full bg-sauran-green"></span>
                                                     <span>Penilaian Mandiri (Kwartir Ranting)</span>
                                                 </span>
+                                                <span x-show="!isEntryModeOpen" class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                                    Mode Ditutup (Read-only)
+                                                </span>
                                             </div>
 
                                             <div class="space-y-3.5 text-xs">
@@ -265,7 +289,7 @@
                                                            @input="if (item.vol_mandiri > 100) item.vol_mandiri = 100; if (item.vol_mandiri < 0) item.vol_mandiri = 0; recalculateScores()"
                                                            @change="if (item.vol_mandiri > 100) item.vol_mandiri = 100; if (item.vol_mandiri < 0) item.vol_mandiri = 0; recalculateScores()"
                                                            @blur="if (item.vol_mandiri > 100) item.vol_mandiri = 100; if (item.vol_mandiri < 0) item.vol_mandiri = 0; recalculateScores()"
-                                                           :disabled="userRole === 'asesor'"
+                                                           :disabled="userRole === 'asesor' || !isEntryModeOpen"
                                                            :class="userRole !== 'asesor' 
                                                                ? 'bg-white border-stone-300 focus:border-sauran-green focus:ring-2 focus:ring-sauran-green/20 text-slate-900 cursor-text' 
                                                                : 'bg-stone-100 border-stone-200 text-stone-600 cursor-not-allowed select-none font-semibold'"
@@ -283,7 +307,7 @@
                                                         <input type="url"
                                                                maxlength="300"
                                                                x-model="item.url_mandiri"
-                                                               :disabled="userRole === 'asesor'"
+                                                               :disabled="userRole === 'asesor' || !isEntryModeOpen"
                                                                :class="userRole !== 'asesor' 
                                                                    ? 'bg-white border-stone-300 focus:border-sauran-green focus:ring-2 focus:ring-sauran-green/20 text-slate-900 cursor-text' 
                                                                    : 'bg-stone-100 border-stone-200 text-stone-600 cursor-not-allowed select-all pr-24'"
@@ -312,7 +336,7 @@
                                                     <label class="block font-semibold text-slate-700 mb-1">Keterangan Mandiri</label>
                                                      <textarea x-model="item.note_mandiri"
                                                                maxlength="300"
-                                                              :disabled="userRole === 'asesor'"
+                                                              :disabled="userRole === 'asesor' || !isEntryModeOpen"
                                                               :class="userRole !== 'asesor' 
                                                                   ? 'bg-white border-stone-300 focus:border-sauran-green focus:ring-2 focus:ring-sauran-green/20 text-slate-900 cursor-text' 
                                                                   : 'bg-stone-100 border-stone-200 text-stone-500 cursor-not-allowed select-none'"
@@ -326,7 +350,7 @@
                                         <div x-show="userRole !== 'asesor'" class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-stone-100">
                                             <button type="button"
                                                     @click="saveEvidenItem(item, 'mandiri')"
-                                                    :disabled="savingItemId === (item.id + '-mandiri')"
+                                                    :disabled="savingItemId === (item.id + '-mandiri') || !isEntryModeOpen"
                                                     class="px-5 py-2.5 bg-sauran-green hover:bg-sauran-green-dark disabled:opacity-60 text-white text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer flex items-center gap-1.5">
                                                 <svg x-show="savingItemId === (item.id + '-mandiri')" class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
                                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -337,7 +361,7 @@
 
                                             <button type="button"
                                                     @click="saveAndNext(item, 'mandiri')"
-                                                    :disabled="savingItemId === (item.id + '-mandiri')"
+                                                    :disabled="savingItemId === (item.id + '-mandiri') || !isEntryModeOpen"
                                                     class="px-5 py-2.5 bg-stone-50 hover:bg-amber-50 text-sauran-green border border-emerald-200 disabled:opacity-60 text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer flex items-center gap-1">
                                                 <span>Simpan & Lanjut</span>
                                                 <span>&rarr;</span>
@@ -356,6 +380,9 @@
                                                     <span class="w-2 h-2 rounded-full bg-sauran-brown"></span>
                                                     <span>Hasil Evaluasi Asesor</span>
                                                 </span>
+                                                <span x-show="!isVerifikasiModeOpen" class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                                    Mode Ditutup (Nonaktif)
+                                                </span>
                                             </div>
 
                                             <div class="space-y-3.5 text-xs">
@@ -372,7 +399,7 @@
                                                            @input="if (item.vol_asesor > 100) item.vol_asesor = 100; if (item.vol_asesor < 0) item.vol_asesor = 0; recalculateScores()"
                                                            @change="if (item.vol_asesor > 100) item.vol_asesor = 100; if (item.vol_asesor < 0) item.vol_asesor = 0; recalculateScores()"
                                                            @blur="if (item.vol_asesor > 100) item.vol_asesor = 100; if (item.vol_asesor < 0) item.vol_asesor = 0; recalculateScores()"
-                                                           :disabled="userRole !== 'asesor'"
+                                                           :disabled="userRole !== 'asesor' || !isVerifikasiModeOpen"
                                                            :class="userRole === 'asesor' 
                                                                ? 'bg-white border-stone-300 focus:border-sauran-brown focus:ring-2 focus:ring-sauran-brown/20 text-slate-900 cursor-text' 
                                                                : 'bg-stone-100 border-stone-200 text-stone-500 cursor-not-allowed select-none font-semibold'"
@@ -388,7 +415,7 @@
                                                     <label class="block font-semibold text-slate-700 mb-1">Catatan Asesor</label>
                                                      <textarea x-model="item.note_asesor"
                                                                maxlength="300"
-                                                              :disabled="userRole !== 'asesor'"
+                                                              :disabled="userRole !== 'asesor' || !isVerifikasiModeOpen"
                                                               :class="userRole === 'asesor' 
                                                                   ? 'bg-white border-stone-300 focus:border-sauran-brown focus:ring-2 focus:ring-sauran-brown/20 text-slate-900 cursor-text' 
                                                                   : 'bg-stone-100 border-stone-200 text-stone-500 cursor-not-allowed select-none'"
@@ -402,7 +429,7 @@
                                         <div x-show="userRole === 'asesor'" class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-stone-100">
                                             <button type="button"
                                                     @click="saveEvidenItem(item, 'akhir')"
-                                                    :disabled="savingItemId === (item.id + '-akhir')"
+                                                    :disabled="savingItemId === (item.id + '-akhir') || !isVerifikasiModeOpen"
                                                     class="px-5 py-2.5 bg-sauran-brown hover:bg-sauran-brown-hover disabled:opacity-60 text-white text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer flex items-center gap-1.5">
                                                 <svg x-show="savingItemId === (item.id + '-akhir')" class="animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
                                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -413,7 +440,7 @@
 
                                             <button type="button"
                                                     @click="saveAndNext(item, 'akhir')"
-                                                    :disabled="savingItemId === (item.id + '-akhir')"
+                                                    :disabled="savingItemId === (item.id + '-akhir') || !isVerifikasiModeOpen"
                                                     class="px-5 py-2.5 bg-stone-50 hover:bg-amber-50 text-sauran-brown border border-amber-200 disabled:opacity-60 text-xs font-bold uppercase rounded-lg shadow-xs transition cursor-pointer flex items-center gap-1">
                                                 <span>Simpan & Lanjut</span>
                                                 <span>&rarr;</span>

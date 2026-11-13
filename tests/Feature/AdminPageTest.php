@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminPageTest extends TestCase
@@ -210,5 +213,465 @@ class AdminPageTest extends TestCase
             'message' => 'Silakan masuk sebagai Administrator terlebih dahulu.',
             'role' => 'asesor',
         ]);
+    }
+
+    public function test_admin_can_store_bidang_successfully(): void
+    {
+        $session = $this->adminSession();
+        $payload = [
+            'name_bidang' => 'Bidang Inovasi Teknologi',
+            'code_bidang' => 'INOVASI-TEK',
+            'group_bidang' => 'bidang_2',
+            'bobot_bidang' => 5.0,
+            'order_bidang' => 17,
+        ];
+
+        $response = $this->withSession($session)
+            ->postJson('/admin/master-data/bidang', $payload);
+
+        $response->assertStatus(201);
+        $response->assertJson([
+            'success' => true,
+            'message' => 'Bidang berhasil ditambahkan.',
+            'data' => [
+                'name' => 'Bidang Inovasi Teknologi',
+                'code' => 'INOVASI-TEK',
+                'group' => 'bidang_2',
+                'jenis' => '40%',
+                'order' => 17,
+            ],
+        ]);
+
+        $this->assertDatabaseHas('app_md_bidang', [
+            'code_bidang' => 'INOVASI-TEK',
+            'order_bidang' => 17,
+            'group_bidang' => 'bidang_2',
+            'flag_del' => 0,
+        ]);
+    }
+
+    public function test_admin_can_update_bidang_and_order_successfully(): void
+    {
+        $session = $this->adminSession();
+        $payload = [
+            'name_bidang' => 'Bidang Organisasi & Tata Laksana',
+            'order_bidang' => 99,
+            'bobot_bidang' => 12.5,
+        ];
+
+        $response = $this->withSession($session)
+            ->putJson('/admin/master-data/bidang/1', $payload);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+            'message' => 'Bidang berhasil diperbarui.',
+            'data' => [
+                'id' => 1,
+                'name' => 'Bidang Organisasi & Tata Laksana',
+                'order' => 99,
+            ],
+        ]);
+
+        $this->assertDatabaseHas('app_md_bidang', [
+            'id_bidang' => 1,
+            'name_bidang' => 'Bidang Organisasi & Tata Laksana',
+            'order_bidang' => 99,
+        ]);
+    }
+
+    public function test_admin_can_soft_delete_bidang_successfully(): void
+    {
+        $session = $this->adminSession();
+
+        $response = $this->withSession($session)
+            ->deleteJson('/admin/master-data/bidang/2');
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+            'message' => 'Bidang berhasil dihapus.',
+        ]);
+
+        $this->assertDatabaseHas('app_md_bidang', [
+            'id_bidang' => 2,
+            'flag_del' => 1,
+        ]);
+    }
+
+    public function test_unauthenticated_or_unauthorized_user_cannot_crud_bidang(): void
+    {
+        $response = $this->postJson('/admin/master-data/bidang', [
+            'name_bidang' => 'Hacker Domain',
+            'code_bidang' => 'HACK',
+            'group_bidang' => 'bidang_1',
+            'bobot_bidang' => 10,
+            'order_bidang' => 1,
+        ]);
+
+        $response->assertStatus(403);
+    }
+
+    public function test_admin_can_store_indikator_successfully(): void
+    {
+        $session = $this->adminSession();
+        $payload = [
+            'id_bidang' => 1,
+            'name_indikator' => 'Indikator Uji Validitas Dokumen',
+            'note_indikator' => 'Surat Keputusan dan Dokumentasi Kegiatan',
+            'bobot_indikator' => 25.0,
+            'order_indikator' => 99,
+        ];
+
+        $response = $this->withSession($session)
+            ->postJson('/admin/master-data/indikator', $payload);
+
+        $response->assertStatus(201);
+        $response->assertJson([
+            'success' => true,
+            'message' => 'Indikator berhasil ditambahkan.',
+            'data' => [
+                'id_bidang' => 1,
+                'indikator' => 'Indikator Uji Validitas Dokumen',
+                'order' => 99,
+            ],
+        ]);
+
+        $this->assertDatabaseHas('app_md_indikator', [
+            'name_indikator' => 'Indikator Uji Validitas Dokumen',
+            'order_indikator' => 99,
+            'flag_del' => 0,
+        ]);
+    }
+
+    public function test_admin_can_update_indikator_and_order_successfully(): void
+    {
+        $session = $this->adminSession();
+        $payload = [
+            'name_indikator' => 'Penyebaran Informasi Digital Terpadu',
+            'order_indikator' => 45,
+            'bobot_indikator' => 75.0,
+        ];
+
+        $response = $this->withSession($session)
+            ->putJson('/admin/master-data/indikator/1', $payload);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+            'message' => 'Indikator berhasil diperbarui.',
+            'data' => [
+                'id' => 1,
+                'indikator' => 'Penyebaran Informasi Digital Terpadu',
+                'order' => 45,
+            ],
+        ]);
+
+        $this->assertDatabaseHas('app_md_indikator', [
+            'id_indikator' => 1,
+            'name_indikator' => 'Penyebaran Informasi Digital Terpadu',
+            'order_indikator' => 45,
+        ]);
+    }
+
+    public function test_admin_can_soft_delete_indikator_successfully(): void
+    {
+        $session = $this->adminSession();
+
+        $response = $this->withSession($session)
+            ->deleteJson('/admin/master-data/indikator/2');
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+            'message' => 'Indikator berhasil dihapus.',
+        ]);
+
+        $this->assertDatabaseHas('app_md_indikator', [
+            'id_indikator' => 2,
+            'flag_del' => 1,
+        ]);
+    }
+
+    public function test_admin_can_store_update_and_delete_penugasan_asesor(): void
+    {
+        $session = $this->adminSession();
+
+        // 1. Store
+        $createRes = $this->withSession($session)
+            ->postJson('/admin/master-data/penugasan-asesor', [
+                'name_tim' => 'Asesor #11',
+                'wilayah_tugas' => 'Wilayah Penugasan XI',
+                'kwarrans' => 'KWARRAN TEST SATU, DUA',
+                'order_penugasan' => 11,
+            ]);
+
+        $createRes->assertStatus(201);
+        $createRes->assertJson([
+            'success' => true,
+            'data' => [
+                'name' => 'Asesor #11',
+                'wilayah' => 'Wilayah Penugasan XI',
+                'order' => 11,
+            ],
+        ]);
+
+        $createdId = $createRes->json('data.id');
+
+        $this->assertDatabaseHas('app_md_penugasan_asesor', [
+            'id_penugasan' => $createdId,
+            'name_tim' => 'Asesor #11',
+            'flag_del' => 0,
+        ]);
+
+        // 2. Update
+        $updateRes = $this->withSession($session)
+            ->putJson("/admin/master-data/penugasan-asesor/{$createdId}", [
+                'name_tim' => 'Asesor #11 Updated',
+                'wilayah_tugas' => 'Wilayah Penugasan XI Baru',
+                'kwarrans' => 'KWARRAN TEST TIGA, EMPAT',
+                'order_penugasan' => 12,
+            ]);
+
+        $updateRes->assertStatus(200);
+        $updateRes->assertJson([
+            'success' => true,
+            'data' => [
+                'id' => $createdId,
+                'name' => 'Asesor #11 Updated',
+                'order' => 12,
+            ],
+        ]);
+
+        $this->assertDatabaseHas('app_md_penugasan_asesor', [
+            'id_penugasan' => $createdId,
+            'name_tim' => 'Asesor #11 Updated',
+            'order_penugasan' => 12,
+        ]);
+
+        // 3. Delete
+        $deleteRes = $this->withSession($session)
+            ->deleteJson("/admin/master-data/penugasan-asesor/{$createdId}");
+
+        $deleteRes->assertStatus(200);
+        $this->assertDatabaseHas('app_md_penugasan_asesor', [
+            'id_penugasan' => $createdId,
+            'flag_del' => 1,
+        ]);
+    }
+
+    public function test_admin_can_store_update_with_photo_and_delete_komisi_asesor(): void
+    {
+        $session = $this->adminSession();
+
+        // 1. Store
+        $createRes = $this->withSession($session)
+            ->postJson('/admin/master-data/komisi-asesor', [
+                'name_asesor' => 'Drs. Budi Santoso, M.Pd',
+                'jab_asesor' => 'Anggota Komisi',
+                'note_asesor' => 'Pengembangan Kurikulum Kepramukaan',
+                'foto_asesor' => '/images/default-avatar.png',
+            ]);
+
+        $createRes->assertStatus(201);
+        $createRes->assertJson([
+            'success' => true,
+            'data' => [
+                'name' => 'Drs. Budi Santoso, M.Pd',
+                'jabatan' => 'Anggota Komisi',
+                'tugas' => 'Pengembangan Kurikulum Kepramukaan',
+            ],
+        ]);
+
+        $createdId = $createRes->json('data.id');
+
+        $this->assertDatabaseHas('app_md_asesor', [
+            'id_asesor' => $createdId,
+            'name_asesor' => 'Drs. Budi Santoso, M.Pd',
+            'flag_del' => 0,
+        ]);
+
+        // 2. Update with simulated uploaded image file
+        Storage::fake('public');
+        $file = UploadedFile::fake()->image('foto_budi.jpg', 200, 200);
+
+        $updateRes = $this->withSession($session)
+            ->withHeaders(['Accept' => 'application/json'])
+            ->post("/admin/master-data/komisi-asesor/{$createdId}", [
+                '_method' => 'PUT',
+                'name_asesor' => 'Dr. Budi Santoso, M.Pd, Ph.D',
+                'jab_asesor' => 'Wakil Ketua Komisi',
+                'note_asesor' => 'Pengembangan Evaluasi Tingkat Cabang',
+                'foto_file' => $file,
+            ]);
+
+        $updateRes->assertStatus(200);
+        $this->assertDatabaseHas('app_md_asesor', [
+            'id_asesor' => $createdId,
+            'name_asesor' => 'Dr. Budi Santoso, M.Pd, Ph.D',
+            'jab_asesor' => 'Wakil Ketua Komisi',
+        ]);
+
+        // 3. Delete
+        $deleteRes = $this->withSession($session)
+            ->deleteJson("/admin/master-data/komisi-asesor/{$createdId}");
+
+        $deleteRes->assertStatus(200);
+        $this->assertDatabaseHas('app_md_asesor', [
+            'id_asesor' => $createdId,
+            'flag_del' => 1,
+        ]);
+    }
+
+    public function test_admin_can_store_update_and_delete_system_config(): void
+    {
+        $session = $this->adminSession();
+
+        // 1. Store
+        $createRes = $this->withSession($session)
+            ->postJson('/admin/master-data/config', [
+                'name_config' => 'CUSTOM_NOTE',
+                'comt_config' => 'Catatan Tambahan Sistem',
+                'value_config' => 'SAURAN 2026',
+            ]);
+
+        $createRes->assertStatus(201);
+        $createRes->assertJson([
+            'success' => true,
+            'data' => [
+                'code' => 'CUSTOM_NOTE',
+                'name' => 'Catatan Tambahan Sistem',
+                'value' => 'SAURAN 2026',
+            ],
+        ]);
+
+        $createdId = $createRes->json('data.id');
+
+        $this->assertDatabaseHas('app_sys_config', [
+            'id_config' => $createdId,
+            'name_config' => 'CUSTOM_NOTE',
+            'flag_del' => 0,
+        ]);
+
+        // 2. Update
+        $updateRes = $this->withSession($session)
+            ->putJson("/admin/master-data/config/{$createdId}", [
+                'comt_config' => 'Catatan Sistem Diperbarui',
+                'value_config' => 'SAURAN REVISED',
+            ]);
+
+        $updateRes->assertStatus(200);
+        $this->assertDatabaseHas('app_sys_config', [
+            'id_config' => $createdId,
+            'comt_config' => 'Catatan Sistem Diperbarui',
+            'value_config' => 'SAURAN REVISED',
+        ]);
+
+        // 3. Delete
+        $deleteRes = $this->withSession($session)
+            ->deleteJson("/admin/master-data/config/{$createdId}");
+
+        $deleteRes->assertStatus(200);
+        $this->assertDatabaseHas('app_sys_config', [
+            'id_config' => $createdId,
+            'flag_del' => 1,
+        ]);
+    }
+
+    public function test_entry_mode_and_verifikasi_mode_controls_evidence_entry_and_scoring(): void
+    {
+        $adminSession = $this->adminSession();
+        $kwarranSession = $this->kwarranSession();
+        $asesorSession = $this->asesorSession();
+        $targetKwarranId = $this->kwarranId();
+
+        // Find ENTRY_MODE config id
+        $entryConfig = DB::table('app_sys_config')->where('name_config', 'ENTRY_MODE')->first();
+        $this->assertNotNull($entryConfig);
+
+        $verifConfig = DB::table('app_sys_config')->where('name_config', 'VERIFIKASI_MODE')->first();
+        $this->assertNotNull($verifConfig);
+
+        // 1. Set ENTRY_MODE to 0 (Tutup / Kunci)
+        $this->withSession($adminSession)
+            ->putJson("/admin/master-data/config/{$entryConfig->id_config}", [
+                'comt_config' => 'Mode Entry Eviden',
+                'value_config' => '0',
+            ])
+            ->assertStatus(200);
+
+        // Attempting to save mandiri eviden must fail with 422
+        $closedEntryRes = $this->withSession($kwarranSession)
+            ->postJson(route('desk.eviden'), [
+                'tab' => 'organisasi',
+                'indicator_id' => 1,
+                'volume' => 75,
+                'file_link' => 'https://drive.google.com/test',
+                'description' => 'Bukti saat mode tutup',
+                'mode' => 'mandiri',
+            ]);
+
+        $closedEntryRes->assertStatus(422);
+
+        // 2. Set ENTRY_MODE back to 1 (Buka / Aktif)
+        $this->withSession($adminSession)
+            ->putJson("/admin/master-data/config/{$entryConfig->id_config}", [
+                'comt_config' => 'Mode Entry Eviden',
+                'value_config' => '1',
+            ])
+            ->assertStatus(200);
+
+        // Now saving mandiri eviden must succeed
+        $openEntryRes = $this->withSession($kwarranSession)
+            ->postJson(route('desk.eviden'), [
+                'tab' => 'organisasi',
+                'indicator_id' => 1,
+                'volume' => 75,
+                'file_link' => 'https://drive.google.com/test',
+                'description' => 'Bukti saat mode buka',
+                'mode' => 'mandiri',
+            ]);
+
+        $openEntryRes->assertStatus(200);
+
+        // 3. Set VERIFIKASI_MODE to 0 (Tutup / Kunci)
+        $this->withSession($adminSession)
+            ->putJson("/admin/master-data/config/{$verifConfig->id_config}", [
+                'comt_config' => 'Mode Verifikasi Asesor',
+                'value_config' => '0',
+            ])
+            ->assertStatus(200);
+
+        // Attempting to save asesor verification must fail with 422
+        $closedVerifRes = $this->withSession($asesorSession)
+            ->postJson(route('desk.eviden'), [
+                'tab' => 'organisasi',
+                'indicator_id' => 1,
+                'kwarran_id' => $targetKwarranId,
+                'val_jum1' => 85,
+                'mode' => 'asesor',
+            ]);
+
+        $closedVerifRes->assertStatus(422);
+
+        // 4. Set VERIFIKASI_MODE back to 1 (Buka / Aktif)
+        $this->withSession($adminSession)
+            ->putJson("/admin/master-data/config/{$verifConfig->id_config}", [
+                'comt_config' => 'Mode Verifikasi Asesor',
+                'value_config' => '1',
+            ])
+            ->assertStatus(200);
+
+        // Now saving asesor verification must succeed
+        $openVerifRes = $this->withSession($asesorSession)
+            ->postJson(route('desk.eviden'), [
+                'tab' => 'organisasi',
+                'indicator_id' => 1,
+                'kwarran_id' => $targetKwarranId,
+                'val_jum1' => 85,
+                'mode' => 'asesor',
+            ]);
+
+        $openVerifRes->assertStatus(200);
     }
 }

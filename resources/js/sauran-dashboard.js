@@ -11,6 +11,8 @@ export function createSauranDashboard(config) {
         currentView: config.currentView,
         cmode: config.cmode,
         userRole: config.userRole,
+        isEntryModeOpen: config.isEntryModeOpen !== undefined ? Boolean(config.isEntryModeOpen) : true,
+        isVerifikasiModeOpen: config.isVerifikasiModeOpen !== undefined ? Boolean(config.isVerifikasiModeOpen) : true,
         copiedItemId: null,
         savingItemId: null,
         activeFilter: 'all',
@@ -618,6 +620,11 @@ export function createSauranDashboard(config) {
 
         saveEvidenItem(item, mode, callback = null) {
             if (mode === 'mandiri') {
+                if (!this.isEntryModeOpen) {
+                    this.showToast('Mode Entry Eviden sedang ditutup oleh Administrator Kwarcab.', 'warning');
+                    return;
+                }
+
                 const rawVol = item.vol_mandiri;
                 const vol = parseInt(rawVol);
                 let url = (item.url_mandiri || '').trim();
@@ -649,7 +656,12 @@ export function createSauranDashboard(config) {
                     this.showToast('Tautan bukti eviden harus diawali dengan http:// atau https://', 'warning');
                     return;
                 }
-            } else if (mode === 'akhir') {
+            } else if (mode === 'akhir' || mode === 'asesor') {
+                if (!this.isVerifikasiModeOpen) {
+                    this.showToast('Mode Verifikasi Asesor sedang ditutup oleh Administrator Kwarcab.', 'warning');
+                    return;
+                }
+
                 const volAsesor = parseInt(item.vol_asesor);
                 const noteAsesor = (item.note_asesor || '').trim();
                 const isVolEmpty = (item.vol_asesor === null || item.vol_asesor === undefined || item.vol_asesor === '' || isNaN(volAsesor) || volAsesor < 0);

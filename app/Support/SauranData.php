@@ -99,7 +99,15 @@ class SauranData
         Cache::forget('sauran.landing_period');
         Cache::forget('sauran.landing_categories');
         Cache::forget('sauran.landing_indicators');
+        Cache::forget('sauran.landing_bidang2_categories');
+        Cache::forget('sauran.landing_bidang2_indicators');
         Cache::forget('sauran.landing_kwarrans');
+        Cache::forget('sauran.landing_committee');
+    }
+
+    public static function clearCache(): void
+    {
+        self::clearLandingCache();
     }
 
     public static function getCategories(): array
@@ -108,7 +116,12 @@ class SauranData
             return Cache::remember('sauran.landing_categories', now()->addMinutes(15), function () {
                 $bidangRows = DB::table('app_md_bidang')
                     ->where('flag_del', 0)
-                    ->where('id_bidang', '<=', 5)
+                    ->where(function ($query): void {
+                        $query->where('group_bidang', 'bidang_1')
+                            ->orWhere(function ($q): void {
+                                $q->whereNull('group_bidang')->where('id_bidang', '<=', 5);
+                            });
+                    })
                     ->orderBy('order_bidang', 'asc')
                     ->get();
 
@@ -156,7 +169,12 @@ class SauranData
                     ->join('app_md_bidang as b', 'i.id_bidang', '=', 'b.id_bidang')
                     ->where('i.flag_del', 0)
                     ->where('b.flag_del', 0)
-                    ->where('b.id_bidang', '<=', 5)
+                    ->where(function ($query): void {
+                        $query->where('b.group_bidang', 'bidang_1')
+                            ->orWhere(function ($q): void {
+                                $q->whereNull('b.group_bidang')->where('b.id_bidang', '<=', 5);
+                            });
+                    })
                     ->orderBy('b.order_bidang', 'asc')
                     ->orderBy('i.order_indikator', 'asc')
                     ->select([
@@ -243,34 +261,38 @@ class SauranData
     public static function getCommittee(): array
     {
         try {
-            $asesors = DB::table('app_md_asesor')
-                ->where('flag_del', 0)
-                ->orderBy('id_asesor', 'asc')
-                ->get();
+            return Cache::remember('sauran.landing_committee', now()->addMinutes(15), function () {
+                $asesors = DB::table('app_md_asesor')
+                    ->where('flag_del', 0)
+                    ->orderBy('id_asesor', 'asc')
+                    ->get();
 
-            if ($asesors->isNotEmpty()) {
-                $list = [];
-                $themes = ['green', 'brown', 'green', 'brown', 'green'];
-                foreach ($asesors as $idx => $a) {
-                    $parts = explode(' ', trim($a->name_asesor));
-                    $initials = Str::upper(Str::substr($parts[0] ?? 'A', 0, 1).Str::substr($parts[1] ?? 'S', 0, 1));
-                    $list[] = [
-                        'id' => 'asesor_'.$a->id_asesor,
-                        'name' => $a->name_asesor,
-                        'role' => $a->jab_asesor,
-                        'position' => $a->jab_asesor,
-                        'duty' => $a->note_asesor,
-                        'initials' => $initials,
-                        'theme' => $themes[$idx % count($themes)],
-                        'badge' => $a->jab_asesor,
-                        'avatar' => 'images/asesor_0.png',
-                        'scopes' => ['Evaluasi Kinerja', 'Verifikasi Berkas', 'Validasi Lapangan'],
-                        'bio' => $a->note_asesor,
-                    ];
+                if ($asesors->isNotEmpty()) {
+                    $list = [];
+                    $themes = ['green', 'brown', 'green', 'brown', 'green'];
+                    foreach ($asesors as $idx => $a) {
+                        $parts = explode(' ', trim($a->name_asesor));
+                        $initials = Str::upper(Str::substr($parts[0] ?? 'A', 0, 1).Str::substr($parts[1] ?? 'S', 0, 1));
+                        $list[] = [
+                            'id' => 'asesor_'.$a->id_asesor,
+                            'name' => $a->name_asesor,
+                            'role' => $a->jab_asesor,
+                            'position' => $a->jab_asesor,
+                            'duty' => $a->note_asesor,
+                            'initials' => $initials,
+                            'theme' => $themes[$idx % count($themes)],
+                            'badge' => $a->jab_asesor,
+                            'avatar' => ! empty($a->foto_asesor) ? (string) $a->foto_asesor : 'images/asesor_0.png',
+                            'scopes' => ['Evaluasi Kinerja', 'Verifikasi Berkas', 'Validasi Lapangan'],
+                            'bio' => $a->note_asesor,
+                        ];
+                    }
+
+                    return $list;
                 }
 
-                return $list;
-            }
+                return config('sauran.fallback_committee', []);
+            });
         } catch (Throwable $exception) {
             self::logFallback('committee', $exception);
         }
@@ -279,6 +301,60 @@ class SauranData
     }
 
     public static function getBidang2Categories(): array
+    {
+        try {
+            return Cache::remember('sauran.landing_bidang2_categories', now()->addMinutes(15), function () {
+                $bidangRows = DB::table('app_md_bidang')
+                    ->where('flag_del', 0)
+                    ->where(function ($query): void {
+                        $query->where('group_bidang', 'bidang_2')
+                            ->orWhere(function ($q): void {
+                                $q->whereNull('group_bidang')->where('id_bidang', '>', 5);
+                            });
+                    })
+                    ->orderBy('order_bidang', 'asc')
+                    ->get();
+
+                if ($bidangRows->isNotEmpty()) {
+                    $indicatorCounts = DB::table('app_md_indikator')
+                        ->where('flag_del', 0)
+                        ->groupBy('id_bidang')
+                        ->select('id_bidang', DB::raw('count(*) as total'))
+                        ->pluck('total', 'id_bidang');
+
+                    $idMap = self::getCategoryIdMap();
+                    $fallbackList = collect(self::getFallbackBidang2Categories())->keyBy('id');
+                    $categories = [];
+
+                    foreach ($bidangRows as $idx => $b) {
+                        $count = (int) ($indicatorCounts[$b->id_bidang] ?? 0);
+                        $slug = $idMap[$b->id_bidang] ?? ('bidang_'.$b->id_bidang);
+                        $fallback = $fallbackList->get($slug);
+
+                        $categories[] = [
+                            'id' => $slug,
+                            'tab_name' => $b->code_bidang,
+                            'number' => (int) ($b->order_bidang ?: ($idx + 1)),
+                            'name' => $b->name_bidang,
+                            'weight' => (float) $b->bobot_bidang,
+                            'total_indicators' => $count ?: ($fallback['total_indicators'] ?? 5),
+                            'desc' => $fallback['desc'] ?? ('Daftar indikator evaluasi '.$b->name_bidang.'.'),
+                        ];
+                    }
+
+                    return $categories;
+                }
+
+                return self::getFallbackBidang2Categories();
+            });
+        } catch (Throwable $exception) {
+            self::logFallback('bidang2_categories', $exception);
+
+            return self::getFallbackBidang2Categories();
+        }
+    }
+
+    public static function getFallbackBidang2Categories(): array
     {
         return [
             [
@@ -384,6 +460,59 @@ class SauranData
     }
 
     public static function getBidang2Indicators(): array
+    {
+        try {
+            return Cache::remember('sauran.landing_bidang2_indicators', now()->addMinutes(15), function () {
+                $rows = DB::table('app_md_indikator as i')
+                    ->join('app_md_bidang as b', 'i.id_bidang', '=', 'b.id_bidang')
+                    ->where('i.flag_del', 0)
+                    ->where('b.flag_del', 0)
+                    ->where(function ($query): void {
+                        $query->where('b.group_bidang', 'bidang_2')
+                            ->orWhere(function ($q): void {
+                                $q->whereNull('b.group_bidang')->where('b.id_bidang', '>', 5);
+                            });
+                    })
+                    ->orderBy('b.order_bidang', 'asc')
+                    ->orderBy('i.order_indikator', 'asc')
+                    ->select([
+                        'b.id_bidang',
+                        'b.code_bidang',
+                        'i.id_indikator',
+                        'i.order_indikator',
+                        'i.name_indikator',
+                        'i.note_indikator',
+                        'i.bobot_indikator',
+                    ])
+                    ->get();
+
+                if ($rows->isNotEmpty()) {
+                    $idMap = self::getCategoryIdMap();
+                    $indicators = [];
+
+                    foreach ($rows as $row) {
+                        $indicators[] = [
+                            'cat' => $idMap[$row->id_bidang] ?? ('bidang_'.$row->id_bidang),
+                            'no' => (int) $row->order_indikator,
+                            'name' => (string) $row->name_indikator,
+                            'points' => (int) round((float) $row->bobot_indikator),
+                            'eviden' => (string) ($row->note_indikator ?: '-'),
+                        ];
+                    }
+
+                    return $indicators;
+                }
+
+                return self::getFallbackBidang2Indicators();
+            });
+        } catch (Throwable $exception) {
+            self::logFallback('bidang2_indicators', $exception);
+
+            return self::getFallbackBidang2Indicators();
+        }
+    }
+
+    public static function getFallbackBidang2Indicators(): array
     {
         return [
             // Kategori 1: Capaian Pramuka Garuda (5 SI)
