@@ -97,11 +97,11 @@ class SauranFallbackData
             ['cat' => 'humas', 'no' => 9, 'name' => 'Laporan Pramuka Peduli: Rekrutmen', 'points' => 50, 'eviden' => 'Proposal, SK, Laporan Lengkap, Dokumen, Surat'],
             ['cat' => 'humas', 'no' => 10, 'name' => 'Laporan Pramuka Peduli: Lingkungan Hidup', 'points' => 100, 'eviden' => 'Proposal, SK, Laporan Lengkap, Dokumen, Surat'],
             ['cat' => 'humas', 'no' => 11, 'name' => 'Laporan Pramuka Peduli: Pendidikan dan P4GN', 'points' => 100, 'eviden' => 'Proposal, SK, Laporan Lengkap, Dokumen, Surat'],
-            ['cat' => 'humas', 'no' => 12, 'name' => 'Posting Medsos : Facebook/Tiktok', 'points' => 200, 'eviden' => 'Postingan Kegiatan dalam satu tahun'],
+            ['cat' => 'humas', 'no' => 12, 'name' => 'Posting Medsos : Facebook/TikTok', 'points' => 200, 'eviden' => 'Postingan Kegiatan dalam satu tahun'],
             ['cat' => 'humas', 'no' => 13, 'name' => 'Posting Medsos : Instagram', 'points' => 100, 'eviden' => 'Postingan Kegiatan dalam satu tahun'],
             ['cat' => 'humas', 'no' => 14, 'name' => 'Konten Media : Website Kwarcab', 'points' => 100, 'eviden' => 'Postingan Kegiatan dalam satu tahun'],
             ['cat' => 'humas', 'no' => 15, 'name' => 'Konten Media : Dokumentasi Kegiatan', 'points' => 100, 'eviden' => 'Postingan Kegiatan dalam satu tahun'],
-            ['cat' => 'humas', 'no' => 16, 'name' => 'Konten Media : Link google drive berita', 'points' => 100, 'eviden' => 'Postingan Kegiatan dalam satu tahun'],
+            ['cat' => 'humas', 'no' => 16, 'name' => 'Konten Media : Link Google Drive Berita', 'points' => 100, 'eviden' => 'Postingan Kegiatan dalam satu tahun'],
             ['cat' => 'humas', 'no' => 17, 'name' => 'Publikasi Media Massa: Surat Kabar', 'points' => 50, 'eviden' => 'Publikasi'],
             ['cat' => 'humas', 'no' => 18, 'name' => 'Publikasi Media Massa: Media Online', 'points' => 50, 'eviden' => 'Publikasi'],
             ['cat' => 'humas', 'no' => 19, 'name' => 'Publikasi Media Massa: Radio', 'points' => 50, 'eviden' => 'Publikasi'],
@@ -130,7 +130,7 @@ class SauranFallbackData
             ['cat' => 'bidang_4', 'no' => 19, 'name' => 'Partisipasi : Daerah', 'points' => 100, 'eviden' => 'Surat, Notulen & Dokumentasi'],
             ['cat' => 'bidang_4', 'no' => 20, 'name' => 'Partisipasi : Nasional', 'points' => 100, 'eviden' => 'Surat, Notulen & Dokumentasi'],
             ['cat' => 'bidang_4', 'no' => 21, 'name' => 'Partisipasi : Instansi', 'points' => 50, 'eviden' => 'Surat, Notulen & Dokumentasi'],
-            ['cat' => 'bidang_4', 'no' => 22, 'name' => 'Pramuka Garuda', 'points' => 100, 'eviden' => 'Surat, Notulen & Dokumentasi'],
+            ['cat' => 'bidang_4', 'no' => 22, 'name' => 'Pramuka Garuda', 'points' => 1000, 'eviden' => 'Berita Acara, SK Tim, Sertifikat'],
 
             // Bidang Pendidikan, Pelatihan Dan Penelitian (23)
             ['cat' => 'bidang_5', 'no' => 1, 'name' => 'Kursus Pembina Mahir Dasar', 'points' => 100, 'eviden' => 'Laporan / Ijazah / Sertifikat / Piagam'],
