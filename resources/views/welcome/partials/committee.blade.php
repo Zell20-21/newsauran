@@ -63,12 +63,13 @@
                             <h3 id="modal-asesor-title" class="text-base sm:text-lg font-bold text-slate-900 mt-1 leading-snug"
                                 x-text="selectedPerson ? selectedPerson.name : ''"></h3>
                             <p class="text-xs text-stone-900 font-medium"
+                               x-show="selectedPerson && selectedPerson.position && selectedPerson.position.toLowerCase() !== String(selectedPerson.badge || selectedPerson.role || '').toLowerCase()"
                                x-text="selectedPerson ? selectedPerson.position : ''"></p>
                         </div>
                     </div>
 
                     <button type="button" @click="closeDetail()"
-                            class="w-11 h-11 rounded-full bg-alabaster hover:bg-sand text-stone-900 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage shrink-0"
+                            class="w-11 h-11 rounded-full bg-alabaster hover:bg-sand text-stone-900 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage shrink-0 cursor-pointer"
                             aria-label="Tutup jendela">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18 18 6M6 6l12 12" />
@@ -82,25 +83,6 @@
                         <p class="bg-white p-3.5 rounded-xl border border-sand text-slate-800 leading-relaxed"
                            x-text="selectedPerson ? selectedPerson.duty : ''"></p>
                     </div>
-                    <div>
-                        <h4 class="font-bold text-stone-900 mb-1">Profil dan peran verifikasi</h4>
-                        <p class="text-stone-900 leading-relaxed" x-text="selectedPerson ? selectedPerson.bio : ''"></p>
-                    </div>
-                    <div>
-                        <h4 class="font-bold text-stone-900 mb-1.5">Fokus penilaian</h4>
-                        <div class="flex flex-wrap gap-1.5">
-                            <template x-for="scope in (selectedPerson?.scopes || [])" :key="scope">
-                                <span class="px-2.5 py-1 rounded-md bg-alabaster text-stone-900 font-semibold border border-sand text-[11px]" x-text="scope"></span>
-                            </template>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-3 border-t border-sand">
-                    <button type="button" @click="closeDetail(); $dispatch('open-asesor-login')"
-                            class="w-full sm:w-auto min-h-11 px-5 py-2.5 rounded-xl bg-sage hover:bg-sage/90 text-white text-xs font-bold transition-all shadow-xs hover:shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
-                        Lihat Selengkapnya
-                    </button>
                 </div>
             </div>
         </div>

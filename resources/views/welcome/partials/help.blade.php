@@ -5,7 +5,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 
-                <div class="lg:col-span-5 space-y-4">
+                <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
                     <div class="border-l-4 border-sage pl-3.5 mb-2.5">
                         <span class="text-xs font-bold uppercase tracking-wider text-sage">Bantuan & Panduan</span>
                     </div>
@@ -50,8 +50,9 @@
                         <div class="bg-sand rounded-2xl border border-taupe overflow-hidden shadow-sm transition-colors">
                             <button type="button" 
                                     @click="activeFaq = (activeFaq === {{ $i }} ? null : {{ $i }})"
-                                    class="min-h-12 w-full p-4.5 text-left font-bold text-sm sm:text-base text-stone-900 flex justify-between items-center hover:bg-taupe/40 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage cursor-pointer">
-                                <span class="pr-3">{{ $faq['q'] }}</span>
+                                    :aria-expanded="activeFaq === {{ $i }}"
+                                    class="min-h-12 w-full p-4.5 text-left font-bold text-sm sm:text-base text-stone-900 flex justify-between items-center gap-3 hover:bg-taupe/40 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage cursor-pointer">
+                                <span class="min-w-0 break-words">{{ $faq['q'] }}</span>
                                 <div class="w-8 h-8 rounded-lg bg-sage text-white flex items-center justify-center shrink-0">
                                     <svg class="w-4 h-4 transition-transform duration-200" 
                                          :class="activeFaq === {{ $i }} ? 'rotate-180' : ''" 
@@ -62,9 +63,7 @@
                             </button>
                             <div x-show="activeFaq === {{ $i }}" 
                                  x-cloak 
-                                 class="p-4.5 pt-3.5 text-xs sm:text-sm text-stone-800 border-t border-taupe/60 leading-relaxed bg-white">
-                                {{ $faq['a'] }}
-                            </div>
+                                 class="p-4.5 pt-3.5 text-xs sm:text-sm text-stone-800 border-t border-taupe/60 leading-relaxed bg-white whitespace-pre-line break-words">{{ $faq['a'] }}</div>
                         </div>
                     @empty
                         <div class="bg-sand rounded-2xl border border-taupe p-6 text-center text-sm text-stone-700">

@@ -33,6 +33,10 @@ class LandingPageTest extends TestCase
         $response->assertSee('images/logo_sauran.png');
         $response->assertSee('images/asesor_0.png');
         $response->assertSee('Evaluasi mandiri dan verifikasi bukti kegiatan Kwartir Ranting.');
+        $response->assertSee('Tugas dan tanggung jawab');
+        $response->assertDontSee('Profil dan peran verifikasi');
+        $response->assertDontSee('Fokus penilaian');
+        $this->assertSame(2, substr_count($response->getContent(), '@click="openDetail(0)"'));
         $response->assertSee('Instrumen');
         $response->assertSee('Indikator Penilaian');
         $response->assertSee('Eviden / Bukti Fisik yang Diperlukan');

@@ -6,13 +6,13 @@
 ])
 
 <button type="button"
+        @click="openDetail({{ $index }})"
         @if($interactive)
-            @click="openDetail({{ $index }})"
             @keydown.enter="openDetail({{ $index }})"
         @endif
         tabindex="{{ $interactive ? '0' : '-1' }}"
         {{ $attributes->merge([
-            'class' => 'bg-taupe text-stone-900 rounded-2xl border border-taupe p-5 sm:p-6 hover:bg-sand hover:-translate-y-1 shadow-md hover:shadow-xl transition-[transform,background-color,box-shadow] duration-200 flex flex-col justify-between group/card text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage',
+            'class' => 'bg-taupe text-stone-900 rounded-2xl border border-taupe p-5 sm:p-6 hover:bg-sand hover:-translate-y-1 shadow-md hover:shadow-xl transition-[transform,background-color,box-shadow] duration-200 flex flex-col justify-between group/card text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage',
         ]) }}>
     <div>
         <div class="flex items-start justify-between gap-3 mb-4">
