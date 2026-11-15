@@ -45,7 +45,7 @@
                                 @click="setBidangScope('all')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'all'"
-                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'all' 
                                     ? 'bg-sauran-green text-white shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -56,7 +56,7 @@
                                 @click="setBidangScope('bidang_1')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'bidang_1'"
-                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_1' 
                                     ? 'bg-taupe text-stone-900 shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -67,7 +67,7 @@
                                 @click="setBidangScope('bidang_2')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'bidang_2'"
-                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_2' 
                                     ? 'bg-sage text-white shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -440,64 +440,17 @@
                         <p class="font-mono text-stone-500 italic text-xs sm:text-sm mt-0.5" x-text="currentCategorySubtitle"></p>
                     </div>
                 </div>
-                <div class="relative mb-4 sm:mb-6" x-data="{
-                    canScrollLeft: false,
-                    canScrollRight: false,
-                    checkScroll() {
-                        const el = this.$refs.tabScroll;
-                        if (!el || el.clientWidth === 0) return;
-                        this.canScrollLeft = el.scrollLeft > 6;
-                        this.canScrollRight = el.scrollLeft < (el.scrollWidth - el.clientWidth - 6);
-                    },
-                    scrollTabs(direction) {
-                        const el = this.$refs.tabScroll;
-                        if (!el) return;
-                        const amount = direction === 'left' ? -260 : 260;
-                        el.scrollBy({ left: amount, behavior: 'smooth' });
-                        setTimeout(() => this.checkScroll(), 280);
-                    },
-                    centerActiveTab() {
-                        const el = this.$refs.tabScroll;
-                        if (!el || el.clientWidth === 0) return;
-                        const activeEl = el.querySelector('[data-active=\'true\']');
-                        if (activeEl) {
-                            const elLeft = activeEl.offsetLeft;
-                            const elWidth = activeEl.offsetWidth;
-                            const containerWidth = el.clientWidth;
-                            el.scrollTo({ left: elLeft - (containerWidth / 2) + (elWidth / 2), behavior: 'smooth' });
-                            setTimeout(() => this.checkScroll(), 280);
-                        }
-                    }
-                }" x-init="
-                    const sync = () => {
-                        $nextTick(() => {
-                            setTimeout(() => {
-                                checkScroll();
-                                centerActiveTab();
-                            }, 50);
-                        });
-                    };
-
-                    sync();
-                    if (window.ResizeObserver && $refs.tabScroll) {
-                        new ResizeObserver(() => checkScroll()).observe($refs.tabScroll);
-                    }
-                    window.addEventListener('resize', () => checkScroll());
-                    $watch('currentView', (view) => {
-                        if (view === 'dashboard') {
-                            sync();
-                        }
-                    });
-                    $watch('activeBidangScope', () => {
-                        sync();
-                    });
-                    $watch('activeTab', () => {
-                        sync();
-                    });
-                ">
+                <div class="relative mb-4 sm:mb-6"
+                     x-data="horizontalTabSlider({
+                         refName: 'tabScroll',
+                         watchKeys: ['activeBidangScope', 'activeTab'],
+                         visibleWatch: { key: 'currentView', value: 'dashboard' }
+                     })"
+                     @resize.window.debounce.100ms="checkScroll()">
                     <!-- Tombol Geser Kiri -->
                     <button type="button"
                             x-show="canScrollLeft"
+                            x-cloak
                             x-transition:enter="transition ease-out duration-150"
                             x-transition:enter-start="opacity-0 scale-95"
                             x-transition:enter-end="opacity-100 scale-100"
@@ -515,23 +468,16 @@
 
                     <!-- Kontainer Tab Geser / Responsif -->
                     <div x-ref="tabScroll"
-                         @scroll.passive="checkScroll()"
                          class="bg-stone-100 p-1.5 rounded-xl border border-stone-200 overflow-x-auto no-scrollbar scroll-smooth flex items-center gap-1.5"
-                         :class="(activeBidangScope === 'all' || currentCategories.length > 5)
-                             ? 'flex' 
-                             : (currentCategories.length === 5 ? 'grid grid-cols-2 sm:grid-cols-5' : 'grid grid-cols-1 sm:grid-cols-3')"
                          id="tabContainer">
                         <template x-for="cat in currentCategories" :key="cat.id">
-                            <button type="button" 
-                                    @click="setActiveTab(cat.id); $nextTick(() => centerActiveTab())"
+                            <button type="button"
+                                    @click="setActiveTab(cat.id)"
                                     :data-active="activeTab === cat.id ? 'true' : 'false'"
-                                    class="py-2 sm:py-2.5 px-3.5 sm:px-4 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center min-h-[38px] flex items-center justify-center gap-1.5 select-none whitespace-nowrap"
-                                    :class="[
-                                        (activeBidangScope === 'all' || currentCategories.length > 5) ? 'shrink-0 min-w-max' : 'w-full',
-                                        activeTab === cat.id 
-                                            ? 'bg-sauran-green text-white shadow-xs' 
-                                            : 'bg-white/80 text-stone-700 hover:text-stone-900 hover:bg-white border border-stone-200/50'
-                                    ]">
+                                    class="shrink-0 min-w-max py-2 sm:py-2.5 px-3.5 sm:px-4 text-xs font-bold rounded-lg transition-colors duration-200 cursor-pointer text-center min-h-[38px] flex items-center justify-center gap-1.5 select-none whitespace-nowrap"
+                                    :class="activeTab === cat.id
+                                        ? 'bg-sauran-green text-white shadow-xs'
+                                        : 'bg-white/80 text-stone-700 hover:text-stone-900 hover:bg-white border border-stone-200/50'">
                                 <span x-text="cat.tab_name"></span>
                                 <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-normal"
                                       :class="activeTab === cat.id ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-600'"
@@ -544,6 +490,7 @@
                     <!-- Tombol Geser Kanan -->
                     <button type="button"
                             x-show="canScrollRight"
+                            x-cloak
                             x-transition:enter="transition ease-out duration-150"
                             x-transition:enter-start="opacity-0 scale-95"
                             x-transition:enter-end="opacity-100 scale-100"
@@ -566,7 +513,7 @@
                                 <th class="px-3 sm:px-4 py-3 sm:py-3.5 w-12 sm:w-14 text-center font-bold">#</th>
                                 <th class="px-3 sm:px-4 py-3 sm:py-3.5 font-bold">Indikator Penilaian</th>
                                 <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-center w-24 sm:w-28 font-bold">Poin Maks.</th>
-                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-center w-32 sm:w-36 font-bold">Volume / Frekuensi</th>
+                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-center w-32 sm:w-36 font-bold">Capaian (%)</th>
                                 <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-right w-24 sm:w-28 font-bold">Nilai Bobot</th>
                             </tr>
                         </thead>
@@ -577,9 +524,9 @@
                                     <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono text-xs text-stone-500" x-text="ind.no"></td>
                                     <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 font-medium text-stone-900 text-xs sm:text-sm" x-text="cleanIndicatorName(ind.name)"></td>
                                     <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono text-xs text-stone-600 whitespace-nowrap" x-text="ind.bobot + ' Poin'"></td>
-                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono font-bold text-xs sm:text-sm text-stone-800"
-                                        x-text="ind.volume">
-                                        0
+                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono font-bold text-xs sm:text-sm text-stone-800 whitespace-nowrap"
+                                        x-text="(ind.volume ?? 0) + '%'">
+                                        0%
                                     </td>
                                     <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-right font-mono font-bold text-xs sm:text-sm tabular-nums"
                                         :class="ind.nilai > 0 ? 'text-sauran-green' : 'text-stone-400'"

@@ -116,12 +116,12 @@ class StoreEvidenRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'volume.max' => 'Volume / frekuensi maksimal bernilai 100.',
-            'volume.min' => 'Volume / frekuensi minimal bernilai 0.',
-            'val_jum.max' => 'Volume mandiri maksimal bernilai 100.',
-            'val_jum.min' => 'Volume mandiri minimal bernilai 0.',
-            'val_jum1.max' => 'Volume terverifikasi asesor maksimal bernilai 100.',
-            'val_jum1.min' => 'Volume terverifikasi asesor minimal bernilai 0.',
+            'volume.max' => 'Capaian indikator maksimal bernilai 100%.',
+            'volume.min' => 'Capaian indikator minimal bernilai 0%.',
+            'val_jum.max' => 'Capaian mandiri maksimal bernilai 100%.',
+            'val_jum.min' => 'Capaian mandiri minimal bernilai 0%.',
+            'val_jum1.max' => 'Capaian terverifikasi asesor maksimal bernilai 100%.',
+            'val_jum1.min' => 'Capaian terverifikasi asesor minimal bernilai 0%.',
         ];
     }
 

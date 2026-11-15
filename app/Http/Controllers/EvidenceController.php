@@ -46,7 +46,7 @@ class EvidenceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Dokumen eviden dan volume indikator berhasil disimpan.',
+            'message' => 'Dokumen eviden dan capaian indikator berhasil disimpan.',
             'data' => $result,
         ]);
     }

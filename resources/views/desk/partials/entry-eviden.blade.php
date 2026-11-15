@@ -49,7 +49,7 @@
                                 @click="setBidangScope('all')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'all'"
-                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'all' 
                                     ? 'bg-sauran-green text-white shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -60,7 +60,7 @@
                                 @click="setBidangScope('bidang_1')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'bidang_1'"
-                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_1' 
                                     ? 'bg-taupe text-stone-900 shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -71,7 +71,7 @@
                                 @click="setBidangScope('bidang_2')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'bidang_2'"
-                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
+                                class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs"
                                 :class="activeBidangScope === 'bidang_2' 
                                     ? 'bg-sage text-white shadow-xs' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -118,7 +118,7 @@
                             <button type="button"
                                     @click="setActiveTab(cat.id)"
                                     :data-active="activeTab === cat.id ? 'true' : 'false'"
-                                    class="shrink-0 py-2.5 px-3.5 text-xs font-bold rounded-lg transition-[color,background-color,box-shadow,transform] duration-200 cursor-pointer text-center min-h-[40px] flex items-center justify-center gap-1.5 select-none whitespace-nowrap"
+                                    class="shrink-0 min-w-max py-2.5 px-3.5 text-xs font-bold rounded-lg transition-colors duration-200 cursor-pointer text-center min-h-[40px] flex items-center justify-center gap-1.5 select-none whitespace-nowrap"
                                     :class="activeTab === cat.id 
                                         ? 'bg-white text-stone-900 shadow-sm font-extrabold' 
                                         : 'text-white hover:bg-white/15 font-bold'">
@@ -278,8 +278,8 @@
                                             <div class="space-y-3.5 text-xs">
                                                 <div>
                                                     <div class="flex items-center justify-between mb-1">
-                                                        <label class="block font-semibold text-slate-700">Volume / Frekuensi</label>
-                                                        <span class="text-[10px] font-mono font-semibold text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded border border-stone-200">Maks. 100</span>
+                                                        <label class="block font-semibold text-slate-700">Capaian (%)</label>
+                                                        <span class="text-[10px] font-mono font-semibold text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded border border-stone-200">Maks. 100%</span>
                                                     </div>
                                                      <input type="number"
                                                            min="0"
@@ -388,8 +388,8 @@
                                             <div class="space-y-3.5 text-xs">
                                                 <div>
                                                     <div class="flex items-center justify-between mb-1">
-                                                        <label class="block font-semibold text-slate-700">Volume / Frekuensi Terverifikasi</label>
-                                                        <span class="text-[10px] font-mono font-semibold text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded border border-stone-200">Maks. 100</span>
+                                                        <label class="block font-semibold text-slate-700">Capaian Terverifikasi (%)</label>
+                                                        <span class="text-[10px] font-mono font-semibold text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded border border-stone-200">Maks. 100%</span>
                                                     </div>
                                                      <input type="number"
                                                            min="0"

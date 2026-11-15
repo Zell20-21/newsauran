@@ -6,6 +6,8 @@ export function createHorizontalTabSlider({ refName = 'tabScroll', watchKeys = [
     return {
         canScrollLeft: false,
         canScrollRight: false,
+        _syncRaf1: null,
+        _syncRaf2: null,
 
         getScrollEl() {
             return this.$refs[refName] || null;
@@ -52,9 +54,19 @@ export function createHorizontalTabSlider({ refName = 'tabScroll', watchKeys = [
         },
 
         syncSlider() {
+            if (this._syncRaf1) {
+                cancelAnimationFrame(this._syncRaf1);
+                this._syncRaf1 = null;
+            }
+            if (this._syncRaf2) {
+                cancelAnimationFrame(this._syncRaf2);
+                this._syncRaf2 = null;
+            }
             this.$nextTick(() => {
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
+                this._syncRaf1 = requestAnimationFrame(() => {
+                    this._syncRaf1 = null;
+                    this._syncRaf2 = requestAnimationFrame(() => {
+                        this._syncRaf2 = null;
                         this.centerActiveTab();
                     });
                 });

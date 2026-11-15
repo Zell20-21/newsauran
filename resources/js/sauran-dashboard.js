@@ -71,9 +71,7 @@ export function createSauranDashboard(config) {
             } else {
                 this.activeBidangScope = 'all';
             }
-            if (this.currentEvidenList && this.currentEvidenList[0]) {
-                this.openAccordions[this.currentEvidenList[0].id] = true;
-            }
+            this.openAccordions = {};
 
             this.$nextTick(() => {
                 this.initCharts();
@@ -153,13 +151,13 @@ export function createSauranDashboard(config) {
             const cats = this.currentCategories;
             if (cats.length > 0 && !cats.some(c => c.id === this.activeTab)) {
                 this.activeTab = cats[0].id;
-                if (this.currentEvidenList && this.currentEvidenList[0]) {
-                    this.openAccordions = { [this.currentEvidenList[0].id]: true };
-                }
+                this.openAccordions = {};
             }
-            this.$nextTick(() => {
-                this.updateCharts();
-            });
+            if (this.currentView === 'dashboard') {
+                this.$nextTick(() => {
+                    this.updateCharts();
+                });
+            }
         },
 
         get currentCategoryTitle() {
@@ -442,8 +440,7 @@ export function createSauranDashboard(config) {
                 if (indNo && this.evidenData && this.evidenData[this.activeTab]) {
                     const item = this.evidenData[this.activeTab].find(it => String(it.no) === String(indNo) || String(it.id) === String(indNo));
                     if (item) {
-                        this.openAccordions[item.id] = true;
-                        this.openAccordions = { ...this.openAccordions };
+                        this.openAccordions = { [item.id]: true };
                     }
                 }
             });
@@ -454,16 +451,13 @@ export function createSauranDashboard(config) {
         },
 
         setActiveTab(tabId) {
+            if (this.activeTab === tabId) return;
             const cat = this.categories.find(c => c.id === tabId);
-            if (cat && cat.bidang_group && cat.bidang_group !== this.activeBidangScope) {
+            if (this.activeBidangScope !== 'all' && cat && cat.bidang_group && cat.bidang_group !== this.activeBidangScope) {
                 this.activeBidangScope = cat.bidang_group;
             }
             this.activeTab = tabId;
-            if (this.currentEvidenList && this.currentEvidenList[0]) {
-                this.openAccordions[this.currentEvidenList[0].id] = true;
-                this.openAccordions = { ...this.openAccordions };
-            }
-            this.updateCharts();
+            this.openAccordions = {};
         },
 
         setAssessmentType(type) {
@@ -597,25 +591,47 @@ export function createSauranDashboard(config) {
 
         recalculateScores() {
             const isAsesor = (this.userRole === 'asesor');
-            if (this.currentEvidenList && this.indicators[this.activeTab]) {
+            const editMode = isAsesor ? 'akhir' : 'mandiri';
+            const modeIndicators = this.modesData?.[editMode]?.indicators?.[this.activeTab];
+            const activeIndicators = (this.assessmentType === editMode) ? this.indicators[this.activeTab] : null;
+
+            if (this.currentEvidenList) {
                 this.currentEvidenList.forEach(item => {
                     const volVal = isAsesor
                         ? Math.max(0, Math.min(100, parseInt(item.vol_asesor) || 0))
                         : Math.max(0, Math.min(100, parseInt(item.vol_mandiri) || 0));
                     const calcNilai = parseFloat(((item.bobot * volVal) / 100).toFixed(2));
 
-                    const curInd = this.indicators[this.activeTab].find(i => String(i.id) === String(item.id_indikator) || String(i.no) === String(item.no));
-                    if (curInd) {
-                        curInd.volume = volVal;
-                        curInd.nilai = calcNilai;
+                    if (modeIndicators) {
+                        const modeInd = modeIndicators.find(i => String(i.id) === String(item.id_indikator) || String(i.no) === String(item.no));
+                        if (modeInd) {
+                            modeInd.volume = volVal;
+                            modeInd.nilai = calcNilai;
+                        }
+                    }
+
+                    if (activeIndicators) {
+                        const curInd = activeIndicators.find(i => String(i.id) === String(item.id_indikator) || String(i.no) === String(item.no));
+                        if (curInd) {
+                            curInd.volume = volVal;
+                            curInd.nilai = calcNilai;
+                        }
                     }
                 });
-                this.recalcCategoryScores();
+
+                if (this.modesData?.[editMode]) {
+                    this.recalcCategoryScoresFor(this.modesData[editMode].indicators, this.modesData[editMode].categoryScores);
+                }
+                if (this.assessmentType === editMode) {
+                    this.recalcCategoryScores();
+                }
             }
 
-            this.$nextTick(() => {
-                this.updateCharts();
-            });
+            if (this.currentView === 'dashboard') {
+                this.$nextTick(() => {
+                    this.updateCharts();
+                });
+            }
         },
 
         saveEvidenItem(item, mode, callback = null) {
@@ -638,12 +654,12 @@ export function createSauranDashboard(config) {
                 const isUrlEmpty = !url;
 
                 if (isVolEmpty && isUrlEmpty) {
-                    this.showToast('Data eviden belum diisi. Masukkan volume (1 - 100) dan tautan Google Drive eviden terlebih dahulu.', 'warning');
+                    this.showToast('Data eviden belum diisi. Masukkan capaian (1 - 100%) dan tautan Google Drive eviden terlebih dahulu.', 'warning');
                     return;
                 }
 
                 if (isVolEmpty) {
-                    this.showToast('Volume / frekuensi harus diisi dengan angka antara 1 sampai 100.', 'warning');
+                    this.showToast('Capaian harus diisi dengan angka antara 1 sampai 100%.', 'warning');
                     return;
                 }
 
@@ -668,7 +684,7 @@ export function createSauranDashboard(config) {
                 const isNoteEmpty = !noteAsesor;
 
                 if (isVolEmpty && isNoteEmpty) {
-                    this.showToast('Mohon masukkan volume evaluasi (0 - 100) atau catatan verifikasi asesor.', 'warning');
+                    this.showToast('Mohon masukkan capaian evaluasi (0 - 100%) atau catatan verifikasi asesor.', 'warning');
                     return;
                 }
             }
@@ -710,27 +726,6 @@ export function createSauranDashboard(config) {
                     item.status = (item.vol_mandiri > 0 && item.url_mandiri) ? 'Lengkap' : (item.vol_mandiri > 0 ? 'Sebagian' : 'Belum Lengkap');
                 }
 
-                const targetMode = (mode === 'mandiri') ? 'mandiri' : 'akhir';
-                const volVal = (mode === 'mandiri') ? parseInt(item.vol_mandiri || 0) : parseInt(item.vol_asesor || 0);
-                const calcNilai = parseFloat(((item.bobot * volVal) / 100).toFixed(2));
-
-                if (this.modesData && this.modesData[targetMode] && this.modesData[targetMode].indicators[this.activeTab]) {
-                    const dInd = this.modesData[targetMode].indicators[this.activeTab].find(i => i.no === item.no);
-                    if (dInd) {
-                        dInd.volume = volVal;
-                        dInd.nilai = calcNilai;
-                    }
-                }
-
-                if (this.assessmentType === targetMode && this.indicators[this.activeTab]) {
-                    const curInd = this.indicators[this.activeTab].find(i => i.no === item.no);
-                    if (curInd) {
-                        curInd.volume = volVal;
-                        curInd.nilai = calcNilai;
-                    }
-                    this.recalcCategoryScores();
-                }
-
                 this.recalculateScores();
                 this.showToast('Data eviden berhasil disimpan!', 'success');
                 if (typeof callback === 'function') {
@@ -766,16 +761,21 @@ export function createSauranDashboard(config) {
             });
         },
 
-        recalcCategoryScores() {
+        recalcCategoryScoresFor(indicatorsMap, scoresMap) {
+            if (!indicatorsMap || !scoresMap) return;
             this.categories.forEach(cat => {
-                const list = this.indicators[cat.id];
+                const list = indicatorsMap[cat.id];
                 if (list && list.length) {
                     const rawSum = list.reduce((acc, item) => acc + (parseFloat(item.nilai) || 0), 0);
                     const totalPoints = list.reduce((acc, item) => acc + (parseFloat(item.bobot) || 0), 0);
                     const percent = totalPoints > 0 ? (rawSum / totalPoints) : 0;
-                    this.categoryScores[cat.id] = parseFloat((percent * cat.weight).toFixed(2));
+                    scoresMap[cat.id] = parseFloat((percent * cat.weight).toFixed(2));
                 }
             });
+        },
+
+        recalcCategoryScores() {
+            this.recalcCategoryScoresFor(this.indicators, this.categoryScores);
         },
 
         renderBarChart() {

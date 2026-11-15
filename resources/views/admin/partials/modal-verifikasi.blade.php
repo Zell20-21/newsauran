@@ -79,10 +79,10 @@
                 <div x-show="!modalEditMandiriOpen" class="space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <div class="text-xs font-semibold text-stone-500">Volume Pengajuan Mandiri</div>
-                            <div class="mt-0.5 flex items-baseline gap-2">
+                            <div class="text-xs font-semibold text-stone-500">Capaian Pengajuan Mandiri</div>
+                            <div class="mt-0.5 flex items-baseline gap-1">
                                 <span class="text-xl font-black font-mono text-stone-900" x-text="activeVerificationItem?.volume || 0"></span>
-                                <span class="text-xs text-stone-500">/ 100</span>
+                                <span class="text-xs font-mono text-stone-500">%</span>
                             </div>
                             <div class="text-xs text-stone-600 mt-0.5">
                                 Skor Ajuan: <span class="font-mono font-bold text-stone-800" x-text="(((activeVerificationItem?.volume || 0) / 100) * (activeVerificationItem?.bobot || 0)).toFixed(2) + ' Poin'"></span>
@@ -118,7 +118,7 @@
                 <div x-show="modalEditMandiriOpen" x-cloak class="space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                            <label for="modal-input-vol-mandiri" class="block text-xs font-bold text-stone-800 mb-1">Volume Mandiri (0 - 100)</label>
+                            <label for="modal-input-vol-mandiri" class="block text-xs font-bold text-stone-800 mb-1">Capaian Mandiri (0 - 100%)</label>
                             <input id="modal-input-vol-mandiri"
                                    type="number"
                                    min="0"
@@ -159,10 +159,10 @@
                     </div>
                 </div>
 
-                {{-- Input Volume Asesor & Presets --}}
+                {{-- Input Capaian Asesor & Presets --}}
                 <div class="space-y-2">
                     <label for="modal-input-vol-asesor" class="block text-xs font-bold text-stone-900">
-                        Volume Asesor (0 - 100)
+                        Capaian Asesor (0 - 100%)
                     </label>
                     <div class="flex flex-wrap items-center gap-2">
                         <input id="modal-input-vol-asesor"
