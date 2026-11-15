@@ -45,6 +45,14 @@
                     class="px-3 py-1.5 rounded-lg transition-all cursor-pointer text-xs min-h-[32px]">
                 CONFIG
             </button>
+            <button type="button" 
+                    @click="masterSubTab = 'faq'"
+                    role="tab"
+                    :aria-selected="masterSubTab === 'faq'"
+                    :class="masterSubTab === 'faq' ? 'bg-sage text-white shadow-xs font-bold' : 'text-stone-900 hover:text-stone-900 hover:bg-sand'"
+                    class="px-3 py-1.5 rounded-lg transition-colors cursor-pointer text-xs min-h-[32px]">
+                FAQ
+            </button>
         </div>
     </div>
 
@@ -373,7 +381,7 @@
                         @click="openCreateConfigModal()" 
                         class="px-3 py-1.5 bg-sage hover:bg-sage/90 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>+ Tambah Konfigurasi</span>
+                    <span>Tambah Konfigurasi</span>
                 </button>
             </div>
         </div>
@@ -428,6 +436,91 @@
                         <tr x-show="filteredMasterConfigs.length === 0">
                             <td colspan="6" class="px-6 py-8 text-center text-stone-400 font-sans">
                                 Tidak ada konfigurasi sistem yang cocok dengan pencarian.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {{-- 5. Sub-Tab FAQ --}}
+    <div x-show="masterSubTab === 'faq'" class="space-y-4">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-2xs">
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="text-xs font-bold text-stone-900 uppercase tracking-wider">Daftar Pertanyaan Umum (FAQ)</span>
+                <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold"
+                      :class="(masterData && masterData.faqs ? masterData.faqs.length : 0) >= 10 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-sand/60 text-sage'"
+                      x-text="(masterData && masterData.faqs ? masterData.faqs.length : 0) + ' / 10 Pertanyaan'"></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="relative grow sm:w-64">
+                    <input type="text" 
+                           x-model="masterFaqSearch" 
+                           placeholder="Cari pertanyaan..." 
+                           class="w-full pl-8 pr-3 py-1.5 text-xs border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage font-sans">
+                    <svg class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <button type="button" 
+                        @click="openCreateFaqModal()" 
+                        :disabled="(masterData && masterData.faqs ? masterData.faqs.length : 0) >= 10"
+                        :title="(masterData && masterData.faqs ? masterData.faqs.length : 0) >= 10 ? 'Batas maksimal 10 FAQ tercapai' : 'Tambah pertanyaan FAQ baru'"
+                        class="px-3 py-1.5 bg-sage hover:bg-sage/90 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span>Tambah Pertanyaan</span>
+                </button>
+            </div>
+        </div>
+
+        <div x-show="(masterData && masterData.faqs ? masterData.faqs.length : 0) >= 10" x-cloak
+             class="px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs font-medium">
+            Kapasitas maksimal 10 pertanyaan FAQ aktif telah tercapai. Hapus atau ubah pertanyaan yang ada untuk memperbarui tampilan halaman utama.
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-sage text-white font-bold sticky top-0">
+                        <tr>
+                            <th class="px-6 py-3 w-16 text-center font-mono">URUT</th>
+                            <th class="px-6 py-3">PERTANYAAN</th>
+                            <th class="px-6 py-3">JAWABAN</th>
+                            <th class="px-6 py-3 text-center w-28">AKSI</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-200">
+                        <template x-for="faq in filteredMasterFaqs" :key="faq.id">
+                            <tr class="hover:bg-stone-50/60 transition-[background-color]">
+                                <td class="px-6 py-3.5 text-center font-mono font-bold text-stone-700" x-text="faq.order"></td>
+                                <td class="px-6 py-3.5 font-semibold text-stone-900 align-top max-w-xs">
+                                    <p class="leading-relaxed" x-text="faq.q"></p>
+                                </td>
+                                <td class="px-6 py-3.5 text-stone-600 font-sans align-top max-w-md">
+                                    <p class="leading-relaxed line-clamp-3" x-text="faq.a"></p>
+                                </td>
+                                <td class="px-6 py-3.5 text-center align-top">
+                                    <div class="inline-flex items-center justify-center gap-1.5">
+                                        <button type="button" 
+                                                @click="openEditFaqModal(faq)" 
+                                                class="p-1.5 rounded-lg bg-sand/70 hover:bg-sand text-stone-800 transition-colors cursor-pointer" 
+                                                title="Edit Pertanyaan">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                        </button>
+                                        <button type="button" 
+                                                @click="confirmDeleteFaq(faq)" 
+                                                class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition-colors cursor-pointer" 
+                                                title="Hapus Pertanyaan">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                        <tr x-show="filteredMasterFaqs.length === 0">
+                            <td colspan="4" class="px-6 py-8 text-center text-stone-500 font-sans text-xs">
+                                <span x-text="masterFaqSearch ? 'Tidak ada pertanyaan FAQ yang cocok dengan pencarian.' : 'Belum ada pertanyaan FAQ yang terdaftar.'"></span>
                             </td>
                         </tr>
                     </tbody>
@@ -1272,6 +1365,92 @@
                     <button type="button" @click="deleteConfig()" :disabled="isSavingConfig" 
                             class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition-colors shadow-xs flex items-center gap-1.5 disabled:opacity-60 cursor-pointer">
                         <span x-text="isSavingConfig ? 'Menghapus...' : 'Ya, Hapus'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- MODAL TAMBAH / EDIT FAQ --}}
+    <div x-show="modalFaqOpen" 
+         x-cloak
+         x-init="$watch('modalFaqOpen', value => document.body.classList.toggle('overflow-hidden', value))"
+         @keydown.escape.window="modalFaqOpen = false"
+         class="fixed inset-0 z-50 overflow-y-auto bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 min-h-dvh"
+         role="dialog"
+         aria-modal="true">
+        <div @click.outside="modalFaqOpen = false"
+             class="bg-white rounded-2xl border border-stone-200 shadow-md w-full max-w-lg overflow-hidden flex flex-col my-auto">
+            <div class="px-5 py-4 bg-sage text-white flex items-center justify-between gap-3 shrink-0">
+                <h3 class="text-sm font-bold text-white" x-text="modalFaqMode === 'create' ? 'Tambah Pertanyaan FAQ' : 'Edit Pertanyaan FAQ'"></h3>
+                <button type="button" @click="modalFaqOpen = false" class="text-white/80 hover:text-white p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form @submit.prevent="saveFaq()" class="p-5 space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1.5">Urutan Tampil (1 - 10)</label>
+                    <input type="number" min="1" max="10" x-model="modalFaqForm.order" required
+                           class="w-28 px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 font-mono focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block font-bold text-stone-700">Pertanyaan <span class="text-rose-600">*</span></label>
+                        <span class="font-mono text-[10px] text-stone-500" x-text="(modalFaqForm.q || '').length + '/255'"></span>
+                    </div>
+                    <input type="text" x-model="modalFaqForm.q" required maxlength="255" placeholder="Tulis pertanyaan yang sering diajukan..."
+                           class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage font-sans">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block font-bold text-stone-700">Jawaban <span class="text-rose-600">*</span></label>
+                        <span class="font-mono text-[10px] text-stone-500" x-text="(modalFaqForm.a || '').length + '/3000'"></span>
+                    </div>
+                    <textarea x-model="modalFaqForm.a" required rows="5" maxlength="3000" placeholder="Tulis jawaban yang jelas dan ringkas..."
+                              class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage font-sans"></textarea>
+                </div>
+                <div class="pt-3 border-t border-stone-200 flex items-center justify-end gap-2">
+                    <button type="button" @click="modalFaqOpen = false" 
+                            class="px-4 py-2 border border-stone-300 text-stone-700 rounded-xl hover:bg-stone-50 font-semibold transition-colors cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" :disabled="isSavingFaq"
+                            class="px-4 py-2 bg-sage hover:bg-sage/90 text-white rounded-xl font-bold transition-colors shadow-xs flex items-center gap-1.5 disabled:opacity-60 cursor-pointer">
+                        <span x-text="isSavingFaq ? 'Menyimpan...' : (modalFaqMode === 'create' ? 'Simpan Pertanyaan' : 'Simpan Perubahan')"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- MODAL KONFIRMASI HAPUS FAQ --}}
+    <div x-show="modalDeleteFaqOpen" 
+         x-cloak
+         x-init="$watch('modalDeleteFaqOpen', value => document.body.classList.toggle('overflow-hidden', value))"
+         @keydown.escape.window="modalDeleteFaqOpen = false"
+         class="fixed inset-0 z-[60] overflow-y-auto bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 min-h-dvh"
+         role="dialog"
+         aria-modal="true">
+        <div @click.outside="modalDeleteFaqOpen = false"
+             class="bg-white rounded-2xl border border-stone-200 shadow-md w-full max-w-md overflow-hidden flex flex-col my-auto">
+            <div class="px-5 py-4 bg-rose-600 text-white flex items-center justify-between gap-3 shrink-0">
+                <h3 class="text-sm font-bold text-white">Hapus Pertanyaan FAQ</h3>
+                <button type="button" @click="modalDeleteFaqOpen = false" class="text-white/80 hover:text-white p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <p class="text-stone-700 leading-relaxed font-sans">
+                    Pertanyaan <strong class="text-stone-900" x-text="faqToDelete ? faqToDelete.q : ''"></strong> akan dihapus dari halaman utama.
+                </p>
+                <div class="pt-3 border-t border-stone-200 flex items-center justify-end gap-2">
+                    <button type="button" @click="modalDeleteFaqOpen = false" 
+                            class="px-4 py-2 border border-stone-300 text-stone-700 rounded-xl hover:bg-stone-50 font-semibold transition-colors cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" @click="deleteFaq()" :disabled="isSavingFaq" 
+                            class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition-colors shadow-xs flex items-center gap-1.5 disabled:opacity-60 cursor-pointer">
+                        <span x-text="isSavingFaq ? 'Menghapus...' : 'Ya, Hapus'"></span>
                     </button>
                 </div>
             </div>

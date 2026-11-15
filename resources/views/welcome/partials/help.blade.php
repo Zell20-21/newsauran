@@ -46,7 +46,7 @@
                 </div>
 
                 <div class="lg:col-span-7 space-y-3.5">
-                    @foreach($faqs as $i => $faq)
+                    @forelse($faqs as $i => $faq)
                         <div class="bg-sand rounded-2xl border border-taupe overflow-hidden shadow-sm transition-colors">
                             <button type="button" 
                                     @click="activeFaq = (activeFaq === {{ $i }} ? null : {{ $i }})"
@@ -66,7 +66,11 @@
                                 {{ $faq['a'] }}
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="bg-sand rounded-2xl border border-taupe p-6 text-center text-sm text-stone-700">
+                            Belum ada pertanyaan yang dipublikasikan.
+                        </div>
+                    @endforelse
                 </div>
 
             </div>

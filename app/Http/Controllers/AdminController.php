@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Admin\BuildAdminDashboardData;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Support\SauranData;
 use Illuminate\Http\JsonResponse;
@@ -248,12 +249,26 @@ class AdminController extends Controller
             ], $status, self::NO_STORE_HEADERS);
         }
 
-        $allKwarrans = SauranData::getKwarranList();
-        if (empty($allKwarrans)) {
-            $allKwarrans = SauranData::getFallbackKwarranList();
+        $periode = $request->filled('periode')
+            ? (int) $request->query('periode')
+            : $request->session()->get('admin_dashboard_periode');
+
+        $scoreType = (string) $request->query(
+            'score_type',
+            $request->session()->get('admin_dashboard_score_type', 'verifikasi')
+        );
+        $scoreType = in_array($scoreType, ['mandiri', 'verifikasi'], true) ? $scoreType : 'verifikasi';
+
+        if ($request->filled('periode')) {
+            $request->session()->put('admin_dashboard_periode', $periode);
+        }
+        if ($request->filled('score_type')) {
+            $request->session()->put('admin_dashboard_score_type', $scoreType);
         }
 
-        $leaderboard = $this->getCachedLeaderboard($allKwarrans);
+        $kwartirSession = (string) $request->session()->get('admin_dashboard_kwartir', 'kwarcab');
+        $dashboardData = app(BuildAdminDashboardData::class)->handle($periode, $kwartirSession, $scoreType);
+        $leaderboard = $dashboardData['leaderboard'] ?? [];
         $selectedKwarranQuery = $request->query('kwarran', 'Kwarran Babakan Madang');
         $activeKwarran = $this->resolveActiveKwarran($leaderboard, $selectedKwarranQuery);
 
@@ -261,6 +276,10 @@ class AdminController extends Controller
             'success' => true,
             'leaderboard' => $leaderboard,
             'active_kwarran' => $activeKwarran,
+            'periods' => $dashboardData['periods'] ?? [],
+            'selectedYear' => $dashboardData['selectedYear'] ?? null,
+            'scoreType' => $dashboardData['scoreType'] ?? $scoreType,
+            'kwarcabProfile' => $dashboardData['kwarcabProfile'] ?? [],
             'updated_at' => now()->format('H:i:s'),
         ], 200, self::NO_STORE_HEADERS);
     }
@@ -1765,11 +1784,15 @@ class AdminController extends Controller
         // 5. Indikators for master table view
         $allIndikatorsTable = $this->getAllIndikatorsFlat($bidangs);
 
+        // 6. FAQs for landing page CMS management
+        $faqs = SauranData::getFaqs();
+
         return [
             'bidangs' => $bidangs,
             'asesors' => $asesorTerritories,
             'komisi' => $komisiInti,
             'configs' => $configs,
+            'faqs' => $faqs,
             'indikators' => $allIndikatorsTable,
             'all_kwarrans' => $allKwarrans,
         ];

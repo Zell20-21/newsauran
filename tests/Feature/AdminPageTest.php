@@ -32,7 +32,7 @@ class AdminPageTest extends TestCase
         $response = $this->withSession($this->adminSession())->get('/admin/rekapitulasi');
 
         $response->assertStatus(200);
-        $response->assertSee('Peringkat Teratas Kwartir Ranting');
+        $response->assertSee('Kwarran Bernilai');
         $response->assertSee('Kwarran Rumpin');
         $response->assertSee('Kwarran Babakan Madang');
         $response->assertSee('Kwarran Ciawi');

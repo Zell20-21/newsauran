@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Asesor;
 use App\Models\Bidang;
+use App\Models\Faq;
 use App\Models\Indikator;
 use App\Models\Instansi;
 use App\Models\Periode;
@@ -338,6 +339,28 @@ class SauranDatabaseSeeder extends Seeder
                 $userData['login_user'] = $u['login_user'];
                 $userData['pswd'] = Hash::make($passwordToUse);
                 DB::table('app_md_user')->insert($userData);
+            }
+        }
+
+        if (Faq::withoutGlobalScopes()->count() === 0) {
+            $defaultFaqs = config('sauran.faqs', []);
+            if (is_array($defaultFaqs) && $defaultFaqs !== []) {
+                $now = now()->format('Y-m-d H:i:s');
+                foreach (array_slice(array_values($defaultFaqs), 0, Faq::MAX_ACTIVE_FAQS) as $idx => $faq) {
+                    $question = trim((string) ($faq['q'] ?? ''));
+                    $answer = trim((string) ($faq['a'] ?? ''));
+                    if ($question === '' || $answer === '') {
+                        continue;
+                    }
+                    Faq::withoutGlobalScopes()->create([
+                        'order_faq' => $idx + 1,
+                        'question_faq' => $question,
+                        'answer_faq' => $answer,
+                        'id_user' => 1,
+                        'tgl_data' => $now,
+                        'flag_del' => 0,
+                    ]);
+                }
             }
         }
 

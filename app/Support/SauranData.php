@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Faq;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -76,7 +77,29 @@ class SauranData
 
     public static function getFaqs(): array
     {
-        return config('sauran.faqs');
+        try {
+            return Cache::remember('sauran.landing_faqs', now()->addMinutes(15), function (): array {
+                return Faq::query()
+                    ->orderBy('order_faq')
+                    ->orderBy('id_faq')
+                    ->limit(Faq::MAX_ACTIVE_FAQS)
+                    ->get()
+                    ->map(static fn (Faq $faq): array => [
+                        'id' => (int) $faq->id_faq,
+                        'order' => (int) $faq->order_faq,
+                        'q' => (string) $faq->question_faq,
+                        'a' => (string) $faq->answer_faq,
+                    ])
+                    ->values()
+                    ->all();
+            });
+        } catch (Throwable $e) {
+            Log::warning('Failed loading FAQs from database; using static fallback.', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return config('sauran.faqs', []);
+        }
     }
 
     public static function getFallbackCategories(): array
@@ -108,6 +131,7 @@ class SauranData
         Cache::forget('sauran.landing_bidang2_indicators');
         Cache::forget('sauran.landing_kwarrans');
         Cache::forget('sauran.landing_committee');
+        Cache::forget('sauran.landing_faqs');
     }
 
     public static function clearCache(): void

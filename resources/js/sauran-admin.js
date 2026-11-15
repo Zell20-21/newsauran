@@ -53,6 +53,7 @@ export function createSauranAdmin(initialConfig = {}) {
         modalNoteAsesor: '',
         globalSearch: '',
         rekapSearch: '',
+        rekapWilayahFilter: 'all',
         masterIndikatorSearch: '',
         masterBidangSearch: '',
         modalBidangOpen: false,
@@ -88,6 +89,14 @@ export function createSauranAdmin(initialConfig = {}) {
         modalDeleteConfigOpen: false,
         configToDelete: null,
         isSavingConfig: false,
+
+        masterFaqSearch: '',
+        modalFaqOpen: false,
+        modalFaqMode: 'create',
+        modalFaqForm: { id: null, order: 1, q: '', a: '' },
+        modalDeleteFaqOpen: false,
+        faqToDelete: null,
+        isSavingFaq: false,
 
         masterKomisiSearch: '',
         modalKomisiOpen: false,
@@ -211,16 +220,70 @@ export function createSauranAdmin(initialConfig = {}) {
             );
         },
 
+        get rekapSourceLeaderboard() {
+            if (Array.isArray(this.dashboardLeaderboard) && this.dashboardLeaderboard.length > 0) {
+                return this.dashboardLeaderboard;
+            }
+            return this.leaderboard || [];
+        },
+
         get top3Entries() {
-            return (this.leaderboard || []).slice(0, 3);
+            return this.rekapSourceLeaderboard.slice(0, 3);
+        },
+
+        get rekapWilayahOptions() {
+            const seen = new Set();
+            this.rekapSourceLeaderboard.forEach(item => {
+                if (item.wilayah && item.wilayah !== '-') {
+                    seen.add(item.wilayah);
+                }
+            });
+            return Array.from(seen).sort();
+        },
+
+        get rekapSummary() {
+            const list = this.rekapSourceLeaderboard;
+            const totalCount = list.length;
+            if (totalCount === 0) {
+                return { total: 0, assessedCount: 0, verifiedCompleteCount: 0, averageScore: 0, topEntry: null };
+            }
+
+            let assessedCount = 0;
+            let verifiedCompleteCount = 0;
+            let sumScore = 0;
+
+            list.forEach(item => {
+                const score = Number(item.scores?.total ?? item.skor_total ?? 0);
+                sumScore += score;
+                if (score > 0) {
+                    assessedCount++;
+                }
+                const sah = Number(item.verifikasi?.sah ?? 0);
+                const totalItems = Number(item.progress?.total ?? item.progress_total ?? 165);
+                if (totalItems > 0 && sah >= totalItems) {
+                    verifiedCompleteCount++;
+                }
+            });
+
+            return {
+                total: totalCount,
+                assessedCount,
+                verifiedCompleteCount,
+                averageScore: sumScore / totalCount,
+                topEntry: list[0] || null,
+            };
         },
 
         get filteredLeaderboard() {
+            let list = this.rekapSourceLeaderboard;
+            if (this.rekapWilayahFilter && this.rekapWilayahFilter !== 'all') {
+                list = list.filter(item => item.wilayah === this.rekapWilayahFilter);
+            }
             if (!this.rekapSearch) {
-                return this.leaderboard || [];
+                return list;
             }
             const q = this.rekapSearch.toLowerCase().trim();
-            return (this.leaderboard || []).filter(item => 
+            return list.filter(item => 
                 (item.name && item.name.toLowerCase().includes(q)) || 
                 (item.wilayah && item.wilayah.toLowerCase().includes(q)) ||
                 (item.predikat && item.predikat.toLowerCase().includes(q))
@@ -297,6 +360,17 @@ export function createSauranAdmin(initialConfig = {}) {
                 (c.name && c.name.toLowerCase().includes(q)) ||
                 (c.value && String(c.value).toLowerCase().includes(q)) ||
                 (c.status && c.status.toLowerCase().includes(q))
+            );
+        },
+
+        get filteredMasterFaqs() {
+            const list = (this.masterData && this.masterData.faqs) || [];
+            const sorted = [...list].sort((a, b) => ((a.order || 0) - (b.order || 0)) || ((a.id || 0) - (b.id || 0)));
+            const q = (this.masterFaqSearch || '').trim().toLowerCase();
+            if (!q) return sorted;
+            return sorted.filter(f =>
+                (f.q && f.q.toLowerCase().includes(q)) ||
+                (f.a && f.a.toLowerCase().includes(q))
             );
         },
 
@@ -714,6 +788,12 @@ export function createSauranAdmin(initialConfig = {}) {
             });
         },
 
+        async openKwarranProfileFromRekap(kwarranName) {
+            if (!kwarranName) return;
+            await this.selectDashboardKwartir(kwarranName);
+            this.setNavTab('dashboard');
+        },
+
         async refreshLeaderboard(force = false) {
             if (this.isRefreshingRekap) {
                 return false;
@@ -725,7 +805,15 @@ export function createSauranAdmin(initialConfig = {}) {
 
             this.isRefreshingRekap = true;
             try {
-                const res = await fetch(this.rekapitulasiDataUrl, {
+                const url = new URL(this.rekapitulasiDataUrl, window.location.origin);
+                if (this.dashboardPeriod) {
+                    url.searchParams.set('periode', this.dashboardPeriod);
+                }
+                if (this.dashboardScoreType) {
+                    url.searchParams.set('score_type', this.dashboardScoreType);
+                }
+
+                const res = await fetch(url.toString(), {
                     headers: { 'Accept': 'application/json' },
                     cache: 'no-store'
                 });
@@ -740,8 +828,18 @@ export function createSauranAdmin(initialConfig = {}) {
                 }
 
                 this.leaderboard = data.leaderboard;
-                if (data.statCards) {
-                    this.statCards = data.statCards;
+                this.dashboardLeaderboard = data.leaderboard;
+                if (data.kwarcabProfile) {
+                    this.dashboardKwarcabProfile = data.kwarcabProfile;
+                    if (this.dashboardIsKwarcab) {
+                        this.dashboardActiveProfile = data.kwarcabProfile;
+                    }
+                }
+                if (data.scoreType) {
+                    this.dashboardScoreType = data.scoreType;
+                }
+                if (data.selectedYear) {
+                    this.dashboardPeriod = data.selectedYear;
                 }
                 this.rekapRefreshError = '';
                 this.lastRekapFetchAt = Date.now();
@@ -926,8 +1024,11 @@ export function createSauranAdmin(initialConfig = {}) {
         },
 
         exportCsv() {
-            let csv = 'Rank,Kwarran,Wilayah,Organisasi (10%),Keuangan (10%),Humas (10%),Pramuka (15%),Diklat (15%),Subtotal Kwarnas (60%),PETIK PH2530 (40%),Skor Total,Predikat\n';
-            (this.leaderboard || []).forEach(r => {
+            const isMandiri = this.dashboardScoreType === 'mandiri';
+            const year = this.dashboardPeriod || new Date().getFullYear();
+            const basisSlug = isMandiri ? 'Nilai_Mandiri' : 'Nilai_Akhir';
+            let csv = 'Rank,Kwarran,Wilayah,Progres Verifikasi,Organisasi (10%),Keuangan (10%),Humas (10%),Pramuka (15%),Diklat (15%),Subtotal Kwarnas (60%),PETIK PH2530 (40%),Skor Akhir,Skor Mandiri,Predikat\n';
+            (this.filteredLeaderboard || []).forEach(r => {
                 const org = Number(r.scores?.organisasi ?? r.organisasi ?? 0).toFixed(2);
                 const keu = Number(r.scores?.keuangan ?? r.keuangan ?? 0).toFixed(2);
                 const hum = Number(r.scores?.humas ?? r.humas ?? 0).toFixed(2);
@@ -935,14 +1036,17 @@ export function createSauranAdmin(initialConfig = {}) {
                 const dik = Number(r.scores?.diklat ?? r.diklat ?? 0).toFixed(2);
                 const sub1 = Number(r.scores?.subtotal_bidang_1 ?? r.subtotal_bidang_1 ?? 0).toFixed(2);
                 const sub2 = Number(r.scores?.subtotal_bidang_2 ?? r.subtotal_bidang_2 ?? 0).toFixed(2);
-                const total = Number(r.scores?.total ?? r.skor_total ?? 0).toFixed(2);
-                csv += [r.rank, r.name, r.wilayah, org, keu, hum, pram, dik, sub1, sub2, total, r.predikat]
+                const verifScore = Number(r.skor_verifikasi ?? r.scores?.total ?? r.skor_total ?? 0).toFixed(2);
+                const mandiriScore = Number(r.skor_mandiri ?? r.scores?.total ?? r.skor_total ?? 0).toFixed(2);
+                const sah = Number(r.verifikasi?.sah ?? 0);
+                const totalButir = Number(r.progress?.total ?? r.progress_total ?? 165);
+                csv += [r.rank, r.name, r.wilayah, `${sah}/${totalButir}`, org, keu, hum, pram, dik, sub1, sub2, verifScore, mandiriScore, r.predikat]
                     .map(v => this.escapeCsvCell(v))
                     .join(',') + '\n';
             });
 
-            this.downloadCsv(csv, 'Rekapitulasi_Nilai_SAURAN_Kwarcab_Bogor_2026.csv');
-            this.showNotificationToast('Berkas CSV Rekapitulasi 40 Kwarran berhasil diunduh.', 'success');
+            this.downloadCsv(csv, `Rekapitulasi_${basisSlug}_SAURAN_Kwarcab_Bogor_${year}.csv`);
+            this.showNotificationToast(`Berkas CSV Rekapitulasi (${isMandiri ? 'Nilai Mandiri' : 'Nilai Akhir'} ${year}) berhasil diunduh.`, 'success');
         },
 
         exportActiveKwarranSummary() {
@@ -1635,6 +1739,104 @@ export function createSauranAdmin(initialConfig = {}) {
                 this.showNotificationToast(err.message, 'error');
             } finally {
                 this.isSavingConfig = false;
+            }
+        },
+
+        openCreateFaqModal() {
+            const existing = (this.masterData && this.masterData.faqs) || [];
+            if (existing.length >= 10) {
+                this.showNotificationToast('Maksimal 10 pertanyaan FAQ yang dapat ditampilkan.', 'warning');
+                return;
+            }
+            const nextOrder = Math.min(existing.length + 1, 10);
+            this.modalFaqMode = 'create';
+            this.modalFaqForm = { id: null, order: nextOrder, q: '', a: '' };
+            this.modalFaqOpen = true;
+        },
+
+        openEditFaqModal(faq) {
+            this.modalFaqMode = 'edit';
+            this.modalFaqForm = {
+                id: faq.id,
+                order: faq.order || 1,
+                q: faq.q || '',
+                a: faq.a || '',
+            };
+            this.modalFaqOpen = true;
+        },
+
+        async saveFaq() {
+            if (this.isSavingFaq) return;
+            const f = this.modalFaqForm;
+            const q = (f.q || '').trim();
+            const a = (f.a || '').trim();
+            const order = Number(f.order) || 1;
+            if (q.length < 5 || a.length < 5) {
+                this.showNotificationToast('Pertanyaan dan jawaban minimal 5 karakter.', 'error');
+                return;
+            }
+            this.isSavingFaq = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const isCreate = (this.modalFaqMode === 'create');
+            const url = isCreate ? '/admin/master-data/faq' : `/admin/master-data/faq/${f.id}`;
+            try {
+                const res = await fetch(url, {
+                    method: isCreate ? 'POST' : 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        order_faq: Math.min(Math.max(order, 1), 10),
+                        question_faq: q,
+                        answer_faq: a,
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menyimpan FAQ.');
+
+                if (!this.masterData.faqs) this.masterData.faqs = [];
+                if (isCreate && data.data) {
+                    this.masterData.faqs.push(data.data);
+                } else if (data.data) {
+                    const idx = this.masterData.faqs.findIndex(item => item.id === data.data.id);
+                    if (idx !== -1) {
+                        this.masterData.faqs[idx] = data.data;
+                    }
+                }
+                this.modalFaqOpen = false;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingFaq = false;
+            }
+        },
+
+        confirmDeleteFaq(faq) {
+            this.faqToDelete = faq;
+            this.modalDeleteFaqOpen = true;
+        },
+
+        async deleteFaq() {
+            if (this.isSavingFaq || !this.faqToDelete) return;
+            this.isSavingFaq = true;
+            const id = this.faqToDelete.id;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch(`/admin/master-data/faq/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                });
+                const data = await res.json();
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menghapus FAQ.');
+                if (this.masterData.faqs) {
+                    this.masterData.faqs = this.masterData.faqs.filter(item => item.id !== id);
+                }
+                this.modalDeleteFaqOpen = false;
+                this.faqToDelete = null;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingFaq = false;
             }
         },
 
