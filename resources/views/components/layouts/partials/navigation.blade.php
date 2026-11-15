@@ -1,15 +1,15 @@
 <nav class="sticky top-0 z-40 bg-gradient-to-r from-[#6b967a] via-sage to-[#4a6d56] border-b border-taupe/40 shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-18">
-                <a href="{{ route('home') }}" class="flex items-center gap-3 group">
+                <a href="{{ route('home') }}" class="flex items-center gap-3 group min-w-0">
                     <div class="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
                         <img src="{{ asset('images/logo_sauran.png') }}" 
                              alt="Logo Resmi SAURAN Kwarcab Bogor" 
                              class="h-full w-full object-contain">
                     </div>
-                    <div>
-                        <span class="block text-xl font-extrabold tracking-tight text-white leading-none group-hover:text-sand transition-colors">SAURAN</span>
-                        <span class="block text-xs text-alabaster font-medium mt-1">Kwarcab Kabupaten Bogor</span>
+                    <div class="min-w-0">
+                        <span class="block text-lg sm:text-xl font-extrabold tracking-tight text-white leading-none group-hover:text-sand transition-colors">SAURAN</span>
+                        <span class="block text-xs text-alabaster font-medium mt-1 truncate">Kwarcab Kabupaten Bogor</span>
                     </div>
                 </a>
 
@@ -20,7 +20,7 @@
                     <a href="#bantuan" class="hover:text-sand transition-colors py-1.5">Bantuan</a>
                 </div>
 
-                <div class="hidden md:flex items-center">
+                <div class="hidden lg:flex items-center">
                     @if(session()->has('kwarran') || session()->has('asesor') || session()->has('admin'))
                         <div class="flex items-center gap-2.5">
                             <a href="{{ session()->has('admin') ? route('admin') : route('desk') }}" 

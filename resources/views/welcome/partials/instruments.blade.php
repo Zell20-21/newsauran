@@ -1,4 +1,4 @@
-    <section id="instrumen" class="scroll-mt-20 py-10 sm:py-16 bg-alabaster border-b border-sand"
+    <section id="instrumen" class="scroll-mt-20 py-10 sm:py-16 bg-alabaster border-b border-sand overflow-x-clip"
              x-data="{
                  activeBidangTab: 'bidang_1',
                  drawerOpen: false,
@@ -98,8 +98,8 @@
                     </p>
                 </div>
 
-                <div class="shrink-0">
-                    <div class="inline-flex items-center p-1 sm:p-1.5 rounded-full bg-white border border-taupe shadow-xs"
+                <div class="w-full md:w-auto md:shrink-0 max-w-full">
+                    <div class="grid grid-cols-2 gap-1 sm:inline-flex sm:gap-0 w-full sm:w-auto items-center p-1 sm:p-1.5 rounded-2xl sm:rounded-full bg-white border border-taupe shadow-xs"
                          role="tablist"
                          aria-label="Pilihan Bidang Instrumen">
                         <button type="button"
@@ -109,8 +109,8 @@
                                 :class="activeBidangTab === 'bidang_1' 
                                     ? 'bg-sage text-white shadow-xs font-bold' 
                                     : 'text-stone-900 hover:text-stone-900 font-semibold'"
-                                class="inline-flex items-center gap-2 px-3 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
-                            <span x-show="activeBidangTab === 'bidang_1'" class="w-2 h-2 rounded-full bg-white inline-block shadow-2xs"></span>
+                                class="inline-flex items-center justify-center text-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2 rounded-xl sm:rounded-full text-xs sm:text-sm min-h-11 leading-tight sm:whitespace-nowrap transition-colors duration-200 cursor-pointer">
+                            <span x-show="activeBidangTab === 'bidang_1'" class="w-2 h-2 rounded-full bg-white inline-block shrink-0 shadow-2xs"></span>
                             <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
                         <button type="button"
@@ -120,19 +120,44 @@
                                 :class="activeBidangTab === 'bidang_2' 
                                     ? 'bg-sage text-white shadow-xs font-bold' 
                                     : 'text-stone-900 hover:text-stone-900 font-semibold'"
-                                class="inline-flex items-center gap-2 px-3 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all duration-200 cursor-pointer">
-                            <span x-show="activeBidangTab === 'bidang_2'" class="w-2 h-2 rounded-full bg-white inline-block shadow-2xs"></span>
+                                class="inline-flex items-center justify-center text-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2 rounded-xl sm:rounded-full text-xs sm:text-sm min-h-11 leading-tight sm:whitespace-nowrap transition-colors duration-200 cursor-pointer">
+                            <span x-show="activeBidangTab === 'bidang_2'" class="w-2 h-2 rounded-full bg-white inline-block shrink-0 shadow-2xs"></span>
                             <span>PETIK PH2530 (40%)</span>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5">
+            <div class="md:hidden rounded-2xl border border-taupe bg-white divide-y divide-sand shadow-sm overflow-hidden">
+                <template x-for="cat in categories" :key="'mobile-' + cat.id">
+                    <button type="button"
+                            @click="openCategory(cat.id)"
+                            class="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-sand/40 active:bg-sand/70 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sage">
+                        <span class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs font-mono font-bold bg-sage text-white"
+                              x-text="cat.number < 10 ? '0' + cat.number : cat.number"></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-bold text-stone-900 leading-snug line-clamp-2"
+                                  x-text="cat.name"></span>
+                            <span class="mt-1 flex items-center gap-2 text-[11px] font-medium text-stone-600">
+                                <span class="font-mono font-semibold text-sage" x-text="'Bobot ' + cat.weight + '%'"></span>
+                                <span aria-hidden="true">&middot;</span>
+                                <span x-text="cat.total_indicators + ' indikator'"></span>
+                            </span>
+                        </span>
+                        <svg class="w-4 h-4 shrink-0 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                        </svg>
+                    </button>
+                </template>
+            </div>
+
+            <div class="hidden md:grid md:grid-cols-2 lg:grid-cols-6 gap-5">
                 <template x-for="(cat, idx) in categories" :key="cat.id">
                     <div @click="openCategory(cat.id)"
+                         role="button"
                          tabindex="0"
-                         @keydown.enter="openCategory(cat.id)"
+                         @keydown.enter.prevent="openCategory(cat.id)"
+                         @keydown.space.prevent="openCategory(cat.id)"
                          :class="activeBidangTab === 'bidang_2' 
                              ? 'md:col-span-1 lg:col-span-2' 
                              : (idx < 3 ? (idx === 2 ? 'md:col-span-2 lg:col-span-2' : 'md:col-span-1 lg:col-span-2') : 'md:col-span-1 lg:col-span-3')"
@@ -245,6 +270,10 @@
                     </div>
 
                     <div class="p-3 sm:p-6 flex-1 min-h-0 flex flex-col bg-alabaster">
+                        <p class="sm:hidden text-xs text-stone-700 mb-2 flex items-center justify-between px-1">
+                            <span>Geser tabel ke samping untuk melihat detail eviden</span>
+                            <span aria-hidden="true">&harr;</span>
+                        </p>
                         <div class="overflow-auto flex-1 min-h-0 border border-taupe rounded-xl shadow-xs bg-white">
                             <table class="w-full text-left border-separate border-spacing-0 min-w-[580px] sm:min-w-full">
                                 <thead>

@@ -257,7 +257,7 @@
                                 </label>
                                 <button type="button" 
                                         @click="refreshCaptcha()" 
-                                        class="text-[11px] text-sage hover:text-sage font-medium flex items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+                                        class="text-xs text-sage hover:text-sage font-medium inline-flex items-center gap-1 min-h-11 px-2 -my-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
                                         title="Muat ulang kode keamanan">
                                     <svg class="w-3.5 h-3.5 transition-transform" :class="captchaLoading ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -275,7 +275,7 @@
                                         <span class="text-xs text-stone-400">Memuat kode...</span>
                                     </template>
                                     <template x-if="!captchaSvg && !captchaLoading">
-                                        <button type="button" @click="refreshCaptcha()" class="text-xs text-sage underline">Klik muat captcha</button>
+                                        <button type="button" @click="refreshCaptcha()" class="text-xs text-sage underline min-h-11 px-3 inline-flex items-center cursor-pointer">Klik muat captcha</button>
                                     </template>
                                 </div>
                                 <div>

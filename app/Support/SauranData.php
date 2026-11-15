@@ -363,7 +363,7 @@ class SauranData
                         $categories[] = [
                             'id' => $slug,
                             'tab_name' => $b->code_bidang,
-                            'number' => (int) ($b->order_bidang ?: ($idx + 1)),
+                            'number' => $idx + 1,
                             'name' => $b->name_bidang,
                             'weight' => (float) $b->bobot_bidang,
                             'total_indicators' => $count ?: ($fallback['total_indicators'] ?? 5),
@@ -719,7 +719,7 @@ class SauranData
             [
                 'cat' => 'petik_kampung',
                 'no' => 1,
-                'name' => 'Pembentukan dan/atau Perintisan - Adanya komitmen Kwaran dalam membentuk dan atau merintis KP sesuai pedoman yang berlaku',
+                'name' => 'Pembentukan dan/atau Perintisan - Adanya komitmen Kwaran dalam membentuk dan/atau merintis KP sesuai pedoman yang berlaku',
                 'points' => 50,
                 'eviden' => 'SK penetapan/komitmen KP, notulen & surat koordinasi dengan pihak desa/stakeholder, penetapan lokasi & tim pengelola, laporan pengawalan perintisan.',
             ],

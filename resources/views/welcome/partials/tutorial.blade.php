@@ -17,7 +17,7 @@
 
         {{-- Video Container Mockup --}}
         <div class="max-w-4xl mx-auto">
-            <div class="relative aspect-video rounded-3xl bg-stone-900 border-2 border-taupe shadow-2xl overflow-hidden flex flex-col items-center justify-center p-6 sm:p-10 text-center group">
+            <div class="relative min-h-[340px] sm:min-h-0 sm:aspect-video rounded-3xl bg-stone-900 border-2 border-taupe shadow-2xl overflow-hidden flex flex-col items-center justify-center px-5 py-16 sm:p-10 text-center group">
                 
                 {{-- Decorative Ambient Mesh --}}
                 <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-sage/20 blur-3xl pointer-events-none"></div>
@@ -36,7 +36,7 @@
 
                 {{-- Center Play Button & Mockup Narrative --}}
                 <div class="relative z-10 flex flex-col items-center max-w-md space-y-4">
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sage hover:bg-sage/90 active:scale-[0.98] text-white flex items-center justify-center shadow-xl border-2 border-white/30 backdrop-blur-xs transition-[transform,background-color] select-none"
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sage text-white flex items-center justify-center shadow-xl border-2 border-white/30 backdrop-blur-xs select-none"
                          aria-hidden="true">
                         <svg class="w-7 h-7 sm:w-8 sm:h-8 translate-x-0.5 fill-current" viewBox="0 0 24 24">
                             <path d="M8 5v14l11-7z"/>

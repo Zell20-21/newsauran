@@ -17,22 +17,31 @@
             </p>
         </div>
 
-        <div class="relative w-full overflow-hidden group">
-            <div class="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-24 bg-gradient-to-r from-alabaster via-alabaster/80 to-transparent z-10"></div>
-            <div class="pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-24 bg-gradient-to-l from-alabaster via-alabaster/80 to-transparent z-10"></div>
+        <div class="relative w-full md:overflow-hidden group"
+             x-data="{ marqueePaused: false }">
+            <div class="hidden md:block pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-alabaster via-alabaster/80 to-transparent z-10"></div>
+            <div class="hidden md:block pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-alabaster via-alabaster/80 to-transparent z-10"></div>
 
-            <div class="flex overflow-hidden py-3 [--marquee-gap:1.5rem] [gap:var(--marquee-gap)]">
-                <div class="animate-marquee-smooth shrink-0 py-2" style="--marquee-duration: 36s">
+            <div class="md:flex md:overflow-hidden py-2 md:py-3 [--marquee-gap:1.5rem] md:[gap:var(--marquee-gap)]">
+                <div class="animate-marquee-smooth overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none px-4 md:px-0 shrink-0 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                     :class="{ 'is-paused': marqueePaused || selectedPerson !== null }"
+                     style="--marquee-duration: 36s">
                     @foreach($committee as $index => $person)
-                        <x-committee-card :person="$person" :index="$index" compact class="w-[285px] sm:w-[360px] shrink-0" />
+                        <x-committee-card :person="$person" :index="$index" compact class="w-[285px] sm:w-[320px] md:w-[360px] shrink-0 snap-center md:snap-none" />
                     @endforeach
                 </div>
-                <div class="animate-marquee-smooth shrink-0 py-2" style="--marquee-duration: 36s" aria-hidden="true">
+                <div class="animate-marquee-smooth hidden md:flex shrink-0 py-2"
+                     :class="{ 'is-paused': marqueePaused || selectedPerson !== null }"
+                     style="--marquee-duration: 36s" aria-hidden="true">
                     @foreach($committee as $index => $person)
-                        <x-committee-card :person="$person" :index="$index" compact :interactive="false" class="w-[285px] sm:w-[360px] shrink-0" />
+                        <x-committee-card :person="$person" :index="$index" compact :interactive="false" class="w-[360px] shrink-0" />
                     @endforeach
                 </div>
             </div>
+
+            <p class="md:hidden text-[11px] font-medium text-stone-600 text-center mt-1 px-4">
+                Geser ke samping · Ketuk kartu untuk melihat detail
+            </p>
         </div>
     </div>
 

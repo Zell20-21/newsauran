@@ -102,16 +102,24 @@
     }
 }
 
-.animate-marquee-smooth {
-    display: flex;
-    gap: var(--marquee-gap, 1.5rem);
-    animation: marquee-scroll var(--marquee-duration, 34s) linear infinite;
-    will-change: transform;
-}
+@layer components {
+    .animate-marquee-smooth {
+        display: flex;
+        gap: 0.875rem;
+    }
 
-.group:hover .animate-marquee-smooth,
-.animate-marquee-smooth.is-paused {
-    animation-play-state: paused !important;
+    @media (min-width: 768px) {
+        .animate-marquee-smooth {
+            gap: var(--marquee-gap, 1.5rem);
+            animation: marquee-scroll var(--marquee-duration, 34s) linear infinite;
+            will-change: transform;
+        }
+    }
+
+    .group:hover .animate-marquee-smooth,
+    .animate-marquee-smooth.is-paused {
+        animation-play-state: paused !important;
+    }
 }
 
 ::-webkit-scrollbar {

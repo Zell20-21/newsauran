@@ -26,7 +26,7 @@
                 </span>
             @endif
 
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-alabaster text-stone-900 border border-taupe">
+            <span class="px-2.5 py-0.5 rounded-xl text-[10px] font-bold uppercase tracking-wider bg-alabaster text-stone-900 border border-taupe max-w-[65%] text-right leading-snug break-words">
                 {{ $person['badge'] ?? $person['role'] }}
             </span>
         </div>
