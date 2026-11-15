@@ -112,9 +112,9 @@
                 </div>
 <div class="p-2.5 bg-slate-50 border border-slate-300 rounded text-[9px] space-y-1 text-slate-700 leading-relaxed mb-3">
                     <p class="font-bold text-black">Catatan & Keterangan Hasil Evaluasi:</p>
-                    <p>1. Rekapitulasi di atas merangkum <strong>seluruh hasil evaluasi 8 (delapan) bidang dalam 2 kelompok instrumen utama (KEP. KWARNAS 179/2013: 60% dan PETIK PH2530: 40%)</strong> Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.</p>
-                    <p>2. Rincian seluruh indikator per bidang (Nomor, Indikator, Bobot %, Capaian Volume, dan Nilai) termuat lengkap pada lembar-lembar Lampiran terlampir.</p>
-                    <p>3. Nilai Akhir Bidang dihitung dengan rumus: <code class="bg-white px-1 py-0.5 border border-slate-200 rounded font-semibold text-black">Total Skor Mentah Bidang &times; (Bobot Bidang / 100)</code>.</p>
+                    <p>1. Rekapitulasi di atas merangkum <strong>seluruh hasil evaluasi 16 (enam belas) bidang dalam 2 kelompok instrumen utama (KEP. KWARNAS 179/2013: 60% dan PETIK PH2530: 40%)</strong> Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.</p>
+                    <p>2. Rincian seluruh indikator per bidang (Nomor, Indikator, Poin Maks., Capaian Volume, dan Nilai) termuat lengkap pada lembar-lembar Lampiran terlampir.</p>
+                    <p>3. Nilai Akhir Bidang dihitung dengan rumus: <code class="bg-white px-1 py-0.5 border border-slate-200 rounded font-semibold text-black">(Total Skor Mentah Bidang &divide; Total Poin Maksimum Bidang) &times; Bobot Bidang</code>.</p>
                 </div>
 <div class="avoid-break pt-2 border-t border-slate-400">
                     <div class="text-right text-[9.5px] text-black mb-2 font-medium">
@@ -172,7 +172,7 @@
                             <tr class="font-bold uppercase text-[8px] tracking-wider bg-slate-100 text-black border-b border-black">
                                 <th class="w-6 text-center py-1 px-0.5 border-r border-black">#</th>
                                 <th class="text-left py-1 px-1.5 border-r border-black">INDIKATOR PENILAIAN</th>
-                                <th class="w-12 text-center py-1 px-0.5 border-r border-black">BOBOT</th>
+                                <th class="w-16 text-center py-1 px-0.5 border-r border-black">POIN MAKS.</th>
                                 <th class="w-20 text-center py-1 px-0.5 border-r border-black">CAPAIAN VOL.</th>
                                 <th class="w-16 text-right py-1 px-1.5">NILAI</th>
                             </tr>
@@ -190,7 +190,7 @@
                                     <div class="text-[7.5px] text-stone-500 italic mt-0.5">Bukti: {{ $evDesc }}</div>
                                     @endif
                                 </td>
-                                <td class="py-1 px-0.5 text-center font-mono text-slate-700 border-r border-slate-300">{{ $ind['bobot'] }}%</td>
+                                <td class="py-1 px-0.5 text-center font-mono text-slate-700 border-r border-slate-300">{{ $ind['bobot'] }} Poin</td>
                                 <td class="py-1 px-0.5 text-center font-mono font-bold text-black border-r border-slate-300">
                                     <span x-text="indicators['{{ $c['id'] }}'] && indicators['{{ $c['id'] }}'][{{ $indIdx }}] ? indicators['{{ $c['id'] }}'][{{ $indIdx }}].volume : {{ $ind['volume'] }}">
                                         {{ $ind['volume'] }}
@@ -213,12 +213,13 @@
                             </tr>
 @php
                                 $subRaw = array_sum(array_column($indicators[$c['id']] ?? [], 'nilai'));
+                                $subMaxPoints = array_sum(array_column($indicators[$c['id']] ?? [], 'bobot'));
                                 $subWeight = (float) ($c['weight'] ?? 10);
-                                $subFinal = ($subRaw * $subWeight) / 100.0;
+                                $subFinal = $subMaxPoints > 0 ? round(($subRaw / $subMaxPoints) * $subWeight, 2) : 0.0;
                             @endphp
                             <tr class="bg-slate-200/90 font-black">
                                 <td colspan="4" class="py-1.5 px-2 text-right text-[8.5px] uppercase tracking-wider text-black border-r border-black">
-                                    Nilai Akhir Terbobot (Skor Mentah &times; {{ $c['weight_label'] }})
+                                    Nilai Akhir Terbobot ((Skor Mentah &divide; Poin Maks.) &times; {{ $c['weight_label'] }})
                                 </td>
                                 <td class="py-1.5 px-1.5 text-right font-mono font-black text-black text-[9px]" x-text="formatScore(getCategoryFinalScore('{{ $c['id'] }}'))">
                                     {{ number_format($subFinal, 2) }}

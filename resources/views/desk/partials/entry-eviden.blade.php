@@ -236,7 +236,7 @@
                                           x-text="getItemStatusLabel(item)"></span>
 
                                     <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-stone-50 text-slate-700 border border-stone-200"
-                                          x-text="'Bobot: ' + item.bobot + '%'"></span>
+                                          x-text="'Maks: ' + item.bobot + ' Poin'"></span>
 
                                     <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 ml-1"
                                          :class="isAccordionOpen(item.id) ? 'rotate-180 text-sauran-green' : ''"
@@ -297,7 +297,7 @@
                                                            placeholder="0 - 100">
                                                     <div class="mt-1 flex items-center justify-between text-[11px] font-mono text-stone-500">
                                                         <span>Nilai terhitung: <strong class="text-sauran-green font-bold" x-text="((item.bobot * (parseInt(item.vol_mandiri) || 0)) / 100).toFixed(2)">0.00</strong> poin</span>
-                                                        <span class="text-stone-400">Bobot: <span x-text="item.bobot"></span>%</span>
+                                                        <span class="text-stone-400">Maks: <span x-text="item.bobot"></span> Poin</span>
                                                     </div>
                                                 </div>
 
@@ -407,7 +407,7 @@
                                                            placeholder="0 - 100">
                                                     <div class="mt-1 flex items-center justify-between text-[11px] font-mono text-stone-500">
                                                         <span>Nilai terverifikasi: <strong class="text-sauran-brown font-bold" x-text="((item.bobot * (parseInt(item.vol_asesor) || 0)) / 100).toFixed(2)">0.00</strong> poin</span>
-                                                        <span class="text-stone-400">Bobot: <span x-text="item.bobot"></span>%</span>
+                                                        <span class="text-stone-400">Maks: <span x-text="item.bobot"></span> Poin</span>
                                                     </div>
                                                 </div>
 

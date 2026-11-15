@@ -565,7 +565,7 @@
                             <tr>
                                 <th class="px-3 sm:px-4 py-3 sm:py-3.5 w-12 sm:w-14 text-center font-bold">#</th>
                                 <th class="px-3 sm:px-4 py-3 sm:py-3.5 font-bold">Indikator Penilaian</th>
-                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-center w-20 sm:w-24 font-bold">Bobot</th>
+                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-center w-24 sm:w-28 font-bold">Poin Maks.</th>
                                 <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-center w-32 sm:w-36 font-bold">Volume / Frekuensi</th>
                                 <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-right w-24 sm:w-28 font-bold">Nilai Bobot</th>
                             </tr>
@@ -576,7 +576,7 @@
                                     :class="idx % 2 === 0 ? 'bg-white' : 'bg-stone-50/40'">
                                     <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono text-xs text-stone-500" x-text="ind.no"></td>
                                     <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 font-medium text-stone-900 text-xs sm:text-sm" x-text="cleanIndicatorName(ind.name)"></td>
-                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono text-xs text-stone-600" x-text="ind.bobot + '%'"></td>
+                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono text-xs text-stone-600 whitespace-nowrap" x-text="ind.bobot + ' Poin'"></td>
                                     <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono font-bold text-xs sm:text-sm text-stone-800"
                                         x-text="ind.volume">
                                         0
@@ -596,7 +596,7 @@
                             <tr class="font-extrabold bg-stone-50">
                                 <td class="px-3 sm:px-4 py-3 sm:py-3.5 text-stone-900" colspan="4">
                                     <span>Nilai Akhir Berbobot Bidang Ini</span>
-                                    <span class="font-normal text-xs text-stone-500 ml-1.5">(Subtotal x Bobot Bidang)</span>
+                                    <span class="font-normal text-xs text-stone-500 ml-1.5">((Subtotal &divide; Maks. Poin) &times; Bobot Bidang)</span>
                                 </td>
                                 <td class="px-3 sm:px-4 py-3 sm:py-3.5 text-right font-mono font-black text-sauran-green text-base tabular-nums" x-text="formatScore(currentCategoryFinalScore)">0.00</td>
                             </tr>
