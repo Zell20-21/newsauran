@@ -122,7 +122,7 @@ class DeskTest extends TestCase
     {
         $response = $this->post('/login', [
             'role' => 'asesor',
-            'username' => 'superadmin',
+            'username' => 'adminkwarcab',
             'password' => $this->adminPasscode(),
         ]);
 

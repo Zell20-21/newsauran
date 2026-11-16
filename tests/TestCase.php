@@ -51,7 +51,7 @@ abstract class TestCase extends BaseTestCase
 
     protected function adminPasscode(): string
     {
-        return 'admin2026';
+        return 'admin@bogor!2530';
     }
 
     /** @return array<string, mixed> */
@@ -84,8 +84,8 @@ abstract class TestCase extends BaseTestCase
                 'user_role' => 'admin',
                 'admin' => [
                     'id' => 1,
-                    'username' => 'superadmin',
-                    'name' => 'Kak H. Supriyadi',
+                    'username' => 'adminkwarcab',
+                    'name' => 'Admin Kwarcab Bogor',
                     'level' => 1,
                 ],
             ];
