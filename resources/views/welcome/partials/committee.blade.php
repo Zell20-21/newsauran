@@ -62,8 +62,9 @@
                 <div class="flex items-start justify-between gap-4 pb-4 border-b border-sand">
                     <div class="flex items-center gap-3.5">
                         <template x-if="selectedPerson && selectedPerson.avatar">
-                            <img :src="'{{ asset('') }}' + selectedPerson.avatar"
+                            <img :src="(selectedPerson.avatar.startsWith('http') || selectedPerson.avatar.startsWith('/')) ? selectedPerson.avatar : ('{{ asset('') }}' + selectedPerson.avatar)"
                                  :alt="selectedPerson ? selectedPerson.name : ''"
+                                 onerror="this.onerror=null; this.src='{{ asset('images/asesor_0.png') }}';"
                                  class="w-14 h-14 rounded-xl object-cover border-2 border-taupe bg-sage shrink-0">
                         </template>
                         <div>

@@ -308,7 +308,7 @@ class SauranData
                             'initials' => $initials,
                             'theme' => $themes[$idx % count($themes)],
                             'badge' => $a->jab_asesor,
-                            'avatar' => ! empty($a->foto_asesor) ? (string) $a->foto_asesor : 'images/asesor_0.png',
+                            'avatar' => ! empty($a->foto_asesor) ? ltrim((string) $a->foto_asesor, '/') : 'images/asesor_0.png',
                             'scopes' => ['Evaluasi Kinerja', 'Verifikasi Berkas', 'Validasi Lapangan'],
                             'bio' => $a->note_asesor,
                         ];

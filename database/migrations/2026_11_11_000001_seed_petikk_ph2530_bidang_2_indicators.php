@@ -594,10 +594,8 @@ return new class extends Migration
             );
         }
 
-        // 6. Seed dummy assessment data only in local/testing environments
-        if (! app()->environment('local', 'testing')) {
-            return;
-        }
+        // 6. Assessment data is not seeded (left clean for live data)
+        return;
 
         $periode = DB::table('app_md_periode')->where('flag_del', 0)->orderByDesc('th_periode')->first();
         $periodeId = $periode ? $periode->id_periode : 1;

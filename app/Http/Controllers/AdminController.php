@@ -980,7 +980,7 @@ class AdminController extends Controller
             'name_asesor' => ['required', 'string', 'max:200'],
             'jab_asesor' => ['required', 'string', 'max:150'],
             'note_asesor' => ['nullable', 'string', 'max:255'],
-            'foto_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'foto_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'foto_asesor' => ['nullable', 'string', 'max:500', $this->safeAvatarRule()],
         ]);
 
@@ -1058,7 +1058,7 @@ class AdminController extends Controller
             'name_asesor' => ['sometimes', 'required', 'string', 'max:200'],
             'jab_asesor' => ['sometimes', 'required', 'string', 'max:150'],
             'note_asesor' => ['nullable', 'string', 'max:255'],
-            'foto_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'foto_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'foto_asesor' => ['nullable', 'string', 'max:500', $this->safeAvatarRule()],
             'remove_foto' => ['nullable', 'boolean'],
         ]);
