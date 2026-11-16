@@ -2,6 +2,7 @@
 
 namespace App\Actions\Authentication;
 
+use App\Actions\Assessment\ResolveAsesorScope;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -49,8 +50,8 @@ class AuthenticateSauranAccount
             return null;
         }
 
-        // If this user is linked to a Kwarran instansi (operator kwarran level 3/4)
-        if ($user->id_instansi > 1 || $user->level_user === 3) {
+        // Resolve Kwarran operator whenever id_instansi points to an active KWARRAN unit
+        if ((int) $user->id_instansi > 0) {
             $instansi = DB::table('app_md_instansi')
                 ->where('id_instansi', $user->id_instansi)
                 ->where('cat_instansi', 'KWARRAN')
@@ -78,17 +79,23 @@ class AuthenticateSauranAccount
             }
         }
 
-        // Level 1 = Administrator Kwarcab (Portal Admin), Level 2/4 = Tim Penilai Asesor (Desk Evaluasi)
-        $role = (int) $user->level_user === 1 ? 'admin' : 'asesor';
+        $level = (int) $user->level_user;
+        $role = ResolveAsesorScope::classifyStaffRole($level, (string) $user->login_user);
+
+        $principal = [
+            'id' => (int) $user->id_user,
+            'username' => (string) $user->login_user,
+            'name' => (string) $user->name_user,
+            'level' => $level,
+        ];
+
+        if ($role === 'asesor') {
+            $principal['assigned_instansi_ids'] = ResolveAsesorScope::parseFilterIds($user->filter3 ?? null);
+        }
 
         return [
             'role' => $role,
-            'principal' => [
-                'id' => (int) $user->id_user,
-                'username' => (string) $user->login_user,
-                'name' => (string) $user->name_user,
-                'level' => (int) $user->level_user,
-            ],
+            'principal' => $principal,
         ];
     }
 

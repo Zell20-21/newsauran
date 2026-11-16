@@ -3,6 +3,7 @@
 namespace App\Actions\Assessment;
 
 use App\Models\SysConfig;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -10,6 +11,10 @@ use RuntimeException;
 
 class BuildDashboardData
 {
+    public function __construct(
+        private readonly ResolveAsesorScope $scopeResolver = new ResolveAsesorScope,
+    ) {}
+
     /**
      * @param  array<string, mixed>  $principal
      * @return array<string, mixed>
@@ -21,9 +26,18 @@ class BuildDashboardData
         string $requestedForm,
         ?string $requestedMode,
     ): array {
-        $kwarrans = $this->kwarrans();
+        $allowedInstansiIds = $role === 'asesor'
+            ? $this->scopeResolver->allowedInstansiIdsForPrincipal($principal)
+            : null;
+        $isScopedAsesor = $role === 'asesor' && $allowedInstansiIds !== null;
+
+        $kwarrans = $this->kwarrans($allowedInstansiIds);
 
         if ($kwarrans->isEmpty()) {
+            if ($isScopedAsesor) {
+                throw new AuthorizationException('Akun asesor ini belum memiliki wilayah penugasan Kwartir Ranting aktif.');
+            }
+
             throw new RuntimeException('Tidak ada instansi Kwartir Ranting aktif.');
         }
 
@@ -37,6 +51,10 @@ class BuildDashboardData
         ], true));
 
         if ($activeKwarran === null) {
+            if ($isScopedAsesor) {
+                throw new AuthorizationException('Kwartir Ranting yang diminta berada di luar wilayah penugasan Anda.');
+            }
+
             throw new RuntimeException('Instansi Kwartir Ranting yang dipilih tidak ditemukan.');
         }
 
@@ -148,22 +166,36 @@ class BuildDashboardData
             'cmode' => $mode,
             'cform' => $form,
             'userRole' => $role,
+            'isScopedAsesor' => $isScopedAsesor,
             'isEntryModeOpen' => SysConfig::isEntryModeOpen(),
             'isVerifikasiModeOpen' => SysConfig::isVerifikasiModeOpen(),
             'evidenData' => $evidence,
         ];
     }
 
-    /** @return Collection<int, array<string, mixed>> */
-    private function kwarrans(): Collection
+    /**
+     * @param  list<int>|null  $allowedInstansiIds
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function kwarrans(?array $allowedInstansiIds = null): Collection
     {
+        if ($allowedInstansiIds !== null && $allowedInstansiIds === []) {
+            return collect();
+        }
+
         $zones = config('sauran.zone_by_panduwil', []);
 
-        return DB::table('app_md_instansi')
+        $query = DB::table('app_md_instansi')
             ->where('cat_instansi', 'KWARRAN')
             ->where('status_aktif', 'AKTIF')
             ->where('flag_del', 0)
-            ->orderBy('name_instansi')
+            ->orderBy('name_instansi');
+
+        if ($allowedInstansiIds !== null) {
+            $query->whereIn('id_instansi', $allowedInstansiIds);
+        }
+
+        return $query
             ->get()
             ->map(function (object $row) use ($zones): array {
                 $code = Str::of((string) $row->code_instansi)

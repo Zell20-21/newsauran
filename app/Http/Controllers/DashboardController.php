@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Assessment\BuildDashboardData;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -23,6 +24,8 @@ class DashboardController extends Controller
                 (string) $request->query('cform', 'dashboard'),
                 $request->query('cmode'),
             );
+        } catch (AuthorizationException $exception) {
+            abort(403, $exception->getMessage());
         } catch (Throwable $exception) {
             report($exception);
 

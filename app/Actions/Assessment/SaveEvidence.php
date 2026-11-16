@@ -4,6 +4,7 @@ namespace App\Actions\Assessment;
 
 use App\Http\Controllers\AdminController;
 use App\Models\SysConfig;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 class SaveEvidence
 {
+    public function __construct(
+        private readonly ResolveAsesorScope $scopeResolver = new ResolveAsesorScope,
+    ) {}
+
     /**
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $principal
@@ -19,7 +24,7 @@ class SaveEvidence
     public function handle(array $data, string $role, array $principal): array
     {
         $isAsesor = in_array($role, ['asesor', 'admin'], true);
-        $instansi = $this->resolveInstansi($data, $isAsesor, $principal);
+        $instansi = $this->resolveInstansi($data, $role, $principal);
         $periode = DB::table('app_md_periode')
             ->where('flag_del', 0)
             ->orderByDesc('th_periode')
@@ -140,9 +145,10 @@ class SaveEvidence
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $principal
      */
-    private function resolveInstansi(array $data, bool $isAsesor, array $principal): object
+    private function resolveInstansi(array $data, string $role, array $principal): object
     {
-        $id = $isAsesor ? ($data['kwarran_id'] ?? null) : ($principal['id_instansi'] ?? null);
+        $isStaff = in_array($role, ['asesor', 'admin'], true);
+        $id = $isStaff ? ($data['kwarran_id'] ?? null) : ($principal['id_instansi'] ?? null);
         $instansi = DB::table('app_md_instansi')
             ->where('id_instansi', $id)
             ->where('cat_instansi', 'KWARRAN')
@@ -154,6 +160,13 @@ class SaveEvidence
             throw ValidationException::withMessages([
                 'kwarran_id' => ['Instansi Kwartir Ranting tidak valid.'],
             ]);
+        }
+
+        if ($role === 'asesor') {
+            $allowedIds = $this->scopeResolver->allowedInstansiIdsForPrincipal($principal);
+            if ($allowedIds !== null && ! in_array((int) $instansi->id_instansi, $allowedIds, true)) {
+                throw new AuthorizationException('Anda tidak memiliki penugasan untuk menilai Kwartir Ranting ini.');
+            }
         }
 
         return $instansi;

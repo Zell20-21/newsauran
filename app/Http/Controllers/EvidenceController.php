@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Assessment\SaveEvidence;
 use App\Http\Requests\StoreEvidenRequest;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
@@ -18,6 +19,13 @@ class EvidenceController extends Controller
 
         try {
             $result = $saveEvidence->handle($request->validated(), $role, $principal);
+        } catch (AuthorizationException $exception) {
+            return $this->problem(
+                $request,
+                403,
+                'Akses wilayah ditolak',
+                $exception->getMessage(),
+            );
         } catch (ModelNotFoundException) {
             return $this->problem(
                 $request,

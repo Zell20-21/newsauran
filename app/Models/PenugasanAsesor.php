@@ -22,6 +22,7 @@ class PenugasanAsesor extends Model
         'kwarrans',
         'order_penugasan',
         'id_user',
+        'id_asesor_user',
         'tgl_data',
         'flag_del',
     ];
@@ -30,6 +31,7 @@ class PenugasanAsesor extends Model
     {
         return [
             'order_penugasan' => 'integer',
+            'id_asesor_user' => 'integer',
             'tgl_data' => 'datetime',
             'flag_del' => 'boolean',
         ];
