@@ -99,7 +99,7 @@
 <div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">NILAI AKHIR BERBOBOT</span>
+                            <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">NILAI AKHIR</span>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border"
                                   :class="assessmentType === 'mandiri' 
                                       ? 'bg-emerald-50 text-sauran-green border-emerald-200' 
@@ -116,12 +116,12 @@
                         <div x-show="hasBidang2" class="flex flex-wrap items-center gap-1.5 mt-2 text-[11px] font-mono">
                             <span class="px-1.5 py-0.5 rounded border font-semibold transition-colors"
                                   :class="activeBidangScope === 'bidang_1' ? 'bg-sage text-white border-sage' : 'bg-emerald-50 text-stone-800 border-emerald-200'"
-                                  title="Nilai Berbobot KEP. KWARNAS 179/2013">
+                                  title="Nilai Akhir KEP. KWARNAS 179/2013">
                                 <span x-text="'#1: '"></span><strong x-text="formatScore(totalScoreBidang1)">0.00</strong>
                             </span>
                             <span class="px-1.5 py-0.5 rounded border font-semibold transition-colors"
                                   :class="activeBidangScope === 'bidang_2' ? 'bg-taupe text-white border-taupe' : 'bg-amber-50 text-stone-800 border-amber-200'"
-                                  title="Nilai Berbobot PETIK PH2530">
+                                  title="Nilai Akhir PETIK PH2530">
                                 <span x-text="'#2: '"></span><strong x-text="formatScore(totalScoreBidang2)">0.00</strong>
                             </span>
                         </div>
@@ -142,7 +142,7 @@
                             </template>
                         </div>
                         <div class="flex items-center justify-between text-[11px] text-stone-500 mt-2">
-                            <span>Poin</span>
+                            <span>Jumlah Nilai</span>
                             <span class="font-mono font-semibold text-stone-700" x-text="formatScore(scopedTotalPoints)"></span>
                         </div>
                     </div>
@@ -202,7 +202,7 @@
                               :class="scopedScoreGap >= 0 
                                   ? 'bg-emerald-50 text-sauran-green' 
                                   : 'bg-amber-50 text-amber-800'"
-                              x-text="(scopedScoreGap >= 0 ? '+' : '') + formatScore(scopedScoreGap) + ' (' + (scopedPointsGap >= 0 ? '+' : '') + formatScore(scopedPointsGap) + ')'">
+                              x-text="(scopedScoreGap >= 0 ? '+' : '') + formatScore(scopedScoreGap) + ' (Jumlah Nilai: ' + (scopedPointsGap >= 0 ? '+' : '') + formatScore(scopedPointsGap) + ')'">
                         </span>
                     </div>
                 </div>
@@ -236,7 +236,7 @@
                             <span>Lihat Rincian</span>
                             <span>&rarr;</span>
                         </button>
-                        <span class="text-[11px] text-stone-400 font-mono" x-text="'Bobot ' + scopedTopBidang.weight + '%'"></span>
+                        <span class="text-[11px] text-stone-400 font-mono" x-text="'Bobot Bidang ' + scopedTopBidang.weight + '%'"></span>
                     </div>
                 </div>
 
@@ -251,13 +251,13 @@
                                     NILAI KWARTIR RANTING
                                 </h3>
                                 <p class="text-xs text-stone-500">
-                                    Kontribusi nilai berbobot per kelompok instrumen
+                                    Kontribusi nilai akhir per kelompok instrumen
                                 </p>
                             </div>
                             <div class="flex items-center gap-2 text-xs">
                                 <span class="w-3.5 h-3 rounded-xs inline-block transition-colors"
                                       :class="assessmentType === 'mandiri' ? 'bg-sauran-green' : 'bg-sauran-brown'"></span>
-                                <span class="font-semibold text-stone-700 text-xs">Nilai Berbobot</span>
+                                <span class="font-semibold text-stone-700 text-xs">Nilai Akhir</span>
                             </div>
                         </div>
 
@@ -307,133 +307,146 @@
                             REKAPITULASI NILAI BIDANG PENILAIAN
                         </h3>
                         <p class="text-xs text-stone-500">
-                            Nilai Indikator = Volume &times; Bobot Indikator. Lingkup KEP. KWARNAS berbobot 60% dan PETIK PH2530 berbobot 40%.
+                            Nilai Indikator = (Volume / 100) &times; Bobot Indikator. Jumlah Nilai = Total Nilai Indikator per Bidang. Nilai Akhir = Jumlah Nilai &times; Bobot Bidang (%).
                         </p>
                     </div>
-                    <span class="self-start sm:self-auto px-2.5 py-1 rounded-lg text-xs font-bold font-mono text-white bg-sauran-green"
-                          x-text="'Lingkup: ' + activeBidangScopeName"></span>
                 </div>
 
                 <!-- Tampilan 2 Kolom Seimbang Saat Scope Keseluruhan (100%) -->
                 <template x-if="hasBidang2 && activeBidangScope === 'all'">
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5 items-stretch">
-                        <!-- Kolom Kiri: 5 Bidang Kep. Kwarnas (60%) + Ringkasan Total Skor -->
-                        <div class="flex flex-col gap-4">
+                        <!-- Kolom Kiri: Bidang Kep. Kwarnas (60%) + Ringkasan Total Skor -->
+                        <div class="flex flex-col gap-4 h-full">
                             <div class="rounded-xl border border-stone-200 overflow-hidden bg-white">
                                 <div class="bg-sage text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold">
                                     <span class="uppercase tracking-wider" x-text="'KEP. KWARNAS 179/2013 (' + weightBidang1 + '%)'">KEP. KWARNAS 179/2013 (60%)</span>
                                     <span class="font-mono text-[10px] bg-white/20 px-2 py-0.5 rounded" x-text="categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_1').length + ' Bidang'"></span>
                                 </div>
-                                <table class="w-full border-collapse text-xs">
-                                    <thead>
-                                        <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold text-[11px]">
-                                            <th class="py-2 px-3 text-left">BIDANG</th>
-                                            <th class="py-2 px-3 text-right w-32 whitespace-nowrap">POIN</th>
-                                            <th class="py-2 px-3 text-right w-16 whitespace-nowrap">BOBOT</th>
-                                            <th class="py-2 px-3 text-right w-20 whitespace-nowrap">NILAI</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-stone-100">
-                                        <template x-for="cat in categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_1')" :key="cat.id">
-                                            <tr class="hover:bg-stone-50/70 transition-colors">
-                                                <td class="py-2 px-3 text-stone-800 font-semibold uppercase" x-text="cat.tab_name"></td>
-                                                <td class="py-2 px-3 text-right font-mono text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(getCategoryRawTotal(cat.id))"></td>
-                                                <td class="py-2 px-3 text-right font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="cat.weight + '%'"></td>
-                                                <td class="py-2 px-3 text-right font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(categoryScores[cat.id] ?? getCategoryFinalScore(cat.id))"></td>
-                                            </tr>
-                                        </template>
-                                    </tbody>
-                                    <tfoot>
-                                        <tr class="bg-stone-50 border-t border-stone-200 font-bold text-xs text-stone-900">
-                                            <td class="py-2.5 px-3 uppercase">SUBTOTAL KWARNAS</td>
-                                            <td class="py-2.5 px-3 text-right font-mono font-semibold text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(totalPointsBidang1)"></td>
-                                            <td class="py-2.5 px-3 text-right font-mono font-semibold text-stone-600 tabular-nums whitespace-nowrap" x-text="weightBidang1 + '%'"></td>
-                                            <td class="py-2.5 px-3 text-right font-mono font-extrabold text-sauran-green tabular-nums whitespace-nowrap" x-text="formatScore(totalScoreBidang1)"></td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
-                            </div>
-
-                            <!-- Ringkasan Skor Keseluruhan -->
-                            <div class="rounded-xl border border-stone-200 overflow-hidden bg-white flex-1 flex flex-col">
-                                <div class="bg-stone-100 border-b border-stone-200 px-4 py-2.5 flex items-center justify-between text-xs font-bold text-stone-900">
-                                    <span class="uppercase tracking-wider flex items-center gap-2">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-sauran-green shrink-0"></span>
-                                        <span>RINGKASAN SKOR KESELURUHAN</span>
-                                    </span>
-                                    <span class="font-mono text-[11px] font-semibold text-stone-600" x-text="'Bobot ' + weightBidang1 + '% + ' + weightBidang2 + '%'">Bobot 60% + 40%</span>
-                                </div>
-                                <div class="overflow-x-auto flex-1 flex flex-col">
-                                    <table class="w-full flex-1 border-collapse text-xs">
+                                <div class="overflow-x-auto">
+                                    <table class="w-full table-fixed border-collapse text-xs">
                                         <thead>
                                             <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold text-[11px]">
-                                                <th class="py-2 px-3 text-left">KELOMPOK INSTRUMEN</th>
-                                                <th class="py-2 px-3 text-right w-28 whitespace-nowrap">POIN</th>
-                                                <th class="py-2 px-3 text-right w-16 whitespace-nowrap">BOBOT</th>
-                                                <th class="py-2 px-3 text-right w-20 whitespace-nowrap">NILAI</th>
+                                                <th class="py-2 px-3 text-left">BIDANG</th>
+                                                <th class="py-2 px-2 text-center w-28 whitespace-nowrap">JUMLAH NILAI</th>
+                                                <th class="py-2 px-2 text-center w-32 whitespace-nowrap">BOBOT BIDANG (%)</th>
+                                                <th class="py-2 px-2 text-center w-24 whitespace-nowrap">NILAI AKHIR</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-stone-100">
-                                            <tr class="hover:bg-stone-50/70 transition-colors">
-                                                <td class="py-2.5 px-3 text-stone-800 font-semibold uppercase">KEP. KWARNAS 179/2013</td>
-                                                <td class="py-2.5 px-3 text-right font-mono text-stone-700 tabular-nums whitespace-nowrap" x-text="formatScore(totalPointsBidang1)">0.00</td>
-                                                <td class="py-2.5 px-3 text-right font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="weightBidang1 + '%'">60%</td>
-                                                <td class="py-2.5 px-3 text-right font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(totalScoreBidang1)">0.00</td>
-                                            </tr>
-                                            <tr class="hover:bg-stone-50/70 transition-colors">
-                                                <td class="py-2.5 px-3 text-stone-800 font-semibold uppercase">PETIK PH2530</td>
-                                                <td class="py-2.5 px-3 text-right font-mono text-stone-700 tabular-nums whitespace-nowrap" x-text="formatScore(totalPointsBidang2)">0.00</td>
-                                                <td class="py-2.5 px-3 text-right font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="weightBidang2 + '%'">40%</td>
-                                                <td class="py-2.5 px-3 text-right font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(totalScoreBidang2)">0.00</td>
-                                            </tr>
+                                            <template x-for="cat in categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_1')" :key="cat.id">
+                                                <tr class="hover:bg-stone-50/70 transition-colors">
+                                                    <td class="py-2 px-3 text-stone-800 font-semibold uppercase truncate" x-text="cat.tab_name"></td>
+                                                    <td class="py-2 px-2 text-center font-mono text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(getCategoryRawTotal(cat.id))"></td>
+                                                    <td class="py-2 px-2 text-center font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="cat.weight + '%'"></td>
+                                                    <td class="py-2 px-2 text-center font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(categoryScores[cat.id] ?? getCategoryFinalScore(cat.id))"></td>
+                                                </tr>
+                                            </template>
                                         </tbody>
                                         <tfoot>
-                                            <tr class="bg-alabaster border-t-2 border-stone-200 font-extrabold text-xs text-stone-900">
-                                                <td class="py-3 px-3 uppercase">TOTAL NILAI AKHIR</td>
-                                                <td class="py-3 px-3 text-right font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(totalPoints)">0.00</td>
-                                                <td class="py-3 px-3 text-right font-mono font-bold text-stone-600 tabular-nums whitespace-nowrap" x-text="totalMaxWeight + '%'">100%</td>
-                                                <td class="py-3 px-3 text-right font-mono font-black text-sauran-green text-sm tabular-nums whitespace-nowrap" x-text="formatScore(totalScore)">0.00</td>
+                                            <tr class="bg-stone-50 border-t border-stone-200 font-bold text-xs text-stone-900">
+                                                <td class="py-2.5 px-3 uppercase">SUBTOTAL KWARNAS</td>
+                                                <td class="py-2.5 px-2 text-center font-mono font-semibold text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(totalPointsBidang1)"></td>
+                                                <td class="py-2.5 px-2 text-center font-mono font-semibold text-stone-600 tabular-nums whitespace-nowrap" x-text="weightBidang1 + '%'"></td>
+                                                <td class="py-2.5 px-2 text-center font-mono font-extrabold text-sauran-green tabular-nums whitespace-nowrap" x-text="formatScore(totalScoreBidang1)"></td>
                                             </tr>
                                         </tfoot>
                                     </table>
                                 </div>
                             </div>
+
+                            <!-- Ringkasan Skor Keseluruhan -->
+                            <div class="rounded-xl border border-stone-200 overflow-hidden bg-white flex-1 flex flex-col justify-between">
+                                <div>
+                                    <div class="bg-stone-100 border-b border-stone-200 px-4 py-2.5 flex items-center justify-between text-xs font-bold text-stone-900">
+                                        <span class="uppercase tracking-wider flex items-center gap-2">
+                                            <span>RINGKASAN SKOR KESELURUHAN</span>
+                                        </span>
+                                        <span class="font-mono text-[11px] font-semibold text-stone-600" x-text="'Total Bobot ' + weightBidang1 + '% + ' + weightBidang2 + '%'">Total Bobot 60% + 40%</span>
+                                    </div>
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full table-fixed border-collapse text-xs">
+                                            <thead>
+                                                <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold text-[11px]">
+                                                    <th class="py-2 px-3 text-left">KELOMPOK INSTRUMEN</th>
+                                                    <th class="py-2 px-2 text-center w-28 whitespace-nowrap">JUMLAH NILAI</th>
+                                                    <th class="py-2 px-2 text-center w-32 whitespace-nowrap">TOTAL BOBOT (%)</th>
+                                                    <th class="py-2 px-2 text-center w-24 whitespace-nowrap">NILAI AKHIR</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-stone-100">
+                                                <tr class="hover:bg-stone-50/70 transition-colors">
+                                                    <td class="py-3 px-3 text-stone-800 font-semibold uppercase truncate">KEP. KWARNAS 179/2013</td>
+                                                    <td class="py-3 px-2 text-center font-mono text-stone-700 tabular-nums whitespace-nowrap" x-text="formatScore(totalPointsBidang1)">0.00</td>
+                                                    <td class="py-3 px-2 text-center font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="weightBidang1 + '%'">60%</td>
+                                                    <td class="py-3 px-2 text-center font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(totalScoreBidang1)">0.00</td>
+                                                </tr>
+                                                <tr class="hover:bg-stone-50/70 transition-colors border-b border-stone-100">
+                                                    <td class="py-3 px-3 text-stone-800 font-semibold uppercase truncate">PETIK PH2530</td>
+                                                    <td class="py-3 px-2 text-center font-mono text-stone-700 tabular-nums whitespace-nowrap" x-text="formatScore(totalPointsBidang2)">0.00</td>
+                                                    <td class="py-3 px-2 text-center font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="weightBidang2 + '%'">40%</td>
+                                                    <td class="py-3 px-2 text-center font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(totalScoreBidang2)">0.00</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="overflow-x-auto border-t-2 border-stone-200 bg-alabaster">
+                                    <table class="w-full table-fixed border-collapse text-xs">
+                                        <tbody>
+                                            <tr class="font-extrabold text-xs text-stone-900">
+                                                <td class="py-3 px-3 uppercase">TOTAL NILAI AKHIR</td>
+                                                <td class="py-3 px-2 text-center w-28 font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(totalPoints)">0.00</td>
+                                                <td class="py-3 px-2 text-center w-32 font-mono font-bold text-stone-600 tabular-nums whitespace-nowrap" x-text="totalMaxWeight + '%'">100%</td>
+                                                <td class="py-3 px-2 text-center w-24 font-mono font-black text-sauran-green text-sm tabular-nums whitespace-nowrap" x-text="formatScore(totalScore)">0.00</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- Kolom Kanan: 11 Bidang PETIK PH2530 (40%) -->
-                        <div class="rounded-xl border border-stone-200 overflow-hidden bg-white flex flex-col">
-                            <div class="bg-sage text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold">
-                                <span class="uppercase tracking-wider" x-text="'PETIK PH2530 (' + weightBidang2 + '%)'">PETIK PH2530 (40%)</span>
-                                <span class="font-mono text-[10px] bg-white/20 px-2 py-0.5 rounded" x-text="categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_2').length + ' Bidang'"></span>
+                        <!-- Kolom Kanan: Bidang PETIK PH2530 (40%) -->
+                        <div class="rounded-xl border border-stone-200 overflow-hidden bg-white flex flex-col justify-between h-full">
+                            <div>
+                                <div class="bg-sage text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold">
+                                    <span class="uppercase tracking-wider" x-text="'PETIK PH2530 (' + weightBidang2 + '%)'">PETIK PH2530 (40%)</span>
+                                    <span class="font-mono text-[10px] bg-white/20 px-2 py-0.5 rounded" x-text="categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_2').length + ' Bidang'"></span>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full table-fixed border-collapse text-xs">
+                                        <thead>
+                                            <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold text-[11px]">
+                                                <th class="py-2 px-3 text-left">BIDANG</th>
+                                                <th class="py-2 px-2 text-center w-28 whitespace-nowrap">JUMLAH NILAI</th>
+                                                <th class="py-2 px-2 text-center w-32 whitespace-nowrap">BOBOT BIDANG (%)</th>
+                                                <th class="py-2 px-2 text-center w-24 whitespace-nowrap">NILAI AKHIR</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-stone-100">
+                                            <template x-for="cat in categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_2')" :key="cat.id">
+                                                <tr class="hover:bg-stone-50/70 transition-colors">
+                                                    <td class="py-2 px-3 text-stone-800 font-semibold uppercase truncate" x-text="cat.tab_name"></td>
+                                                    <td class="py-2 px-2 text-center font-mono text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(getCategoryRawTotal(cat.id))"></td>
+                                                    <td class="py-2 px-2 text-center font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="cat.weight + '%'"></td>
+                                                    <td class="py-2 px-2 text-center font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(categoryScores[cat.id] ?? getCategoryFinalScore(cat.id))"></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
-                            <table class="w-full flex-1 border-collapse text-xs">
-                                <thead>
-                                    <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold text-[11px]">
-                                        <th class="py-2 px-3 text-left">BIDANG</th>
-                                        <th class="py-2 px-3 text-right w-32 whitespace-nowrap">POIN</th>
-                                        <th class="py-2 px-3 text-right w-16 whitespace-nowrap">BOBOT</th>
-                                        <th class="py-2 px-3 text-right w-20 whitespace-nowrap">NILAI</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-stone-100">
-                                    <template x-for="cat in categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_2')" :key="cat.id">
-                                        <tr class="hover:bg-stone-50/70 transition-colors">
-                                            <td class="py-2 px-3 text-stone-800 font-semibold uppercase" x-text="cat.tab_name"></td>
-                                            <td class="py-2 px-3 text-right font-mono text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(getCategoryRawTotal(cat.id))"></td>
-                                            <td class="py-2 px-3 text-right font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="cat.weight + '%'"></td>
-                                            <td class="py-2 px-3 text-right font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(categoryScores[cat.id] ?? getCategoryFinalScore(cat.id))"></td>
+                            <div class="overflow-x-auto border-t border-stone-200 bg-stone-50">
+                                <table class="w-full table-fixed border-collapse text-xs">
+                                    <tbody>
+                                        <tr class="font-bold text-xs text-stone-900">
+                                            <td class="py-2.5 px-3 uppercase">SUBTOTAL PETIK PH2530</td>
+                                            <td class="py-2.5 px-2 text-center w-28 font-mono font-semibold text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(totalPointsBidang2)"></td>
+                                            <td class="py-2.5 px-2 text-center w-32 font-mono font-semibold text-stone-600 tabular-nums whitespace-nowrap" x-text="weightBidang2 + '%'"></td>
+                                            <td class="py-2.5 px-2 text-center w-24 font-mono font-extrabold text-sauran-green tabular-nums whitespace-nowrap" x-text="formatScore(totalScoreBidang2)"></td>
                                         </tr>
-                                    </template>
-                                </tbody>
-                                <tfoot>
-                                    <tr class="bg-stone-50 border-t border-stone-200 font-bold text-xs text-stone-900">
-                                        <td class="py-2.5 px-3 uppercase">SUBTOTAL PETIK PH2530</td>
-                                        <td class="py-2.5 px-3 text-right font-mono font-semibold text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(totalPointsBidang2)"></td>
-                                        <td class="py-2.5 px-3 text-right font-mono font-semibold text-stone-600 tabular-nums whitespace-nowrap" x-text="weightBidang2 + '%'"></td>
-                                        <td class="py-2.5 px-3 text-right font-mono font-extrabold text-sauran-green tabular-nums whitespace-nowrap" x-text="formatScore(totalScoreBidang2)"></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </template>
@@ -449,27 +462,27 @@
                             <thead>
                                 <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-semibold">
                                     <th class="p-2.5 text-left">BIDANG PENILAIAN</th>
-                                    <th class="p-2.5 text-right w-36 whitespace-nowrap">POIN</th>
-                                    <th class="p-2.5 text-right w-20 whitespace-nowrap">BOBOT</th>
-                                    <th class="p-2.5 text-right w-28 whitespace-nowrap">NILAI BERBOBOT</th>
+                                    <th class="p-2.5 text-center w-32 whitespace-nowrap">JUMLAH NILAI</th>
+                                    <th class="p-2.5 text-center w-32 whitespace-nowrap">BOBOT BIDANG (%)</th>
+                                    <th class="p-2.5 text-center w-28 whitespace-nowrap">NILAI AKHIR</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-stone-100">
                                 <template x-for="cat in currentCategories" :key="cat.id">
                                     <tr class="hover:bg-stone-50/60 transition-colors">
                                         <td class="p-2.5 text-stone-800 font-semibold uppercase" x-text="cat.tab_name"></td>
-                                        <td class="p-2.5 text-right font-mono text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(getCategoryRawTotal(cat.id))"></td>
-                                        <td class="p-2.5 text-right font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="cat.weight + '%'"></td>
-                                        <td class="p-2.5 text-right font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(categoryScores[cat.id] ?? getCategoryFinalScore(cat.id))"></td>
+                                        <td class="p-2.5 text-center font-mono text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(getCategoryRawTotal(cat.id))"></td>
+                                        <td class="p-2.5 text-center font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="cat.weight + '%'"></td>
+                                        <td class="p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(categoryScores[cat.id] ?? getCategoryFinalScore(cat.id))"></td>
                                     </tr>
                                 </template>
                             </tbody>
                             <tfoot>
                                 <tr class="font-extrabold bg-stone-100 border-t-2 border-stone-300 text-xs text-stone-900">
                                     <td class="p-2.5 uppercase" x-text="'TOTAL ' + activeBidangScopeName"></td>
-                                    <td class="p-2.5 text-right font-mono tabular-nums whitespace-nowrap" x-text="formatScore(scopedTotalPoints)"></td>
-                                    <td class="p-2.5 text-right font-mono tabular-nums whitespace-nowrap" x-text="formatScore(scopedMaxWeight) + '%'"></td>
-                                    <td class="p-2.5 text-right font-mono font-black text-sm tabular-nums text-sauran-green whitespace-nowrap" x-text="formatScore(scopedTotalScore)"></td>
+                                    <td class="p-2.5 text-center font-mono tabular-nums whitespace-nowrap" x-text="formatScore(scopedTotalPoints)"></td>
+                                    <td class="p-2.5 text-center font-mono tabular-nums whitespace-nowrap" x-text="formatScore(scopedMaxWeight) + '%'"></td>
+                                    <td class="p-2.5 text-center font-mono font-black text-sm tabular-nums text-sauran-green whitespace-nowrap" x-text="formatScore(scopedTotalScore)"></td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -562,9 +575,9 @@
                             <tr>
                                 <th class="px-3 sm:px-4 py-3 sm:py-3.5 w-12 sm:w-14 text-center font-bold">#</th>
                                 <th class="px-3 sm:px-4 py-3 sm:py-3.5 font-bold">Indikator Penilaian</th>
-                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-right w-24 sm:w-28 font-bold whitespace-nowrap">Bobot (%)</th>
-                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-right w-28 sm:w-32 font-bold whitespace-nowrap">Volume/Frekuensi</th>
-                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-right w-24 sm:w-28 font-bold whitespace-nowrap">Nilai</th>
+                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-center w-28 sm:w-36 font-bold whitespace-nowrap">Bobot Indikator</th>
+                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-center w-28 sm:w-32 font-bold whitespace-nowrap">Volume/Frekuensi</th>
+                                <th class="px-3 sm:px-4 py-3 sm:py-3.5 text-center w-24 sm:w-28 font-bold whitespace-nowrap">Nilai</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-stone-100 text-stone-700">
@@ -573,12 +586,12 @@
                                     :class="idx % 2 === 0 ? 'bg-white' : 'bg-stone-50/40'">
                                     <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono text-xs text-stone-500" x-text="ind.no"></td>
                                     <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 font-medium text-stone-900 text-xs sm:text-sm" x-text="cleanIndicatorName(ind.name)"></td>
-                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-right font-mono text-xs text-stone-600 tabular-nums whitespace-nowrap" x-text="formatVolume(ind.bobot) + ' %'"></td>
-                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-right font-mono font-bold text-xs sm:text-sm tabular-nums whitespace-nowrap"
+                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono text-xs text-stone-600 tabular-nums whitespace-nowrap" x-text="formatVolume(ind.bobot)"></td>
+                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono font-bold text-xs sm:text-sm tabular-nums whitespace-nowrap"
                                         :class="Number(ind.volume || 0) > 0 ? 'text-sauran-green' : 'text-stone-400'"
                                         x-text="formatVolume(ind.volume)">
                                     </td>
-                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-right font-mono font-semibold text-xs sm:text-sm text-stone-800 tabular-nums whitespace-nowrap"
+                                    <td class="px-3 sm:px-4 py-2.5 sm:py-3.5 text-center font-mono font-semibold text-xs sm:text-sm text-stone-800 tabular-nums whitespace-nowrap"
                                         x-text="formatScore(ind.nilai)">
                                         0.00
                                     </td>
@@ -588,7 +601,7 @@
                         <tfoot class="border-t-2 border-stone-200 bg-stone-50 text-stone-800 text-xs sm:text-sm">
                             <tr class="font-extrabold border-b border-stone-200">
                                 <td class="px-3 sm:px-4 py-3 sm:py-3.5 text-stone-900" colspan="3">
-                                    <span>Subtotal Nilai Bidang Ini</span>
+                                    <span>Jumlah Nilai</span>
                                 </td>
                                 <td class="px-3 sm:px-4 py-3 sm:py-3.5 text-right font-mono font-black text-sauran-green text-sm sm:text-base tabular-nums whitespace-nowrap" colspan="2"
                                     x-text="formatScore(currentCategoryRawTotal)">
@@ -597,8 +610,8 @@
                             </tr>
                             <tr class="font-bold bg-stone-100/70 text-xs">
                                 <td class="px-3 sm:px-4 py-2.5 text-stone-700" colspan="3">
-                                    <span>Nilai Akhir Berbobot Bidang</span>
-                                    <span class="font-normal text-stone-500 ml-1.5" x-text="'Bobot ' + formatScore(currentCategoryWeight) + '%'"></span>
+                                    <span>Nilai Akhir (Jumlah Nilai &times; Bobot Bidang)</span>
+                                    <span class="font-normal text-stone-500 ml-1.5" x-text="'Bobot Bidang ' + formatScore(currentCategoryWeight) + '%'"></span>
                                 </td>
                                 <td class="px-3 sm:px-4 py-2.5 text-right font-mono font-black text-stone-900 tabular-nums whitespace-nowrap" colspan="2"
                                     x-text="formatScore(currentCategoryFinalScore)">

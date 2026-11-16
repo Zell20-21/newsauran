@@ -151,7 +151,7 @@ class SaveEvidence
         $volume = round((float) $rawValue, 2);
         if ($volume < 0.0) {
             throw ValidationException::withMessages([
-                $field => ['Volume/poin input harus bernilai minimal 0.'],
+                $field => ['Jumlah volume atau frekuensi minimal bernilai 0.'],
             ]);
         }
 

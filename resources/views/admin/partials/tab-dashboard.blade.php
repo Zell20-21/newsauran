@@ -355,7 +355,7 @@
                     {{-- Informasi Singkat Skor Kwarran --}}
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 rounded-xl bg-alabaster border border-stone-200 font-mono text-center">
                         <div class="p-1">
-                            <span class="block text-[10px] text-stone-500 uppercase font-sans font-bold">TOTAL SKOR</span>
+                            <span class="block text-[10px] text-stone-500 uppercase font-sans font-bold">TOTAL NILAI AKHIR</span>
                             <span class="text-xs sm:text-sm font-black text-stone-900 tabular-nums"
                                   x-text="Number(dashboardActiveProfile.skor_total || 0).toFixed(2)">
                                 0.00
@@ -485,7 +485,7 @@
                                                                          x-text="Number(dashboardScoreType === 'verifikasi' ? ind.nilai_verifikasi : ind.nilai_mandiri).toFixed(2)">
                                                                     </div>
                                                                     <div class="text-[10px] text-stone-500 tabular-nums"
-                                                                         x-text="'Bobot: ' + formatVolume(ind.bobot) + '% · Vol: ' + formatVolume(dashboardScoreType === 'verifikasi' ? ind.volume_verifikasi : ind.volume_mandiri)">
+                                                                         x-text="'Bobot Indikator: ' + formatVolume(ind.bobot) + ' · Volume: ' + formatVolume(dashboardScoreType === 'verifikasi' ? ind.volume_verifikasi : ind.volume_mandiri)">
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -596,7 +596,7 @@
                             <thead class="sticky top-0 bg-white z-10 border-b border-stone-200 text-stone-500 font-bold">
                                 <tr>
                                     <th class="text-left pb-1.5">BIDANG PENILAIAN</th>
-                                    <th class="text-center pb-1.5 w-14">BOBOT</th>
+                                    <th class="text-center pb-1.5 w-24">BOBOT BIDANG (%)</th>
                                     <th class="text-right pb-1.5 w-16">NILAI</th>
                                 </tr>
                             </thead>
@@ -606,7 +606,7 @@
                                 <template x-if="kwarranScope === 'all' || kwarranScope === 'bidang_1'">
                                     <tr class="bg-alabaster font-bold text-[11px]">
                                         <td colspan="3" class="py-1 px-2 text-taupe font-sans">
-                                            KEP. KWARNAS 179/2013 (BOBOT 60%)
+                                            KEP. KWARNAS 179/2013 (TOTAL BOBOT 60%)
                                         </td>
                                     </tr>
                                 </template>
@@ -651,7 +651,7 @@
                                 <template x-if="kwarranScope === 'all' || kwarranScope === 'bidang_2'">
                                     <tr class="bg-alabaster font-bold text-[11px]">
                                         <td colspan="3" class="py-1 px-2 text-sage font-sans">
-                                            PETIK PH2530 (BOBOT 40%)
+                                            PETIK PH2530 (TOTAL BOBOT 40%)
                                         </td>
                                     </tr>
                                 </template>
@@ -672,8 +672,8 @@
                                 {{-- Total Row --}}
                                 <tr class="bg-stone-100 font-black border-t-2 border-stone-300 text-stone-900">
                                     <td class="py-2 pl-2 font-sans"
-                                        x-text="kwarranScope === 'all' ? 'SKOR TOTAL' : (kwarranScope === 'bidang_1' ? 'TOTAL 60%' : 'TOTAL 40%')">
-                                        SKOR TOTAL
+                                        x-text="kwarranScope === 'all' ? 'TOTAL NILAI AKHIR' : (kwarranScope === 'bidang_1' ? 'TOTAL 60%' : 'TOTAL 40%')">
+                                        TOTAL NILAI AKHIR
                                     </td>
                                     <td class="py-2 text-center text-stone-700"
                                         x-text="kwarranScope === 'all' ? '100%' : (kwarranScope === 'bidang_1' ? '60%' : '40%')">

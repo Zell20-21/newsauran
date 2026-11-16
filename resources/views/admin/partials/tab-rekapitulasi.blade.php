@@ -174,7 +174,7 @@
                         <th scope="col" class="px-3.5 py-3 text-right font-mono whitespace-nowrap">VERIFIKASI</th>
                         <th scope="col" class="px-3.5 py-3 text-right font-mono whitespace-nowrap">KWARNAS (60%)</th>
                         <th scope="col" class="px-3.5 py-3 text-right font-mono whitespace-nowrap">PETIK (40%)</th>
-                        <th scope="col" class="px-3.5 py-3 text-right font-mono whitespace-nowrap">SKOR TOTAL</th>
+                        <th scope="col" class="px-3.5 py-3 text-right font-mono whitespace-nowrap">TOTAL NILAI AKHIR</th>
                         <th scope="col" class="px-3.5 py-3 text-center whitespace-nowrap">PREDIKAT</th>
                         <th scope="col" class="px-3.5 py-3 text-center w-24 whitespace-nowrap">AKSI</th>
                     </tr>

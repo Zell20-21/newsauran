@@ -254,7 +254,7 @@
                                           x-text="getItemStatusLabel(item)"></span>
 
                                     <span class="px-2.5 py-0.5 text-[10px] font-mono font-semibold rounded-md bg-stone-50 text-stone-700 border border-stone-200 tabular-nums"
-                                          x-text="'Bobot: ' + formatVolume(item.bobot) + '%'"></span>
+                                          x-text="'Bobot Indikator: ' + formatVolume(item.bobot)"></span>
 
                                     <svg class="w-4 h-4 text-stone-400 transition-transform duration-200 motion-reduce:transition-none ml-1"
                                          :class="isAccordionOpen(item.id) ? 'rotate-180 text-sauran-green' : ''"
@@ -309,14 +309,10 @@
                                                                : 'bg-stone-100 border-stone-200 text-stone-600 cursor-not-allowed select-none font-semibold'"
                                                            class="w-full p-2.5 border rounded-lg focus:outline-hidden transition-colors font-mono font-medium tabular-nums"
                                                            placeholder="Masukkan jumlah volume atau frekuensi kegiatan, minimal 0">
-                                                    <div class="mt-1 text-[11px] font-mono text-stone-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                                                        <span>Perhitungan Nilai:</span>
-                                                        <strong class="text-stone-700" x-text="formatVolume(item.vol_mandiri)">0</strong>
-                                                        <span aria-hidden="true">&times;</span>
-                                                        <span>Bobot <strong class="text-stone-700" x-text="formatVolume(item.bobot) + '%'">0%</strong></span>
-                                                        <span aria-hidden="true">=</span>
-                                                        <strong class="text-sauran-green font-bold" x-text="formatScore((Math.max(0, parseFloat(item.vol_mandiri) || 0)) * ((parseFloat(item.bobot) || 0) / 100))">0.00</strong>
-                                                    </div>
+                                                    <p class="mt-1.5 text-[11px] font-mono text-stone-500 tabular-nums"
+                                                       x-text="'Perhitungan Nilai: (' + formatVolume(item.vol_mandiri) + ' / 100) × Bobot Indikator ' + formatVolume(item.bobot) + ' = ' + formatScore((Math.max(0, parseFloat(item.vol_mandiri) || 0)) * ((parseFloat(item.bobot) || 0) / 100))">
+                                                        Perhitungan Nilai: (0 / 100) × Bobot Indikator 0 = 0.00
+                                                    </p>
                                                 </div>
 
                                                 <div>
@@ -421,14 +417,10 @@
                                                                : 'bg-stone-100 border-stone-200 text-stone-500 cursor-not-allowed select-none font-semibold'"
                                                            class="w-full p-2.5 border rounded-lg focus:outline-hidden transition-colors font-mono font-medium tabular-nums"
                                                            placeholder="Masukkan jumlah volume terverifikasi, minimal 0">
-                                                    <div class="mt-1 text-[11px] font-mono text-stone-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                                                        <span>Perhitungan Nilai:</span>
-                                                        <strong class="text-stone-700" x-text="formatVolume(item.vol_asesor)">0</strong>
-                                                        <span aria-hidden="true">&times;</span>
-                                                        <span>Bobot <strong class="text-stone-700" x-text="formatVolume(item.bobot) + '%'">0%</strong></span>
-                                                        <span aria-hidden="true">=</span>
-                                                        <strong class="text-sauran-brown font-bold" x-text="formatScore((Math.max(0, parseFloat(item.vol_asesor) || 0)) * ((parseFloat(item.bobot) || 0) / 100))">0.00</strong>
-                                                    </div>
+                                                    <p class="mt-1.5 text-[11px] font-mono text-stone-500 tabular-nums"
+                                                       x-text="'Perhitungan Nilai: (' + formatVolume(item.vol_asesor) + ' / 100) × Bobot Indikator ' + formatVolume(item.bobot) + ' = ' + formatScore((Math.max(0, parseFloat(item.vol_asesor) || 0)) * ((parseFloat(item.bobot) || 0) / 100))">
+                                                        Perhitungan Nilai: (0 / 100) × Bobot Indikator 0 = 0.00
+                                                    </p>
                                                 </div>
 
                                                 <div>

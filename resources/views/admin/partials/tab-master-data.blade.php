@@ -93,7 +93,7 @@
                             <th class="px-5 py-3">NAMA BIDANG</th>
                             <th class="px-5 py-3 font-mono">KODE BIDANG</th>
                             <th class="px-5 py-3 text-center">JENIS</th>
-                            <th class="px-5 py-3 text-center font-mono">BOBOT BIDANG</th>
+                            <th class="px-5 py-3 text-center font-mono">BOBOT BIDANG (%)</th>
                             <th class="px-5 py-3 text-center font-mono w-32">AKSI</th>
                         </tr>
                     </thead>
@@ -195,7 +195,7 @@
                             <th class="px-4 py-3 w-36">JENIS</th>
                             <th class="px-4 py-3">INDIKATOR PENILAIAN</th>
                             <th class="px-4 py-3">EVIDEN BUKTI</th>
-                            <th class="px-4 py-3 text-center w-20 font-mono">BOBOT</th>
+                            <th class="px-4 py-3 text-center w-28 font-mono">BOBOT INDIKATOR</th>
                             <th class="px-4 py-3 text-center font-mono w-24">AKSI</th>
                         </tr>
                     </thead>
@@ -226,7 +226,7 @@
                                 </td>
                                 <td class="px-4 py-3 font-bold text-stone-900 font-sans" x-text="item.indikator"></td>
                                 <td class="px-4 py-3 text-stone-600 leading-relaxed font-sans" x-text="item.eviden"></td>
-                                <td class="px-4 py-3 text-center font-bold text-stone-900 font-mono tabular-nums" x-text="item.bobot + '%'"></td>
+                                <td class="px-4 py-3 text-center font-bold text-stone-900 font-mono tabular-nums" x-text="item.bobot"></td>
                                 <td class="px-4 py-3 text-center">
                                     <button type="button" 
                                             @click="openEditIndikatorModal(item)" 
@@ -862,7 +862,7 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-stone-700 font-bold mb-1">Bobot (%) <span class="text-rose-500">*</span></label>
+                        <label class="block text-stone-700 font-bold mb-1">Bobot Bidang (%) <span class="text-rose-500">*</span></label>
                         <input type="number" step="0.01" min="0" max="100" x-model.number="modalBidangForm.bobot" required 
                                class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 font-mono focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage">
                     </div>
@@ -915,7 +915,7 @@
                     Apakah Anda yakin ingin menyimpan <span x-text="modalBidangMode === 'create' ? 'data bidang baru' : 'perubahan pada bidang'"></span> <strong class="text-stone-900" x-text="modalBidangForm.name"></strong>?
                 </p>
                 <p class="text-stone-500 text-[11px] font-sans">
-                    Pastikan informasi nama bidang, kode, jenis, bobot, dan urutan telah sesuai.
+                    Pastikan informasi nama bidang, kode, jenis, bobot bidang, dan urutan telah sesuai.
                 </p>
                 <div class="pt-3 border-t border-stone-200 flex items-center justify-end gap-2">
                     <button type="button" @click="modalConfirmSaveBidangOpen = false" 
@@ -1018,7 +1018,7 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-stone-700 font-bold mb-1">Bobot (%) <span class="text-rose-500">*</span></label>
+                            <label class="block text-stone-700 font-bold mb-1">Bobot Indikator <span class="text-rose-500">*</span></label>
                             <input type="number" step="0.01" min="0" x-model.number="modalIndikatorForm.bobot" required 
                                    class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 font-mono focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage">
                         </div>
@@ -1072,7 +1072,7 @@
                     Apakah Anda yakin ingin menyimpan <span x-text="modalIndikatorMode === 'create' ? 'indikator baru' : 'perubahan pada indikator'"></span> <strong class="text-stone-900" x-text="modalIndikatorForm.name"></strong>?
                 </p>
                 <p class="text-stone-500 text-[11px] font-sans">
-                    Pastikan informasi bidang, nama indikator, eviden, bobot, dan urutan telah sesuai.
+                    Pastikan informasi bidang, nama indikator, eviden, bobot indikator, dan urutan telah sesuai.
                 </p>
                 <div class="pt-3 border-t border-stone-200 flex items-center justify-end gap-2">
                     <button type="button" @click="modalConfirmSaveIndikatorOpen = false" 

@@ -258,11 +258,11 @@ export function createSauranDashboard(config) {
         },
 
         getCategoryFinalScore(catId) {
+            const effectivePeak = this.getCategoryEffectivePeak(catId);
+            if (effectivePeak <= 0) return 0;
             const cat = (this.categories || []).find(c => c.id === catId);
             const weight = cat ? (parseFloat(cat.weight) || 0) : 0;
-            const raw = this.getCategoryRawTotal(catId);
-            if (raw <= 0 || weight <= 0) return 0;
-            return parseFloat((raw * (weight / 100)).toFixed(2));
+            return parseFloat(((this.getCategoryRawTotal(catId) / effectivePeak) * weight).toFixed(2));
         },
 
         get currentCategoryRawTotal() {
@@ -981,14 +981,14 @@ export function createSauranDashboard(config) {
                         return;
                     }
 
-                if (mode === 'mandiri') {
-                    item.vol_mandiri = Number(data?.data?.volume ?? volMandiri);
-                    item.nilai_mandiri = Number(data?.data?.nilai ?? parseFloat((volMandiri * (bobot / 100)).toFixed(2)));
-                    item.status = ((item.nilai_mandiri > 0 || item.vol_mandiri > 0) && item.url_mandiri) ? 'Lengkap' : ((item.nilai_mandiri > 0 || item.vol_mandiri > 0) ? 'Sebagian' : 'Belum Lengkap');
-                } else {
-                    item.vol_asesor = Number(data?.data?.volume ?? volAsesor);
-                    item.nilai_asesor = Number(data?.data?.nilai ?? parseFloat((volAsesor * (bobot / 100)).toFixed(2)));
-                }
+                    if (mode === 'mandiri') {
+                        item.vol_mandiri = Number(data?.data?.volume ?? volMandiri);
+                        item.nilai_mandiri = Number(data?.data?.nilai ?? parseFloat((volMandiri * (bobot / 100)).toFixed(2)));
+                        item.status = ((item.nilai_mandiri > 0 || item.vol_mandiri > 0) && item.url_mandiri) ? 'Lengkap' : ((item.nilai_mandiri > 0 || item.vol_mandiri > 0) ? 'Sebagian' : 'Belum Lengkap');
+                    } else {
+                        item.vol_asesor = Number(data?.data?.volume ?? volAsesor);
+                        item.nilai_asesor = Number(data?.data?.nilai ?? parseFloat((volAsesor * (bobot / 100)).toFixed(2)));
+                    }
 
                     this.recalculateScores();
                     this.showToast('Data eviden berhasil disimpan!', 'success');
@@ -1032,8 +1032,12 @@ export function createSauranDashboard(config) {
                 const list = indicatorsMap[cat.id];
                 if (list && list.length) {
                     const rawSum = list.reduce((acc, item) => acc + (parseFloat(item.nilai) || 0), 0);
-                    scoresMap[cat.id] = (rawSum > 0 && cat.weight > 0)
-                        ? parseFloat((rawSum * (cat.weight / 100)).toFixed(2))
+                    const serverPeak = activeMode === 'akhir'
+                        ? (parseFloat(cat.peak_points_akhir) || 0)
+                        : (parseFloat(cat.peak_points_mandiri) || 0);
+                    const effectivePeak = Math.max(serverPeak, rawSum);
+                    scoresMap[cat.id] = (effectivePeak > 0 && rawSum > 0)
+                        ? parseFloat(((rawSum / effectivePeak) * cat.weight).toFixed(2))
                         : 0;
                     if (pointsMap) {
                         pointsMap[cat.id] = parseFloat(rawSum.toFixed(2));
@@ -1136,7 +1140,7 @@ export function createSauranDashboard(config) {
                 ];
             }
 
-            let maxScale = Math.max(scopeMaxScore, activeTotal > 0 ? Math.ceil(activeTotal * 1.15) : 0);
+            let maxScale = scopeMaxScore;
             if (activeTotal > 0 && activeTotal < 10) {
                 const padded = activeTotal * 1.6;
                 maxScale = Math.min(scopeMaxScore, Math.max(1, Math.ceil(padded)));
@@ -1195,9 +1199,9 @@ export function createSauranDashboard(config) {
                                 label: (ctx) => {
                                     const val = parseFloat(ctx.raw || 0).toFixed(2);
                                     const pts = parseFloat(ctx.dataset.rawPoints || 0).toFixed(2);
-                                    return ` ${ctx.dataset.label}: ${val} (${pts} Poin)`;
+                                    return ` ${ctx.dataset.label}: ${val} (Jumlah Nilai: ${pts})`;
                                 },
-                                footer: () => ` Nilai Akhir: ${this.scopedTotalScore.toFixed(2)} (${this.scopedTotalPoints.toFixed(2)} Poin)`
+                                footer: () => ` Nilai Akhir: ${this.scopedTotalScore.toFixed(2)} (Jumlah Nilai: ${this.scopedTotalPoints.toFixed(2)})`
                             }
                         }
                     }
@@ -1349,7 +1353,7 @@ export function createSauranDashboard(config) {
                                     const pct = parseFloat(ctx.raw || 0).toFixed(1);
                                     const weighted = parseFloat(this.categoryScores[cat.id] || 0).toFixed(2);
                                     const badge = (cat.bidang_group || 'bidang_1') === 'bidang_1' ? '[KEP. KWARNAS]' : '[PETIK PH2530]';
-                                    return ` ${badge} Capaian: ${pct}% (${pts} Poin · Nilai: ${weighted})`;
+                                    return ` ${badge} Capaian: ${pct}% (Jumlah Nilai: ${pts} · Nilai Akhir: ${weighted})`;
                                 }
                             }
                         }

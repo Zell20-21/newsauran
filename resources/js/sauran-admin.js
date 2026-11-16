@@ -975,7 +975,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 : (hasEntry ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200');
             if (item.evaluator) {
                 const ptsAsesor = Number(item.nilai_akhir ?? 0);
-                item.evaluator.volume_diakui = ptsAsesor.toFixed(2) + ' dari ' + cleanPts.toFixed(2) + ' Poin diajukan';
+                item.evaluator.volume_diakui = ptsAsesor.toFixed(2) + ' dari ' + cleanPts.toFixed(2) + ' diajukan';
             }
         },
 
@@ -1086,8 +1086,8 @@ export function createSauranAdmin(initialConfig = {}) {
             item.nilai_akhir = valAsesor;
             item.evaluator.vol_asesor = savedVol;
             item.evaluator.review = noteAsesor || (ptsMandiri > 0 ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.');
-            item.evaluator.volume_diakui = valAsesor.toFixed(2) + ' dari ' + ptsMandiri.toFixed(2) + ' Poin diajukan';
-            item.evaluator.skor_final = valAsesor.toFixed(2) + ' Poin';
+            item.evaluator.volume_diakui = valAsesor.toFixed(2) + ' dari ' + ptsMandiri.toFixed(2) + ' diajukan';
+            item.evaluator.skor_final = valAsesor.toFixed(2);
             item.evaluator.status_pengesahan = (valAsesor > 0 || savedVol > 0)
                 ? 'Terverifikasi'
                 : (noteAsesor !== '' ? 'Catatan Asesor' : (ptsMandiri > 0 ? 'Belum Dinilai' : 'Belum Ada Eviden'));
@@ -1150,7 +1150,7 @@ export function createSauranAdmin(initialConfig = {}) {
         exportActiveKwarranSummary() {
             const kName = this.activeKwarran?.name || 'Kwarran';
             let csv = `Rincian Penilaian - ${kName}\n`;
-            csv += 'No,Bidang,Indikator,Maks Poin,Vol Mandiri,Vol Asesor,Catatan Eviden,Catatan Asesor,Status\n';
+            csv += 'No,Bidang,Indikator,Bobot Indikator,Vol Mandiri,Vol Asesor,Catatan Eviden,Catatan Asesor,Status\n';
 
             Object.entries(this.indicatorsByCategory || {}).forEach(([catKey, items]) => {
                 items.forEach(i => {

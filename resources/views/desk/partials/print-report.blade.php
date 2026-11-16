@@ -82,9 +82,9 @@
                             <tr class="font-bold uppercase text-[9px] tracking-wider bg-slate-100 text-black border-b border-black">
                                 <th class="w-10 text-center py-2 px-1 border-r border-black">NO</th>
                                 <th class="text-left py-2 px-3 border-r border-black">BIDANG PENILAIAN</th>
-                                <th class="w-28 text-right py-2 px-2 border-r border-black">POIN</th>
-                                <th class="w-20 text-right py-2 px-2 border-r border-black">BOBOT</th>
-                                <th class="w-24 text-right py-2 px-3">NILAI</th>
+                                <th class="w-28 text-right py-2 px-2 border-r border-black">JUMLAH NILAI</th>
+                                <th class="w-24 text-right py-2 px-2 border-r border-black">BOBOT BIDANG (%)</th>
+                                <th class="w-24 text-right py-2 px-3">NILAI AKHIR</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-300 text-black">
@@ -122,8 +122,8 @@
 <div class="p-2.5 bg-slate-50 border border-slate-300 rounded text-[9px] space-y-1 text-slate-700 leading-relaxed mb-3">
                     <p class="font-bold text-black">Catatan & Keterangan Hasil Evaluasi:</p>
                     <p>1. Rekapitulasi di atas merangkum <strong>seluruh hasil evaluasi 16 (enam belas) bidang dalam 2 kelompok instrumen utama (KEP. KWARNAS 179/2013: 60% dan PETIK PH2530: 40%)</strong> Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.</p>
-                    <p>2. Rincian seluruh indikator per bidang (Nomor, Indikator, Bobot, Volume/Frekuensi, dan Nilai) termuat lengkap pada lembar-lembar Lampiran terlampir.</p>
-                    <p>3. Nilai Indikator dihitung dari <code class="bg-white px-1 py-0.5 border border-slate-200 rounded font-semibold text-black">Volume &times; Bobot Indikator</code> dan direkap per kelompok instrumen 60% dan 40%.</p>
+                    <p>2. Rincian seluruh indikator per bidang (Nomor, Indikator, Bobot Indikator, Volume/Frekuensi, dan Nilai) termuat lengkap pada lembar-lembar Lampiran terlampir.</p>
+                    <p>3. Nilai Indikator dihitung dari <code class="bg-white px-1 py-0.5 border border-slate-200 rounded font-semibold text-black">(Volume / 100) &times; Bobot Indikator</code>, dijumlahkan per bidang sebagai <code class="bg-white px-1 py-0.5 border border-slate-200 rounded font-semibold text-black">Jumlah Nilai</code>, lalu dikalikan Bobot Bidang (%) menjadi <code class="bg-white px-1 py-0.5 border border-slate-200 rounded font-semibold text-black">Nilai Akhir</code>.</p>
                 </div>
 <div class="avoid-break pt-2 border-t border-slate-400">
                     <div class="text-right text-[9.5px] text-black mb-2 font-medium">
@@ -181,7 +181,7 @@
                             <tr class="font-bold uppercase text-[8px] tracking-wider bg-slate-100 text-black border-b border-black">
                                 <th class="w-6 text-center py-1 px-0.5 border-r border-black">#</th>
                                 <th class="text-left py-1 px-1.5 border-r border-black">INDIKATOR PENILAIAN</th>
-                                <th class="w-16 text-right py-1 px-1 border-r border-black">BOBOT</th>
+                                <th class="w-24 text-right py-1 px-1 border-r border-black">BOBOT INDIKATOR</th>
                                 <th class="w-20 text-right py-1 px-1 border-r border-black">VOLUME/FREKUENSI</th>
                                 <th class="w-20 text-right py-1 px-1.5">NILAI</th>
                             </tr>
@@ -202,7 +202,7 @@
                                     <div class="text-[7.5px] text-stone-500 italic mt-0.5">Bukti: {{ $evDesc }}</div>
                                     @endif
                                 </td>
-                                <td class="py-1 px-1 text-right font-mono text-slate-700 border-r border-slate-300">{{ fmod((float) $ind['bobot'], 1.0) === 0.0 ? (int) $ind['bobot'] : number_format((float) $ind['bobot'], 2) }}%</td>
+                                <td class="py-1 px-1 text-right font-mono text-slate-700 border-r border-slate-300">{{ fmod((float) $ind['bobot'], 1.0) === 0.0 ? (int) $ind['bobot'] : number_format((float) $ind['bobot'], 2) }}</td>
                                 <td class="py-1 px-1 text-right font-mono font-bold text-black border-r border-slate-300">
                                     <span x-text="indicators['{{ $c['id'] }}'] && indicators['{{ $c['id'] }}'][{{ $indIdx }}] ? formatVolume(indicators['{{ $c['id'] }}'][{{ $indIdx }}].volume) : '{{ fmod($indVol, 1.0) === 0.0 ? (int) $indVol : number_format($indVol, 2) }}'">
                                         {{ fmod($indVol, 1.0) === 0.0 ? (int) $indVol : number_format($indVol, 2) }}
@@ -217,7 +217,7 @@
                             @endforeach
 <tr class="bg-slate-100 font-bold border-t-2 border-black">
                                 <td colspan="3" class="py-1.5 px-2 text-right text-[8.5px] uppercase tracking-wider text-black border-r border-black">
-                                    Subtotal Nilai {{ $c['full_name'] }}
+                                    Jumlah Nilai {{ $c['full_name'] }}
                                 </td>
                                 <td colspan="2" class="py-1.5 px-1.5 text-right font-mono font-bold text-black" x-text="formatScore(getCategoryRawTotal('{{ $c['id'] }}'))">
                                     {{ number_format(array_sum(array_column($indicators[$c['id']] ?? [], 'nilai')), 2) }}
@@ -225,9 +225,9 @@
                             </tr>
                             <tr class="bg-slate-200/90 font-black">
                                 <td colspan="3" class="py-1.5 px-2 text-right text-[8.5px] uppercase tracking-wider text-black border-r border-black">
-                                    Nilai Akhir Berbobot Bidang ({{ $c['weight_label'] }})
+                                    Nilai Akhir (Jumlah Nilai &times; Bobot Bidang {{ $c['weight_label'] }})
                                 </td>
-                                <td colspan="2" class="py-1.5 px-1.5 text-right font-mono font-black text-black text-[9px]" x-text="formatScore(categoryScores['{{ $c['id'] }}'] ?? getCategoryFinalScore('{{ $c['id'] }}')) + ' / {{ number_format($c['weight'], 2) }}'">
+                                <td colspan="2" class="py-1.5 px-1.5 text-right font-mono font-black text-black text-[9px]" x-text="formatScore(categoryScores['{{ $c['id'] }}'] ?? getCategoryFinalScore('{{ $c['id'] }}'))">
                                     @php
                                         $catRowsPrint = $indicators[$c['id']] ?? [];
                                         $catRawPrint = array_sum(array_column($catRowsPrint, 'nilai'));

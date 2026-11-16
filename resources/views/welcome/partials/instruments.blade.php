@@ -143,7 +143,7 @@
                             <span class="block text-sm font-bold text-stone-900 leading-snug line-clamp-2"
                                   x-text="cat.name"></span>
                             <span class="mt-1 flex items-center gap-2 text-[11px] font-medium text-stone-600">
-                                <span class="font-mono font-semibold text-sage" x-text="'Bobot ' + cat.weight + '%'"></span>
+                                <span class="font-mono font-semibold text-sage" x-text="'Bobot Bidang ' + cat.weight + '%'"></span>
                                 <span aria-hidden="true">&middot;</span>
                                 <span x-text="cat.total_indicators + ' indikator'"></span>
                             </span>
@@ -173,7 +173,7 @@
                                       x-text="cat.number < 10 ? '0' + cat.number : cat.number"></span>
                                 
                                 <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-white text-stone-900 border border-taupe shadow-2xs"
-                                      x-text="'Bobot ' + cat.weight + '%'"></span>
+                                      x-text="'Bobot Bidang ' + cat.weight + '%'"></span>
                             </div>
 
                             <h3 class="text-base sm:text-lg font-extrabold text-stone-900 transition-colors leading-snug"
@@ -232,7 +232,7 @@
                                     <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-sand text-stone-900 border border-taupe"
                                           x-text="activeBidangTab === 'bidang_1' ? 'KEP. KWARNAS 179/2013' : 'PETIK PH2530'"></span>
                                     <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-sand text-stone-900 border border-taupe"
-                                          x-text="'Bobot ' + currentCategory.weight + '%'"></span>
+                                          x-text="'Bobot Bidang ' + currentCategory.weight + '%'"></span>
                                 </div>
                                 <h3 :id="'drawer-title-' + activeCategory"
                                     class="text-base sm:text-xl font-extrabold text-white tracking-tight leading-snug"
@@ -283,7 +283,7 @@
                                     <tr class="bg-sage text-white text-xs uppercase tracking-wider font-bold">
                                         <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-3 text-center w-12 sm:w-14 border-b border-taupe shadow-xs">No</th>
                                         <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-4 min-w-[180px] sm:min-w-[200px] border-b border-taupe shadow-xs">Indikator Penilaian</th>
-                                        <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-3 text-center w-24 sm:w-28 border-b border-taupe shadow-xs">Bobot</th>
+                                        <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-3 text-center w-28 sm:w-36 border-b border-taupe shadow-xs">Bobot Indikator</th>
                                         <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-4 min-w-[220px] sm:min-w-[260px] border-b border-taupe shadow-xs">Eviden / Bukti Fisik yang Diperlukan</th>
                                     </tr>
                                 </thead>
@@ -297,7 +297,7 @@
                                                 x-text="item.name"></td>
                                             <td class="py-3.5 px-3 text-center align-top border-b border-sand">
                                                 <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-mono font-bold bg-alabaster text-stone-900 border border-sand whitespace-nowrap"
-                                                      x-text="item.points + ' Poin'"></span>
+                                                      x-text="item.points"></span>
                                             </td>
                                             <td class="py-3.5 px-4 text-xs text-slate-600 leading-relaxed align-top border-b border-sand"
                                                 x-text="item.eviden"></td>

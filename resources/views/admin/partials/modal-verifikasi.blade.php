@@ -52,7 +52,7 @@
                 <div class="flex items-start justify-between gap-2">
                     <span class="text-xs sm:text-sm font-bold text-stone-900" x-text="activeVerificationItem?.name"></span>
                     <span class="px-2 py-0.5 rounded bg-amber-100 text-sage font-mono font-bold text-[11px] shrink-0"
-                          x-text="'Bobot: ' + formatVolume(activeVerificationItem?.bobot || 0) + '%'"></span>
+                          x-text="'Bobot Indikator: ' + formatVolume(activeVerificationItem?.bobot || 0)"></span>
                 </div>
                 <p class="text-xs text-stone-600 leading-relaxed" x-text="activeVerificationItem?.eviden"></p>
                 <p class="text-[11px] text-stone-500"
@@ -84,7 +84,7 @@
                                 <span class="text-xl font-black font-mono text-stone-900" x-text="Number(activeVerificationItem?.nilai_mandiri ?? 0).toFixed(2)">0.00</span>
                             </div>
                             <div class="text-xs text-stone-600 mt-0.5 font-mono">
-                                Bobot: <strong class="text-stone-800" x-text="formatVolume(activeVerificationItem?.bobot || 0) + '%'">0%</strong>
+                                Bobot Indikator: <strong class="text-stone-800" x-text="formatVolume(activeVerificationItem?.bobot || 0)">0</strong>
                                 <span aria-hidden="true">&middot;</span>
                                 Volume: <strong class="text-stone-800" x-text="formatVolume(activeVerificationItem?.volume ?? 0)">0</strong>
                             </div>
@@ -130,7 +130,7 @@
                                    @input="if (modalVolMandiri < 0) modalVolMandiri = 0"
                                    class="w-full text-center text-sm font-bold font-mono p-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage tabular-nums">
                             <p class="mt-1 text-[11px] font-mono text-stone-500"
-                               x-text="'Perhitungan Nilai: ' + formatVolume(modalVolMandiri) + ' × Bobot ' + formatVolume(activeVerificationItem?.bobot || 0) + '% = ' + ((Math.max(0, parseFloat(modalVolMandiri) || 0)) * ((activeVerificationItem?.bobot || 0) / 100)).toFixed(2)"></p>
+                               x-text="'Perhitungan Nilai: (' + formatVolume(modalVolMandiri) + ' / 100) × Bobot Indikator ' + formatVolume(activeVerificationItem?.bobot || 0) + ' = ' + ((Math.max(0, parseFloat(modalVolMandiri) || 0)) * ((activeVerificationItem?.bobot || 0) / 100)).toFixed(2)"></p>
                         </div>
                         <div class="sm:col-span-2">
                             <label for="modal-input-drive-url" class="block text-xs font-bold text-stone-800 mb-1">Tautan Google Drive</label>
@@ -160,7 +160,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-sand">
                     <span class="text-[11px] font-bold text-sage uppercase tracking-wider">Verifikasi &amp; Catatan Tim Asesor</span>
                     <div class="text-xs font-mono font-bold text-sage">
-                        <span x-text="'Perhitungan Nilai: ' + formatVolume(modalVolAsesor) + ' × Bobot ' + formatVolume(activeVerificationItem?.bobot || 0) + '% = ' + ((Math.max(0, parseFloat(modalVolAsesor) || 0)) * ((activeVerificationItem?.bobot || 0) / 100)).toFixed(2)">0.00</span>
+                        <span x-text="'Perhitungan Nilai: (' + formatVolume(modalVolAsesor) + ' / 100) × Bobot Indikator ' + formatVolume(activeVerificationItem?.bobot || 0) + ' = ' + ((Math.max(0, parseFloat(modalVolAsesor) || 0)) * ((activeVerificationItem?.bobot || 0) / 100)).toFixed(2)">0.00</span>
                     </div>
                 </div>
 
@@ -170,7 +170,7 @@
                         <label for="modal-input-vol-asesor" class="block text-xs font-bold text-stone-900">
                             Volume / Frekuensi Terverifikasi
                         </label>
-                        <span class="text-[11px] font-mono font-semibold text-stone-500" x-text="'Bobot: ' + formatVolume(activeVerificationItem?.bobot || 0) + '%'"></span>
+                        <span class="text-[11px] font-mono font-semibold text-stone-500" x-text="'Bobot Indikator: ' + formatVolume(activeVerificationItem?.bobot || 0)"></span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <input id="modal-input-vol-asesor"

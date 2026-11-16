@@ -178,7 +178,7 @@ export function createDashboardModule(cfg = {}) {
                                     if (!cat) return '';
                                     const score = parseFloat(scores[cat.key] || 0).toFixed(2);
                                     const badge = cat.group === 'bidang_1' ? '[60% KEP. KWARNAS]' : '[40% PETIK PH2530]';
-                                    return ` ${badge} Capaian: ${ctx.raw}% (${score} Poin)`;
+                                    return ` ${badge} Capaian: ${ctx.raw}% (Nilai Akhir: ${score})`;
                                 }
                             }
                         }
@@ -194,7 +194,7 @@ export function createDashboardModule(cfg = {}) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('score_type', type);
                 window.history.replaceState({}, '', url.pathname + url.search);
-            } catch (e) {}
+            } catch (e) { }
             await this.loadDashboardData();
         },
 
@@ -206,7 +206,7 @@ export function createDashboardModule(cfg = {}) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('periode', yr);
                 window.history.replaceState({}, '', url.pathname + url.search);
-            } catch (e) {}
+            } catch (e) { }
             await this.loadDashboardData();
         },
 
@@ -234,7 +234,7 @@ export function createDashboardModule(cfg = {}) {
                 }
                 url.searchParams.delete('kwarran');
                 window.history.replaceState({}, '', url.pathname + url.search);
-            } catch (e) {}
+            } catch (e) { }
             await this.loadDashboardData();
         },
 
