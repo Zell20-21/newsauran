@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Assessment\ResolveAsesorScope;
 use App\Models\Asesor;
 use App\Models\Bidang;
 use App\Models\Faq;
@@ -13,14 +14,45 @@ use App\Support\SauranFallbackData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class SauranDatabaseSeeder extends Seeder
 {
+    /**
+     * Resolve per-account initial secret without falling back to weak defaults in production.
+     */
+    public static function resolveInitialSecret(?string $configuredSecret, bool $isProduction, bool $numericPin = false): string
+    {
+        if (is_string($configuredSecret) && $configuredSecret !== '') {
+            return $configuredSecret;
+        }
+
+        if (! $isProduction) {
+            return $numericPin ? '123456' : 'asesor2026';
+        }
+
+        return $numericPin
+            ? (string) random_int(100000, 999999)
+            : Str::password(12, symbols: false);
+    }
+
     public function run(): void
     {
-        $kwarranPassword = '123456';
-        $asesorPassword = 'asesor2026';
-        $adminPassword = 'admin2026';
+        $isProduction = app()->isProduction();
+        $envKwarranPassword = env('SAURAN_KWARRAN_PASSWORD');
+        $kwarranPassword = is_string($envKwarranPassword) && $envKwarranPassword !== '' ? $envKwarranPassword : null;
+
+        $envAsesorPassword = env('SAURAN_ASESOR_PASSWORD');
+        $asesorPassword = is_string($envAsesorPassword) && $envAsesorPassword !== '' ? $envAsesorPassword : null;
+
+        $envAdminPassword = env('SAURAN_ADMIN_PASSWORD');
+        $adminPassword = is_string($envAdminPassword) && $envAdminPassword !== ''
+            ? $envAdminPassword
+            : 'admin@bogor!2530';
+
+        /** @var list<array{role: string, username: string, name: string, secret: string}> $generatedCredentials */
+        $generatedCredentials = [];
         $periode = Periode::withoutGlobalScopes()->find(1);
         if ($periode) {
             $periode->update([
@@ -129,14 +161,15 @@ class SauranDatabaseSeeder extends Seeder
             }
         }
         $kwarcab = Instansi::withoutGlobalScopes()->find(1);
+        $kwarcabPin = self::resolveInitialSecret($kwarranPassword, $isProduction, numericPin: true);
         if ($kwarcab) {
             $kwarcabUpdate = [
                 'name_instansi' => 'Kwartir Cabang Gerakan Pramuka Kabupaten Bogor',
                 'cat_instansi' => 'KWARCAB',
                 'flag_del' => 0,
             ];
-            if (empty($kwarcab->st_pswd) && ! empty($kwarranPassword)) {
-                $kwarcabUpdate['st_pswd'] = Hash::make($kwarranPassword);
+            if (empty($kwarcab->st_pswd)) {
+                $kwarcabUpdate['st_pswd'] = Hash::make($kwarcabPin);
             }
             $kwarcab->update($kwarcabUpdate);
         } else {
@@ -147,7 +180,7 @@ class SauranDatabaseSeeder extends Seeder
                 'cat_instansi' => 'KWARCAB',
                 'id_panduwil' => 1,
                 'code_instansi' => 'kwarcab_bogor',
-                'st_pswd' => Hash::make($kwarranPassword),
+                'st_pswd' => Hash::make($kwarcabPin),
                 'status_aktif' => 'AKTIF',
                 'id_user' => 1,
                 'tgl_data' => now(),
@@ -167,11 +200,22 @@ class SauranDatabaseSeeder extends Seeder
         foreach ($kwarrans as $k) {
             $rawId = $k['id'];
             $code = str_replace('kwarran.', 'kwarran_', $rawId);
+            $userCode = str_replace('kwarran.', 'kwarran_', $k['id']);
             $panduwil = $zoneToPanduwil[$k['zone']] ?? 1;
 
             $existing = Instansi::withoutGlobalScopes()
                 ->where('code_instansi', $code)
                 ->first();
+            $existingUser = DB::table('app_md_user')
+                ->where('login_user', $userCode)
+                ->first();
+
+            $needsPinInit = ($existing === null || empty($existing->st_pswd))
+                || ($existingUser === null || empty($existingUser->pswd));
+            $plainKwarranPin = $needsPinInit
+                ? self::resolveInitialSecret($kwarranPassword, $isProduction, numericPin: true)
+                : null;
+            $kwarranHash = $plainKwarranPin !== null ? Hash::make($plainKwarranPin) : null;
 
             if ($existing) {
                 $payload = [
@@ -182,8 +226,8 @@ class SauranDatabaseSeeder extends Seeder
                     'id_panduwil' => $panduwil,
                     'flag_del' => 0,
                 ];
-                if (empty($existing->st_pswd) && ! empty($kwarranPassword)) {
-                    $payload['st_pswd'] = Hash::make($kwarranPassword);
+                if (empty($existing->st_pswd) && $kwarranHash !== null) {
+                    $payload['st_pswd'] = $kwarranHash;
                 }
                 $existing->update($payload);
                 $instId = (int) $existing->id_instansi;
@@ -198,7 +242,7 @@ class SauranDatabaseSeeder extends Seeder
                     'cat_instansi' => 'KWARRAN',
                     'id_panduwil' => $panduwil,
                     'addr_instansi' => 'Kantor Kwartir Ranting '.$k['district'].', Kabupaten Bogor',
-                    'st_pswd' => Hash::make($kwarranPassword),
+                    'st_pswd' => $kwarranHash,
                     'status_aktif' => 'AKTIF',
                     'id_user' => 1,
                     'tgl_data' => now(),
@@ -207,11 +251,6 @@ class SauranDatabaseSeeder extends Seeder
             }
 
             // Sync corresponding Kwarran user in app_md_user
-            $userCode = str_replace('kwarran.', 'kwarran_', $k['id']);
-            $existingUser = DB::table('app_md_user')
-                ->where('login_user', $userCode)
-                ->first();
-
             $kwUserData = [
                 'name_user' => 'Pengurus '.$k['name'],
                 'gelar_dpn' => '',
@@ -233,16 +272,25 @@ class SauranDatabaseSeeder extends Seeder
             ];
 
             if ($existingUser) {
-                if (empty($existingUser->pswd) && ! empty($kwarranPassword)) {
-                    $kwUserData['pswd'] = Hash::make($kwarranPassword);
+                if (empty($existingUser->pswd)) {
+                    $kwUserData['pswd'] = ! empty($existing?->st_pswd) ? (string) $existing->st_pswd : $kwarranHash;
                 }
                 DB::table('app_md_user')->where('id_user', $existingUser->id_user)->update($kwUserData);
             } else {
                 $maxUserId = (int) DB::table('app_md_user')->max('id_user');
                 $kwUserData['id_user'] = max(10, $maxUserId + 1);
                 $kwUserData['login_user'] = $userCode;
-                $kwUserData['pswd'] = Hash::make($kwarranPassword);
+                $kwUserData['pswd'] = ! empty($existing?->st_pswd) ? (string) $existing->st_pswd : $kwarranHash;
                 DB::table('app_md_user')->insert($kwUserData);
+            }
+
+            if ($isProduction && $plainKwarranPin !== null && $kwarranPassword === null) {
+                $generatedCredentials[] = [
+                    'role' => 'kwarran',
+                    'username' => $userCode,
+                    'name' => $k['name'],
+                    'secret' => $plainKwarranPin,
+                ];
             }
         }
         $committee = config('sauran.fallback_committee', []);
@@ -273,33 +321,44 @@ class SauranDatabaseSeeder extends Seeder
         $defaultUsers = [
             [
                 'id_user' => 1,
-                'login_user' => 'asesor_tergiat',
-                'name_user' => 'Tim Penilai Kwarcab Tergiat',
-                'level_user' => 2,
-                'comt_user' => 'Akun Asesor Tergiat',
-            ],
-            [
-                'id_user' => 2,
-                'login_user' => 'admin',
-                'name_user' => 'Admin Aplikasi',
-                'level_user' => 1,
-                'comt_user' => 'Akun Administrator SAURAN',
-            ],
-            [
-                'id_user' => 3,
-                'login_user' => 'superadmin',
-                'name_user' => 'Super Administrator',
-                'level_user' => 1,
-                'comt_user' => 'Akun Super Admin SAURAN',
-            ],
-            [
-                'id_user' => 4,
                 'login_user' => 'adminkwarcab',
                 'name_user' => 'Admin Kwarcab Bogor',
                 'level_user' => 1,
                 'comt_user' => 'Akun Admin Kwarcab',
+                'is_admin' => true,
             ],
         ];
+
+        if (app()->environment('local', 'testing')) {
+            $defaultUsers[] = [
+                'id_user' => 2,
+                'login_user' => 'asesor_tergiat',
+                'name_user' => 'Tim Penilai Kwarcab Tergiat',
+                'level_user' => 2,
+                'comt_user' => 'Akun Koordinator Asesor Tergiat',
+                'is_admin' => false,
+            ];
+        }
+
+        // Seed 10 wilayah assessor accounts matching app_md_penugasan_asesor
+        for ($idx = 1; $idx <= 10; $idx++) {
+            $defaultUsers[] = [
+                'id_user' => $idx + 2,
+                'login_user' => 'sauran.asesor'.$idx,
+                'name_user' => 'Asesor #'.$idx,
+                'level_user' => 4,
+                'comt_user' => 'Akun Tim Penilai Wilayah '.$idx,
+                'is_admin' => false,
+                'penugasan_order' => $idx,
+            ];
+        }
+
+        // Disable legacy placeholder admin logins replaced by adminkwarcab
+        DB::table('app_md_user')
+            ->whereIn('login_user', ['admin', 'superadmin'])
+            ->update(['flag_del' => 1]);
+
+        $scopeResolver = app(ResolveAsesorScope::class);
 
         foreach ($defaultUsers as $u) {
             $existing = DB::table('app_md_user')
@@ -326,19 +385,64 @@ class SauranDatabaseSeeder extends Seeder
                 'islogin' => 0,
             ];
 
-            $passwordToUse = $u['level_user'] === 1 ? $adminPassword : $asesorPassword;
+            $isAdminUser = (bool) ($u['is_admin'] ?? false);
+            $needsUserPassword = $existing === null
+                || empty($existing->pswd)
+                || ($u['login_user'] === 'adminkwarcab' && Hash::check('admin2026', (string) $existing->pswd));
+
+            $passwordToUse = null;
+            if ($needsUserPassword) {
+                $passwordToUse = $isAdminUser
+                    ? $adminPassword
+                    : self::resolveInitialSecret($asesorPassword, $isProduction, numericPin: false);
+            }
 
             if ($existing) {
-                if (empty($existing->pswd) && ! empty($passwordToUse)) {
+                if ($passwordToUse !== null) {
                     $userData['pswd'] = Hash::make($passwordToUse);
                 }
                 DB::table('app_md_user')->where('id_user', $existing->id_user)->update($userData);
+                $userId = (int) $existing->id_user;
             } else {
                 $maxUserId = (int) DB::table('app_md_user')->max('id_user');
-                $userData['id_user'] = max($u['id_user'], $maxUserId + 1);
+                $userId = max($u['id_user'], $maxUserId + 1);
+                $userData['id_user'] = $userId;
                 $userData['login_user'] = $u['login_user'];
-                $userData['pswd'] = Hash::make($passwordToUse);
+                $userData['pswd'] = Hash::make((string) $passwordToUse);
+                $userData['filter1'] = 'DB';
+                $userData['filter2'] = 'SHOW';
+                $userData['filter3'] = '';
                 DB::table('app_md_user')->insert($userData);
+            }
+
+            if ($isProduction && ! $isAdminUser && $passwordToUse !== null && $asesorPassword === null) {
+                $generatedCredentials[] = [
+                    'role' => 'asesor',
+                    'username' => $u['login_user'],
+                    'name' => $u['name_user'],
+                    'secret' => $passwordToUse,
+                ];
+            }
+
+            if (isset($u['penugasan_order'])
+                && Schema::hasTable('app_md_penugasan_asesor')
+                && Schema::hasColumn('app_md_penugasan_asesor', 'id_asesor_user')) {
+                $penugasan = DB::table('app_md_penugasan_asesor')
+                    ->where('flag_del', 0)
+                    ->where(function ($query) use ($u): void {
+                        $query->where('order_penugasan', $u['penugasan_order'])
+                            ->orWhere('name_tim', $u['name_user']);
+                    })
+                    ->first();
+
+                if ($penugasan !== null) {
+                    if ($penugasan->id_asesor_user === null) {
+                        DB::table('app_md_penugasan_asesor')
+                            ->where('id_penugasan', $penugasan->id_penugasan)
+                            ->update(['id_asesor_user' => $userId]);
+                    }
+                    $scopeResolver->syncUserFilterFromAssignments($userId);
+                }
             }
         }
 
@@ -365,5 +469,29 @@ class SauranDatabaseSeeder extends Seeder
         }
 
         SauranData::clearLandingCache();
+
+        if ($generatedCredentials !== []) {
+            $dir = storage_path('app/private');
+            if (! is_dir($dir)) {
+                mkdir($dir, 0700, true);
+            }
+            $filePath = $dir.DIRECTORY_SEPARATOR.'initial-credentials.csv';
+            $lines = ['role,username,name,secret'];
+            foreach ($generatedCredentials as $entry) {
+                $lines[] = implode(',', [
+                    $entry['role'],
+                    $entry['username'],
+                    '"'.str_replace('"', '""', $entry['name']).'"',
+                    $entry['secret'],
+                ]);
+            }
+            file_put_contents($filePath, implode(PHP_EOL, $lines).PHP_EOL);
+            @chmod($filePath, 0600);
+
+            if ($this->command !== null) {
+                $this->command->warn('Kredensial acak awal untuk production disimpan sementara di: storage/app/private/initial-credentials.csv');
+                $this->command->warn('Segera bagikan lalu hapus berkas tersebut atau kelola ulang melalui Panel Admin -> Master Data -> AKUN.');
+            }
+        }
     }
 }
