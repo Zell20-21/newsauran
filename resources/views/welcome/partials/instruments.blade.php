@@ -91,14 +91,14 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
                 <div class="max-w-2xl">
                     <div class="border-l-4 border-sage pl-3.5 mb-2.5">
-                        <p class="text-xs font-bold uppercase tracking-wider text-stone-900">Standar & Lembar Periksa</p>
+                        <p class="text-xs font-bold uppercase tracking-wider text-stone-900">Instrumen</p>
                     </div>
                     <h2 class="tracking-tight">
-                        <span class="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-stone-900">Instrumen</span>
-                        <span class="block text-lg sm:text-xl lg:text-2xl font-normal text-stone-900 mt-0.5">Indikator Penilaian</span>
+                        <span class="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-stone-900">Indikator Penilaian</span>
+                        <span class="block text-lg sm:text-xl lg:text-2xl font-normal text-stone-900 mt-0.5">Bidang Penilaian</span>
                     </h2>
                     <p class="text-xs sm:text-sm text-stone-900 mt-2.5 leading-relaxed">
-                        Bidang penilaian Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
+                        Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
                     </p>
                 </div>
 

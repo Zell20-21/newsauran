@@ -523,6 +523,35 @@ class AdminPageTest extends TestCase
         ]);
     }
 
+    public function test_komisi_asesor_photo_upload_enforces_5mb_limit(): void
+    {
+        $session = $this->adminSession();
+        Storage::fake('public');
+
+        $validFile = UploadedFile::fake()->create('foto_3mb.jpg', 3072, 'image/jpeg');
+        $validRes = $this->withSession($session)
+            ->withHeaders(['Accept' => 'application/json'])
+            ->post('/admin/master-data/komisi-asesor', [
+                'name_asesor' => 'Test Asesor 3MB',
+                'jab_asesor' => 'Anggota Komisi',
+                'note_asesor' => 'Test Valid Size',
+                'foto_file' => $validFile,
+            ]);
+        $validRes->assertStatus(201);
+
+        $oversizedFile = UploadedFile::fake()->create('foto_6mb.jpg', 6144, 'image/jpeg');
+        $oversizedRes = $this->withSession($session)
+            ->withHeaders(['Accept' => 'application/json'])
+            ->post('/admin/master-data/komisi-asesor', [
+                'name_asesor' => 'Test Asesor 6MB',
+                'jab_asesor' => 'Anggota Komisi',
+                'note_asesor' => 'Test Oversized',
+                'foto_file' => $oversizedFile,
+            ]);
+        $oversizedRes->assertStatus(422);
+        $oversizedRes->assertJsonValidationErrors(['foto_file']);
+    }
+
     public function test_admin_can_store_update_and_delete_system_config(): void
     {
         $session = $this->adminSession();

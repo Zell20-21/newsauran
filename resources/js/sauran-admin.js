@@ -1580,8 +1580,8 @@ export function createSauranAdmin(initialConfig = {}) {
         handleKomisiFotoUpload(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
-            if (file.size > 2 * 1024 * 1024) {
-                this.showNotificationToast('Ukuran foto maksimal 2MB.', 'error');
+            if (file.size > 5 * 1024 * 1024) {
+                this.showNotificationToast('Ukuran foto maksimal 5MB.', 'error');
                 event.target.value = '';
                 return;
             }

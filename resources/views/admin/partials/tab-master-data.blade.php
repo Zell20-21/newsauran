@@ -1380,7 +1380,7 @@
                                 Hapus Foto
                             </button>
                         </div>
-                        <p class="text-[10px] text-stone-500">Maks. 2MB. Format: JPG, PNG, WEBP.</p>
+                        <p class="text-[10px] text-stone-500">Maks. 5MB. Format: JPG, PNG, WEBP.</p>
                     </div>
                 </div>
 
