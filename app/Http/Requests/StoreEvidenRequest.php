@@ -53,10 +53,14 @@ class StoreEvidenRequest extends FormRequest
             return false;
         }
 
-        $mode = $this->input('mode', 'mandiri');
+        $role = (string) session('user_role');
+        $mode = (string) $this->input('mode', 'mandiri');
 
-        return ! in_array($mode, ['asesor', 'akhir'], true)
-            || in_array(session('user_role'), ['asesor', 'admin'], true);
+        if (in_array($mode, ['asesor', 'akhir'], true)) {
+            return in_array($role, ['asesor', 'admin'], true);
+        }
+
+        return in_array($role, ['kwarran', 'admin'], true);
     }
 
     /** @return array<string, mixed> */
@@ -131,7 +135,7 @@ class StoreEvidenRequest extends FormRequest
         $status = $authenticated ? 403 : 401;
         $title = $authenticated ? 'Akses ditolak' : 'Autentikasi diperlukan';
         $detail = $authenticated
-            ? 'Akun ini tidak berhak mengubah penilaian asesor.'
+            ? 'Akun ini tidak berhak mengubah mode penilaian tersebut.'
             : 'Sesi Anda telah berakhir. Silakan masuk kembali.';
 
         throw new HttpResponseException($this->problem($status, $title, $detail));

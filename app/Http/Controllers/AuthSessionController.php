@@ -36,6 +36,15 @@ class AuthSessionController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->forget([
+            'kwarran',
+            'asesor',
+            'admin',
+            'admin_dashboard_periode',
+            'admin_dashboard_kwartir',
+            'admin_dashboard_score_type',
+            'admin_verification_kwarran',
+        ]);
         $role = $authenticated['role'];
         $principal = $authenticated['principal'];
         $username = strtolower((string) ($principal['username'] ?? ''));

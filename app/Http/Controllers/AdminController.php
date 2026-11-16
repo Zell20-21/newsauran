@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Admin\BuildAdminDashboardData;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Support\SauranData;
+use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
@@ -28,6 +30,30 @@ class AdminController extends Controller
     {
         SauranData::clearLandingCache();
         Cache::forget(self::LEADERBOARD_CACHE_KEY);
+    }
+
+    private function safeAvatarRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if ($value === null || trim((string) $value) === '') {
+                return;
+            }
+
+            $raw = trim((string) $value);
+            if (str_contains($raw, '..') || str_contains($raw, '\\')) {
+                $fail('Lokasi foto tidak valid.');
+
+                return;
+            }
+
+            $isLocalAsset = preg_match('/\A\/?(?:storage|images)\/[A-Za-z0-9_\/\.-]+\z/', $raw) === 1;
+            $isHttpUrl = filter_var($raw, FILTER_VALIDATE_URL) !== false
+                && preg_match('/\Ahttps?:\/\//i', $raw) === 1;
+
+            if (! $isLocalAsset && ! $isHttpUrl) {
+                $fail('Lokasi foto harus berupa berkas lokal yang valid atau URL http(s).');
+            }
+        };
     }
 
     public function __invoke(Request $request, ?string $tab = null): Response|RedirectResponse
@@ -495,10 +521,10 @@ class AdminController extends Controller
         }
 
         $validated = $request->validate([
-            'id_bidang' => ['required', 'integer', 'exists:app_md_bidang,id_bidang'],
+            'id_bidang' => ['required', 'integer', Rule::exists('app_md_bidang', 'id_bidang')->where('flag_del', 0)],
             'name_indikator' => ['required', 'string', 'max:255'],
-            'note_indikator' => ['nullable', 'string'],
-            'bobot_indikator' => ['required', 'numeric', 'min:0'],
+            'note_indikator' => ['nullable', 'string', 'max:2000'],
+            'bobot_indikator' => ['required', 'numeric', 'min:0', 'max:10000'],
             'order_indikator' => ['required', 'integer', 'min:1', 'max:255'],
         ]);
 
@@ -576,10 +602,10 @@ class AdminController extends Controller
         }
 
         $validated = $request->validate([
-            'id_bidang' => ['sometimes', 'required', 'integer', 'exists:app_md_bidang,id_bidang'],
+            'id_bidang' => ['sometimes', 'required', 'integer', Rule::exists('app_md_bidang', 'id_bidang')->where('flag_del', 0)],
             'name_indikator' => ['sometimes', 'required', 'string', 'max:255'],
-            'note_indikator' => ['nullable', 'string'],
-            'bobot_indikator' => ['sometimes', 'required', 'numeric', 'min:0'],
+            'note_indikator' => ['nullable', 'string', 'max:2000'],
+            'bobot_indikator' => ['sometimes', 'required', 'numeric', 'min:0', 'max:10000'],
             'order_indikator' => ['sometimes', 'required', 'integer', 'min:1', 'max:255'],
         ]);
 
@@ -697,7 +723,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name_tim' => ['required', 'string', 'max:100'],
             'wilayah_tugas' => ['required', 'string', 'max:150'],
-            'kwarrans' => ['required', 'string'],
+            'kwarrans' => ['required', 'string', 'max:1000'],
             'order_penugasan' => ['required', 'integer', 'min:1', 'max:255'],
         ]);
 
@@ -765,7 +791,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name_tim' => ['sometimes', 'required', 'string', 'max:100'],
             'wilayah_tugas' => ['sometimes', 'required', 'string', 'max:150'],
-            'kwarrans' => ['sometimes', 'required', 'string'],
+            'kwarrans' => ['sometimes', 'required', 'string', 'max:1000'],
             'order_penugasan' => ['sometimes', 'required', 'integer', 'min:1', 'max:255'],
         ]);
 
@@ -871,7 +897,7 @@ class AdminController extends Controller
             'jab_asesor' => ['required', 'string', 'max:150'],
             'note_asesor' => ['nullable', 'string', 'max:255'],
             'foto_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-            'foto_asesor' => ['nullable', 'string', 'max:500'],
+            'foto_asesor' => ['nullable', 'string', 'max:500', $this->safeAvatarRule()],
         ]);
 
         $nextId = ((int) (DB::table('app_md_asesor')->max('id_asesor') ?? 0)) + 1;
@@ -949,7 +975,7 @@ class AdminController extends Controller
             'jab_asesor' => ['sometimes', 'required', 'string', 'max:150'],
             'note_asesor' => ['nullable', 'string', 'max:255'],
             'foto_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-            'foto_asesor' => ['nullable', 'string', 'max:500'],
+            'foto_asesor' => ['nullable', 'string', 'max:500', $this->safeAvatarRule()],
             'remove_foto' => ['nullable', 'boolean'],
         ]);
 
@@ -1098,7 +1124,6 @@ class AdminController extends Controller
             DB::table('app_md_periode')->where('flag_del', 0)->update(['th_periode' => $val]);
         }
         $this->clearMasterDataCaches();
-        $this->clearMasterDataCaches();
 
         $status = match ($code) {
             'ENTRY_MODE', 'VERIFIKASI_MODE' => ($val === '1') ? 'Aktif (Terbuka)' : 'Nonaktif (Terkunci)',
@@ -1159,7 +1184,22 @@ class AdminController extends Controller
 
         $updateData = ['tgl_data' => now()];
         if (isset($validated['name_config'])) {
-            $updateData['name_config'] = strtoupper(trim((string) $validated['name_config']));
+            $newCode = strtoupper(trim((string) $validated['name_config']));
+            $duplicate = DB::table('app_sys_config')
+                ->where('name_config', $newCode)
+                ->where('id_config', '!=', $id)
+                ->where('flag_del', 0)
+                ->exists();
+
+            if ($duplicate) {
+                if ($request->wantsJson()) {
+                    return response()->json(['success' => false, 'message' => "Kode konfigurasi {$newCode} sudah ada."], 422, self::NO_STORE_HEADERS);
+                }
+
+                return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', "Kode konfigurasi {$newCode} sudah ada.");
+            }
+
+            $updateData['name_config'] = $newCode;
         }
         if (isset($validated['comt_config'])) {
             $updateData['comt_config'] = trim((string) $validated['comt_config']);

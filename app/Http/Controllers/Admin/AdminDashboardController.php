@@ -9,6 +9,12 @@ use Illuminate\Http\Request;
 
 class AdminDashboardController extends Controller
 {
+    /** @var array<string, string> */
+    private const NO_STORE_HEADERS = [
+        'Cache-Control' => 'no-cache, private, no-store, must-revalidate',
+        'Pragma' => 'no-cache',
+    ];
+
     public function __construct(
         protected BuildAdminDashboardData $buildAdminDashboardData,
     ) {}
@@ -28,7 +34,7 @@ class AdminDashboardController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Akses terbatas untuk Administrator Kwarcab.',
-            ], 401);
+            ], 401, self::NO_STORE_HEADERS);
         }
 
         $periode = $request->filled('periode')
@@ -40,10 +46,11 @@ class AdminDashboardController extends Controller
             $request->session()->get('admin_dashboard_kwartir', 'kwarcab')
         );
 
-        $scoreType = (string) $request->query(
+        $rawScoreType = (string) $request->query(
             'score_type',
             $request->session()->get('admin_dashboard_score_type', 'verifikasi')
         );
+        $scoreType = in_array($rawScoreType, ['mandiri', 'verifikasi'], true) ? $rawScoreType : 'verifikasi';
 
         // Persist user selection into session so state survives page refresh
         if ($request->filled('periode')) {
@@ -64,7 +71,7 @@ class AdminDashboardController extends Controller
         return response()->json([
             'success' => true,
             'data' => $data,
-        ]);
+        ], 200, self::NO_STORE_HEADERS);
     }
 
     /**
@@ -83,10 +90,11 @@ class AdminDashboardController extends Controller
             $request->session()->get('admin_dashboard_kwartir', 'kwarcab')
         );
 
-        $scoreType = (string) $request->query(
+        $rawScoreType = (string) $request->query(
             'score_type',
             $request->session()->get('admin_dashboard_score_type', 'verifikasi')
         );
+        $scoreType = in_array($rawScoreType, ['mandiri', 'verifikasi'], true) ? $rawScoreType : 'verifikasi';
 
         // Persist when explicitly provided
         if ($request->filled('periode')) {

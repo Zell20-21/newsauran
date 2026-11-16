@@ -36,6 +36,12 @@ class SaveEvidence
         $mode = (string) ($data['mode'] ?? ($isAsesor ? 'asesor' : 'mandiri'));
         $isVerification = in_array($mode, ['asesor', 'akhir'], true);
 
+        if ($role === 'asesor' && ! $isVerification) {
+            throw ValidationException::withMessages([
+                'mode' => ['Tim Penilai (Asesor) hanya dapat menyimpan evaluasi verifikasi.'],
+            ]);
+        }
+
         if ($isVerification) {
             if (! SysConfig::isVerifikasiModeOpen()) {
                 throw ValidationException::withMessages([
