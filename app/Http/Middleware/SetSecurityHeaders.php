@@ -50,11 +50,12 @@ class SetSecurityHeaders
             "base-uri 'self'",
             "form-action 'self'",
             "frame-ancestors 'self'",
+            "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
             "object-src 'none'",
             'script-src '.implode(' ', $scriptSources),
             "script-src-attr 'none'",
             'style-src '.implode(' ', $styleSources),
-            "img-src 'self' data:",
+            "img-src 'self' data: https://img.youtube.com https://i.ytimg.com",
             "font-src 'self' data:",
             'connect-src '.implode(' ', $connectSources),
         ]);
