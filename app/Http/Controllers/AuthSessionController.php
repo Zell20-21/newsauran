@@ -26,7 +26,7 @@ class AuthSessionController extends Controller
             $role = $validated['role'];
             $message = $role === 'asesor'
                 ? 'Nama pengguna atau kata sandi penilai tidak sesuai.'
-                : 'Kwartir Ranting atau kode PIN tidak sesuai.';
+                : 'Kwartir Ranting atau kata sandi tidak sesuai.';
 
             return back()->withInput()->with('login_feedback', [
                 'success' => false,

@@ -185,8 +185,8 @@ return [
             'required' => 'Kwartir Ranting wajib dipilih.',
         ],
         'passcode' => [
-            'required' => 'Kode PIN/Passcode wajib diisi.',
-            'min' => 'Kode PIN/Passcode minimal :min karakter.',
+            'required' => 'Kata Sandi wajib diisi.',
+            'min' => 'Kata Sandi minimal :min karakter.',
         ],
         'username' => [
             'required' => 'Nama pengguna wajib diisi.',
@@ -211,7 +211,7 @@ return [
 
     'attributes' => [
         'kwarran_id' => 'Kwartir Ranting',
-        'passcode' => 'Kode PIN/Passcode',
+        'passcode' => 'Kata Sandi',
         'username' => 'Nama Pengguna',
         'password' => 'Kata Sandi',
     ],

@@ -43,8 +43,8 @@ class LoginRequest extends FormRequest
             'password.required_unless' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal :min karakter.',
             'kwarran_id.required_if' => 'Kwartir Ranting wajib dipilih.',
-            'passcode.required_if' => 'Kode PIN/Passcode wajib diisi.',
-            'passcode.min' => 'Kode PIN/Passcode minimal :min karakter.',
+            'passcode.required_if' => 'Kata Sandi wajib diisi.',
+            'passcode.min' => 'Kata Sandi minimal :min karakter.',
             'role.in' => 'Peran akun tidak valid.',
             'captcha.required' => 'Kode keamanan (captcha) wajib diisi.',
         ];

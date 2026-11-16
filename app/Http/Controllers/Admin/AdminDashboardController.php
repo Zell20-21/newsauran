@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Admin\BuildAdminDashboardData;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -67,6 +68,26 @@ class AdminDashboardController extends Controller
         }
 
         $data = $this->buildAdminDashboardData->handle($periode, $kwartir, $scoreType);
+
+        $verifikasiKwarranQuery = trim((string) $request->query(
+            'verifikasi_kwarran',
+            (string) $request->session()->get('admin_verification_kwarran', '')
+        ));
+        $leaderboard = collect($data['leaderboard'] ?? []);
+        $activeVerifKwarran = null;
+        if ($verifikasiKwarranQuery !== '') {
+            $activeVerifKwarran = $leaderboard->first(function (array $row) use ($verifikasiKwarranQuery): bool {
+                return strcasecmp((string) ($row['name'] ?? ''), $verifikasiKwarranQuery) === 0
+                    || (string) ($row['id_instansi'] ?? '') === $verifikasiKwarranQuery;
+            });
+        }
+        $activeVerifKwarran ??= $leaderboard->first();
+        if (is_array($activeVerifKwarran) && isset($activeVerifKwarran['id_instansi'])) {
+            $selectedYear = (int) ($data['selectedYear'] ?? 0) ?: null;
+            $data['activeKwarran'] = $activeVerifKwarran;
+            $data['indicatorsByCategory'] = app(AdminController::class)
+                ->getIndicatorsGroupedByCategory((int) $activeVerifKwarran['id_instansi'], $selectedYear);
+        }
 
         return response()->json([
             'success' => true,

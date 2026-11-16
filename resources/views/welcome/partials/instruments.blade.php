@@ -91,14 +91,14 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
                 <div class="max-w-2xl">
                     <div class="border-l-4 border-sage pl-3.5 mb-2.5">
-                        <p class="text-xs font-bold uppercase tracking-wider text-stone-900">Standar & Lembar Periksa</p>
+                        <p class="text-xs font-bold uppercase tracking-wider text-stone-900">Instrumen</p>
                     </div>
                     <h2 class="tracking-tight">
-                        <span class="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-stone-900">Instrumen</span>
-                        <span class="block text-lg sm:text-xl lg:text-2xl font-normal text-stone-900 mt-0.5">Indikator Penilaian</span>
+                        <span class="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-stone-900">Indikator Penilaian</span>
+                        <span class="block text-lg sm:text-xl lg:text-2xl font-normal text-stone-900 mt-0.5">Bidang Penilaian</span>
                     </h2>
                     <p class="text-xs sm:text-sm text-stone-900 mt-2.5 leading-relaxed">
-                        Bidang penilaian Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
+                        Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
                     </p>
                 </div>
 
@@ -183,7 +183,6 @@
                         </div>
 
                         <div class="mt-6 pt-4 border-t border-stone-900/15 flex items-center justify-between text-xs">
-                            <span class="text-stone-800 font-medium transition-colors">Lembar Periksa</span>
                             <span class="inline-flex items-center gap-1 font-bold text-stone-900 group-hover:translate-x-1 transition-transform">
                                 <span>Lihat Selengkapnya</span> &rarr;
                             </span>
@@ -284,7 +283,7 @@
                                     <tr class="bg-sage text-white text-xs uppercase tracking-wider font-bold">
                                         <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-3 text-center w-12 sm:w-14 border-b border-taupe shadow-xs">No</th>
                                         <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-4 min-w-[180px] sm:min-w-[200px] border-b border-taupe shadow-xs">Indikator Penilaian</th>
-                                        <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-3 text-center w-24 sm:w-28 border-b border-taupe shadow-xs">Poin Maks.</th>
+                                        <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-3 text-center w-24 sm:w-28 border-b border-taupe shadow-xs">Bobot</th>
                                         <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-4 min-w-[220px] sm:min-w-[260px] border-b border-taupe shadow-xs">Eviden / Bukti Fisik yang Diperlukan</th>
                                     </tr>
                                 </thead>

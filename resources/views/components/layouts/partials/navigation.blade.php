@@ -1,7 +1,53 @@
-<nav class="sticky top-0 z-40 bg-gradient-to-r from-[#6b967a] via-sage to-[#4a6d56] border-b border-taupe/40 shadow-md">
+<nav class="sticky top-0 z-40 bg-gradient-to-r from-[#6b967a] via-sage to-[#4a6d56] border-b border-taupe/40 shadow-md"
+     x-data="{
+         activeSection: '',
+         clickLockUntil: 0,
+         sectionIds: ['instrumen', 'tutorial', 'komisi', 'bantuan'],
+         init() {
+             const hash = window.location.hash.replace('#', '');
+             if (this.sectionIds.includes(hash)) {
+                 this.activeSection = hash;
+             }
+             this.syncActiveSection();
+             window.addEventListener('scroll', () => this.onScroll(), { passive: true });
+             window.addEventListener('hashchange', () => {
+                 const next = window.location.hash.replace('#', '');
+                 if (this.sectionIds.includes(next)) {
+                     this.selectSection(next);
+                 }
+             });
+         },
+         selectSection(id) {
+             this.activeSection = id;
+             this.clickLockUntil = Date.now() + 700;
+         },
+         onScroll() {
+             if (Date.now() < this.clickLockUntil) return;
+             this.syncActiveSection();
+         },
+         syncActiveSection() {
+             const probeY = window.scrollY + 140;
+             const heroEl = document.getElementById('tentang');
+             if (heroEl && probeY < heroEl.offsetTop + heroEl.offsetHeight - 80) {
+                 this.activeSection = '';
+                 return;
+             }
+             let matched = '';
+             for (const id of this.sectionIds) {
+                 const el = document.getElementById(id);
+                 if (!el) continue;
+                 if (probeY >= el.offsetTop - 40) {
+                     matched = id;
+                 }
+             }
+             if (matched) {
+                 this.activeSection = matched;
+             }
+         }
+     }">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-18">
-                <a href="{{ route('home') }}" class="flex items-center gap-3 group min-w-0">
+                <a href="{{ route('home') }}" @click="activeSection = ''" class="flex items-center gap-3 group min-w-0">
                     <div class="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
                         <img src="{{ asset('images/logo_sauran.png') }}" 
                              alt="Logo Resmi SAURAN Kwarcab Bogor" 
@@ -13,11 +59,35 @@
                     </div>
                 </a>
 
-                <div class="hidden lg:flex items-center space-x-8 text-sm font-semibold text-alabaster">
-                    <a href="#instrumen" class="hover:text-sand transition-colors py-1.5">Indikator</a>
-                    <a href="#tutorial" class="hover:text-sand transition-colors py-1.5">Tutorial</a>
-                    <a href="#komisi" class="hover:text-sand transition-colors py-1.5">Tim Penilai</a>
-                    <a href="#bantuan" class="hover:text-sand transition-colors py-1.5">Bantuan</a>
+                <div class="hidden lg:flex items-center space-x-8 text-sm font-semibold">
+                    <a href="#instrumen"
+                       @click="selectSection('instrumen')"
+                       :aria-current="activeSection === 'instrumen' ? 'page' : false"
+                       :class="activeSection === 'instrumen'
+                           ? 'text-cocoa-deep font-extrabold underline decoration-2 underline-offset-8'
+                           : 'text-sand hover:text-cocoa-deep'"
+                       class="transition-colors py-1.5">Indikator</a>
+                    <a href="#tutorial"
+                       @click="selectSection('tutorial')"
+                       :aria-current="activeSection === 'tutorial' ? 'page' : false"
+                       :class="activeSection === 'tutorial'
+                           ? 'text-cocoa-deep font-extrabold underline decoration-2 underline-offset-8'
+                           : 'text-sand hover:text-cocoa-deep'"
+                       class="transition-colors py-1.5">Tutorial</a>
+                    <a href="#komisi"
+                       @click="selectSection('komisi')"
+                       :aria-current="activeSection === 'komisi' ? 'page' : false"
+                       :class="activeSection === 'komisi'
+                           ? 'text-cocoa-deep font-extrabold underline decoration-2 underline-offset-8'
+                           : 'text-sand hover:text-cocoa-deep'"
+                       class="transition-colors py-1.5">Tim Penilai</a>
+                    <a href="#bantuan"
+                       @click="selectSection('bantuan')"
+                       :aria-current="activeSection === 'bantuan' ? 'page' : false"
+                       :class="activeSection === 'bantuan'
+                           ? 'text-cocoa-deep font-extrabold underline decoration-2 underline-offset-8'
+                           : 'text-sand hover:text-cocoa-deep'"
+                       class="transition-colors py-1.5">Bantuan</a>
                 </div>
 
                 <div class="hidden lg:flex items-center">
@@ -76,11 +146,23 @@
 
         <div x-show="mobileMenuOpen" 
              x-cloak 
-             class="lg:hidden border-t border-white/20 bg-sage px-4 py-4 space-y-1.5 text-sm font-semibold text-alabaster">
-            <a href="#instrumen" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-alabaster hover:bg-white/10 transition min-h-[44px] flex items-center">Indikator Penilaian</a>
-            <a href="#tutorial" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-alabaster hover:bg-white/10 transition min-h-[44px] flex items-center">Tutorial Penggunaan</a>
-            <a href="#komisi" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-alabaster hover:bg-white/10 transition min-h-[44px] flex items-center">Tim Penilai (Komisi)</a>
-            <a href="#bantuan" @click="mobileMenuOpen = false" class="block px-3.5 py-2.5 rounded-lg text-alabaster hover:bg-white/10 transition min-h-[44px] flex items-center">Bantuan & Narahubung</a>
+             class="lg:hidden border-t border-white/20 bg-sage px-4 py-4 space-y-1.5 text-sm font-semibold text-sand">
+            <a href="#instrumen"
+               @click="selectSection('instrumen'); mobileMenuOpen = false"
+               :class="activeSection === 'instrumen' ? 'bg-sand text-cocoa-deep font-extrabold' : 'text-sand hover:bg-white/15 hover:text-cocoa-deep'"
+               class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Indikator Penilaian</a>
+            <a href="#tutorial"
+               @click="selectSection('tutorial'); mobileMenuOpen = false"
+               :class="activeSection === 'tutorial' ? 'bg-sand text-cocoa-deep font-extrabold' : 'text-sand hover:bg-white/15 hover:text-cocoa-deep'"
+               class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Tutorial Penggunaan</a>
+            <a href="#komisi"
+               @click="selectSection('komisi'); mobileMenuOpen = false"
+               :class="activeSection === 'komisi' ? 'bg-sand text-cocoa-deep font-extrabold' : 'text-sand hover:bg-white/15 hover:text-cocoa-deep'"
+               class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Tim Penilai (Komisi)</a>
+            <a href="#bantuan"
+               @click="selectSection('bantuan'); mobileMenuOpen = false"
+               :class="activeSection === 'bantuan' ? 'bg-sand text-cocoa-deep font-extrabold' : 'text-sand hover:bg-white/15 hover:text-cocoa-deep'"
+               class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Bantuan & Narahubung</a>
             <div class="pt-2">
                 @if(session()->has('kwarran') || session()->has('asesor') || session()->has('admin'))
                     <div class="space-y-2">

@@ -172,20 +172,20 @@ return [
     ],
 
     'zone_by_panduwil' => [
-        1 => ['id' => 'wilayah_1', 'label' => 'Wilayah I (Cibinong Raya)'],
-        2 => ['id' => 'wilayah_2', 'label' => 'Wilayah II (Ciawi & Puncak)'],
-        3 => ['id' => 'wilayah_3', 'label' => 'Wilayah III (Cileungsi & Jonggol)'],
-        4 => ['id' => 'wilayah_4', 'label' => 'Wilayah IV (Leuwiliang & Barat)'],
-        5 => ['id' => 'wilayah_5', 'label' => 'Wilayah V (Parung & Utara)'],
+        1 => ['id' => 'wilayah_1', 'label' => 'Wilayah I'],
+        2 => ['id' => 'wilayah_2', 'label' => 'Wilayah II'],
+        3 => ['id' => 'wilayah_3', 'label' => 'Wilayah III'],
+        4 => ['id' => 'wilayah_4', 'label' => 'Wilayah IV'],
+        5 => ['id' => 'wilayah_5', 'label' => 'Wilayah V'],
     ],
 
     'zones' => [
         ['id' => 'all', 'name' => 'Semua Wilayah', 'count' => 40],
-        ['id' => 'wilayah_1', 'name' => 'Wilayah I (Cibinong Raya)', 'count' => 5],
-        ['id' => 'wilayah_2', 'name' => 'Wilayah II (Ciawi & Puncak)', 'count' => 7],
-        ['id' => 'wilayah_3', 'name' => 'Wilayah III (Cileungsi & Jonggol)', 'count' => 7],
-        ['id' => 'wilayah_4', 'name' => 'Wilayah IV (Leuwiliang & Barat)', 'count' => 11],
-        ['id' => 'wilayah_5', 'name' => 'Wilayah V (Parung & Utara)', 'count' => 10],
+        ['id' => 'wilayah_1', 'name' => 'Wilayah I', 'count' => 5],
+        ['id' => 'wilayah_2', 'name' => 'Wilayah II', 'count' => 7],
+        ['id' => 'wilayah_3', 'name' => 'Wilayah III', 'count' => 7],
+        ['id' => 'wilayah_4', 'name' => 'Wilayah IV', 'count' => 11],
+        ['id' => 'wilayah_5', 'name' => 'Wilayah V', 'count' => 10],
     ],
 
     'faqs' => [

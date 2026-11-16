@@ -1,11 +1,20 @@
-<section id="tentang" class="bg-alabaster border-b border-sand py-10 sm:py-16 md:py-20 lg:py-24">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<section id="tentang" class="relative bg-alabaster border-b border-sand py-10 sm:py-16 md:py-20 lg:py-24 overflow-hidden">
+    {{-- Background Gambar Ilustrasi Kwarcab Bogor --}}
+    <div class="absolute inset-0 z-0 pointer-events-none">
+        <img src="{{ asset('images/hero-bg.jpg') }}" 
+             alt="Latar Belakang Pramuka Kabupaten Bogor" 
+             class="w-full h-full object-cover object-center" 
+             onerror="this.style.display='none'" />
+        <div class="absolute inset-0 bg-alabaster/40 sm:bg-alabaster/30 md:bg-gradient-to-r md:from-alabaster/75 md:via-alabaster/45 md:to-alabaster/30 backdrop-blur-[0.5px]"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
             {{-- Sisi Kiri: Narasi Institusional & CTA --}}
             <div class="lg:col-span-5 min-w-0 space-y-6 sm:space-y-7">
                 <div class="space-y-3">
-                    <span class="inline-flex items-center text-xs font-semibold text-stone-900 bg-sand px-3 py-1 rounded-md border border-taupe">
+                    <span class="inline-flex items-center text-xs font-semibold text-stone-900 bg-sand/90 backdrop-blur-xs px-3 py-1 rounded-md border border-taupe shadow-2xs">
                         <span>Kwarcab Kabupaten Bogor · Periode Penilaian {{ $assessmentYear ?? date('Y') }}</span>
                     </span>
 
@@ -14,7 +23,7 @@
                     </h1>
                 </div>
 
-                <p class="text-stone-700 text-sm sm:text-base leading-relaxed">
+                <p class="text-stone-800 text-sm sm:text-base leading-relaxed font-medium">
                     Sistem Analisis Unggulan Ranting (<strong class="font-bold text-stone-900">SAURAN</strong>) mendukung penilaian Kwartir Ranting Tergiat se-Kabupaten Bogor dengan semangat <em class="italic font-semibold text-sage">Ngukur Prestasi, Nguatkeun Kolaborasi</em>. Pengurus dapat meninjau syarat berkas pada indikator dan mengunggah dokumen bukti kegiatan secara terstruktur.
                 </p>
 
@@ -33,11 +42,11 @@
 
             {{-- Sisi Kanan: Panel Rekapitulasi Indikator Penilaian --}}
             <div class="lg:col-span-7 min-w-0" x-data="{ activeHeroTab: 'bidang_1' }" x-on:switch-bidang-tab.window="activeHeroTab = $event.detail">
-                {{-- Kotak Rekapitulasi: isinya sesuai toggle yang aktif --}}
-                <div class="border border-taupe rounded-2xl bg-alabaster text-stone-900 overflow-hidden shadow-xl">
-                    <div class="bg-sage px-4 sm:px-5 py-3 border-b border-taupe flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 text-white">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-white shrink-0">Indikator Penilaian</h2>
-                        <div class="grid grid-cols-2 gap-1 sm:inline-flex sm:gap-0 w-full sm:w-auto items-center p-1 rounded-xl sm:rounded-full bg-white border border-taupe shadow-xs"
+                {{-- Kotak Rekapitulasi: Semi-Transparan / Glassmorphic --}}
+                <div class="border border-taupe/60 rounded-2xl bg-white/30 sm:bg-alabaster/35 backdrop-blur-md text-stone-900 overflow-hidden shadow-2xl">
+                    <div class="bg-taupe/90 px-4 sm:px-5 py-3 border-b border-taupe/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 text-white backdrop-blur-sm">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-white shrink-0 drop-shadow-2xs">Indikator Penilaian</h2>
+                        <div class="grid grid-cols-2 gap-1 sm:inline-flex sm:gap-0 w-full sm:w-auto items-center p-1 rounded-xl sm:rounded-full bg-white/80 backdrop-blur-xs border border-taupe/60 shadow-xs"
                              role="tablist"
                              aria-label="Pilihan Indikator Penilaian">
                             <button type="button"
@@ -67,11 +76,11 @@
 
                     {{-- Isi Tab 1: KEP. KWARNAS 179/2013 (60%) --}}
                     <div x-show="activeHeroTab === 'bidang_1'" 
-                         class="divide-y divide-taupe/60 bg-alabaster">
+                         class="divide-y divide-taupe/40 bg-transparent">
                         @foreach($categories as $cat)
-                            <div class="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-sand/60 transition-colors">
+                            <div class="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/25 transition-colors">
                                 <div class="flex items-baseline gap-2.5 min-w-0">
-                                    <span class="text-xs font-mono font-bold text-sage">
+                                    <span class="text-xs font-mono font-bold text-sage drop-shadow-2xs">
                                         0{{ $cat['number'] ?? $loop->iteration }}
                                     </span>
                                     <span class="text-xs sm:text-sm font-semibold text-stone-900 truncate" title="{{ $cat['name'] }}">
@@ -87,14 +96,14 @@
 
                     {{-- Isi Tab 2: PETIK PH2530 (40%) dengan 11 Bidang Penilaian --}}
                     <div x-show="activeHeroTab === 'bidang_2'"
-                         class="bg-alabaster">
-                        <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-taupe/60">
+                         class="bg-transparent">
+                        <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-taupe/40">
                             {{-- Sub-Kolom 1: Bidang 01 s.d. 06 --}}
-                            <div class="divide-y divide-taupe/60">
+                            <div class="divide-y divide-taupe/40">
                                 @foreach(array_slice($categoriesBidang2, 0, 6) as $cat2)
-                                    <div class="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-sand/60 transition-colors">
+                                    <div class="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-white/25 transition-colors">
                                         <div class="flex items-baseline gap-2 min-w-0">
-                                            <span class="text-xs font-mono font-bold text-sage shrink-0">
+                                            <span class="text-xs font-mono font-bold text-sage shrink-0 drop-shadow-2xs">
                                                 {{ sprintf('%02d', $cat2['number'] ?? $loop->iteration) }}
                                             </span>
                                             <span class="text-xs sm:text-sm font-semibold text-stone-900 truncate" title="{{ $cat2['name'] }}">
@@ -109,11 +118,11 @@
                             </div>
 
                             {{-- Sub-Kolom 2: Bidang 07 s.d. 11 --}}
-                            <div class="divide-y divide-taupe/60">
+                            <div class="divide-y divide-taupe/40">
                                 @foreach(array_slice($categoriesBidang2, 6) as $cat2)
-                                    <div class="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-sand/60 transition-colors">
+                                    <div class="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-white/25 transition-colors">
                                         <div class="flex items-baseline gap-2 min-w-0">
-                                            <span class="text-xs font-mono font-bold text-sage shrink-0">
+                                            <span class="text-xs font-mono font-bold text-sage shrink-0 drop-shadow-2xs">
                                                 {{ sprintf('%02d', $cat2['number'] ?? ($loop->iteration + 6)) }}
                                             </span>
                                             <span class="text-xs sm:text-sm font-semibold text-stone-900 truncate" title="{{ $cat2['name'] }}">
@@ -130,7 +139,7 @@
                     </div>
 
                     {{-- Footer Kartu --}}
-                    <div class="px-5 py-2.5 sm:py-3 bg-alabaster border-t border-taupe/60 flex items-center justify-end text-xs">
+                    <div class="px-5 py-2.5 sm:py-3 bg-transparent border-t border-taupe/40 flex items-center justify-end text-xs">
                         <a href="#instrumen"
                            @click="$dispatch('switch-bidang-tab', activeHeroTab)"
                            class="font-bold text-stone-900 hover:text-sage hover:underline inline-flex items-center gap-1.5 min-h-11 -my-1.5 transition-colors">

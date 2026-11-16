@@ -43,21 +43,21 @@
                 </div>
 
                 <div class="px-5 pt-3 pb-0 shrink-0">
-                    <div class="grid grid-cols-2 gap-1 bg-stone-100/90 p-1 rounded-lg border border-stone-200/70">
+                    <div class="grid grid-cols-2 gap-1.5 bg-stone-200/80 p-1 rounded-xl border border-stone-300/80">
                         <button type="button"
                                 @click="activeRole = 'kwarran'"
                                 :class="activeRole === 'kwarran' 
-                                    ? 'bg-white text-sage shadow-2xs font-bold border border-stone-200/80' 
-                                    : 'text-stone-600 hover:text-stone-900 font-medium'"
-                                class="py-1.5 px-3 rounded-md text-xs text-center transition-[color,background-color,border-color,box-shadow,transform,opacity] cursor-pointer min-h-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
+                                    ? 'bg-white text-sage shadow-sm font-extrabold border border-stone-300 ring-1 ring-black/5' 
+                                    : 'text-stone-800 hover:text-stone-950 hover:bg-white/70 font-bold border border-transparent'"
+                                class="py-1.5 px-3 rounded-lg text-xs text-center transition-[color,background-color,border-color,box-shadow] cursor-pointer min-h-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                             Pengurus Ranting
                         </button>
                         <button type="button"
                                 @click="activeRole = 'asesor'"
                                 :class="activeRole === 'asesor' 
-                                    ? 'bg-white text-stone-900 shadow-2xs font-bold border border-stone-200/80' 
-                                    : 'text-stone-600 hover:text-stone-900 font-medium'"
-                                class="py-1.5 px-3 rounded-md text-xs text-center transition-[color,background-color,border-color,box-shadow,transform,opacity] cursor-pointer min-h-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
+                                    ? 'bg-white text-stone-950 shadow-sm font-extrabold border border-stone-300 ring-1 ring-black/5' 
+                                    : 'text-stone-800 hover:text-stone-950 hover:bg-white/70 font-bold border border-transparent'"
+                                class="py-1.5 px-3 rounded-lg text-xs text-center transition-[color,background-color,border-color,box-shadow] cursor-pointer min-h-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                             <span class="sm:hidden">Penilai & Admin</span>
                             <span class="hidden sm:inline">Tim Penilai & Admin</span>
                         </button>
@@ -169,7 +169,7 @@
 
                             <div>
                                 <label for="kwarran-passcode" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Kode PIN Ranting
+                                    Kata Sandi
                                 </label>
                                 <div class="relative">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
@@ -180,12 +180,12 @@
                                     <input id="kwarran-passcode" :type="showPassword ? 'text' : 'password'" 
                                            name="passcode" 
                                            :required="activeRole === 'kwarran'"
-                                           placeholder="Masukkan kode PIN yang diberikan Kwarcab" 
+                                           placeholder="Masukkan kata sandi yang diberikan Kwarcab" 
                                            class="w-full pl-9 pr-10 py-2 rounded-lg border border-stone-300 bg-stone-50/50 text-slate-900 placeholder:text-stone-500 text-xs sm:text-sm focus:bg-white transition-[color,background-color,border-color,box-shadow,transform,opacity] min-h-11 font-mono tracking-wider placeholder:font-sans placeholder:tracking-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauran-green">
                                     <button type="button" 
                                             @click="showPassword = !showPassword"
                                             class="absolute right-0 top-0 bottom-0 px-2.5 text-stone-500 hover:text-stone-700 min-h-11 min-w-11 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sauran-green"
-                                            :aria-label="showPassword ? 'Sembunyikan kode PIN' : 'Tampilkan kode PIN'">
+                                            :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'">
                                         <svg x-show="!showPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -200,7 +200,7 @@
 <div x-show="activeRole === 'asesor'" x-cloak class="space-y-3">
                             <div>
                                 <label for="asesor-username" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Nama Pengguna (Username)
+                                    Nama Pengguna
                                 </label>
                                 <div class="relative">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
@@ -220,7 +220,7 @@
 
                             <div>
                                 <label for="asesor-password" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    Kata Sandi (Password)
+                                    Kata Sandi
                                 </label>
                                 <div class="relative">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
