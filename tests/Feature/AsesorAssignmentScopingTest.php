@@ -273,4 +273,29 @@ class AsesorAssignmentScopingTest extends TestCase
         $explicit = SauranDatabaseSeeder::resolveInitialSecret('Custom!2026', true, false);
         $this->assertSame('Custom!2026', $explicit);
     }
+
+    public function test_seeder_preserves_legacy_kwarcab_and_dot_kwarran_accounts_without_duplication(): void
+    {
+        DB::table('app_md_instansi')->where('id_instansi', 1)->update([
+            'name_instansi' => 'MABICAB KABUPATEN BOGOR',
+            'code_instansi' => 'mabicab_bogor',
+            'cat_instansi' => 'KWARCAB',
+        ]);
+
+        $babakanInstId = $this->kwarranId('kwarran_babakanmadang');
+        DB::table('app_md_user')->where('login_user', 'kwarran_babakanmadang')->update([
+            'login_user' => 'kwarran.babakanmadang',
+        ]);
+
+        $this->seed(SauranDatabaseSeeder::class);
+
+        $this->assertDatabaseHas('app_md_instansi', [
+            'id_instansi' => 1,
+            'code_instansi' => 'mabicab_bogor',
+        ]);
+        $this->assertSame(
+            1,
+            DB::table('app_md_user')->where('id_instansi', $babakanInstId)->where('flag_del', 0)->count(),
+        );
+    }
 }

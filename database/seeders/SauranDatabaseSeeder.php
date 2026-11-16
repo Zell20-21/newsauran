@@ -160,7 +160,10 @@ class SauranDatabaseSeeder extends Seeder
                 $b2IndId++;
             }
         }
-        $kwarcab = Instansi::withoutGlobalScopes()->find(1);
+        $kwarcab = Instansi::withoutGlobalScopes()
+            ->where('code_instansi', 'kwarcab_bogor')
+            ->first()
+            ?? (Instansi::withoutGlobalScopes()->find(1)?->code_instansi === null ? Instansi::withoutGlobalScopes()->find(1) : null);
         $kwarcabPin = self::resolveInitialSecret($kwarranPassword, $isProduction, numericPin: true);
         if ($kwarcab) {
             $kwarcabUpdate = [
@@ -172,9 +175,24 @@ class SauranDatabaseSeeder extends Seeder
                 $kwarcabUpdate['st_pswd'] = Hash::make($kwarcabPin);
             }
             $kwarcab->update($kwarcabUpdate);
-        } else {
+        } elseif (! Instansi::withoutGlobalScopes()->where('id_instansi', 1)->exists()) {
             Instansi::withoutGlobalScopes()->create([
                 'id_instansi' => 1,
+                'name_instansi' => 'Kwartir Cabang Gerakan Pramuka Kabupaten Bogor',
+                'comt_instansi' => 'Sekretariat Kwarcab Bogor',
+                'cat_instansi' => 'KWARCAB',
+                'id_panduwil' => 1,
+                'code_instansi' => 'kwarcab_bogor',
+                'st_pswd' => Hash::make($kwarcabPin),
+                'status_aktif' => 'AKTIF',
+                'id_user' => 1,
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ]);
+        } else {
+            $maxInstansiId = (int) Instansi::withoutGlobalScopes()->max('id_instansi');
+            Instansi::withoutGlobalScopes()->create([
+                'id_instansi' => $maxInstansiId + 1,
                 'name_instansi' => 'Kwartir Cabang Gerakan Pramuka Kabupaten Bogor',
                 'comt_instansi' => 'Sekretariat Kwarcab Bogor',
                 'cat_instansi' => 'KWARCAB',
@@ -207,7 +225,7 @@ class SauranDatabaseSeeder extends Seeder
                 ->where('code_instansi', $code)
                 ->first();
             $existingUser = DB::table('app_md_user')
-                ->where('login_user', $userCode)
+                ->whereIn('login_user', [$userCode, $rawId])
                 ->first();
 
             $needsPinInit = ($existing === null || empty($existing->st_pswd))
@@ -359,6 +377,9 @@ class SauranDatabaseSeeder extends Seeder
             ->update(['flag_del' => 1]);
 
         $scopeResolver = app(ResolveAsesorScope::class);
+        $kwarcabInstansiId = (int) (Instansi::withoutGlobalScopes()
+            ->where('code_instansi', 'kwarcab_bogor')
+            ->value('id_instansi') ?? 1);
 
         foreach ($defaultUsers as $u) {
             $existing = DB::table('app_md_user')
@@ -377,7 +398,7 @@ class SauranDatabaseSeeder extends Seeder
                 'telp_user' => '021-8750000',
                 'email_user' => $u['login_user'].'@kwarcabbogor.id',
                 'id_jabatan' => 1,
-                'id_instansi' => 1,
+                'id_instansi' => $kwarcabInstansiId,
                 'id_bidang' => 1,
                 'id_bidangsub' => 1,
                 'comt_user' => $u['comt_user'],

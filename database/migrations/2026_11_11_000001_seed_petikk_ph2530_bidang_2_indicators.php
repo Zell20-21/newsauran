@@ -594,7 +594,11 @@ return new class extends Migration
             );
         }
 
-        // 6. Seed dummy assessment data for active Kwarrans so statistics and radar charts populate immediately
+        // 6. Seed dummy assessment data only in local/testing environments
+        if (! app()->environment('local', 'testing')) {
+            return;
+        }
+
         $periode = DB::table('app_md_periode')->where('flag_del', 0)->orderByDesc('th_periode')->first();
         $periodeId = $periode ? $periode->id_periode : 1;
         $kwarrans = DB::table('app_md_instansi')->where('cat_instansi', 'KWARRAN')->where('flag_del', 0)->get();
