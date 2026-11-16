@@ -55,6 +55,8 @@ export function createSauranAdmin(initialConfig = {}) {
         rekapSearch: '',
         rekapWilayahFilter: 'all',
         masterIndikatorSearch: '',
+        masterIndikatorBidangFilter: 'all',
+        masterIndikatorGroupFilter: 'all',
         masterBidangSearch: '',
         modalBidangOpen: false,
         modalBidangMode: 'create',
@@ -75,11 +77,21 @@ export function createSauranAdmin(initialConfig = {}) {
         kwarranSearchQuery: '',
         modalAsesorOpen: false,
         modalAsesorMode: 'create',
-        modalAsesorForm: { id: null, name: '', wilayah: '', kwarrans: '', order: 1, selectedKwarrans: [] },
+        modalAsesorForm: { id: null, name: '', wilayah: '', kwarrans: '', order: 1, id_asesor_user: '', selectedKwarrans: [] },
         modalConfirmSaveAsesorOpen: false,
         modalDeleteAsesorOpen: false,
         asesorToDelete: null,
         isSavingAsesor: false,
+
+        masterUserSearch: '',
+        masterUserRoleFilter: 'all',
+        userKwarranSearchQuery: '',
+        modalUserOpen: false,
+        modalUserMode: 'create',
+        modalUserForm: { id: null, name_user: '', login_user: '', role_type: 'asesor', password: '', show_password: false, assigned_instansi_ids: [] },
+        modalDeleteUserOpen: false,
+        userToDelete: null,
+        isSavingUser: false,
 
         masterConfigSearch: '',
         modalConfigOpen: false,
@@ -291,16 +303,32 @@ export function createSauranAdmin(initialConfig = {}) {
         },
 
         get filteredMasterIndikators() {
-            const list = (this.masterData && this.masterData.indikators) || [];
-            if (!this.masterIndikatorSearch) {
-                return list;
+            let list = (this.masterData && this.masterData.indikators) || [];
+
+            if (this.masterIndikatorGroupFilter && this.masterIndikatorGroupFilter !== 'all') {
+                list = list.filter(item => item.group === this.masterIndikatorGroupFilter);
             }
-            const q = this.masterIndikatorSearch.toLowerCase().trim();
-            return list.filter(item => 
-                (item.indikator && item.indikator.toLowerCase().includes(q)) || 
-                (item.bidang && item.bidang.toLowerCase().includes(q)) || 
-                (item.eviden && item.eviden.toLowerCase().includes(q)) ||
-                (item.jenis && item.jenis.toLowerCase().includes(q))
+
+            if (this.masterIndikatorBidangFilter && this.masterIndikatorBidangFilter !== 'all') {
+                const bidangId = Number(this.masterIndikatorBidangFilter);
+                list = list.filter(item => Number(item.id_bidang) === bidangId);
+            }
+
+            if (this.masterIndikatorSearch && this.masterIndikatorSearch.trim()) {
+                const q = this.masterIndikatorSearch.toLowerCase().trim();
+                list = list.filter(item => 
+                    (item.indikator && item.indikator.toLowerCase().includes(q)) || 
+                    (item.bidang && item.bidang.toLowerCase().includes(q)) || 
+                    (item.bidang_code && item.bidang_code.toLowerCase().includes(q)) ||
+                    (item.eviden && item.eviden.toLowerCase().includes(q)) ||
+                    (item.jenis && item.jenis.toLowerCase().includes(q))
+                );
+            }
+
+            return [...list].sort((a, b) =>
+                (Number(a.bidang_order || a.id_bidang || 0) - Number(b.bidang_order || b.id_bidang || 0)) ||
+                (Number(a.order || 0) - Number(b.order || 0)) ||
+                (Number(a.id || 0) - Number(b.id || 0))
             );
         },
 
@@ -325,10 +353,34 @@ export function createSauranAdmin(initialConfig = {}) {
                 list = list.filter(a => 
                     (a.name && a.name.toLowerCase().includes(q)) || 
                     (a.wilayah && a.wilayah.toLowerCase().includes(q)) || 
-                    (a.kwarrans && a.kwarrans.toLowerCase().includes(q))
+                    (a.kwarrans && a.kwarrans.toLowerCase().includes(q)) ||
+                    (a.asesor_username && a.asesor_username.toLowerCase().includes(q))
                 );
             }
             return [...list].sort((a, b) => Number(a.order || a.id) - Number(b.order || b.id));
+        },
+
+        get filteredMasterUsers() {
+            let list = (this.masterData && this.masterData.users) || [];
+            const roleFilter = this.masterUserRoleFilter || 'all';
+            if (roleFilter !== 'all') {
+                list = list.filter(u => u.role_key === roleFilter);
+            }
+            const q = (this.masterUserSearch || '').trim().toLowerCase();
+            if (!q) return list;
+            return list.filter(u =>
+                (u.name && u.name.toLowerCase().includes(q)) ||
+                (u.username && u.username.toLowerCase().includes(q)) ||
+                (u.role_label && u.role_label.toLowerCase().includes(q)) ||
+                (u.instansi_name && u.instansi_name.toLowerCase().includes(q))
+            );
+        },
+
+        get filteredUserKwarranOptions() {
+            const q = (this.userKwarranSearchQuery || '').trim().toLowerCase();
+            const list = (this.masterData && this.masterData.all_kwarran_options) || [];
+            if (!q) return list;
+            return list.filter(k => k.name && k.name.toLowerCase().includes(q));
         },
 
         get filteredMasterKomisi() {
@@ -1184,11 +1236,25 @@ export function createSauranAdmin(initialConfig = {}) {
             }
         },
 
+        nextOrderForBidang(bidangId) {
+            const list = (this.masterData && this.masterData.indikators) || [];
+            const maxOrder = list
+                .filter(i => Number(i.id_bidang) === Number(bidangId))
+                .reduce((m, i) => Math.max(m, Number(i.order) || 0), 0);
+            return maxOrder + 1;
+        },
+
+        onCreateIndikatorBidangChange() {
+            if (this.modalIndikatorMode !== 'create') return;
+            this.modalIndikatorForm.order = this.nextOrderForBidang(this.modalIndikatorForm.id_bidang);
+        },
+
         openCreateIndikatorModal() {
             const bidangs = (this.masterData && this.masterData.bidangs) || [];
-            const defaultBidangId = bidangs.length > 0 ? bidangs[0].id : 1;
-            const list = (this.masterData && this.masterData.indikators) || [];
-            const maxOrder = list.reduce((m, i) => Math.max(m, Number(i.order) || 0), 0);
+            const selectedFilter = this.masterIndikatorBidangFilter;
+            const defaultBidangId = (selectedFilter && selectedFilter !== 'all')
+                ? Number(selectedFilter)
+                : (bidangs.length > 0 ? bidangs[0].id : 1);
             this.modalIndikatorMode = 'create';
             this.modalIndikatorForm = {
                 id: null,
@@ -1196,7 +1262,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 name: '',
                 eviden: '',
                 bobot: 100,
-                order: maxOrder + 1,
+                order: this.nextOrderForBidang(defaultBidangId),
             };
             this.modalIndikatorOpen = true;
         },
@@ -1353,6 +1419,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 wilayah: 'Wilayah Penugasan ' + (maxOrder + 1),
                 kwarrans: '',
                 selectedKwarrans: [],
+                id_asesor_user: '',
                 order: maxOrder + 1,
             };
             this.kwarranSearchQuery = '';
@@ -1375,6 +1442,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 wilayah: a.wilayah || '',
                 kwarrans: a.kwarrans || '',
                 selectedKwarrans: matched,
+                id_asesor_user: a.id_asesor_user ? String(a.id_asesor_user) : '',
                 order: Number(a.order || a.id) || 1,
             };
             this.kwarranSearchQuery = '';
@@ -1420,6 +1488,7 @@ export function createSauranAdmin(initialConfig = {}) {
                         wilayah_tugas: f.wilayah.trim(),
                         kwarrans: f.kwarrans.trim(),
                         order_penugasan: parseInt(f.order, 10) || 1,
+                        id_asesor_user: f.id_asesor_user ? parseInt(f.id_asesor_user, 10) : null,
                     })
                 });
                 const data = await res.json().catch(() => null);
@@ -1837,6 +1906,161 @@ export function createSauranAdmin(initialConfig = {}) {
                 this.showNotificationToast(err.message, 'error');
             } finally {
                 this.isSavingFaq = false;
+            }
+        },
+
+        // --- MANAJEMEN AKUN PENGGUNA ---
+        openCreateUserModal() {
+            this.modalUserMode = 'create';
+            this.modalUserForm = {
+                id: null,
+                name_user: '',
+                login_user: '',
+                role_type: 'asesor',
+                password: '',
+                show_password: false,
+                assigned_instansi_ids: [],
+            };
+            this.userKwarranSearchQuery = '';
+            this.modalUserOpen = true;
+        },
+
+        openEditUserModal(u) {
+            this.modalUserMode = 'edit';
+            this.modalUserForm = {
+                id: u.id,
+                name_user: u.name || '',
+                login_user: u.username || '',
+                role_type: u.role_key || 'asesor',
+                password: '',
+                show_password: false,
+                assigned_instansi_ids: Array.isArray(u.assigned_ids) ? [...u.assigned_ids] : [],
+            };
+            this.userKwarranSearchQuery = '';
+            this.modalUserOpen = true;
+        },
+
+        generateRandomSecretForUserModal() {
+            if (this.modalUserForm.role_type === 'kwarran') {
+                const arr = new Uint32Array(1);
+                window.crypto.getRandomValues(arr);
+                this.modalUserForm.password = String(100000 + (arr[0] % 900000));
+            } else {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+                const arr = new Uint32Array(10);
+                window.crypto.getRandomValues(arr);
+                this.modalUserForm.password = Array.from(arr, n => chars[n % chars.length]).join('');
+            }
+            this.modalUserForm.show_password = true;
+        },
+
+        isUserKwarranSelected(id) {
+            return (this.modalUserForm.assigned_instansi_ids || []).includes(Number(id));
+        },
+
+        toggleUserKwarranSelection(id) {
+            const numId = Number(id);
+            const list = this.modalUserForm.assigned_instansi_ids || [];
+            if (list.includes(numId)) {
+                this.modalUserForm.assigned_instansi_ids = list.filter(x => x !== numId);
+            } else {
+                this.modalUserForm.assigned_instansi_ids = [...list, numId];
+            }
+        },
+
+        async saveUser() {
+            if (this.isSavingUser) return;
+            const f = this.modalUserForm;
+            if (!f.name_user?.trim() || !f.login_user?.trim()) {
+                this.showNotificationToast('Nama lengkap dan username wajib diisi.', 'error');
+                return;
+            }
+            const isCreate = (this.modalUserMode === 'create');
+            if (isCreate && (!f.password || f.password.length < 6)) {
+                this.showNotificationToast('Kata sandi minimal 6 karakter.', 'error');
+                return;
+            }
+            this.isSavingUser = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const url = isCreate ? '/admin/master-data/users' : `/admin/master-data/users/${f.id}`;
+            const payload = {
+                name_user: f.name_user.trim(),
+                login_user: f.login_user.trim(),
+                role_type: f.role_type,
+            };
+            if (f.password && f.password.length > 0) {
+                payload.password = f.password;
+            }
+            if (f.role_type === 'asesor') {
+                payload.assigned_instansi_ids = f.assigned_instansi_ids || [];
+            }
+
+            try {
+                const res = await fetch(url, {
+                    method: isCreate ? 'POST' : 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) {
+                    const firstErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                    throw new Error(firstErr || data?.message || 'Gagal menyimpan akun pengguna.');
+                }
+
+                if (!this.masterData.users) this.masterData.users = [];
+                if (isCreate && data.data) {
+                    this.masterData.users.push(data.data);
+                } else if (data.data) {
+                    const idx = this.masterData.users.findIndex(u => u.id === data.data.id);
+                    if (idx !== -1) this.masterData.users[idx] = data.data;
+                }
+                if (data.data && data.data.role_key === 'asesor') {
+                    if (!this.masterData.asesor_users) this.masterData.asesor_users = [];
+                    const aIdx = this.masterData.asesor_users.findIndex(a => a.id === data.data.id);
+                    const asesorOpt = { id: data.data.id, username: data.data.username, name: data.data.name, filter3: data.data.filter3 };
+                    if (aIdx !== -1) this.masterData.asesor_users[aIdx] = asesorOpt;
+                    else this.masterData.asesor_users.push(asesorOpt);
+                }
+
+                this.modalUserOpen = false;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingUser = false;
+            }
+        },
+
+        confirmDeleteUser(u) {
+            this.userToDelete = u;
+            this.modalDeleteUserOpen = true;
+        },
+
+        async deleteUser() {
+            if (this.isSavingUser || !this.userToDelete) return;
+            this.isSavingUser = true;
+            const id = this.userToDelete.id;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch(`/admin/master-data/users/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Gagal menonaktifkan akun.');
+                if (this.masterData.users) {
+                    this.masterData.users = this.masterData.users.filter(u => u.id !== id);
+                }
+                if (this.masterData.asesor_users) {
+                    this.masterData.asesor_users = this.masterData.asesor_users.filter(a => a.id !== id);
+                }
+                this.modalDeleteUserOpen = false;
+                this.userToDelete = null;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message, 'error');
+            } finally {
+                this.isSavingUser = false;
             }
         },
 

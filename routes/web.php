@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminFaqController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthSessionController;
 use App\Http\Controllers\CaptchaController;
@@ -67,6 +68,14 @@ Route::match(['put', 'patch', 'post'], '/admin/master-data/faq/{id}', [AdminFaqC
 Route::match(['delete', 'post'], '/admin/master-data/faq/{id}/delete', [AdminFaqController::class, 'destroy'])
     ->name('admin.master.faq.destroy');
 Route::delete('/admin/master-data/faq/{id}', [AdminFaqController::class, 'destroy']);
+
+Route::post('/admin/master-data/users', [AdminUserController::class, 'store'])
+    ->name('admin.master.users.store');
+Route::match(['put', 'patch', 'post'], '/admin/master-data/users/{id}', [AdminUserController::class, 'update'])
+    ->name('admin.master.users.update');
+Route::match(['delete', 'post'], '/admin/master-data/users/{id}/delete', [AdminUserController::class, 'destroy'])
+    ->name('admin.master.users.destroy');
+Route::delete('/admin/master-data/users/{id}', [AdminUserController::class, 'destroy']);
 Route::get('/admin/{tab}', AdminController::class)
     ->whereIn('tab', ['dashboard', 'input_eviden', 'verifikasi', 'master_data', 'rekapitulasi'])
     ->name('admin.tab');

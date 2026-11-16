@@ -45,7 +45,7 @@
     @include('admin.partials.header')
 
     {{-- Main Workspace --}}
-    <main class="flex-grow max-w-[1520px] mx-auto w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-5 relative z-10 space-y-4">
+    <main class="flex-grow max-w-[1520px] mx-auto w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-5 relative space-y-4">
         
         {{-- Typographic Stat Strip (disembunyikan sementara) --}}
         <div class="hidden" aria-hidden="true">

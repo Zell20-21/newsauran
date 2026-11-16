@@ -11,6 +11,7 @@
             'currentView' => $cform === 'entry_eviden' ? 'entry_eviden' : 'dashboard',
             'cmode' => $cmode,
             'userRole' => $userRole,
+            'isScopedAsesor' => (bool) ($isScopedAsesor ?? false),
             'isEntryModeOpen' => (bool) ($isEntryModeOpen ?? true),
             'isVerifikasiModeOpen' => (bool) ($isVerifikasiModeOpen ?? true),
             'activeKwarran' => $activeKwarran,

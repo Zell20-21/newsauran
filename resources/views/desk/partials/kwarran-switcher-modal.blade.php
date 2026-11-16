@@ -42,7 +42,7 @@
                             Pilih Kwartir Ranting Penilaian
                         </h2>
                         <p class="text-xs text-stone-500 mt-0.5">
-                            Beralih ke salah satu dari 40 Kwartir Ranting se-Kabupaten Bogor
+                            Pilih dari <span x-text="kwarrans.length"></span> Kwartir Ranting <span x-text="isScopedAsesor ? 'dalam wilayah penugasan Anda' : 'se-Kabupaten Bogor'"></span>
                         </p>
                     </div>
                 </div>
@@ -82,8 +82,8 @@
                     </button>
                 </div>
 
-                {{-- Wilayah Filter Chips --}}
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-xs">
+                {{-- Wilayah Filter Chips (Hanya untuk cakupan penuh, bukan asesor berfilter DB) --}}
+                <div x-show="!isScopedAsesor" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-xs">
                     <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-wider shrink-0 mr-1 hidden sm:inline">Wilayah:</span>
                     <button type="button"
                             @click="kwarranZoneFilter = 'all'"
@@ -91,7 +91,7 @@
                                 ? 'bg-sage text-white font-bold shadow-2xs' 
                                 : 'bg-stone-100 text-stone-600 hover:bg-stone-200 font-medium'"
                             class="px-3 py-1 rounded-lg transition-colors cursor-pointer shrink-0 min-h-[32px] flex items-center">
-                        Semua (40)
+                        Semua (<span x-text="kwarrans.length"></span>)
                     </button>
                     <button type="button"
                             @click="kwarranZoneFilter = 'wilayah_1'"

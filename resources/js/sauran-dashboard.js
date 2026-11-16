@@ -11,6 +11,7 @@ export function createSauranDashboard(config) {
         currentView: config.currentView,
         cmode: config.cmode,
         userRole: config.userRole,
+        isScopedAsesor: Boolean(config.isScopedAsesor),
         isEntryModeOpen: config.isEntryModeOpen !== undefined ? Boolean(config.isEntryModeOpen) : true,
         isVerifikasiModeOpen: config.isVerifikasiModeOpen !== undefined ? Boolean(config.isVerifikasiModeOpen) : true,
         copiedItemId: null,

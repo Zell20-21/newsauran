@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Admin\BuildAdminDashboardData;
+use App\Actions\Assessment\ResolveAsesorScope;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Support\SauranData;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -202,7 +204,8 @@ class AdminController extends Controller
         ];
 
         // Master Data
-        $masterData = $this->getMasterData();
+        $currentAdminId = (int) ($sessionUser['id_user'] ?? $sessionUser['id'] ?? 0);
+        $masterData = $this->getMasterData($currentAdminId);
 
         // Active indicator detail
         $activeIndicator = $indicators[0] ?? [];
@@ -552,6 +555,7 @@ class AdminController extends Controller
         $formatted = [
             'id' => $nextId,
             'id_bidang' => (int) $newIndikator['id_bidang'],
+            'bidang_order' => (int) ($bidang->order_bidang ?? 1),
             'bidang' => (string) ($bidang->name_bidang ?? 'Bidang'),
             'bidang_code' => (string) ($bidang->code_bidang ?? ''),
             'indikator' => $newIndikator['name_indikator'],
@@ -637,6 +641,7 @@ class AdminController extends Controller
         $formatted = [
             'id' => (int) $updated->id_indikator,
             'id_bidang' => (int) $updated->id_bidang,
+            'bidang_order' => (int) ($bidang->order_bidang ?? 1),
             'bidang' => (string) ($bidang->name_bidang ?? 'Bidang'),
             'bidang_code' => (string) ($bidang->code_bidang ?? ''),
             'indikator' => (string) $updated->name_indikator,
@@ -723,33 +728,51 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name_tim' => ['required', 'string', 'max:100'],
             'wilayah_tugas' => ['required', 'string', 'max:150'],
-            'kwarrans' => ['required', 'string', 'max:1000'],
+            'kwarrans' => ['required_without:kwarran_ids', 'nullable', 'string', 'max:1000'],
+            'kwarran_ids' => ['nullable', 'array'],
+            'kwarran_ids.*' => ['integer', 'min:1'],
             'order_penugasan' => ['required', 'integer', 'min:1', 'max:255'],
+            'id_asesor_user' => ['nullable', 'integer', 'min:1', $this->validAsesorUserRule()],
         ]);
 
-        $nextId = ((int) (DB::table('app_md_penugasan_asesor')->max('id_penugasan') ?? 0)) + 1;
+        $scopeResolver = app(ResolveAsesorScope::class);
+        $kwarransText = trim((string) ($validated['kwarrans'] ?? ''));
+        if (! empty($validated['kwarran_ids'])) {
+            $kwarransText = $scopeResolver->formatKwarranNamesByIds($validated['kwarran_ids']);
+        }
+        $asesorUserId = isset($validated['id_asesor_user']) ? (int) $validated['id_asesor_user'] : null;
 
-        $new = [
-            'id_penugasan' => $nextId,
-            'name_tim' => trim((string) $validated['name_tim']),
-            'wilayah_tugas' => trim((string) $validated['wilayah_tugas']),
-            'kwarrans' => trim((string) $validated['kwarrans']),
-            'order_penugasan' => (int) $validated['order_penugasan'],
-            'id_user' => (int) ($sessionUser['id'] ?? 1),
-            'tgl_data' => now(),
-            'flag_del' => 0,
-        ];
+        $nextId = DB::transaction(function () use ($validated, $kwarransText, $asesorUserId, $sessionUser, $scopeResolver): int {
+            $nextId = ((int) (DB::table('app_md_penugasan_asesor')->max('id_penugasan') ?? 0)) + 1;
 
-        DB::table('app_md_penugasan_asesor')->insert($new);
+            $new = [
+                'id_penugasan' => $nextId,
+                'name_tim' => trim((string) $validated['name_tim']),
+                'wilayah_tugas' => trim((string) $validated['wilayah_tugas']),
+                'kwarrans' => $kwarransText,
+                'order_penugasan' => (int) $validated['order_penugasan'],
+                'id_user' => (int) ($sessionUser['id'] ?? 1),
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ];
+            if (Schema::hasColumn('app_md_penugasan_asesor', 'id_asesor_user')) {
+                $new['id_asesor_user'] = $asesorUserId;
+            }
+
+            DB::table('app_md_penugasan_asesor')->insert($new);
+
+            if ($asesorUserId !== null) {
+                $scopeResolver->syncUserFilterFromAssignments($asesorUserId);
+            }
+
+            return $nextId;
+        });
+
         $this->clearMasterDataCaches();
 
-        $formatted = [
-            'id' => $nextId,
-            'name' => $new['name_tim'],
-            'wilayah' => $new['wilayah_tugas'],
-            'kwarrans' => $new['kwarrans'],
-            'order' => $new['order_penugasan'],
-        ];
+        $formatted = $this->formatPenugasanAsesor(
+            DB::table('app_md_penugasan_asesor')->where('id_penugasan', $nextId)->first(),
+        );
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -791,9 +814,18 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name_tim' => ['sometimes', 'required', 'string', 'max:100'],
             'wilayah_tugas' => ['sometimes', 'required', 'string', 'max:150'],
-            'kwarrans' => ['sometimes', 'required', 'string', 'max:1000'],
+            'kwarrans' => ['sometimes', 'required_without:kwarran_ids', 'nullable', 'string', 'max:1000'],
+            'kwarran_ids' => ['nullable', 'array'],
+            'kwarran_ids.*' => ['integer', 'min:1'],
             'order_penugasan' => ['sometimes', 'required', 'integer', 'min:1', 'max:255'],
+            'id_asesor_user' => ['nullable', 'integer', 'min:1', $this->validAsesorUserRule()],
         ]);
+
+        $scopeResolver = app(ResolveAsesorScope::class);
+        $hasAsesorUserCol = Schema::hasColumn('app_md_penugasan_asesor', 'id_asesor_user');
+        $previousAsesorUserId = ($hasAsesorUserCol && $item->id_asesor_user !== null)
+            ? (int) $item->id_asesor_user
+            : null;
 
         $updateData = ['tgl_data' => now()];
         if (isset($validated['name_tim'])) {
@@ -802,24 +834,40 @@ class AdminController extends Controller
         if (isset($validated['wilayah_tugas'])) {
             $updateData['wilayah_tugas'] = trim((string) $validated['wilayah_tugas']);
         }
-        if (isset($validated['kwarrans'])) {
+        if (! empty($validated['kwarran_ids'])) {
+            $updateData['kwarrans'] = $scopeResolver->formatKwarranNamesByIds($validated['kwarran_ids']);
+        } elseif (isset($validated['kwarrans'])) {
             $updateData['kwarrans'] = trim((string) $validated['kwarrans']);
         }
         if (isset($validated['order_penugasan'])) {
             $updateData['order_penugasan'] = (int) $validated['order_penugasan'];
         }
+        if ($hasAsesorUserCol && array_key_exists('id_asesor_user', $validated)) {
+            $updateData['id_asesor_user'] = $validated['id_asesor_user'] !== null
+                ? (int) $validated['id_asesor_user']
+                : null;
+        }
 
-        DB::table('app_md_penugasan_asesor')->where('id_penugasan', $id)->update($updateData);
+        $newAsesorUserId = array_key_exists('id_asesor_user', $updateData)
+            ? $updateData['id_asesor_user']
+            : $previousAsesorUserId;
+
+        DB::transaction(function () use ($id, $updateData, $previousAsesorUserId, $newAsesorUserId, $scopeResolver): void {
+            DB::table('app_md_penugasan_asesor')->where('id_penugasan', $id)->update($updateData);
+
+            if ($previousAsesorUserId !== null && $previousAsesorUserId !== $newAsesorUserId) {
+                $scopeResolver->syncUserFilterFromAssignments($previousAsesorUserId);
+            }
+            if ($newAsesorUserId !== null) {
+                $scopeResolver->syncUserFilterFromAssignments((int) $newAsesorUserId);
+            }
+        });
+
         $this->clearMasterDataCaches();
 
-        $updated = DB::table('app_md_penugasan_asesor')->where('id_penugasan', $id)->first();
-        $formatted = [
-            'id' => (int) $updated->id_penugasan,
-            'name' => (string) $updated->name_tim,
-            'wilayah' => (string) $updated->wilayah_tugas,
-            'kwarrans' => (string) $updated->kwarrans,
-            'order' => (int) ($updated->order_penugasan ?? 1),
-        ];
+        $formatted = $this->formatPenugasanAsesor(
+            DB::table('app_md_penugasan_asesor')->where('id_penugasan', $id)->first(),
+        );
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -858,10 +906,22 @@ class AdminController extends Controller
             return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Penugasan asesor tidak ditemukan.');
         }
 
-        DB::table('app_md_penugasan_asesor')->where('id_penugasan', $id)->update([
-            'flag_del' => 1,
-            'tgl_data' => now(),
-        ]);
+        $hasAsesorUserCol = Schema::hasColumn('app_md_penugasan_asesor', 'id_asesor_user');
+        $previousAsesorUserId = ($hasAsesorUserCol && $item->id_asesor_user !== null)
+            ? (int) $item->id_asesor_user
+            : null;
+        $scopeResolver = app(ResolveAsesorScope::class);
+
+        DB::transaction(function () use ($id, $previousAsesorUserId, $scopeResolver): void {
+            DB::table('app_md_penugasan_asesor')->where('id_penugasan', $id)->update([
+                'flag_del' => 1,
+                'tgl_data' => now(),
+            ]);
+
+            if ($previousAsesorUserId !== null) {
+                $scopeResolver->syncUserFilterFromAssignments($previousAsesorUserId);
+            }
+        });
         $this->clearMasterDataCaches();
 
         if ($request->wantsJson()) {
@@ -1686,11 +1746,11 @@ class AdminController extends Controller
 
     /**
      * Get Master Data matching the live database tables:
-     * BIDANG, INDIKATOR, ASESOR (10 Territory & 5 Komisi), CONFIG
+     * BIDANG, INDIKATOR, ASESOR (10 Territory & 5 Komisi), CONFIG, USERS
      *
      * @return array<string, mixed>
      */
-    private function getMasterData(): array
+    private function getMasterData(int $currentAdminId = 0): array
     {
         // 1. Bidang from app_md_bidang
         $bidangs = DB::table('app_md_bidang')
@@ -1719,34 +1779,44 @@ class AdminController extends Controller
 
         // 2. Asesors (Wilayah Penugasan from app_md_penugasan_asesor + Komisi Inti from app_md_asesor)
         $asesorTerritories = [];
+        $hasAsesorUserCol = Schema::hasTable('app_md_penugasan_asesor') && Schema::hasColumn('app_md_penugasan_asesor', 'id_asesor_user');
         if (Schema::hasTable('app_md_penugasan_asesor')) {
-            $asesorTerritories = DB::table('app_md_penugasan_asesor')
-                ->where('flag_del', 0)
-                ->orderBy('order_penugasan')
-                ->orderBy('id_penugasan')
+            $query = DB::table('app_md_penugasan_asesor as p')
+                ->where('p.flag_del', 0)
+                ->orderBy('p.order_penugasan')
+                ->orderBy('p.id_penugasan');
+
+            if ($hasAsesorUserCol) {
+                $query->leftJoin('app_md_user as u', function ($join): void {
+                    $join->on('u.id_user', '=', 'p.id_asesor_user')
+                        ->where('u.flag_del', 0);
+                })->select([
+                    'p.*',
+                    'u.login_user as asesor_username',
+                    'u.name_user as asesor_name',
+                ]);
+            } else {
+                $query->select('p.*');
+            }
+
+            $asesorTerritories = $query
                 ->get()
-                ->map(fn ($t): array => [
-                    'id' => (int) $t->id_penugasan,
-                    'name' => (string) $t->name_tim,
-                    'wilayah' => (string) $t->wilayah_tugas,
-                    'kwarrans' => (string) $t->kwarrans,
-                    'order' => (int) ($t->order_penugasan ?? 1),
-                ])
+                ->map(fn ($t): array => $this->formatPenugasanAsesor($t))
                 ->all();
         }
 
         if ($asesorTerritories === []) {
             $asesorTerritories = [
-                ['id' => 1, 'name' => 'Asesor #1', 'wilayah' => 'Wilayah Penugasan I', 'kwarrans' => 'KWARRAN BABAKAN MADANG, BOJONG GEDE, CARINGIN, CARIU', 'order' => 1],
-                ['id' => 2, 'name' => 'Asesor #2', 'wilayah' => 'Wilayah Penugasan II', 'kwarrans' => 'KWARRAN CIAMPEA, CIAWI, CIBINONG, CIBUNGBULANG', 'order' => 2],
-                ['id' => 3, 'name' => 'Asesor #3', 'wilayah' => 'Wilayah Penugasan III', 'kwarrans' => 'KWARRAN CIGOMBONG, CIGUDEG, CIJERUK, CILEUNGSI', 'order' => 3],
-                ['id' => 4, 'name' => 'Asesor #4', 'wilayah' => 'Wilayah Penugasan IV', 'kwarrans' => 'KWARRAN CIOMAS, CISARUA, CISEENG, CITEUREUP', 'order' => 4],
-                ['id' => 5, 'name' => 'Asesor #5', 'wilayah' => 'Wilayah Penugasan V', 'kwarrans' => 'KWARRAN DRAMAGA, GUNUNG PUTRI, GUNUNG SINDUR, JASINGA', 'order' => 5],
-                ['id' => 6, 'name' => 'Asesor #6', 'wilayah' => 'Wilayah Penugasan VI', 'kwarrans' => 'KWARRAN JONGGOL, KEMANG, KLAPANUNGGAL, LEUWILIANG', 'order' => 6],
-                ['id' => 7, 'name' => 'Asesor #7', 'wilayah' => 'Wilayah Penugasan VII', 'kwarrans' => 'KWARRAN LEUWISADENG, MEGAMENDUNG, NANGGUNG, PAMIJAHAN', 'order' => 7],
-                ['id' => 8, 'name' => 'Asesor #8', 'wilayah' => 'Wilayah Penugasan VIII', 'kwarrans' => 'KWARRAN PARUNG, PARUNG PANJANG, RANCABUNGUR, RUMPIN', 'order' => 8],
-                ['id' => 9, 'name' => 'Asesor #9', 'wilayah' => 'Wilayah Penugasan IX', 'kwarrans' => 'KWARRAN SUKAJAYA, SUKAMAKMUR, SUKARAJA, TAJURHALANG', 'order' => 9],
-                ['id' => 10, 'name' => 'Asesor #10', 'wilayah' => 'Wilayah Penugasan X', 'kwarrans' => 'KWARRAN TAMANSARI, TANJUNGSARI, TENJO, TENJOLAYA', 'order' => 10],
+                ['id' => 1, 'name' => 'Asesor #1', 'wilayah' => 'Wilayah Penugasan I', 'kwarrans' => 'KWARRAN BABAKAN MADANG, BOJONG GEDE, CARINGIN, CARIU', 'order' => 1, 'id_asesor_user' => null, 'asesor_username' => null, 'asesor_name' => null],
+                ['id' => 2, 'name' => 'Asesor #2', 'wilayah' => 'Wilayah Penugasan II', 'kwarrans' => 'KWARRAN CIAMPEA, CIAWI, CIBINONG, CIBUNGBULANG', 'order' => 2, 'id_asesor_user' => null, 'asesor_username' => null, 'asesor_name' => null],
+                ['id' => 3, 'name' => 'Asesor #3', 'wilayah' => 'Wilayah Penugasan III', 'kwarrans' => 'KWARRAN CIGOMBONG, CIGUDEG, CIJERUK, CILEUNGSI', 'order' => 3, 'id_asesor_user' => null, 'asesor_username' => null, 'asesor_name' => null],
+                ['id' => 4, 'name' => 'Asesor #4', 'wilayah' => 'Wilayah Penugasan IV', 'kwarrans' => 'KWARRAN CIOMAS, CISARUA, CISEENG, CITEUREUP', 'order' => 4, 'id_asesor_user' => null, 'asesor_username' => null, 'asesor_name' => null],
+                ['id' => 5, 'name' => 'Asesor #5', 'wilayah' => 'Wilayah Penugasan V', 'kwarrans' => 'KWARRAN DRAMAGA, GUNUNG PUTRI, GUNUNG SINDUR, JASINGA', 'order' => 5, 'id_asesor_user' => null, 'asesor_username' => null, 'asesor_name' => null],
+                ['id' => 6, 'name' => 'Asesor #6', 'wilayah' => 'Wilayah Penugasan VI', 'kwarrans' => 'KWARRAN JONGGOL, KEMANG, KLAPANUNGGAL, LEUWILIANG', 'order' => 6, 'id_asesor_user' => null, 'asesor_username' => null, 'asesor_name' => null],
+                ['id' => 7, 'name' => 'Asesor #7', 'wilayah' => 'Wilayah Penugasan VII', 'kwarrans' => 'KWARRAN LEUWISADENG, MEGAMENDUNG, NANGGUNG, PAMIJAHAN', 'order' => 7, 'id_asesor_user' => null, 'asesor_username' => null, 'asesor_name' => null],
+                ['id' => 8, 'name' => 'Asesor #8', 'wilayah' => 'Wilayah Penugasan VIII', 'kwarrans' => 'KWARRAN PARUNG, PARUNG PANJANG, RANCABUNGUR, RUMPIN', 'order' => 8, 'id_asesor_user' => null, 'asesor_username' => null, 'asesor_name' => null],
+                ['id' => 9, 'name' => 'Asesor #9', 'wilayah' => 'Wilayah Penugasan IX', 'kwarrans' => 'KWARRAN SUKAJAYA, SUKAMAKMUR, SUKARAJA, TAJURHALANG', 'order' => 9, 'id_asesor_user' => null, 'asesor_username' => null, 'asesor_name' => null],
+                ['id' => 10, 'name' => 'Asesor #10', 'wilayah' => 'Wilayah Penugasan X', 'kwarrans' => 'KWARRAN TAMANSARI, TANJUNGSARI, TENJO, TENJOLAYA', 'order' => 10, 'id_asesor_user' => null, 'asesor_username' => null, 'asesor_name' => null],
             ];
         }
 
@@ -1807,15 +1877,21 @@ class AdminController extends Controller
             ];
         }
 
-        // 4. All Kwarrans list for Asesor Territory selection
+        // 4. All Kwarrans list for Asesor Territory & Account scope selection
         $allKwarrans = [];
+        $allKwarranOptions = [];
         if (Schema::hasTable('app_md_instansi')) {
-            $allKwarrans = DB::table('app_md_instansi')
+            $kwRows = DB::table('app_md_instansi')
                 ->where('cat_instansi', 'KWARRAN')
                 ->where('flag_del', 0)
                 ->orderBy('name_instansi')
-                ->pluck('name_instansi')
-                ->all();
+                ->get(['id_instansi', 'name_instansi', 'code_instansi']);
+            $allKwarrans = $kwRows->pluck('name_instansi')->all();
+            $allKwarranOptions = $kwRows->map(fn ($k): array => [
+                'id' => (int) $k->id_instansi,
+                'name' => (string) $k->name_instansi,
+                'code' => (string) $k->code_instansi,
+            ])->all();
         }
         if (empty($allKwarrans)) {
             $allKwarrans = array_column(SauranData::getKwarrans(), 'name');
@@ -1827,14 +1903,118 @@ class AdminController extends Controller
         // 6. FAQs for landing page CMS management
         $faqs = SauranData::getFaqs();
 
+        // 7. Account Directory (never exposing password hashes)
+        $users = [];
+        $asesorUsers = [];
+        if (Schema::hasTable('app_md_user')) {
+            $instansiNames = DB::table('app_md_instansi')
+                ->where('cat_instansi', 'KWARRAN')
+                ->where('flag_del', 0)
+                ->pluck('name_instansi', 'id_instansi');
+
+            $userRows = DB::table('app_md_user')
+                ->where('flag_del', 0)
+                ->orderBy('level_user')
+                ->orderBy('id_user')
+                ->get([
+                    'id_user',
+                    'name_user',
+                    'login_user',
+                    'level_user',
+                    'id_instansi',
+                    'filter3',
+                ]);
+
+            foreach ($userRows as $u) {
+                $instName = isset($instansiNames[(int) $u->id_instansi])
+                    ? (string) $instansiNames[(int) $u->id_instansi]
+                    : null;
+                $formattedUser = AdminUserController::formatUserRecord($u, $instName, $currentAdminId);
+                $users[] = $formattedUser;
+                if ($formattedUser['role_key'] === 'asesor') {
+                    $asesorUsers[] = [
+                        'id' => $formattedUser['id'],
+                        'username' => $formattedUser['username'],
+                        'name' => $formattedUser['name'],
+                        'filter3' => $formattedUser['filter3'],
+                    ];
+                }
+            }
+        }
+
         return [
             'bidangs' => $bidangs,
             'asesors' => $asesorTerritories,
+            'asesor_users' => $asesorUsers,
             'komisi' => $komisiInti,
             'configs' => $configs,
             'faqs' => $faqs,
+            'users' => $users,
             'indikators' => $allIndikatorsTable,
             'all_kwarrans' => $allKwarrans,
+            'all_kwarran_options' => $allKwarranOptions,
+        ];
+    }
+
+    private function validAsesorUserRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if ($value === null || $value === '') {
+                return;
+            }
+
+            $user = DB::table('app_md_user')
+                ->where('id_user', (int) $value)
+                ->where('flag_del', 0)
+                ->first(['id_user', 'name_user', 'login_user', 'level_user', 'id_instansi', 'filter3']);
+
+            if ($user === null) {
+                $fail('Akun penilai tidak ditemukan atau sudah nonaktif.');
+
+                return;
+            }
+
+            $isKwarran = (int) $user->id_instansi > 0
+                && DB::table('app_md_instansi')
+                    ->where('id_instansi', (int) $user->id_instansi)
+                    ->where('cat_instansi', 'KWARRAN')
+                    ->where('flag_del', 0)
+                    ->exists();
+
+            $formatted = AdminUserController::formatUserRecord($user, $isKwarran ? 'kwarran' : null, 0);
+            if ($formatted['role_key'] !== 'asesor') {
+                $fail('Akun yang ditautkan harus berperan sebagai Tim Penilai (Asesor).');
+            }
+        };
+    }
+
+    /** @return array<string, mixed> */
+    private function formatPenugasanAsesor(object $row): array
+    {
+        $asesorUserId = property_exists($row, 'id_asesor_user') && $row->id_asesor_user !== null
+            ? (int) $row->id_asesor_user
+            : null;
+        $asesorUsername = property_exists($row, 'asesor_username') ? $row->asesor_username : null;
+        $asesorName = property_exists($row, 'asesor_name') ? $row->asesor_name : null;
+
+        if ($asesorUserId !== null && $asesorUsername === null && Schema::hasTable('app_md_user')) {
+            $linkedUser = DB::table('app_md_user')
+                ->where('id_user', $asesorUserId)
+                ->where('flag_del', 0)
+                ->first(['login_user', 'name_user']);
+            $asesorUsername = $linkedUser?->login_user;
+            $asesorName = $linkedUser?->name_user;
+        }
+
+        return [
+            'id' => (int) $row->id_penugasan,
+            'name' => (string) $row->name_tim,
+            'wilayah' => (string) $row->wilayah_tugas,
+            'kwarrans' => (string) $row->kwarrans,
+            'order' => (int) ($row->order_penugasan ?? 1),
+            'id_asesor_user' => $asesorUserId,
+            'asesor_username' => $asesorUsername !== null ? (string) $asesorUsername : null,
+            'asesor_name' => $asesorName !== null ? (string) $asesorName : null,
         ];
     }
 
@@ -2038,6 +2218,7 @@ class AdminController extends Controller
                 'b.name_bidang',
                 'b.code_bidang',
                 'b.group_bidang',
+                'b.order_bidang',
             ])
             ->get();
 
@@ -2048,6 +2229,7 @@ class AdminController extends Controller
             return [
                 'id' => (int) $row->id_indikator,
                 'id_bidang' => (int) $row->id_bidang,
+                'bidang_order' => (int) ($row->order_bidang ?? 1),
                 'bidang' => (string) $row->name_bidang,
                 'bidang_code' => (string) $row->code_bidang,
                 'indikator' => (string) $row->name_indikator,
