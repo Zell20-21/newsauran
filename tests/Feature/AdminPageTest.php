@@ -21,7 +21,7 @@ class AdminPageTest extends TestCase
         $response->assertDontSee('Input Data Eviden');
         $response->assertSee('Rekapitulasi Nilai');
         $response->assertSee($session['admin']['name']);
-        $response->assertSee('AKUMULASI SKOR AKHIR');
+        $response->assertSee('TOTAL NILAI AKHIR');
         $response->assertSee('PROGRES VERIFIKASI');
         $response->assertSee('KELENGKAPAN EVIDEN');
         $response->assertSee('PERINGKAT SEMENTARA');

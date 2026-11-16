@@ -307,7 +307,7 @@ class AdminLogicUatTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('KWARNAS (60%)');
         $response->assertSee('PETIK (40%)');
-        $response->assertSee('SKOR TOTAL');
+        $response->assertSee('TOTAL NILAI AKHIR');
         $response->assertDontSee('KEU-ADM (25%)');
         $response->assertDontSee('HUMAS (20%)');
         $response->assertSee("switchKwarran(item.name, 'verifikasi')", false);
