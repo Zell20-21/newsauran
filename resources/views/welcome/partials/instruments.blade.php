@@ -183,7 +183,6 @@
                         </div>
 
                         <div class="mt-6 pt-4 border-t border-stone-900/15 flex items-center justify-between text-xs">
-                            <span class="text-stone-800 font-medium transition-colors">Lembar Periksa</span>
                             <span class="inline-flex items-center gap-1 font-bold text-stone-900 group-hover:translate-x-1 transition-transform">
                                 <span>Lihat Selengkapnya</span> &rarr;
                             </span>

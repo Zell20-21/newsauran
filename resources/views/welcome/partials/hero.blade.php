@@ -3,7 +3,8 @@
     <div class="absolute inset-0 z-0 pointer-events-none">
         <img src="{{ asset('images/hero-bg.jpg') }}" 
              alt="Latar Belakang Pramuka Kabupaten Bogor" 
-             class="w-full h-full object-cover object-center" />
+             class="w-full h-full object-cover object-center" 
+             onerror="this.style.display='none'" />
         <div class="absolute inset-0 bg-alabaster/40 sm:bg-alabaster/30 md:bg-gradient-to-r md:from-alabaster/75 md:via-alabaster/45 md:to-alabaster/30 backdrop-blur-[0.5px]"></div>
     </div>
 
