@@ -55,7 +55,7 @@
                             <td class="py-1 px-3 text-stone-500 font-medium">Wilayah Binaan</td>
                             <td class="py-1 px-0.5 text-stone-400 text-center">:</td>
                             <td class="py-1 px-2 font-bold text-black" x-text="activeKwarran.zone_label">
-                                {{ $activeKwarran['zone_label'] ?? 'Wilayah I (Cibinong Raya)' }}
+                                {{ $activeKwarran['zone_label'] ?? 'Wilayah I' }}
                             </td>
                             <td class="py-1 px-3 text-stone-500 font-medium">Jenis Evaluasi</td>
                             <td class="py-1 px-0.5 text-stone-400 text-center">:</td>
@@ -66,11 +66,14 @@
                     </tbody>
                 </table>
 @php
-                    $grandTotal = 0;
+                    $grandPoints = 0;
+                    $grandWeighted = 0;
                     foreach ($categories as $catItem) {
-                        $rSum = array_sum(array_column($indicators[$catItem['id']] ?? [], 'nilai'));
-                        $w = (float) ($catItem['weight'] ?? 10);
-                        $grandTotal += ($rSum * $w) / 100.0;
+                        $catRows = $indicators[$catItem['id']] ?? [];
+                        $catRaw = array_sum(array_column($catRows, 'nilai'));
+                        $catWeighted = (float) ($initialCategoryScores[$catItem['id']] ?? 0);
+                        $grandPoints += $catRaw;
+                        $grandWeighted += $catWeighted;
                     }
                 @endphp
                 <div class="border border-black overflow-hidden mb-3">
@@ -79,32 +82,38 @@
                             <tr class="font-bold uppercase text-[9px] tracking-wider bg-slate-100 text-black border-b border-black">
                                 <th class="w-10 text-center py-2 px-1 border-r border-black">NO</th>
                                 <th class="text-left py-2 px-3 border-r border-black">BIDANG PENILAIAN</th>
-                                <th class="w-24 text-center py-2 px-1 border-r border-black">BOBOT BIDANG</th>
-                                <th class="w-28 text-right py-2 px-3 border-r border-black">SKOR MENTAH</th>
-                                <th class="w-28 text-right py-2 px-3">NILAI AKHIR</th>
+                                <th class="w-28 text-right py-2 px-2 border-r border-black">POIN</th>
+                                <th class="w-20 text-right py-2 px-2 border-r border-black">BOBOT</th>
+                                <th class="w-24 text-right py-2 px-3">NILAI</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-300 text-black">
                             @foreach ($categories as $idx => $c)
                             @php
-                                $rawSum = array_sum(array_column($indicators[$c['id']] ?? [], 'nilai'));
-                                $weight = (float) ($c['weight'] ?? 10);
-                                $finalScore = ($rawSum * $weight) / 100.0;
+                                $catRows = $indicators[$c['id']] ?? [];
+                                $rawSum = array_sum(array_column($catRows, 'nilai'));
+                                $weightedVal = (float) ($initialCategoryScores[$c['id']] ?? 0);
                             @endphp
                             <tr class="{{ $idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70' }}">
                                 <td class="py-1.5 px-1 text-center font-mono font-bold text-slate-700 border-r border-slate-300">{{ $idx + 1 }}</td>
                                 <td class="py-1.5 px-3 font-semibold border-r border-slate-300">{{ $c['full_name'] }}</td>
-                                <td class="py-1.5 px-1 text-center font-mono font-medium border-r border-slate-300">{{ $c['weight_label'] }}</td>
-                                <td class="py-1.5 px-3 text-right font-mono border-r border-slate-300" x-text="formatScore(getCategoryRawTotal('{{ $c['id'] }}'))">{{ number_format($rawSum, 2) }}</td>
-                                <td class="py-1.5 px-3 text-right font-mono font-bold text-black" x-text="formatScore(getCategoryFinalScore('{{ $c['id'] }}'))">{{ number_format($finalScore, 2) }}</td>
+                                <td class="py-1.5 px-2 text-right font-mono text-black border-r border-slate-300" x-text="formatScore(getCategoryRawTotal('{{ $c['id'] }}'))">{{ number_format($rawSum, 2) }}</td>
+                                <td class="py-1.5 px-2 text-right font-mono font-medium border-r border-slate-300">{{ $c['weight_label'] }}</td>
+                                <td class="py-1.5 px-3 text-right font-mono font-bold text-black" x-text="formatScore(categoryScores['{{ $c['id'] }}'] ?? getCategoryFinalScore('{{ $c['id'] }}'))">{{ number_format($weightedVal, 2) }}</td>
                             </tr>
                             @endforeach
                             <tr class="bg-slate-200/90 font-black border-t-2 border-black">
-                                <td colspan="4" class="py-2 px-3 text-right text-[10px] uppercase tracking-wider text-black border-r border-black">
-                                    TOTAL CAPAIAN NILAI AKHIR KWARTIR RANTING
+                                <td colspan="2" class="py-2 px-3 text-right text-[10px] uppercase tracking-wider text-black border-r border-black">
+                                    TOTAL SKOR KWARTIR RANTING
+                                </td>
+                                <td class="py-2 px-2 text-right font-mono text-[10px] font-bold text-black border-r border-black" x-text="formatScore(totalPoints)">
+                                    {{ number_format($grandPoints, 2) }}
+                                </td>
+                                <td class="py-2 px-2 text-right font-mono text-[10px] font-bold text-black border-r border-black">
+                                    100.00%
                                 </td>
                                 <td class="py-2 px-3 text-right text-xs font-black text-black" x-text="formatScore(totalScore)">
-                                    {{ number_format($grandTotal, 2) }}
+                                    {{ number_format($grandWeighted, 2) }}
                                 </td>
                             </tr>
                         </tbody>
@@ -113,8 +122,8 @@
 <div class="p-2.5 bg-slate-50 border border-slate-300 rounded text-[9px] space-y-1 text-slate-700 leading-relaxed mb-3">
                     <p class="font-bold text-black">Catatan & Keterangan Hasil Evaluasi:</p>
                     <p>1. Rekapitulasi di atas merangkum <strong>seluruh hasil evaluasi 16 (enam belas) bidang dalam 2 kelompok instrumen utama (KEP. KWARNAS 179/2013: 60% dan PETIK PH2530: 40%)</strong> Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.</p>
-                    <p>2. Rincian seluruh indikator per bidang (Nomor, Indikator, Poin Maks., Capaian %, dan Nilai) termuat lengkap pada lembar-lembar Lampiran terlampir.</p>
-                    <p>3. Nilai Akhir Bidang dihitung dengan rumus: <code class="bg-white px-1 py-0.5 border border-slate-200 rounded font-semibold text-black">(Total Skor Mentah Bidang &divide; Total Poin Maksimum Bidang) &times; Bobot Bidang</code>.</p>
+                    <p>2. Rincian seluruh indikator per bidang (Nomor, Indikator, Bobot, Volume/Frekuensi, dan Nilai) termuat lengkap pada lembar-lembar Lampiran terlampir.</p>
+                    <p>3. Nilai Indikator dihitung dari <code class="bg-white px-1 py-0.5 border border-slate-200 rounded font-semibold text-black">Volume &times; Bobot Indikator</code> dan direkap per kelompok instrumen 60% dan 40%.</p>
                 </div>
 <div class="avoid-break pt-2 border-t border-slate-400">
                     <div class="text-right text-[9.5px] text-black mb-2 font-medium">
@@ -172,13 +181,16 @@
                             <tr class="font-bold uppercase text-[8px] tracking-wider bg-slate-100 text-black border-b border-black">
                                 <th class="w-6 text-center py-1 px-0.5 border-r border-black">#</th>
                                 <th class="text-left py-1 px-1.5 border-r border-black">INDIKATOR PENILAIAN</th>
-                                <th class="w-16 text-center py-1 px-0.5 border-r border-black">POIN MAKS.</th>
-                                <th class="w-20 text-center py-1 px-0.5 border-r border-black">CAPAIAN (%)</th>
-                                <th class="w-16 text-right py-1 px-1.5">NILAI</th>
+                                <th class="w-16 text-right py-1 px-1 border-r border-black">BOBOT</th>
+                                <th class="w-20 text-right py-1 px-1 border-r border-black">VOLUME/FREKUENSI</th>
+                                <th class="w-20 text-right py-1 px-1.5">NILAI</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-200 text-black">
                             @foreach ($indicators[$c['id']] ?? [] as $indIdx => $ind)
+                            @php
+                                $indVol = (float) ($ind['volume'] ?? 0);
+                            @endphp
                             <tr class="{{ $indIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60' }}">
                                 <td class="py-1 px-0.5 text-center font-mono font-semibold text-slate-700 border-r border-slate-300">{{ $ind['no'] }}</td>
                                 <td class="py-1 px-1.5 font-normal border-r border-slate-300">
@@ -190,10 +202,10 @@
                                     <div class="text-[7.5px] text-stone-500 italic mt-0.5">Bukti: {{ $evDesc }}</div>
                                     @endif
                                 </td>
-                                <td class="py-1 px-0.5 text-center font-mono text-slate-700 border-r border-slate-300">{{ $ind['bobot'] }} Poin</td>
-                                <td class="py-1 px-0.5 text-center font-mono font-bold text-black border-r border-slate-300">
-                                    <span x-text="(indicators['{{ $c['id'] }}'] && indicators['{{ $c['id'] }}'][{{ $indIdx }}] ? indicators['{{ $c['id'] }}'][{{ $indIdx }}].volume : {{ $ind['volume'] }}) + '%'">
-                                        {{ $ind['volume'] }}%
+                                <td class="py-1 px-1 text-right font-mono text-slate-700 border-r border-slate-300">{{ fmod((float) $ind['bobot'], 1.0) === 0.0 ? (int) $ind['bobot'] : number_format((float) $ind['bobot'], 2) }}%</td>
+                                <td class="py-1 px-1 text-right font-mono font-bold text-black border-r border-slate-300">
+                                    <span x-text="indicators['{{ $c['id'] }}'] && indicators['{{ $c['id'] }}'][{{ $indIdx }}] ? formatVolume(indicators['{{ $c['id'] }}'][{{ $indIdx }}].volume) : '{{ fmod($indVol, 1.0) === 0.0 ? (int) $indVol : number_format($indVol, 2) }}'">
+                                        {{ fmod($indVol, 1.0) === 0.0 ? (int) $indVol : number_format($indVol, 2) }}
                                     </span>
                                 </td>
                                 <td class="py-1 px-1.5 text-right font-mono font-bold text-black">
@@ -204,25 +216,26 @@
                             </tr>
                             @endforeach
 <tr class="bg-slate-100 font-bold border-t-2 border-black">
-                                <td colspan="4" class="py-1.5 px-2 text-right text-[8.5px] uppercase tracking-wider text-black border-r border-black">
-                                    Jumlah Skor Mentah {{ $c['full_name'] }}
+                                <td colspan="3" class="py-1.5 px-2 text-right text-[8.5px] uppercase tracking-wider text-black border-r border-black">
+                                    Subtotal Nilai {{ $c['full_name'] }}
                                 </td>
-                                <td class="py-1.5 px-1.5 text-right font-mono font-bold text-black" x-text="formatScore(getCategoryRawTotal('{{ $c['id'] }}'))">
+                                <td colspan="2" class="py-1.5 px-1.5 text-right font-mono font-bold text-black" x-text="formatScore(getCategoryRawTotal('{{ $c['id'] }}'))">
                                     {{ number_format(array_sum(array_column($indicators[$c['id']] ?? [], 'nilai')), 2) }}
                                 </td>
                             </tr>
-@php
-                                $subRaw = array_sum(array_column($indicators[$c['id']] ?? [], 'nilai'));
-                                $subMaxPoints = array_sum(array_column($indicators[$c['id']] ?? [], 'bobot'));
-                                $subWeight = (float) ($c['weight'] ?? 10);
-                                $subFinal = $subMaxPoints > 0 ? round(($subRaw / $subMaxPoints) * $subWeight, 2) : 0.0;
-                            @endphp
                             <tr class="bg-slate-200/90 font-black">
-                                <td colspan="4" class="py-1.5 px-2 text-right text-[8.5px] uppercase tracking-wider text-black border-r border-black">
-                                    Nilai Akhir Terbobot ((Skor Mentah &divide; Poin Maks.) &times; {{ $c['weight_label'] }})
+                                <td colspan="3" class="py-1.5 px-2 text-right text-[8.5px] uppercase tracking-wider text-black border-r border-black">
+                                    Nilai Akhir Berbobot Bidang ({{ $c['weight_label'] }})
                                 </td>
-                                <td class="py-1.5 px-1.5 text-right font-mono font-black text-black text-[9px]" x-text="formatScore(getCategoryFinalScore('{{ $c['id'] }}'))">
-                                    {{ number_format($subFinal, 2) }}
+                                <td colspan="2" class="py-1.5 px-1.5 text-right font-mono font-black text-black text-[9px]" x-text="formatScore(categoryScores['{{ $c['id'] }}'] ?? getCategoryFinalScore('{{ $c['id'] }}')) + ' / {{ number_format($c['weight'], 2) }}'">
+                                    @php
+                                        $catRowsPrint = $indicators[$c['id']] ?? [];
+                                        $catRawPrint = array_sum(array_column($catRowsPrint, 'nilai'));
+                                        $catMaxPrint = (float) ($c['max_points'] ?? array_sum(array_column($catRowsPrint, 'bobot')));
+                                        $catWeightPrint = (float) ($c['weight'] ?? 0);
+                                        $catFinalPrint = $catMaxPrint > 0 ? round(($catRawPrint / $catMaxPrint) * $catWeightPrint, 2) : 0;
+                                    @endphp
+                                    {{ number_format($catFinalPrint, 2) }} / {{ number_format($catWeightPrint, 2) }}
                                 </td>
                             </tr>
                         </tbody>

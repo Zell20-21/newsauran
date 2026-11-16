@@ -25,7 +25,6 @@
             <dt class="text-xs font-medium text-stone-500">Rata-rata Kwarcab</dt>
             <dd class="flex items-baseline gap-1">
                 <span class="text-lg font-black font-mono tabular-nums text-stone-900" x-text="Number(rekapSummary.averageScore || 0).toFixed(2)">0.00</span>
-                <span class="text-xs text-stone-500">Poin</span>
             </dd>
         </div>
 

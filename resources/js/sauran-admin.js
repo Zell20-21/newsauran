@@ -17,7 +17,7 @@ export function createSauranAdmin(initialConfig = {}) {
         activeCategory: (cfg.categories && cfg.categories[0] && cfg.categories[0].id) || 'organisasi',
         evidenceUrl: cfg.evidenceUrl || '/desk/eviden',
         rekapitulasiDataUrl: cfg.rekapitulasiDataUrl || '/admin/rekapitulasi/data',
-        
+
         // Datasets passed from AdminController
         categories: cfg.categories || [],
         allKwarrans: cfg.allKwarrans || [],
@@ -30,7 +30,7 @@ export function createSauranAdmin(initialConfig = {}) {
         statCards: cfg.statCards || {},
         user: cfg.user || {},
         masterData: cfg.masterData || {},
-        
+
         // Modal & Search States
         kwarranModalOpen: false,
         kwarranSearch: '',
@@ -118,7 +118,7 @@ export function createSauranAdmin(initialConfig = {}) {
         modalDeleteKomisiOpen: false,
         komisiToDelete: null,
         isSavingKomisi: false,
-        
+
         // Async pending states
         isSaving: false,
         isRefreshingRekap: false,
@@ -191,12 +191,12 @@ export function createSauranAdmin(initialConfig = {}) {
             const zone = this.kwarranZoneFilter;
 
             return (this.allKwarrans || []).filter(k => {
-                const matchQuery = !query || 
+                const matchQuery = !query ||
                     (k.name && k.name.toLowerCase().includes(query)) ||
                     (k.district && k.district.toLowerCase().includes(query));
 
-                const matchZone = zone === 'all' || 
-                    (k.zone === zone) || 
+                const matchZone = zone === 'all' ||
+                    (k.zone === zone) ||
                     (String(k.id_panduwil) === zone.replace('wilayah_', ''));
 
                 return matchQuery && matchZone;
@@ -295,8 +295,8 @@ export function createSauranAdmin(initialConfig = {}) {
                 return list;
             }
             const q = this.rekapSearch.toLowerCase().trim();
-            return list.filter(item => 
-                (item.name && item.name.toLowerCase().includes(q)) || 
+            return list.filter(item =>
+                (item.name && item.name.toLowerCase().includes(q)) ||
                 (item.wilayah && item.wilayah.toLowerCase().includes(q)) ||
                 (item.predikat && item.predikat.toLowerCase().includes(q))
             );
@@ -316,9 +316,9 @@ export function createSauranAdmin(initialConfig = {}) {
 
             if (this.masterIndikatorSearch && this.masterIndikatorSearch.trim()) {
                 const q = this.masterIndikatorSearch.toLowerCase().trim();
-                list = list.filter(item => 
-                    (item.indikator && item.indikator.toLowerCase().includes(q)) || 
-                    (item.bidang && item.bidang.toLowerCase().includes(q)) || 
+                list = list.filter(item =>
+                    (item.indikator && item.indikator.toLowerCase().includes(q)) ||
+                    (item.bidang && item.bidang.toLowerCase().includes(q)) ||
                     (item.bidang_code && item.bidang_code.toLowerCase().includes(q)) ||
                     (item.eviden && item.eviden.toLowerCase().includes(q)) ||
                     (item.jenis && item.jenis.toLowerCase().includes(q))
@@ -336,9 +336,9 @@ export function createSauranAdmin(initialConfig = {}) {
             let list = (this.masterData && this.masterData.bidangs) || [];
             if (this.masterBidangSearch && this.masterBidangSearch.trim()) {
                 const q = this.masterBidangSearch.toLowerCase().trim();
-                list = list.filter(b => 
-                    (b.name && b.name.toLowerCase().includes(q)) || 
-                    (b.code && b.code.toLowerCase().includes(q)) || 
+                list = list.filter(b =>
+                    (b.name && b.name.toLowerCase().includes(q)) ||
+                    (b.code && b.code.toLowerCase().includes(q)) ||
                     (b.jenis && b.jenis.toLowerCase().includes(q)) ||
                     (b.jenis_label && b.jenis_label.toLowerCase().includes(q))
                 );
@@ -350,9 +350,9 @@ export function createSauranAdmin(initialConfig = {}) {
             let list = (this.masterData && this.masterData.asesors) || [];
             if (this.masterAsesorSearch && this.masterAsesorSearch.trim()) {
                 const q = this.masterAsesorSearch.toLowerCase().trim();
-                list = list.filter(a => 
-                    (a.name && a.name.toLowerCase().includes(q)) || 
-                    (a.wilayah && a.wilayah.toLowerCase().includes(q)) || 
+                list = list.filter(a =>
+                    (a.name && a.name.toLowerCase().includes(q)) ||
+                    (a.wilayah && a.wilayah.toLowerCase().includes(q)) ||
                     (a.kwarrans && a.kwarrans.toLowerCase().includes(q)) ||
                     (a.asesor_username && a.asesor_username.toLowerCase().includes(q))
                 );
@@ -387,9 +387,9 @@ export function createSauranAdmin(initialConfig = {}) {
             let list = (this.masterData && this.masterData.komisi) || [];
             if (this.masterKomisiSearch && this.masterKomisiSearch.trim()) {
                 const q = this.masterKomisiSearch.toLowerCase().trim();
-                list = list.filter(k => 
-                    (k.name && k.name.toLowerCase().includes(q)) || 
-                    (k.jabatan && k.jabatan.toLowerCase().includes(q)) || 
+                list = list.filter(k =>
+                    (k.name && k.name.toLowerCase().includes(q)) ||
+                    (k.jabatan && k.jabatan.toLowerCase().includes(q)) ||
                     (k.tugas && k.tugas.toLowerCase().includes(q))
                 );
             }
@@ -407,7 +407,7 @@ export function createSauranAdmin(initialConfig = {}) {
             const list = (this.masterData && this.masterData.configs) || [];
             const q = (this.masterConfigSearch || '').trim().toLowerCase();
             if (!q) return list;
-            return list.filter(c => 
+            return list.filter(c =>
                 (c.code && c.code.toLowerCase().includes(q)) ||
                 (c.name && c.name.toLowerCase().includes(q)) ||
                 (c.value && String(c.value).toLowerCase().includes(q)) ||
@@ -592,15 +592,26 @@ export function createSauranAdmin(initialConfig = {}) {
             }
         },
 
+        formatVolume(val) {
+            const n = parseFloat(val) || 0;
+            return Math.abs(n - Math.round(n)) < 0.005 ? String(Math.round(n)) : n.toFixed(2);
+        },
+
         openVerificationModal(item) {
             this.activeVerificationItem = item;
             this.modalEditMandiriOpen = false;
-            this.modalVolMandiri = Number(item.volume || 0);
+            this.modalVolMandiri = Number(item.volume ?? 0);
             this.modalDriveUrl = item.drive_url || '';
             this.modalNoteMandiri = item.notes || '';
-            this.modalVolAsesor = (item.evaluator && item.evaluator.vol_asesor !== undefined && item.evaluator.vol_asesor !== null)
-                ? item.evaluator.vol_asesor
-                : (item.volume || 0);
+            const hasAsesorEntry = item.evaluator && (
+                Number(item.nilai_akhir ?? 0) > 0 ||
+                Number(item.evaluator.vol_asesor ?? 0) > 0 ||
+                item.evaluator.status_pengesahan === 'Terverifikasi' ||
+                item.evaluator.status_pengesahan === 'Catatan Asesor'
+            );
+            this.modalVolAsesor = hasAsesorEntry
+                ? Number(item.evaluator.vol_asesor ?? 0)
+                : Number(item.volume ?? 0);
             this.modalNoteAsesor = (item.evaluator && item.evaluator.review)
                 ? item.evaluator.review
                 : '';
@@ -618,14 +629,24 @@ export function createSauranAdmin(initialConfig = {}) {
 
             const item = this.activeVerificationItem;
             if (this.modalEditMandiriOpen) {
-                const volMandiri = Math.max(0, Math.min(100, parseInt(this.modalVolMandiri, 10) || 0));
+                const rawMandiri = Number(this.modalVolMandiri);
+                if (Number.isNaN(rawMandiri) || rawMandiri < 0) {
+                    this.showNotificationToast('Jumlah volume atau frekuensi mandiri minimal bernilai 0.', 'error');
+                    return;
+                }
+                const volMandiri = Math.round(rawMandiri * 100) / 100;
                 const driveUrl = (this.modalDriveUrl || '').trim();
                 const noteMandiri = (this.modalNoteMandiri || '').trim();
                 const mandiriSaved = await this.saveMandiriCorrection(item, volMandiri, driveUrl, noteMandiri);
                 if (!mandiriSaved) return;
             }
 
-            const volAsesor = Math.max(0, Math.min(100, parseInt(this.modalVolAsesor, 10) || 0));
+            const rawAsesor = Number(this.modalVolAsesor);
+            if (Number.isNaN(rawAsesor) || rawAsesor < 0) {
+                this.showNotificationToast('Jumlah volume terverifikasi minimal bernilai 0.', 'error');
+                return;
+            }
+            const volAsesor = Math.round(rawAsesor * 100) / 100;
             const noteAsesor = (this.modalNoteAsesor || '').trim();
 
             const saved = await this.saveAsesorVerification(item, volAsesor, noteAsesor);
@@ -643,6 +664,9 @@ export function createSauranAdmin(initialConfig = {}) {
             this.closeKwarranModal();
             const url = new URL('/admin/' + safeTab, window.location.origin);
             url.searchParams.set('kwarran', kwarranName);
+            if (this.dashboardPeriod) {
+                url.searchParams.set('periode', this.dashboardPeriod);
+            }
             window.location.assign(url.pathname + url.search);
         },
 
@@ -701,21 +725,18 @@ export function createSauranAdmin(initialConfig = {}) {
 
             (this.categories || []).forEach(cat => {
                 const items = (this.indicatorsByCategory && this.indicatorsByCategory[cat.id]) || [];
-                let maxPts = 0;
                 let rawAsesor = 0;
 
                 items.forEach(ind => {
                     totalCount++;
-                    const bobot = Number(ind.bobot || 0);
-                    maxPts += bobot;
-
+                    const ptsAsesor = Math.max(0, Number(ind.nilai_akhir ?? 0));
                     const volAsesor = Number(ind.evaluator?.vol_asesor ?? 0);
-                    rawAsesor += Math.round(((bobot * volAsesor) / 100) * 100) / 100;
+                    rawAsesor += ptsAsesor;
 
-                    const isFilled = Number(ind.volume || 0) > 0 || String(ind.drive_url || '').trim() !== '';
+                    const isFilled = Number(ind.nilai_mandiri ?? 0) > 0 || Number(ind.volume || 0) > 0 || String(ind.drive_url || '').trim() !== '';
                     if (isFilled) filledCount++;
 
-                    if (volAsesor > 0) {
+                    if (ptsAsesor > 0 || volAsesor > 0) {
                         sahCount++;
                     } else if (ind.evaluator?.status_pengesahan === 'Catatan Asesor') {
                         revisiCount++;
@@ -723,7 +744,9 @@ export function createSauranAdmin(initialConfig = {}) {
                 });
 
                 const weight = Number(cat.weight || 0);
-                const weighted = maxPts > 0 ? Math.round(((rawAsesor / maxPts) * weight) * 100) / 100 : 0;
+                const weighted = (rawAsesor > 0 && weight > 0)
+                    ? Math.round((rawAsesor * (weight / 100)) * 100) / 100
+                    : 0;
                 const scoreKey = scoreKeyByCatId[cat.id] || cat.id;
                 scores[scoreKey] = weighted;
 
@@ -933,19 +956,26 @@ export function createSauranAdmin(initialConfig = {}) {
         // DATA MUTATION
         // =====================================================================
 
-        applyMandiriState(item, vol, driveUrl, notes) {
-            item.volume = vol;
+        applyMandiriState(item, vol, pts, driveUrl, notes) {
+            const bobot = Math.max(0, Number(item.bobot || 0));
+            const cleanVol = Math.round(Math.max(0, Number(vol) || 0) * 100) / 100;
+            const cleanPts = Math.round(Math.max(0, Number(pts) || 0) * 100) / 100;
+
+            item.volume = cleanVol;
+            item.nilai_mandiri = cleanPts;
+            item.percent = bobot > 0 ? Math.round((cleanPts / bobot) * 100) : 0;
             item.drive_url = driveUrl;
             item.notes = notes;
             const hasUrl = driveUrl !== '';
-            item.status = (vol > 0 && hasUrl) ? 'lengkap' : (vol > 0 ? 'sebagian' : 'belum');
-            item.status_label = (vol > 0 && hasUrl) ? 'Lengkap' : (vol > 0 ? 'Sebagian' : 'Belum Lengkap');
-            item.status_class = (vol > 0 && hasUrl)
+            const hasEntry = cleanPts > 0 || cleanVol > 0;
+            item.status = (hasEntry && hasUrl) ? 'lengkap' : (hasEntry ? 'sebagian' : 'belum');
+            item.status_label = (hasEntry && hasUrl) ? 'Lengkap' : (hasEntry ? 'Sebagian' : 'Belum Lengkap');
+            item.status_class = (hasEntry && hasUrl)
                 ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                : (vol > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200');
+                : (hasEntry ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200');
             if (item.evaluator) {
-                const volAsesor = Number(item.evaluator.vol_asesor ?? 0);
-                item.evaluator.volume_diakui = volAsesor + ' dari ' + vol + ' diajukan';
+                const ptsAsesor = Number(item.nilai_akhir ?? 0);
+                item.evaluator.volume_diakui = ptsAsesor.toFixed(2) + ' dari ' + cleanPts.toFixed(2) + ' Poin diajukan';
             }
         },
 
@@ -992,19 +1022,25 @@ export function createSauranAdmin(initialConfig = {}) {
                 return false;
             }
 
+            const bobot = Math.max(0, Number(item.bobot || 0));
+            const cleanVol = Math.round(Math.max(0, Number(vol) || 0) * 100) / 100;
+
             const data = await this.postEvidencePayload({
                 tab: this.resolveActiveCategoryCode(),
                 indicator_id: item.id_indikator || item.no,
-                val_jum: vol,
+                val_jum: cleanVol,
                 val_url: driveUrl,
                 val_note: notes,
                 mode: 'mandiri',
+                periode: this.dashboardPeriod,
                 kwarran_id: parseInt(kwarranId, 10)
             }, 'Gagal menyimpan koreksi data ranting.');
 
             if (!data) return false;
 
-            this.applyMandiriState(item, vol, driveUrl, notes);
+            const savedVol = Number(data?.data?.volume ?? cleanVol);
+            const savedPts = Number(data?.data?.nilai ?? Math.round((savedVol * (bobot / 100)) * 100) / 100);
+            this.applyMandiriState(item, savedVol, savedPts, driveUrl, notes);
             this.recalculateActiveKwarranTotals();
             return true;
         },
@@ -1019,7 +1055,14 @@ export function createSauranAdmin(initialConfig = {}) {
                 return false;
             }
 
-            const volAsesor = Math.max(0, Math.min(100, parseInt(overrideVol !== null ? overrideVol : (item.evaluator?.vol_asesor ?? item.volume), 10) || 0));
+            const bobot = Math.max(0, Number(item.bobot || 0));
+            const fallbackVol = Number(item.evaluator?.vol_asesor ?? item.volume ?? 0);
+            const rawVol = Number(overrideVol !== null ? overrideVol : fallbackVol);
+            if (Number.isNaN(rawVol) || rawVol < 0) {
+                this.showNotificationToast('Jumlah volume terverifikasi minimal bernilai 0.', 'error');
+                return false;
+            }
+            const volAsesor = Math.round(rawVol * 100) / 100;
             const noteAsesor = (overrideNote !== null ? overrideNote : (item.evaluator?.review ?? 'Validasi asesor')).trim();
 
             const data = await this.postEvidencePayload({
@@ -1028,6 +1071,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 val_jum1: volAsesor,
                 val_note1: noteAsesor,
                 mode: 'asesor',
+                periode: this.dashboardPeriod,
                 kwarran_id: parseInt(kwarranId, 10)
             }, 'Gagal menyimpan penilaian asesor.');
 
@@ -1036,15 +1080,17 @@ export function createSauranAdmin(initialConfig = {}) {
             if (!item.evaluator) {
                 item.evaluator = {};
             }
-            const bobot = Number(item.bobot || 0);
-            const valAsesor = Number(data?.data?.nilai ?? ((bobot * volAsesor) / 100));
-            item.evaluator.vol_asesor = volAsesor;
-            item.evaluator.review = noteAsesor || (Number(item.volume || 0) > 0 ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.');
-            item.evaluator.volume_diakui = volAsesor + ' dari ' + Number(item.volume || 0) + ' diajukan';
-            item.evaluator.skor_final = valAsesor.toFixed(1) + ' / ' + bobot.toFixed(0) + ' Poin';
-            item.evaluator.status_pengesahan = volAsesor > 0
+            const savedVol = Number(data?.data?.volume ?? volAsesor);
+            const valAsesor = Number(data?.data?.nilai ?? Math.round((savedVol * (bobot / 100)) * 100) / 100);
+            const ptsMandiri = Number(item.nilai_mandiri ?? 0);
+            item.nilai_akhir = valAsesor;
+            item.evaluator.vol_asesor = savedVol;
+            item.evaluator.review = noteAsesor || (ptsMandiri > 0 ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.');
+            item.evaluator.volume_diakui = valAsesor.toFixed(2) + ' dari ' + ptsMandiri.toFixed(2) + ' Poin diajukan';
+            item.evaluator.skor_final = valAsesor.toFixed(2) + ' Poin';
+            item.evaluator.status_pengesahan = (valAsesor > 0 || savedVol > 0)
                 ? 'Terverifikasi'
-                : (noteAsesor !== '' ? 'Catatan Asesor' : (Number(item.volume || 0) > 0 ? 'Belum Dinilai' : 'Belum Ada Eviden'));
+                : (noteAsesor !== '' ? 'Catatan Asesor' : (ptsMandiri > 0 ? 'Belum Dinilai' : 'Belum Ada Eviden'));
 
             this.recalculateActiveKwarranTotals();
             this.showNotificationToast('Penilaian asesor butir #' + (item.code || item.no) + ' berhasil disimpan.', 'success');
@@ -1619,7 +1665,7 @@ export function createSauranAdmin(initialConfig = {}) {
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const isCreate = (this.modalKomisiMode === 'create');
             const url = isCreate ? '/admin/master-data/komisi-asesor' : `/admin/master-data/komisi-asesor/${f.id}`;
-            
+
             const formData = new FormData();
             formData.append('name_asesor', f.name.trim());
             formData.append('jab_asesor', f.jabatan.trim());

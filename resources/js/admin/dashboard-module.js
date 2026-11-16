@@ -178,7 +178,7 @@ export function createDashboardModule(cfg = {}) {
                                     if (!cat) return '';
                                     const score = parseFloat(scores[cat.key] || 0).toFixed(2);
                                     const badge = cat.group === 'bidang_1' ? '[60% KEP. KWARNAS]' : '[40% PETIK PH2530]';
-                                    return ` ${badge} Capaian: ${ctx.raw}% (${score} / ${cat.weight} Poin)`;
+                                    return ` ${badge} Capaian: ${ctx.raw}% (${score} Poin)`;
                                 }
                             }
                         }
@@ -249,6 +249,9 @@ export function createDashboardModule(cfg = {}) {
                 url.searchParams.set('periode', this.dashboardPeriod);
                 url.searchParams.set('kwartir', this.dashboardKwartir);
                 url.searchParams.set('score_type', this.dashboardScoreType);
+                if (this.activeKwarran && (this.activeKwarran.id_instansi || this.activeKwarran.name)) {
+                    url.searchParams.set('verifikasi_kwarran', String(this.activeKwarran.id_instansi || this.activeKwarran.name));
+                }
 
                 const response = await fetch(url.toString(), {
                     headers: {
@@ -265,6 +268,9 @@ export function createDashboardModule(cfg = {}) {
                 if (json.success && json.data) {
                     const d = json.data;
                     this.dashboardLeaderboard = d.leaderboard || [];
+                    if (Array.isArray(d.leaderboard)) {
+                        this.leaderboard = d.leaderboard;
+                    }
                     this.dashboardKwarcabProfile = d.kwarcabProfile || {};
                     this.dashboardActiveProfile = d.activeProfile || d.kwarcabProfile || {};
                     this.dashboardIsKwarcab = d.isKwarcab ?? true;
@@ -275,6 +281,16 @@ export function createDashboardModule(cfg = {}) {
                     this.dashboardPeriods = d.periods || this.dashboardPeriods;
                     this.dashboardScoreType = d.scoreType || this.dashboardScoreType;
                     this.dashboardPeriod = d.selectedYear || this.dashboardPeriod;
+                    if (d.activeKwarran) {
+                        this.activeKwarran = d.activeKwarran;
+                    }
+                    if (d.indicatorsByCategory) {
+                        this.indicatorsByCategory = d.indicatorsByCategory;
+                        const activeList = d.indicatorsByCategory[this.activeCategory] || [];
+                        this.indicators = activeList;
+                        this.selectedIndicator = activeList[0] || this.selectedIndicator;
+                    }
+                    this.lastRekapFetchAt = 0;
                 }
             } catch (err) {
                 console.error('loadDashboardData error:', err);

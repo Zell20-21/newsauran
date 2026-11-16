@@ -38,8 +38,19 @@
             </button>
         </div>
 
-        {{-- Status Filter & Search Input --}}
+        {{-- Period, Status Filter & Search Input --}}
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+            <select aria-label="Pilih Periode Verifikasi"
+                    :value="dashboardPeriod"
+                    @change="setDashboardPeriod($event.target.value)"
+                    class="px-3 py-2 bg-stone-50 hover:bg-white focus:bg-white border border-stone-300 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage min-h-[38px] cursor-pointer">
+                <template x-for="p in dashboardPeriods" :key="p.id_periode">
+                    <option :value="p.th_periode"
+                            :selected="p.th_periode === dashboardPeriod"
+                            x-text="p.th_periode + (p.is_active ? ' (Aktif)' : '')"></option>
+                </template>
+            </select>
+
             <select x-model="verifikasiStatusFilter"
                     aria-label="Filter status kelengkapan eviden"
                     class="px-3 py-2 bg-stone-50 hover:bg-white focus:bg-white border border-stone-300 rounded-xl text-xs font-semibold text-stone-700 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage min-h-[38px] cursor-pointer">
@@ -160,7 +171,7 @@
                             <td class="px-4 py-3 text-center font-bold text-stone-600 font-mono" x-text="item.no"></td>
                             <td class="px-4 py-3">
                                 <div class="font-bold text-stone-900 leading-snug" x-text="item.name"></div>
-                                <div class="text-[11px] text-stone-500 font-mono mt-0.5" x-text="'Maks: ' + item.bobot + ' Poin'"></div>
+                                <div class="text-[11px] text-stone-500 font-mono mt-0.5" x-text="'Bobot: ' + formatVolume(item.bobot) + '%'"></div>
                             </td>
                             <td class="px-4 py-3 max-w-xs space-y-1">
                                 <div class="line-clamp-2 text-stone-700 leading-relaxed" x-text="item.eviden"></div>
@@ -178,13 +189,15 @@
                                     </svg>
                                 </a>
                             </td>
-                            <td class="px-4 py-3 text-right font-black text-taupe font-mono tabular-nums"
-                                x-text="Number(item.nilai_mandiri !== undefined ? item.nilai_mandiri : (item.volume || 0)).toFixed(2)">
+                            <td class="px-4 py-3 text-right font-mono tabular-nums">
+                                <div class="font-black text-taupe" x-text="Number(item.nilai_mandiri ?? 0).toFixed(2)"></div>
+                                <div class="text-[11px] text-stone-500" x-text="'Vol: ' + formatVolume(item.volume ?? 0)"></div>
                             </td>
-                            <td class="px-4 py-3 text-right">
-                                <span class="inline-flex items-center justify-end px-2.5 py-1 rounded-lg bg-stone-100 font-mono font-bold text-sage text-xs tabular-nums border border-stone-200"
-                                      x-text="Number(item.nilai_akhir !== undefined ? item.nilai_akhir : (item.evaluator && item.evaluator.vol_asesor !== undefined ? item.evaluator.vol_asesor : (item.volume || 0))).toFixed(2)">
+                            <td class="px-4 py-3 text-right font-mono tabular-nums">
+                                <span class="inline-flex items-center justify-end px-2.5 py-1 rounded-lg bg-stone-100 font-bold text-sage text-xs border border-stone-200"
+                                      x-text="Number(item.nilai_akhir ?? 0).toFixed(2)">
                                 </span>
+                                <div class="text-[11px] text-stone-500 mt-0.5" x-text="'Vol: ' + formatVolume(item.evaluator?.vol_asesor ?? 0)"></div>
                             </td>
                             <td class="px-4 py-3">
                                 <div class="text-stone-700 text-xs line-clamp-2"

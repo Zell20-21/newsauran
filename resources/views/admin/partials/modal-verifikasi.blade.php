@@ -52,7 +52,7 @@
                 <div class="flex items-start justify-between gap-2">
                     <span class="text-xs sm:text-sm font-bold text-stone-900" x-text="activeVerificationItem?.name"></span>
                     <span class="px-2 py-0.5 rounded bg-amber-100 text-sage font-mono font-bold text-[11px] shrink-0"
-                          x-text="'Maks: ' + (activeVerificationItem?.bobot || 0) + ' Poin'"></span>
+                          x-text="'Bobot: ' + formatVolume(activeVerificationItem?.bobot || 0) + '%'"></span>
                 </div>
                 <p class="text-xs text-stone-600 leading-relaxed" x-text="activeVerificationItem?.eviden"></p>
                 <p class="text-[11px] text-stone-500"
@@ -79,13 +79,14 @@
                 <div x-show="!modalEditMandiriOpen" class="space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <div class="text-xs font-semibold text-stone-500">Capaian Pengajuan Mandiri</div>
-                            <div class="mt-0.5 flex items-baseline gap-1">
-                                <span class="text-xl font-black font-mono text-stone-900" x-text="activeVerificationItem?.volume || 0"></span>
-                                <span class="text-xs font-mono text-stone-500">%</span>
+                            <div class="text-xs font-semibold text-stone-500">Nilai Pengajuan Mandiri</div>
+                            <div class="mt-0.5 flex items-baseline gap-1.5">
+                                <span class="text-xl font-black font-mono text-stone-900" x-text="Number(activeVerificationItem?.nilai_mandiri ?? 0).toFixed(2)">0.00</span>
                             </div>
-                            <div class="text-xs text-stone-600 mt-0.5">
-                                Skor Ajuan: <span class="font-mono font-bold text-stone-800" x-text="(((activeVerificationItem?.volume || 0) / 100) * (activeVerificationItem?.bobot || 0)).toFixed(2) + ' Poin'"></span>
+                            <div class="text-xs text-stone-600 mt-0.5 font-mono">
+                                Bobot: <strong class="text-stone-800" x-text="formatVolume(activeVerificationItem?.bobot || 0) + '%'">0%</strong>
+                                <span aria-hidden="true">&middot;</span>
+                                Volume: <strong class="text-stone-800" x-text="formatVolume(activeVerificationItem?.volume ?? 0)">0</strong>
                             </div>
                         </div>
 
@@ -118,13 +119,18 @@
                 <div x-show="modalEditMandiriOpen" x-cloak class="space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                            <label for="modal-input-vol-mandiri" class="block text-xs font-bold text-stone-800 mb-1">Capaian Mandiri (0 - 100%)</label>
+                            <label for="modal-input-vol-mandiri" class="block text-xs font-bold text-stone-800 mb-1">
+                                Volume / Frekuensi Mandiri
+                            </label>
                             <input id="modal-input-vol-mandiri"
                                    type="number"
                                    min="0"
-                                   max="100"
+                                   step="any"
                                    x-model.number="modalVolMandiri"
+                                   @input="if (modalVolMandiri < 0) modalVolMandiri = 0"
                                    class="w-full text-center text-sm font-bold font-mono p-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage tabular-nums">
+                            <p class="mt-1 text-[11px] font-mono text-stone-500"
+                               x-text="'Perhitungan Nilai: ' + formatVolume(modalVolMandiri) + ' × Bobot ' + formatVolume(activeVerificationItem?.bobot || 0) + '% = ' + ((Math.max(0, parseFloat(modalVolMandiri) || 0)) * ((activeVerificationItem?.bobot || 0) / 100)).toFixed(2)"></p>
                         </div>
                         <div class="sm:col-span-2">
                             <label for="modal-input-drive-url" class="block text-xs font-bold text-stone-800 mb-1">Tautan Google Drive</label>
@@ -154,49 +160,52 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-sand">
                     <span class="text-[11px] font-bold text-sage uppercase tracking-wider">Verifikasi &amp; Catatan Tim Asesor</span>
                     <div class="text-xs font-mono font-bold text-sage">
-                        Capaian: <span x-text="((Math.max(0, Math.min(100, parseInt(modalVolAsesor, 10) || 0)) / 100) * (activeVerificationItem?.bobot || 0)).toFixed(2)"></span>
-                        / <span x-text="activeVerificationItem?.bobot || 0"></span> Poin
+                        <span x-text="'Perhitungan Nilai: ' + formatVolume(modalVolAsesor) + ' × Bobot ' + formatVolume(activeVerificationItem?.bobot || 0) + '% = ' + ((Math.max(0, parseFloat(modalVolAsesor) || 0)) * ((activeVerificationItem?.bobot || 0) / 100)).toFixed(2)">0.00</span>
                     </div>
                 </div>
 
-                {{-- Input Capaian Asesor & Presets --}}
+                {{-- Input Volume Terverifikasi Asesor & Tombol Cepat --}}
                 <div class="space-y-2">
-                    <label for="modal-input-vol-asesor" class="block text-xs font-bold text-stone-900">
-                        Capaian Asesor (0 - 100%)
-                    </label>
+                    <div class="flex items-center justify-between">
+                        <label for="modal-input-vol-asesor" class="block text-xs font-bold text-stone-900">
+                            Volume / Frekuensi Terverifikasi
+                        </label>
+                        <span class="text-[11px] font-mono font-semibold text-stone-500" x-text="'Bobot: ' + formatVolume(activeVerificationItem?.bobot || 0) + '%'"></span>
+                    </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <input id="modal-input-vol-asesor"
                                type="number"
                                min="0"
-                               max="100"
+                               step="any"
                                x-model.number="modalVolAsesor"
+                               @input="if (modalVolAsesor < 0) modalVolAsesor = 0"
                                class="w-28 text-center text-sm font-bold font-mono p-2.5 border border-stone-300 rounded-xl bg-white focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage tabular-nums">
                         
-                        {{-- Preset Buttons --}}
+                        {{-- Preset Volume Cepat --}}
                         <div class="flex flex-wrap items-center gap-1.5 text-xs">
                             <button type="button" 
                                     @click="modalVolAsesor = 0"
-                                    class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 font-mono text-stone-700 cursor-pointer">
+                                    class="min-h-9 px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 font-mono text-stone-700 cursor-pointer">
                                 0
                             </button>
                             <button type="button" 
                                     @click="modalVolAsesor = 50"
-                                    class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 font-mono text-stone-700 cursor-pointer">
+                                    class="min-h-9 px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 font-mono text-stone-700 cursor-pointer">
                                 50
                             </button>
                             <button type="button" 
-                                    @click="modalVolAsesor = 75"
-                                    class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 font-mono text-stone-700 cursor-pointer">
-                                75
-                            </button>
-                            <button type="button" 
                                     @click="modalVolAsesor = 100"
-                                    class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 font-mono text-stone-700 cursor-pointer">
+                                    class="min-h-9 px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 font-mono text-stone-700 cursor-pointer">
                                 100
                             </button>
                             <button type="button" 
-                                    @click="modalVolAsesor = modalEditMandiriOpen ? (modalVolMandiri || 0) : (activeVerificationItem?.volume || 0)"
-                                    class="px-2.5 py-1.5 rounded-lg border border-taupe bg-alabaster hover:bg-alabaster text-sage font-bold text-xs cursor-pointer">
+                                    @click="modalVolAsesor = 200"
+                                    class="min-h-9 px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 font-mono text-stone-700 cursor-pointer">
+                                200
+                            </button>
+                            <button type="button" 
+                                    @click="modalVolAsesor = modalEditMandiriOpen ? (Number(modalVolMandiri) || 0) : Number(activeVerificationItem?.volume ?? 0)"
+                                    class="min-h-9 px-3 py-1.5 rounded-lg border border-taupe bg-alabaster hover:bg-alabaster text-sage font-bold text-xs cursor-pointer">
                                 Samakan Mandiri
                             </button>
                         </div>

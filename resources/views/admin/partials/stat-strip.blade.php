@@ -15,7 +15,6 @@
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
                       x-text="Number(activeKwarran.skor_total ?? activeKwarran.scores?.total ?? 0).toFixed(2)">{{ $statCards['skor']['current'] ?? '0.00' }}</span>
-                <span class="text-xs font-semibold text-stone-500">/ 100.00 Poin</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
                 <span class="text-sage font-semibold font-mono" x-text="'60%: ' + Number(activeKwarran.subtotal_bidang_1 ?? 0).toFixed(2)">60%: {{ $statCards['skor']['subtotal_1'] ?? '0.00' }}</span>
@@ -35,7 +34,7 @@
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
                       x-text="activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 0">{{ $statCards['verifikasi']['sah'] ?? 0 }}</span>
-                <span class="text-xs font-semibold text-stone-500" x-text="'/ ' + (activeKwarran.progress_total ?? 165) + ' Butir Terverifikasi'">/ {{ $statCards['verifikasi']['total'] ?? 165 }} Butir Terverifikasi</span>
+                <span class="text-xs font-semibold text-stone-500" x-text="'dari ' + (activeKwarran.progress_total ?? 165) + ' Butir Terverifikasi'">dari {{ $statCards['verifikasi']['total'] ?? 165 }} Butir Terverifikasi</span>
             </dd>
             <dd class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-stone-600">
                 <span class="text-emerald-700 font-bold" x-text="(activeKwarran.verifikasi ? activeKwarran.verifikasi.sah : 0) + ' Terverifikasi'">{{ $statCards['verifikasi']['sah'] ?? 0 }} Terverifikasi</span>
@@ -57,7 +56,7 @@
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
                       x-text="activeKwarran.progress_filled ?? 156">156</span>
-                <span class="text-xs font-semibold text-stone-500" x-text="'/ ' + (activeKwarran.progress_total ?? 165) + ' Berkas'">/ 165 Berkas</span>
+                <span class="text-xs font-semibold text-stone-500" x-text="'dari ' + (activeKwarran.progress_total ?? 165) + ' Berkas'">dari 165 Berkas</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
                 <span class="inline-flex items-center gap-1 text-sage font-semibold"
@@ -86,7 +85,7 @@
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
                 <span x-text="activeKwarran.wilayah ?? 'Wilayah I'">{{ $statCards['rank']['wilayah'] ?? '-' }}</span>
                 <span class="text-stone-300" aria-hidden="true">&bull;</span>
-                <span class="text-stone-500" x-text="activeKwarran.rank === 1 ? 'Peringkat 1' : ('Selisih: ' + Number(activeKwarran.gap_to_first ?? 0).toFixed(2) + ' Poin')">Selisih: {{ number_format((float) ($statCards['rank']['gap'] ?? 0), 2) }} Poin</span>
+                <span class="text-stone-500" x-text="activeKwarran.rank === 1 ? 'Peringkat 1' : ('Selisih: ' + Number(activeKwarran.gap_to_first ?? 0).toFixed(2))">Selisih: {{ number_format((float) ($statCards['rank']['gap'] ?? 0), 2) }}</span>
             </dd>
         </div>
 

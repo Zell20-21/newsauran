@@ -265,8 +265,8 @@
                         </div>
                         <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                             <span class="text-[10px] text-stone-400 font-mono"
-                                  x-text="kwarranScope === 'all' ? 'Skor Maks: 100 Poin' : (kwarranScope === 'bidang_1' ? 'Skor Maks: 60 Poin' : 'Skor Maks: 40 Poin')">
-                                Skor Maks: 100 Poin
+                                  x-text="kwarranScope === 'all' ? 'Kelompok: 60% Kwarnas + 40% Petik' : (kwarranScope === 'bidang_1' ? 'Kelompok: 60% Kwarnas' : 'Kelompok: 40% Petik')">
+                                Kelompok: 60% Kwarnas + 40% Petik
                             </span>
                         </div>
                     </div>
@@ -293,17 +293,17 @@
                                     <div class="flex items-center gap-2 font-mono">
                                         <template x-if="kwarranScope === 'all'">
                                             <span class="text-stone-900 font-black text-xs sm:text-sm tabular-nums"
-                                                  x-text="Number(k.skor_total || 0).toFixed(2) + ' / 100'">
+                                                  x-text="Number(k.skor_total || 0).toFixed(2)">
                                             </span>
                                         </template>
                                         <template x-if="kwarranScope === 'bidang_1'">
                                             <span class="text-taupe font-black text-xs sm:text-sm tabular-nums"
-                                                  x-text="Number(k.subtotal_bidang_1 || 0).toFixed(2) + ' / 60'">
+                                                  x-text="Number(k.subtotal_bidang_1 || 0).toFixed(2)">
                                             </span>
                                         </template>
                                         <template x-if="kwarranScope === 'bidang_2'">
                                             <span class="text-sage font-black text-xs sm:text-sm tabular-nums"
-                                                  x-text="Number(k.subtotal_bidang_2 || 0).toFixed(2) + ' / 40'">
+                                                  x-text="Number(k.subtotal_bidang_2 || 0).toFixed(2)">
                                             </span>
                                         </template>
                                     </div>
@@ -357,22 +357,22 @@
                         <div class="p-1">
                             <span class="block text-[10px] text-stone-500 uppercase font-sans font-bold">TOTAL SKOR</span>
                             <span class="text-xs sm:text-sm font-black text-stone-900 tabular-nums"
-                                  x-text="Number(dashboardActiveProfile.skor_total || 0).toFixed(2) + ' / 100'">
-                                0.00 / 100
+                                  x-text="Number(dashboardActiveProfile.skor_total || 0).toFixed(2)">
+                                0.00
                             </span>
                         </div>
                         <div class="p-1">
                             <span class="block text-[10px] text-stone-500 uppercase font-sans font-bold">60% KWARNAS</span>
                             <span class="text-xs sm:text-sm font-black text-taupe tabular-nums"
-                                  x-text="Number(dashboardActiveProfile.subtotal_bidang_1 || 0).toFixed(2) + ' / 60'">
-                                0.00 / 60
+                                  x-text="Number(dashboardActiveProfile.subtotal_bidang_1 || 0).toFixed(2)">
+                                0.00
                             </span>
                         </div>
                         <div class="p-1">
                             <span class="block text-[10px] text-stone-500 uppercase font-sans font-bold">40% PETIK</span>
                             <span class="text-xs sm:text-sm font-black text-sage tabular-nums"
-                                  x-text="Number(dashboardActiveProfile.subtotal_bidang_2 || 0).toFixed(2) + ' / 40'">
-                                0.00 / 40
+                                  x-text="Number(dashboardActiveProfile.subtotal_bidang_2 || 0).toFixed(2)">
+                                0.00
                             </span>
                         </div>
                         <div class="p-1">
@@ -452,8 +452,8 @@
                                         <div class="flex items-center gap-2 shrink-0 font-mono">
                                             <span class="text-xs sm:text-sm font-black tabular-nums"
                                                   :class="'{{ $b['group'] }}' === 'bidang_1' ? 'text-taupe' : 'text-sage'"
-                                                  x-text="Number(dashboardActiveProfile.scores ? (dashboardActiveProfile.scores['{{ $b['key'] }}'] ?? 0) : 0).toFixed(2) + ' Poin'">
-                                                0.00 Poin
+                                                  x-text="Number(dashboardActiveProfile.scores ? (dashboardActiveProfile.scores['{{ $b['key'] }}'] ?? 0) : 0).toFixed(2)">
+                                                0.00
                                             </span>
                                             <svg class="w-4 h-4 text-stone-400 transition-transform duration-200"
                                                  :class="dashboardExpandedBidangs[{{ $b['id'] }}] ? 'rotate-180' : ''"
@@ -479,11 +479,14 @@
                                                                         <p class="text-[10px] text-stone-500" x-text="ind.note" x-show="ind.note"></p>
                                                                     </div>
                                                                 </div>
-                                                                <div class="text-right shrink-0 font-mono">
-                                                                    <span class="font-bold text-xs"
-                                                                          :class="dashboardScoreType === 'verifikasi' ? 'text-sage' : 'text-taupe'"
-                                                                          x-text="(dashboardScoreType === 'verifikasi' ? ind.nilai_verifikasi : ind.nilai_mandiri).toFixed(2) + ' / ' + ind.bobot">
-                                                                    </span>
+                                                                <div class="text-right shrink-0 font-mono space-y-0.5">
+                                                                    <div class="font-bold text-xs tabular-nums"
+                                                                         :class="dashboardScoreType === 'verifikasi' ? 'text-sage' : 'text-taupe'"
+                                                                         x-text="Number(dashboardScoreType === 'verifikasi' ? ind.nilai_verifikasi : ind.nilai_mandiri).toFixed(2)">
+                                                                    </div>
+                                                                    <div class="text-[10px] text-stone-500 tabular-nums"
+                                                                         x-text="'Bobot: ' + formatVolume(ind.bobot) + '% · Vol: ' + formatVolume(dashboardScoreType === 'verifikasi' ? ind.volume_verifikasi : ind.volume_mandiri)">
+                                                                    </div>
                                                                 </div>
                                                             </div>
 
