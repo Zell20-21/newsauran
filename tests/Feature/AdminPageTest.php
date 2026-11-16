@@ -118,11 +118,11 @@ class AdminPageTest extends TestCase
     {
         $session = $this->adminSession();
 
-        // 1. Save evidence submission (mandiri mode from admin)
+        // 1. Save evidence submission (mandiri mode from admin, volume = 90 * bobot 50% = 45.0)
         $responseEvidence = $this->withSession($session)->postJson(route('desk.eviden'), [
             'tab' => 'ORGANISASI',
             'indicator_id' => 1,
-            'val_jum' => 95,
+            'val_jum' => 90,
             'val_url' => 'https://drive.google.com/test-admin-evidence-db',
             'val_note' => 'Uji simpan eviden dari panel admin',
             'mode' => 'mandiri',
@@ -139,14 +139,15 @@ class AdminPageTest extends TestCase
             'id_indikator' => 1,
             'url_eviden' => 'https://drive.google.com/test-admin-evidence-db',
             'note_eviden' => 'Uji simpan eviden dari panel admin',
-            'jum_nilai0' => 95,
+            'jum_nilai0' => 90,
+            'val_nilai0' => 45.0,
         ]);
 
-        // 2. Save assessor verification (asesor mode)
+        // 2. Save assessor verification (asesor mode, volume = 200 * bobot 50% = 100.0)
         $responseVerification = $this->withSession($session)->postJson(route('desk.eviden'), [
             'tab' => 'ORGANISASI',
             'indicator_id' => 1,
-            'val_jum1' => 100,
+            'val_jum1' => 200,
             'val_note1' => 'Verifikasi fisik valid dari asesor admin',
             'mode' => 'asesor',
             'kwarran_id' => 4,
@@ -160,7 +161,8 @@ class AdminPageTest extends TestCase
         $this->assertDatabaseHas('app_md_penilaian', [
             'id_instansi' => 4,
             'id_indikator' => 1,
-            'jum_nilai1' => 100,
+            'jum_nilai1' => 200,
+            'val_nilai1' => 100.0,
             'note_asesor' => 'Verifikasi fisik valid dari asesor admin',
         ]);
     }
@@ -605,7 +607,7 @@ class AdminPageTest extends TestCase
             ->postJson(route('desk.eviden'), [
                 'tab' => 'organisasi',
                 'indicator_id' => 1,
-                'volume' => 75,
+                'volume' => 40,
                 'file_link' => 'https://drive.google.com/test',
                 'description' => 'Bukti saat mode tutup',
                 'mode' => 'mandiri',
@@ -626,7 +628,7 @@ class AdminPageTest extends TestCase
             ->postJson(route('desk.eviden'), [
                 'tab' => 'organisasi',
                 'indicator_id' => 1,
-                'volume' => 75,
+                'volume' => 40,
                 'file_link' => 'https://drive.google.com/test',
                 'description' => 'Bukti saat mode buka',
                 'mode' => 'mandiri',
@@ -648,7 +650,7 @@ class AdminPageTest extends TestCase
                 'tab' => 'organisasi',
                 'indicator_id' => 1,
                 'kwarran_id' => $targetKwarranId,
-                'val_jum1' => 85,
+                'val_jum1' => 42.5,
                 'mode' => 'asesor',
             ]);
 
@@ -668,7 +670,7 @@ class AdminPageTest extends TestCase
                 'tab' => 'organisasi',
                 'indicator_id' => 1,
                 'kwarran_id' => $targetKwarranId,
-                'val_jum1' => 85,
+                'val_jum1' => 42.5,
                 'mode' => 'asesor',
             ]);
 

@@ -89,7 +89,7 @@ class DeskSecurityBoundaryTest extends TestCase
             'indicator_id' => 1,
             'tab' => 'organisasi',
             'mode' => 'mandiri',
-            'val_jum' => 100,
+            'val_jum' => 50,
             'val_note' => $xssNote,
             'val_url' => 'https://drive.google.com/test-clean-url',
         ]);

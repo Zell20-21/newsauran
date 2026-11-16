@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class DeskTest extends TestCase
@@ -29,7 +30,7 @@ class DeskTest extends TestCase
         $response->assertSee('PRAMUKA');
         $response->assertSee('DIKLAT');
         $response->assertSee('Penyebaran Informasi');
-        $response->assertSee('Export To PDF');
+        $response->assertSee('Ekspor PDF');
         $response->assertSee('5.00');
         $response->assertSee('bg-sauran-gradient', false);
         $response->assertSee('linear-gradient(180deg, #E6D8C3 0%, #F5F5F0 100%)', false);
@@ -59,7 +60,7 @@ class DeskTest extends TestCase
         $response->assertSee('PRAMUKA');
         $response->assertSee('DIKLAT');
         $response->assertSee('Penyebaran Informasi');
-        $response->assertSee('Export To PDF');
+        $response->assertSee('Ekspor PDF');
         $response->assertSee('5.00');
         $response->assertSee('bg-sauran-gradient', false);
         $response->assertSee('linear-gradient(180deg, #E6D8C3 0%, #F5F5F0 100%)', false);
@@ -88,7 +89,7 @@ class DeskTest extends TestCase
         $response->assertSee('HUMAS-ABDIMAS');
         $response->assertSee('PRAMUKA');
         $response->assertSee('DIKLAT');
-        $response->assertSee('Export To PDF');
+        $response->assertSee('Ekspor PDF');
         $response->assertSee('0.00');
     }
 
@@ -345,6 +346,12 @@ class DeskTest extends TestCase
             $driveUrl = "https://drive.google.com/test-{$slug}-evidence";
             $note = "Catatan eviden pengujian bidang {$slug}";
 
+            $bobotIndikator = (float) DB::table('app_md_indikator')
+                ->where('id_bidang', $expectedBidangId)
+                ->where('order_indikator', 1)
+                ->where('flag_del', 0)
+                ->value('bobot_indikator');
+
             $response = $this->withSession([
                 'user_role' => 'kwarran',
                 'kwarran' => [
@@ -355,7 +362,7 @@ class DeskTest extends TestCase
             ])->postJson(route('desk.eviden'), [
                 'tab' => $slug,
                 'indicator_id' => 1, // Order #1 in each category
-                'val_jum' => 100,
+                'val_jum' => 150,
                 'val_url' => $driveUrl,
                 'val_note' => $note,
                 'mode' => 'mandiri',
@@ -369,7 +376,8 @@ class DeskTest extends TestCase
             $this->assertDatabaseHas('app_md_penilaian', [
                 'id_instansi' => $this->kwarranId(),
                 'id_bidang' => $expectedBidangId,
-                'jum_nilai0' => 100,
+                'jum_nilai0' => 150,
+                'val_nilai0' => round($bobotIndikator * 1.5, 2),
                 'url_eviden' => $driveUrl,
                 'note_eviden' => $note,
             ]);
@@ -426,6 +434,7 @@ class DeskTest extends TestCase
             'id_instansi' => $this->kwarranId(),
             'id_bidang' => 2,
             'jum_nilai1' => 85,
+            'val_nilai1' => 42.5,
             'note_asesor' => $asesorNote,
         ]);
     }
@@ -493,7 +502,7 @@ class DeskTest extends TestCase
             'mode' => 'mandiri',
             'tab' => 'petik_garuda',
             'indicator_id' => 1,
-            'val_jum' => 100,
+            'val_jum' => 200,
             'val_url' => $evidenUrl,
             'val_note' => 'Dokumen penetapan target dan sertifikat',
         ]);
@@ -506,7 +515,8 @@ class DeskTest extends TestCase
         $this->assertDatabaseHas('app_md_penilaian', [
             'id_instansi' => $this->kwarranId(),
             'id_bidang' => 6,
-            'jum_nilai0' => 100,
+            'jum_nilai0' => 200,
+            'val_nilai0' => 100.0,
             'url_eviden' => $evidenUrl,
         ]);
     }
@@ -529,5 +539,80 @@ class DeskTest extends TestCase
 
         $response->assertRedirect(route('desk'));
         $response->assertSessionHas('toast', 'Akses ke Panel Admin hanya untuk Administrator Kwarcab.');
+    }
+
+    public function test_desk_defaults_to_current_active_period_and_supports_switching_periods(): void
+    {
+        $period2027Id = (int) DB::table('app_md_periode')->insertGetId([
+            'name_periode' => 'Evaluasi Kwartir Ranting Tergiat 2027',
+            'th_periode' => 2027,
+            'id_user' => 1,
+            'tgl_data' => now(),
+            'flag_del' => 0,
+        ]);
+
+        $defaultRes = $this->withSession($this->kwarranSession())->get('/desk');
+        $defaultRes->assertOk();
+        $defaultRes->assertSee('desk-periode-select', false);
+        $this->assertSame((int) date('Y'), $defaultRes->viewData('assessmentYear'));
+        $this->assertGreaterThanOrEqual(2, count($defaultRes->viewData('periods')));
+
+        $switchedRes = $this->withSession($this->asesorSession())->get('/desk?periode=2027');
+        $switchedRes->assertOk();
+        $this->assertSame(2027, $switchedRes->viewData('assessmentYear'));
+
+        $ajaxSwitched = $this->withSession($this->kwarranSession())->getJson('/desk?periode=2027&cform=dashboard');
+        $ajaxSwitched->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.assessmentYear', 2027)
+            ->assertJsonPath('data.cform', 'dashboard');
+
+        $save2027 = $this->withSession($this->kwarranSession())->postJson(route('desk.eviden'), [
+            'tab' => 'organisasi',
+            'indicator_id' => 1,
+            'mode' => 'mandiri',
+            'periode' => 2027,
+            'val_jum' => 40,
+            'val_url' => 'https://drive.google.com/periode-2027',
+        ]);
+        $save2027->assertOk()->assertJsonPath('data.id_periode', $period2027Id);
+
+        $invalidPeriode = $this->withSession($this->kwarranSession())->postJson(route('desk.eviden'), [
+            'tab' => 'organisasi',
+            'indicator_id' => 1,
+            'mode' => 'mandiri',
+            'periode' => 2099,
+            'val_jum' => 25,
+        ]);
+        $invalidPeriode->assertStatus(422)->assertJsonValidationErrors(['periode']);
+    }
+
+    public function test_desk_dynamically_reflects_database_max_points_without_hardcoding(): void
+    {
+        $initialSum = (float) DB::table('app_md_indikator')
+            ->where('id_bidang', 1)
+            ->where('flag_del', 0)
+            ->sum('bobot_indikator');
+
+        DB::table('app_md_indikator')
+            ->where('id_bidang', 1)
+            ->where('order_indikator', 1)
+            ->update(['bobot_indikator' => 80]);
+
+        $res = $this->withSession($this->kwarranSession())->get('/desk');
+        $res->assertOk();
+        $orgCat = collect($res->viewData('categories'))->firstWhere('id', 'organisasi');
+        $this->assertEqualsWithDelta($initialSum + 30.0, (float) $orgCat['max_points'], 0.01);
+
+        $this->withSession($this->kwarranSession())->postJson(route('desk.eviden'), [
+            'tab' => 'organisasi',
+            'indicator_id' => 1,
+            'mode' => 'mandiri',
+            'val_jum' => 250,
+            'val_url' => 'https://drive.google.com/dynamic-bobot-80',
+        ])->assertOk()
+            ->assertJsonPath('data.bobot', 80)
+            ->assertJsonPath('data.volume', 250)
+            ->assertJsonPath('data.nilai', 200);
     }
 }

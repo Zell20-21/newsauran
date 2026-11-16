@@ -23,12 +23,21 @@ class AdminLogicUatTest extends TestCase
         foreach ($categories as $index => $category) {
             $driveUrl = "https://drive.google.com/uat-cat-{$index}";
             $mandiriNote = "Catatan mandiri {$category['id']}";
+            $maxPoints = (float) DB::table('app_md_indikator')
+                ->where('id_bidang', $category['id_bidang'])
+                ->where('order_indikator', 1)
+                ->where('flag_del', 0)
+                ->value('bobot_indikator');
+            $mandiriVolume = 80;
+            $asesorVolume = 90;
+            $expectedMandiriPoints = round($maxPoints * ($mandiriVolume / 100.0), 2);
+            $expectedAsesorPoints = round($maxPoints * ($asesorVolume / 100.0), 2);
 
             // Test saving via category slug (e.g. bidang_4, bidang_5, petik_abdimas)
             $mandiriResponse = $this->withSession($session)->postJson(route('desk.eviden'), [
                 'tab' => $category['id'],
                 'indicator_id' => 1,
-                'val_jum' => 80,
+                'val_jum' => $mandiriVolume,
                 'val_url' => $driveUrl,
                 'val_note' => $mandiriNote,
                 'mode' => 'mandiri',
@@ -42,7 +51,7 @@ class AdminLogicUatTest extends TestCase
             $asesorResponse = $this->withSession($session)->postJson(route('desk.eviden'), [
                 'tab' => $category['code'],
                 'indicator_id' => 1,
-                'val_jum1' => 90,
+                'val_jum1' => $asesorVolume,
                 'val_note1' => $asesorNote,
                 'mode' => 'asesor',
                 'kwarran_id' => $kwarranId,
@@ -53,10 +62,12 @@ class AdminLogicUatTest extends TestCase
             $this->assertDatabaseHas('app_md_penilaian', [
                 'id_instansi' => $kwarranId,
                 'id_bidang' => $category['id_bidang'],
-                'jum_nilai0' => 80,
+                'jum_nilai0' => $mandiriVolume,
+                'val_nilai0' => $expectedMandiriPoints,
                 'url_eviden' => $driveUrl,
                 'note_eviden' => $mandiriNote,
-                'jum_nilai1' => 90,
+                'jum_nilai1' => $asesorVolume,
+                'val_nilai1' => $expectedAsesorPoints,
                 'note_asesor' => $asesorNote,
             ]);
         }
@@ -109,7 +120,26 @@ class AdminLogicUatTest extends TestCase
             ]);
         }
 
-        // Give Babakan Madang lower score in Organisasi (50% of 10% = 5.00), leave Rumpin at 0.00
+        // Give Babakan Madang lower score in Organisasi (50% of Ciawi = 162.50), and Garuda at 100% (9.60)
+        foreach ($garudaIndicators as $ind) {
+            DB::table('app_md_penilaian')->insert([
+                'id_periode' => 1,
+                'id_instansi' => $babakanId,
+                'id_bidang' => 6,
+                'id_indikator' => $ind->id_indikator,
+                'url_eviden' => 'https://drive.google.com/bm-garuda',
+                'note_eviden' => 'Lengkap',
+                'jum_nilai0' => 100,
+                'val_nilai0' => (float) $ind->bobot_indikator,
+                'jum_nilai1' => 100,
+                'val_nilai1' => (float) $ind->bobot_indikator,
+                'note_asesor' => 'Terverifikasi penuh',
+                'id_user' => 1,
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ]);
+        }
+
         foreach ($orgIndicators as $ind) {
             DB::table('app_md_penilaian')->insert([
                 'id_periode' => 1,
@@ -129,13 +159,13 @@ class AdminLogicUatTest extends TestCase
             ]);
         }
 
-        // Compare Admin calculation against Desk calculation (Single Source of Truth)
+        // Compare Admin calculation against Desk calculation (Single Source of Truth: Nilai = Poin * Bobot %)
         $deskCiawiResponse = $this->withSession($this->asesorSession())
             ->get('/desk?kwarran=kwarran_ciawi&cmode=2026_final');
         $deskCiawiResponse->assertStatus(200);
         $deskScores = $deskCiawiResponse->viewData('initialCategoryScores');
         $expectedCiawiTotal = round(array_sum($deskScores), 2);
-        $this->assertEqualsWithDelta(12.00, $expectedCiawiTotal, 0.01);
+        $this->assertEqualsWithDelta(329.80, $expectedCiawiTotal, 0.01);
 
         $adminCiawiResponse = $this->withSession($this->adminSession())
             ->get('/admin/dashboard?kwarran=Kwarran%20Ciawi');
@@ -146,13 +176,13 @@ class AdminLogicUatTest extends TestCase
         $top3 = $adminCiawiResponse->viewData('top3');
         $statCards = $adminCiawiResponse->viewData('statCards');
 
-        // Rank 1 must be Ciawi (12.00), Rank 2 Babakan Madang (5.00), Rumpin must be 0.00 (not hardcoded 94.0!)
+        // Rank 1 must be Ciawi (329.80), Rank 2 Babakan Madang (172.10), Rumpin must be 0.00
         $this->assertSame('Kwarran Ciawi', $leaderboard[0]['name']);
         $this->assertSame(1, $leaderboard[0]['rank']);
         $this->assertEqualsWithDelta($expectedCiawiTotal, $leaderboard[0]['skor_total'], 0.01);
 
         $this->assertSame('Kwarran Babakan Madang', $leaderboard[1]['name']);
-        $this->assertEqualsWithDelta(5.00, $leaderboard[1]['skor_total'], 0.01);
+        $this->assertEqualsWithDelta(172.10, $leaderboard[1]['skor_total'], 0.01);
 
         $rumpinRow = collect($leaderboard)->firstWhere('id_instansi', $rumpinId);
         $this->assertNotNull($rumpinRow);
@@ -163,10 +193,10 @@ class AdminLogicUatTest extends TestCase
         $this->assertSame('Kwarran Babakan Madang', $top3['rank2']['name']);
 
         // Active Kwarran & Stat cards must reflect exact Ciawi scores
-        $this->assertEqualsWithDelta(10.00, $activeKwarran['scores']['organisasi'], 0.01);
-        $this->assertEqualsWithDelta(2.00, $activeKwarran['scores']['petik_garuda'], 0.01);
+        $this->assertEqualsWithDelta(325.00, $activeKwarran['scores']['organisasi'], 0.01);
+        $this->assertEqualsWithDelta(4.80, $activeKwarran['scores']['petik_garuda'], 0.01);
         $this->assertEqualsWithDelta($expectedCiawiTotal, $activeKwarran['skor_total'], 0.01);
-        $this->assertSame('12.00', $statCards['skor']['current']);
+        $this->assertSame('329.80', $statCards['skor']['current']);
 
         // Verify live score updates after mutating an indicator via Admin API
         $this->withSession($this->adminSession())->postJson(route('desk.eviden'), [
@@ -181,7 +211,7 @@ class AdminLogicUatTest extends TestCase
         $updatedAdminResponse = $this->withSession($this->adminSession())
             ->get('/admin/dashboard?kwarran=Kwarran%20Ciawi');
         $updatedActive = $updatedAdminResponse->viewData('activeKwarran');
-        $this->assertGreaterThan(12.00, $updatedActive['skor_total']);
+        $this->assertGreaterThan(329.80, $updatedActive['skor_total']);
         $this->assertGreaterThan(0.00, $updatedActive['scores']['keuangan']);
     }
 
@@ -355,5 +385,53 @@ class AdminLogicUatTest extends TestCase
 
         $homeRes2 = $this->get('/');
         $this->assertSame(2028, $homeRes2->viewData('assessmentYear'));
+    }
+
+    public function test_admin_verifikasi_and_dashboard_data_isolate_scores_by_selected_periode(): void
+    {
+        $admin = $this->adminSession();
+        $kwarranId = $this->kwarranId('kwarran_babakanmadang');
+
+        DB::table('app_md_periode')->insert([
+            'name_periode' => 'Evaluasi Kwartir Ranting Tergiat 2027',
+            'th_periode' => 2027,
+            'id_user' => 1,
+            'tgl_data' => now(),
+            'flag_del' => 0,
+        ]);
+
+        // Save volume 200 (200 * 50% = 100) to active 2026 period and volume 300 (300 * 50% = 150) to 2027 period
+        $this->withSession($admin)->postJson(route('desk.eviden'), [
+            'tab' => 'ORGANISASI',
+            'indicator_id' => 1,
+            'mode' => 'asesor',
+            'kwarran_id' => $kwarranId,
+            'periode' => 2026,
+            'val_jum1' => 200,
+            'val_note1' => 'Nilai tahun 2026',
+        ])->assertOk();
+
+        $this->withSession($admin)->postJson(route('desk.eviden'), [
+            'tab' => 'ORGANISASI',
+            'indicator_id' => 1,
+            'mode' => 'asesor',
+            'kwarran_id' => $kwarranId,
+            'periode' => 2027,
+            'val_jum1' => 300,
+            'val_note1' => 'Nilai tahun 2027',
+        ])->assertOk();
+
+        $verif2027 = $this->withSession($admin)
+            ->get('/admin/verifikasi?kwarran=Kwarran%20Babakan%20Madang&periode=2027');
+        $verif2027->assertOk();
+        $ind2027 = $verif2027->viewData('indicators')[0] ?? [];
+        $this->assertEqualsWithDelta(150.0, (float) ($ind2027['nilai_akhir'] ?? 0), 0.01);
+        $this->assertSame('Nilai tahun 2027', $ind2027['evaluator']['review'] ?? '');
+
+        $ajax2026 = $this->withSession($admin)
+            ->getJson('/admin/dashboard/data?periode=2026&kwartir=kwarcab&verifikasi_kwarran='.$kwarranId);
+        $ajax2026->assertOk()
+            ->assertJsonPath('data.selectedYear', 2026)
+            ->assertJsonPath('data.indicatorsByCategory.organisasi.0.nilai_akhir', 100);
     }
 }

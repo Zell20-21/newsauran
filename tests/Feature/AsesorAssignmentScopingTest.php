@@ -144,7 +144,7 @@ class AsesorAssignmentScopingTest extends TestCase
             'indicator_id' => 1,
             'kwarran_id' => $outOfScopeId,
             'mode' => 'asesor',
-            'val_jum1' => 88,
+            'val_jum1' => 44,
             'val_note1' => 'Percobaan lintas wilayah',
         ]);
 
@@ -159,7 +159,7 @@ class AsesorAssignmentScopingTest extends TestCase
             'indicator_id' => 1,
             'kwarran_id' => $inScopeId,
             'mode' => 'asesor',
-            'val_jum1' => 92,
+            'val_jum1' => 46,
             'val_note1' => 'Terverifikasi sesuai wilayah tugas',
         ]);
 

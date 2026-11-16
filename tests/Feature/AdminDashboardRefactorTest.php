@@ -29,7 +29,6 @@ class AdminDashboardRefactorTest extends TestCase
         $this->assertSame(40, $data['totalKwarrans']);
         $this->assertCount(40, $data['leaderboard']);
         $this->assertGreaterThan(0, $data['kwarcabProfile']['skor_total']);
-        $this->assertLessThanOrEqual(100, $data['kwarcabProfile']['skor_total']);
         $this->assertArrayHasKey('organisasi', $data['kwarcabProfile']['scores']);
     }
 

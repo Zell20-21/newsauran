@@ -22,28 +22,45 @@ class AssessmentIntegrityTest extends TestCase
         $response->assertJsonValidationErrors(['val_jum']);
     }
 
-    public function test_store_eviden_rejects_volume_greater_than_100_for_both_mandiri_and_asesor(): void
+    public function test_store_eviden_allows_uncapped_volume_multiplied_by_bobot_while_rejecting_negative(): void
     {
-        $kwarranResponse = $this->withSession($this->kwarranSession())->postJson(route('desk.eviden'), [
+        $negativeAsesor = $this->withSession($this->asesorSession())->postJson(route('desk.eviden'), [
+            'indicator_id' => $this->indicatorId('ORGANISASI'),
+            'kwarran_id' => $this->kwarranId(),
+            'tab' => 'organisasi',
+            'mode' => 'akhir',
+            'val_jum1' => -5,
+        ]);
+
+        $negativeAsesor->assertUnprocessable();
+        $negativeAsesor->assertJsonValidationErrors(['val_jum1']);
+
+        $uncappedMandiri = $this->withSession($this->kwarranSession())->postJson(route('desk.eviden'), [
             'indicator_id' => $this->indicatorId('ORGANISASI'),
             'tab' => 'organisasi',
             'mode' => 'mandiri',
-            'val_jum' => 101,
+            'val_jum' => 350,
+            'val_url' => 'https://drive.google.com/uncapped-mandiri',
         ]);
 
-        $kwarranResponse->assertUnprocessable();
-        $kwarranResponse->assertJsonValidationErrors(['val_jum']);
+        $uncappedMandiri->assertOk()
+            ->assertJsonPath('data.volume', 350)
+            ->assertJsonPath('data.nilai', 175)
+            ->assertJsonPath('data.bobot', 50);
 
         $asesorResponse = $this->withSession($this->asesorSession())->postJson(route('desk.eviden'), [
             'indicator_id' => $this->indicatorId('ORGANISASI'),
             'kwarran_id' => $this->kwarranId(),
             'tab' => 'organisasi',
             'mode' => 'akhir',
-            'val_jum1' => 150,
+            'val_jum1' => 400,
+            'val_note1' => 'Volume terverifikasi 400 kegiatan',
         ]);
 
-        $asesorResponse->assertUnprocessable();
-        $asesorResponse->assertJsonValidationErrors(['val_jum1']);
+        $asesorResponse->assertOk()
+            ->assertJsonPath('data.volume', 400)
+            ->assertJsonPath('data.nilai', 200)
+            ->assertJsonPath('data.bobot', 50);
     }
 
     public function test_asesor_evidence_is_saved_for_the_selected_kwarran(): void
@@ -57,7 +74,7 @@ class AssessmentIntegrityTest extends TestCase
             'kwarran_id' => $targetId,
             'tab' => 'keuangan',
             'mode' => 'akhir',
-            'val_jum1' => 80,
+            'val_jum1' => 250,
             'val_note1' => 'Berkas sesuai.',
         ]);
 
@@ -65,12 +82,13 @@ class AssessmentIntegrityTest extends TestCase
         $this->assertDatabaseHas('app_md_penilaian', [
             'id_instansi' => $targetId,
             'id_indikator' => $indicatorId,
-            'jum_nilai1' => 80,
+            'jum_nilai1' => 250,
+            'val_nilai1' => 125.0,
         ]);
         $this->assertDatabaseMissing('app_md_penilaian', [
             'id_instansi' => $otherId,
             'id_indikator' => $indicatorId,
-            'jum_nilai1' => 80,
+            'jum_nilai1' => 250,
         ]);
     }
 
@@ -187,13 +205,13 @@ class AssessmentIntegrityTest extends TestCase
             'indicator_id' => $indicatorId,
             'tab' => 'organisasi',
             'mode' => 'mandiri',
-            'val_jum' => 10,
+            'val_jum' => 100,
         ];
 
         $this->withSession($this->kwarranSession())->postJson(route('desk.eviden'), $payload)->assertOk();
         $this->withSession($this->kwarranSession())->postJson(route('desk.eviden'), [
             ...$payload,
-            'val_jum' => 20,
+            'val_jum' => 250,
         ])->assertOk();
 
         $this->assertSame(1, DB::table('app_md_penilaian')
@@ -203,7 +221,8 @@ class AssessmentIntegrityTest extends TestCase
         $this->assertDatabaseHas('app_md_penilaian', [
             'id_instansi' => $this->kwarranId(),
             'id_indikator' => $indicatorId,
-            'jum_nilai0' => 20,
+            'jum_nilai0' => 250,
+            'val_nilai0' => 125.0,
         ]);
     }
 

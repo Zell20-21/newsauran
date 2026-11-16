@@ -131,7 +131,7 @@ class SauranUatTest extends TestCase
             'indicator_id' => 1,
             'tab' => 'organisasi',
             'mode' => 'mandiri',
-            'val_jum' => 100,
+            'val_jum' => 50,
             'val_url' => $driveUrl,
             'val_note' => $note,
         ]);
@@ -143,8 +143,8 @@ class SauranUatTest extends TestCase
         $this->assertDatabaseHas('app_md_penilaian', [
             'id_instansi' => $this->kwarranId(),
             'id_indikator' => 1,
-            'jum_nilai0' => 100,
-            'val_nilai0' => 50.00,
+            'jum_nilai0' => 50,
+            'val_nilai0' => 25.00,
             'url_eviden' => $driveUrl,
             'note_eviden' => $note,
         ]);
@@ -158,7 +158,7 @@ class SauranUatTest extends TestCase
             'indicator_id' => 1,
             'tab' => 'organisasi',
             'mode' => 'mandiri',
-            'val_jum' => 100,
+            'val_jum' => 50,
             'val_url' => $tamperUrl,
             'target_id' => $this->kwarranId('kwarran_bojonggede'),
         ]);
@@ -176,8 +176,8 @@ class SauranUatTest extends TestCase
             'indicator_id' => 1,
             'tab' => 'organisasi',
             'mode' => 'mandiri',
-            'val_jum' => 100,
-            'val_jum1' => 100,
+            'val_jum' => 50,
+            'val_jum1' => 50,
             'val_note1' => 'Injected unauthorized asesor note',
         ]);
 
@@ -225,7 +225,7 @@ class SauranUatTest extends TestCase
             'kwarran_id' => $this->kwarranId(),
             'indicator_id' => 1,
             'tab' => 'organisasi',
-            'val_jum1' => 100,
+            'val_jum1' => 50,
             'val_note1' => $asesorNote,
         ]);
 
@@ -236,8 +236,8 @@ class SauranUatTest extends TestCase
         $this->assertDatabaseHas('app_md_penilaian', [
             'id_instansi' => $this->kwarranId(),
             'id_indikator' => 1,
-            'jum_nilai1' => 100,
-            'val_nilai1' => 50.00,
+            'jum_nilai1' => 50,
+            'val_nilai1' => 25.00,
             'note_asesor' => $asesorNote,
         ]);
     }

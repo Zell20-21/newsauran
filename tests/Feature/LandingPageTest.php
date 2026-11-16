@@ -69,6 +69,9 @@ class LandingPageTest extends TestCase
         $response->assertDontSee('Alur Pelaksanaan');
         $response->assertDontSee('Sesi Penilaian 2026: Aktif');
         $response->assertDontSee('Ringkasan Penilaian 2026');
+        $response->assertDontSee('Standar & Lembar Periksa');
+        $response->assertDontSee('(Leuwiliang & Barat)');
+        $response->assertDontSee('(Cibinong Raya)');
     }
 
     public function test_kwarran_login_submission_returns_actionable_feedback(): void
@@ -126,7 +129,7 @@ class LandingPageTest extends TestCase
 
         $response->assertStatus(302);
         $response->assertSessionHasErrors([
-            'passcode' => 'Kode PIN/Passcode wajib diisi.',
+            'passcode' => 'Kata Sandi wajib diisi.',
         ]);
     }
 
@@ -195,6 +198,7 @@ class LandingPageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
+        $response->assertSee('Kwarcab Kabupaten Bogor');
         $response->assertSee('Periode Penilaian 2027');
     }
 
