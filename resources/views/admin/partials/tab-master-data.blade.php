@@ -363,7 +363,9 @@
                         <li class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-stone-50/60 transition-[background-color]">
                             <div class="flex items-center gap-3.5 min-w-0">
                                 <template x-if="km.foto">
-                                    <img :src="km.foto" :alt="km.name" class="w-11 h-11 rounded-full object-cover border border-stone-200 shadow-2xs shrink-0">
+                                    <img :src="km.foto" :alt="km.name" 
+                                         onerror="this.onerror=null; this.src='{{ asset('images/asesor_0.png') }}';"
+                                         class="w-11 h-11 rounded-full object-cover border border-stone-200 shadow-2xs shrink-0">
                                 </template>
                                 <template x-if="!km.foto">
                                     <div class="w-11 h-11 rounded-full bg-sage text-white flex items-center justify-center font-bold text-sm shrink-0 select-none shadow-2xs"
@@ -1359,7 +1361,9 @@
                 <div class="flex items-center gap-4 p-3 bg-stone-50 rounded-xl border border-stone-200">
                     <div class="relative shrink-0">
                         <template x-if="modalKomisiForm.foto_preview">
-                            <img :src="modalKomisiForm.foto_preview" alt="Preview Foto" class="w-16 h-16 rounded-full object-cover border-2 border-sage shadow-xs">
+                            <img :src="modalKomisiForm.foto_preview" alt="Preview Foto" 
+                                 onerror="this.onerror=null; this.src='{{ asset('images/asesor_0.png') }}';"
+                                 class="w-16 h-16 rounded-full object-cover border-2 border-sage shadow-xs">
                         </template>
                         <template x-if="!modalKomisiForm.foto_preview">
                             <div class="w-16 h-16 rounded-full bg-sage/20 border-2 border-dashed border-sage/40 flex items-center justify-center text-sage font-bold text-lg select-none"

@@ -19,6 +19,7 @@
             @if(! empty($person['avatar']))
                 <img src="{{ asset($person['avatar']) }}"
                      alt="{{ $person['name'] }}"
+                     onerror="this.onerror=null; this.src='{{ asset('images/asesor_0.png') }}';"
                      class="w-13 h-13 rounded-xl object-cover border-2 border-alabaster bg-sage shrink-0">
             @else
                 <span class="w-13 h-13 rounded-xl flex items-center justify-center font-mono font-black text-base border-2 shrink-0 bg-sage text-white border-alabaster">

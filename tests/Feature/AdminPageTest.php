@@ -528,11 +528,11 @@ class AdminPageTest extends TestCase
         $session = $this->adminSession();
         Storage::fake('public');
 
-        $validFile = UploadedFile::fake()->create('foto_3mb.jpg', 3072, 'image/jpeg');
+        $validFile = UploadedFile::fake()->create('foto_5mb.jpg', 5120, 'image/jpeg');
         $validRes = $this->withSession($session)
             ->withHeaders(['Accept' => 'application/json'])
             ->post('/admin/master-data/komisi-asesor', [
-                'name_asesor' => 'Test Asesor 3MB',
+                'name_asesor' => 'Test Asesor 5MB',
                 'jab_asesor' => 'Anggota Komisi',
                 'note_asesor' => 'Test Valid Size',
                 'foto_file' => $validFile,
