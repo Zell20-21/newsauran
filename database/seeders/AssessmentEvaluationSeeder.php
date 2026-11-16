@@ -134,15 +134,15 @@ class AssessmentEvaluationSeeder extends Seeder
                 $seedFactor = (($kwarran->id_instansi * 17) + ($indicator->id_indikator * 23)) % 21;
                 $volMandiri = min(100, max(0, $volBaseMin + $seedFactor));
 
-                // Bobot indikator
+                // Bobot indikator berupa persentase (%) dan volume tanpa batas maksimal
                 $bobot = (float) $indicator->bobot_indikator;
-                $valMandiri = round(($bobot * $volMandiri) / 100, 2);
+                $valMandiri = round($volMandiri * ($bobot / 100.0), 2);
 
                 // Asesor verification (val_nilai1)
                 // In ~75% of cases asesor approves same or -5%, in 25% slight revision or partial approval
                 $asesorVariance = (($kwarran->id_instansi + $indicator->id_indikator) % 7) - 3; // -3 to +3
                 $volAsesor = min(100, max(0, $volMandiri + $asesorVariance));
-                $valAsesor = round(($bobot * $volAsesor) / 100, 2);
+                $valAsesor = round($volAsesor * ($bobot / 100.0), 2);
 
                 $noteAsesor = $volAsesor >= 80
                     ? 'Eviden lengkap dan terverifikasi faktual sesuai instrumen.'
@@ -157,9 +157,9 @@ class AssessmentEvaluationSeeder extends Seeder
                     'id_indikator' => (int) $indicator->id_indikator,
                     'url_eviden' => 'https://drive.google.com/file/d/sauran-eviden-'.$kwarran->id_instansi.'-'.$indicator->id_indikator,
                     'note_eviden' => 'Bukti dukung instrumen penilaian '.$indicator->name_indikator.' terlampir.',
-                    'jum_nilai0' => (int) $volMandiri,
+                    'jum_nilai0' => $volMandiri,
                     'val_nilai0' => $valMandiri,
-                    'jum_nilai1' => (int) $volAsesor,
+                    'jum_nilai1' => $volAsesor,
                     'val_nilai1' => $valAsesor,
                     'note_asesor' => $noteAsesor,
                     'id_user' => 1,

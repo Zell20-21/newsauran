@@ -3,6 +3,7 @@
 namespace App\Actions\Assessment;
 
 use App\Http\Controllers\AdminController;
+use App\Models\Periode;
 use App\Models\SysConfig;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -25,15 +26,21 @@ class SaveEvidence
     {
         $isAsesor = in_array($role, ['asesor', 'admin'], true);
         $instansi = $this->resolveInstansi($data, $role, $principal);
-        $periode = DB::table('app_md_periode')
-            ->where('flag_del', 0)
-            ->orderByDesc('th_periode')
-            ->orderByDesc('id_periode')
-            ->first();
+        $requestedYear = isset($data['periode']) && is_numeric($data['periode']) ? (int) $data['periode'] : null;
+
+        if ($requestedYear !== null) {
+            $periode = DB::table('app_md_periode')
+                ->where('flag_del', 0)
+                ->where('th_periode', $requestedYear)
+                ->orderByDesc('id_periode')
+                ->first();
+        } else {
+            $periode = Periode::resolveWithAvailable()['selected'];
+        }
 
         if ($periode === null) {
             throw ValidationException::withMessages([
-                'periode' => ['Periode penilaian aktif tidak tersedia.'],
+                'periode' => ['Periode penilaian yang dipilih tidak tersedia.'],
             ]);
         }
 
@@ -47,6 +54,8 @@ class SaveEvidence
             ]);
         }
 
+        $bobotIndikator = max(0.0, round((float) $indicator->bobot_indikator, 2));
+
         if ($isVerification) {
             if (! SysConfig::isVerifikasiModeOpen()) {
                 throw ValidationException::withMessages([
@@ -54,14 +63,11 @@ class SaveEvidence
                 ]);
             }
 
-            $rawVolume = (int) ($data['val_jum1'] ?? $data['volume'] ?? 0);
-            $volume = max(0, min(100, $rawVolume));
-            $score = $volume > 0
-                ? round(((float) $indicator->bobot_indikator * $volume) / 100, 2)
-                : 0.0;
+            $volume = $this->resolveValidatedVolume($data['val_jum1'] ?? $data['volume'] ?? 0, 'val_jum1');
+            $nilai = round($volume * ($bobotIndikator / 100.0), 2);
             $rolePayload = [
                 'jum_nilai1' => $volume,
-                'val_nilai1' => $score,
+                'val_nilai1' => $nilai,
                 'note_asesor' => (string) ($data['val_note1'] ?? ''),
             ];
         } else {
@@ -71,14 +77,11 @@ class SaveEvidence
                 ]);
             }
 
-            $rawVolume = (int) ($data['val_jum'] ?? $data['volume'] ?? 0);
-            $volume = max(0, min(100, $rawVolume));
-            $score = $volume > 0
-                ? round(((float) $indicator->bobot_indikator * $volume) / 100, 2)
-                : 0.0;
+            $volume = $this->resolveValidatedVolume($data['val_jum'] ?? $data['volume'] ?? 0, 'val_jum');
+            $nilai = round($volume * ($bobotIndikator / 100.0), 2);
             $rolePayload = [
                 'jum_nilai0' => $volume,
-                'val_nilai0' => $score,
+                'val_nilai0' => $nilai,
                 'url_eviden' => (string) ($data['val_url'] ?? $data['file_link'] ?? ''),
                 'note_eviden' => (string) ($data['val_note'] ?? $data['description'] ?? ''),
             ];
@@ -101,9 +104,9 @@ class SaveEvidence
             ];
             $payload = array_merge($key, [
                 'id_bidang' => (int) $bidang->id_bidang,
-                'jum_nilai0' => 0,
+                'jum_nilai0' => 0.0,
                 'val_nilai0' => 0.0,
-                'jum_nilai1' => 0,
+                'jum_nilai1' => 0.0,
                 'val_nilai1' => 0.0,
                 'url_eviden' => '',
                 'note_eviden' => '',
@@ -130,6 +133,7 @@ class SaveEvidence
         }, attempts: 3);
 
         Cache::forget(AdminController::LEADERBOARD_CACHE_KEY);
+        Cache::forget(AdminController::leaderboardCacheKey((int) $periode->id_periode));
 
         return [
             'id_instansi' => (int) $instansi->id_instansi,
@@ -137,8 +141,21 @@ class SaveEvidence
             'id_indikator' => (int) $indicator->id_indikator,
             'id_periode' => (int) $periode->id_periode,
             'volume' => $volume,
-            'nilai' => $score,
+            'nilai' => $nilai,
+            'bobot' => $bobotIndikator,
         ];
+    }
+
+    private function resolveValidatedVolume(mixed $rawValue, string $field): float
+    {
+        $volume = round((float) $rawValue, 2);
+        if ($volume < 0.0) {
+            throw ValidationException::withMessages([
+                $field => ['Volume/poin input harus bernilai minimal 0.'],
+            ]);
+        }
+
+        return $volume;
     }
 
     /**

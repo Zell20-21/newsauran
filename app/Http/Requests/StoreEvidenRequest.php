@@ -97,15 +97,16 @@ class StoreEvidenRequest extends FormRequest
         return [
             'category_id' => ['nullable', 'string', Rule::in($tabs)],
             'indicator_id' => ['required', 'integer', 'min:1'],
-            'volume' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'volume' => ['nullable', 'numeric', 'min:0'],
             'description' => ['nullable', 'string', 'max:300'],
             'file_link' => ['nullable', 'url:http,https', 'max:300'],
             'tab' => ['required', 'string', Rule::in($tabs)],
-            'val_jum' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'val_jum' => ['nullable', 'numeric', 'min:0'],
             'val_url' => ['nullable', 'url:http,https', 'max:300'],
             'val_note' => ['nullable', 'string', 'max:300'],
-            'val_jum1' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'val_jum1' => ['nullable', 'numeric', 'min:0'],
             'val_note1' => ['nullable', 'string', 'max:300'],
+            'periode' => ['nullable', 'integer', 'min:2000', 'max:2100'],
             'mode' => ['required', 'string', Rule::in(['mandiri', 'asesor', 'akhir'])],
             'kwarran_id' => [
                 Rule::requiredIf(fn (): bool => in_array($this->input('mode'), ['asesor', 'akhir'], true) || in_array(session('user_role'), ['admin', 'asesor'], true)),
@@ -120,12 +121,12 @@ class StoreEvidenRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'volume.max' => 'Capaian indikator maksimal bernilai 100%.',
-            'volume.min' => 'Capaian indikator minimal bernilai 0%.',
-            'val_jum.max' => 'Capaian mandiri maksimal bernilai 100%.',
-            'val_jum.min' => 'Capaian mandiri minimal bernilai 0%.',
-            'val_jum1.max' => 'Capaian terverifikasi asesor maksimal bernilai 100%.',
-            'val_jum1.min' => 'Capaian terverifikasi asesor minimal bernilai 0%.',
+            'volume.numeric' => 'Jumlah volume atau frekuensi indikator harus berupa angka.',
+            'volume.min' => 'Jumlah volume atau frekuensi indikator minimal bernilai 0.',
+            'val_jum.numeric' => 'Jumlah volume atau frekuensi mandiri harus berupa angka.',
+            'val_jum.min' => 'Jumlah volume atau frekuensi mandiri minimal bernilai 0.',
+            'val_jum1.numeric' => 'Jumlah volume atau frekuensi terverifikasi asesor harus berupa angka.',
+            'val_jum1.min' => 'Jumlah volume atau frekuensi terverifikasi asesor minimal bernilai 0.',
         ];
     }
 

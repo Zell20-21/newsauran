@@ -2,7 +2,9 @@
 
 namespace App\Actions\Assessment;
 
+use App\Models\Periode;
 use App\Models\SysConfig;
+use App\Support\SauranData;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +27,7 @@ class BuildDashboardData
         ?string $requestedKwarran,
         string $requestedForm,
         ?string $requestedMode,
+        ?int $requestedYear = null,
     ): array {
         $allowedInstansiIds = $role === 'asesor'
             ? $this->scopeResolver->allowedInstansiIdsForPrincipal($principal)
@@ -58,11 +61,8 @@ class BuildDashboardData
             throw new RuntimeException('Instansi Kwartir Ranting yang dipilih tidak ditemukan.');
         }
 
-        $periode = DB::table('app_md_periode')
-            ->where('flag_del', 0)
-            ->orderByDesc('th_periode')
-            ->orderByDesc('id_periode')
-            ->first();
+        $resolvedPeriod = Periode::resolveWithAvailable($requestedYear);
+        $periode = $resolvedPeriod['selected'];
 
         if ($periode === null) {
             throw new RuntimeException('Periode penilaian aktif tidak tersedia.');
@@ -106,8 +106,10 @@ class BuildDashboardData
             ->get()
             ->groupBy('id_bidang');
 
-        [$categories, $indicatorsSelf, $indicatorsFinal, $scoresSelf, $scoresFinal, $evidence] =
-            $this->mapAssessmentData($bidangs, $indicatorRows);
+        $peakByBidang = SauranData::peakPointsByBidang((int) $periode->id_periode);
+
+        [$categories, $indicatorsSelf, $indicatorsFinal, $scoresSelf, $scoresFinal, $pointsSelf, $pointsFinal, $evidence] =
+            $this->mapAssessmentData($bidangs, $indicatorRows, $peakByBidang);
 
         $form = $requestedForm === 'entry_eviden' ? 'entry_eviden' : 'dashboard';
         $defaultMode = $role === 'asesor' ? '2026_final' : '2026_self';
@@ -148,20 +150,25 @@ class BuildDashboardData
             ],
             'indicators' => $isFinal ? $indicatorsFinal : $indicatorsSelf,
             'initialCategoryScores' => $isFinal ? $scoresFinal : $scoresSelf,
+            'initialCategoryPoints' => $isFinal ? $pointsFinal : $pointsSelf,
             'modesData' => [
                 'mandiri' => [
                     'indicators' => $indicatorsSelf,
                     'categoryScores' => $scoresSelf,
+                    'categoryPoints' => $pointsSelf,
                     'radarScores' => array_values($scoresSelf),
                 ],
                 'akhir' => [
                     'indicators' => $indicatorsFinal,
                     'categoryScores' => $scoresFinal,
+                    'categoryPoints' => $pointsFinal,
                     'radarScores' => array_values($scoresFinal),
                 ],
             ],
             'defaultTab' => $categories[0]['id'] ?? array_key_first($indicatorsSelf) ?? 'organisasi',
             'assessmentYear' => (int) $periode->th_periode,
+            'activeAssessmentYear' => $resolvedPeriod['activeYear'],
+            'periods' => $resolvedPeriod['options'],
             'kwarran' => $activeKwarran,
             'cmode' => $mode,
             'cform' => $form,
@@ -221,9 +228,10 @@ class BuildDashboardData
     /**
      * @param  Collection<int, object>  $bidangs
      * @param  Collection<int|string, Collection<int, object>>  $indicatorRows
-     * @return array{0: array<int, array<string, mixed>>, 1: array<string, array<int, array<string, mixed>>>, 2: array<string, array<int, array<string, mixed>>>, 3: array<string, float>, 4: array<string, float>, 5: array<string, array<int, array<string, mixed>>>}
+     * @param  array{mandiri: array<int, float>, akhir: array<int, float>}  $peakByBidang
+     * @return array{0: array<int, array<string, mixed>>, 1: array<string, array<int, array<string, mixed>>>, 2: array<string, array<int, array<string, mixed>>>, 3: array<string, float>, 4: array<string, float>, 5: array<string, float>, 6: array<string, float>, 7: array<string, array<int, array<string, mixed>>>}
      */
-    private function mapAssessmentData(Collection $bidangs, Collection $indicatorRows): array
+    private function mapAssessmentData(Collection $bidangs, Collection $indicatorRows, array $peakByBidang = ['mandiri' => [], 'akhir' => []]): array
     {
         $definitions = collect(config('sauran.categories', []))->keyBy('code');
         $idMap = config('sauran.category_id_map', []);
@@ -232,6 +240,8 @@ class BuildDashboardData
         $final = [];
         $selfScores = [];
         $finalScores = [];
+        $selfPoints = [];
+        $finalPoints = [];
         $evidence = [];
 
         foreach ($bidangs as $bidang) {
@@ -259,10 +269,12 @@ class BuildDashboardData
             $totalMaxPoints = 0.0;
 
             foreach ($rows as $row) {
-                $bobotIndikator = (float) $row->bobot_indikator;
+                $bobotIndikator = max(0.0, round((float) $row->bobot_indikator, 2));
                 $totalMaxPoints += $bobotIndikator;
-                $selfValue = (float) ($row->val_nilai0 ?? 0);
-                $finalValue = (float) ($row->val_nilai1 ?? 0);
+                $selfVol = round(max(0.0, (float) ($row->jum_nilai0 ?? 0)), 2);
+                $finalVol = round(max(0.0, (float) ($row->jum_nilai1 ?? 0)), 2);
+                $selfValue = round(max(0.0, (float) ($row->val_nilai0 ?? 0)), 2);
+                $finalValue = round(max(0.0, (float) ($row->val_nilai1 ?? 0)), 2);
                 $selfRaw += $selfValue;
                 $finalRaw += $finalValue;
 
@@ -270,31 +282,33 @@ class BuildDashboardData
                     'id' => (int) $row->id_indikator,
                     'no' => (int) $row->order_indikator,
                     'name' => (string) $row->name_indikator,
-                    'bobot' => (float) $row->bobot_indikator,
+                    'bobot' => $bobotIndikator,
                 ];
                 $self[$slug][] = $base + [
-                    'volume' => (int) ($row->jum_nilai0 ?? 0),
+                    'volume' => $selfVol,
                     'nilai' => $selfValue,
                 ];
                 $final[$slug][] = $base + [
-                    'volume' => (int) ($row->jum_nilai1 ?? 0),
+                    'volume' => $finalVol,
                     'nilai' => $finalValue,
                 ];
 
-                $volume = (int) ($row->jum_nilai0 ?? 0);
                 $url = (string) ($row->url_eviden ?? '');
+                $hasSelfEntry = $selfValue > 0.0 || $selfVol > 0.0;
                 $evidence[$slug][] = [
                     'id' => 'sub-'.$bidang->code_bidang.'.'.$row->order_indikator,
                     'id_indikator' => (int) $row->id_indikator,
                     'no' => (int) $row->order_indikator,
                     'indikator' => (string) $row->name_indikator,
-                    'bobot' => (float) $row->bobot_indikator,
-                    'status' => $volume > 0 && $url !== '' ? 'Lengkap' : ($volume > 0 ? 'Sebagian' : 'Belum Lengkap'),
+                    'bobot' => $bobotIndikator,
+                    'status' => $hasSelfEntry && $url !== '' ? 'Lengkap' : ($hasSelfEntry ? 'Sebagian' : 'Belum Lengkap'),
                     'eviden_desc' => (string) ($row->note_indikator ?: 'Dokumen eviden kegiatan'),
-                    'vol_mandiri' => $volume,
+                    'vol_mandiri' => $selfVol,
+                    'nilai_mandiri' => $selfValue,
                     'url_mandiri' => $url,
                     'note_mandiri' => (string) ($row->note_eviden ?? ''),
-                    'vol_asesor' => (int) ($row->jum_nilai1 ?? 0),
+                    'vol_asesor' => $finalVol,
+                    'nilai_asesor' => $finalValue,
                     'note_asesor' => (string) ($row->note_asesor ?? ''),
                 ];
             }
@@ -308,6 +322,10 @@ class BuildDashboardData
                 $bidangGroup = (string) ($definition['bidang_group'] ?? ((int) $bidang->id_bidang <= 5 ? 'bidang_1' : 'bidang_2'));
             }
 
+            $bidangId = (int) $bidang->id_bidang;
+            $peakSelf = max(round($selfRaw, 2), (float) ($peakByBidang['mandiri'][$bidangId] ?? 0.0));
+            $peakAkhir = max(round($finalRaw, 2), (float) ($peakByBidang['akhir'][$bidangId] ?? 0.0));
+
             $categories[] = [
                 'id' => $slug,
                 'tab_name' => (string) $bidang->code_bidang,
@@ -315,18 +333,21 @@ class BuildDashboardData
                 'subtitle' => 'Penilaian '.$bidang->name_bidang.' (Bobot = '.number_format($weight, 2).' %)',
                 'weight' => $weight,
                 'weight_label' => number_format($weight, 2).' %',
+                'max_points' => round($totalMaxPoints, 2),
+                'peak_points_mandiri' => $peakSelf,
+                'peak_points_akhir' => $peakAkhir,
                 'bidang_group' => $bidangGroup,
             ];
-            $selfPercentage = $totalMaxPoints > 0 ? ($selfRaw / $totalMaxPoints) : 0.0;
-            $finalPercentage = $totalMaxPoints > 0 ? ($finalRaw / $totalMaxPoints) : 0.0;
-            $selfScores[$slug] = round($selfPercentage * $weight, 2);
-            $finalScores[$slug] = round($finalPercentage * $weight, 2);
+            $selfScores[$slug] = SauranData::weightedCategoryScore($selfRaw, $peakSelf, $weight);
+            $finalScores[$slug] = SauranData::weightedCategoryScore($finalRaw, $peakAkhir, $weight);
+            $selfPoints[$slug] = round($selfRaw, 2);
+            $finalPoints[$slug] = round($finalRaw, 2);
         }
 
         if ($categories === []) {
             throw new RuntimeException('Konfigurasi bidang penilaian tidak sesuai dengan basis data.');
         }
 
-        return [$categories, $self, $final, $selfScores, $finalScores, $evidence];
+        return [$categories, $self, $final, $selfScores, $finalScores, $selfPoints, $finalPoints, $evidence];
     }
 }

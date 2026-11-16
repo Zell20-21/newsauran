@@ -6,6 +6,7 @@ use App\Actions\Admin\BuildAdminDashboardData;
 use App\Actions\Assessment\ResolveAsesorScope;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Models\Periode;
 use App\Support\SauranData;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -28,10 +29,26 @@ class AdminController extends Controller
         'Pragma' => 'no-cache',
     ];
 
+    public static function leaderboardCacheKey(int $periodeId): string
+    {
+        return self::LEADERBOARD_CACHE_KEY.':'.$periodeId;
+    }
+
     public function clearMasterDataCaches(): void
     {
         SauranData::clearLandingCache();
         Cache::forget(self::LEADERBOARD_CACHE_KEY);
+
+        try {
+            $periodeIds = DB::table('app_md_periode')
+                ->where('flag_del', 0)
+                ->pluck('id_periode');
+            foreach ($periodeIds as $pid) {
+                Cache::forget(self::leaderboardCacheKey((int) $pid));
+            }
+        } catch (\Throwable) {
+            // Skip cache key scan when database is temporarily unavailable.
+        }
     }
 
     private function safeAvatarRule(): Closure
@@ -109,11 +126,18 @@ class AdminController extends Controller
             $allKwarrans = SauranData::getFallbackKwarranList();
         }
 
-        // 5 Official Assessment Categories
-        $categories = $this->getCategories();
+        $requestedYear = $request->filled('periode')
+            ? (int) $request->query('periode')
+            : ($request->session()->has('admin_dashboard_periode') ? (int) $request->session()->get('admin_dashboard_periode') : null);
+        if ($request->filled('periode')) {
+            $request->session()->put('admin_dashboard_periode', $requestedYear);
+        }
 
-        // 40 Kwarran complete leaderboard dataset (Single Source of Truth)
-        $leaderboard = $this->getCachedLeaderboard($allKwarrans);
+        // Official assessment categories with peak points for selected period
+        $categories = $this->getCategories($requestedYear);
+
+        // 40 Kwarran complete leaderboard dataset (Single Source of Truth per selected period)
+        $leaderboard = $this->getCachedLeaderboard($allKwarrans, $requestedYear);
 
         // Active Kwarran (default: from query, verification session, or dashboard kwartir focus)
         $selectedKwarranQuery = (string) $request->query('kwarran', $request->session()->get('admin_verification_kwarran', ''));
@@ -128,8 +152,8 @@ class AdminController extends Controller
         }
         $activeKwarran = $this->resolveActiveKwarran($leaderboard, $selectedKwarranQuery);
 
-        // Indicators for all 5 categories (117 total)
-        $indicatorsByCategory = $this->getIndicatorsGroupedByCategory($activeKwarran['id_instansi'] ?? null);
+        // Indicators for all 16 categories in selected period
+        $indicatorsByCategory = $this->getIndicatorsGroupedByCategory($activeKwarran['id_instansi'] ?? null, $requestedYear);
         $indicators = $indicatorsByCategory['organisasi'] ?? [];
 
         // Top 3 Kwarran Tergiat derived dynamically from unified Leaderboard
@@ -224,7 +248,7 @@ class AdminController extends Controller
         $total_kwarran = count($allKwarrans);
 
         // Assessment Year dynamically from database
-        $assessmentYear = (string) (DB::table('app_md_periode')->where('flag_del', 0)->orderByDesc('th_periode')->orderByDesc('id_periode')->value('th_periode') ?? date('Y'));
+        $assessmentYear = (string) Periode::resolveWithAvailable($requestedYear)['selectedYear'];
 
         // Dashboard Data (Aggregated dynamically via AdminDashboardController)
         $dashboardData = app(AdminDashboardController::class)->getDashboardViewData($request);
@@ -1351,13 +1375,16 @@ class AdminController extends Controller
      * @param  array<int, array<string, mixed>>  $kwarrans
      * @return array<int, array<string, mixed>>
      */
-    private function getCachedLeaderboard(array $kwarrans): array
+    private function getCachedLeaderboard(array $kwarrans, ?int $requestedYear = null): array
     {
+        $periode = Periode::resolveWithAvailable($requestedYear)['selected'];
+        $periodeId = (int) ($periode?->id_periode ?? 1);
+
         // Cache brief 15s window invalidated on writes so concurrent polling avoids repeated aggregations.
         return Cache::remember(
-            self::LEADERBOARD_CACHE_KEY,
+            self::leaderboardCacheKey($periodeId),
             now()->addSeconds(15),
-            fn (): array => $this->buildLeaderboard($kwarrans),
+            fn (): array => $this->buildLeaderboard($kwarrans, $requestedYear),
         );
     }
 
@@ -1366,7 +1393,7 @@ class AdminController extends Controller
      *
      * @return array<int, array<string, mixed>>
      */
-    private function getCategories(): array
+    private function getCategories(?int $requestedYear = null): array
     {
         $bidangs = DB::table('app_md_bidang')
             ->where('flag_del', 0)
@@ -1383,10 +1410,13 @@ class AdminController extends Controller
             ->select('id_bidang', DB::raw('count(*) as total'))
             ->pluck('total', 'id_bidang');
 
+        $periode = Periode::resolveWithAvailable($requestedYear)['selected'];
+        $peakByBidang = SauranData::peakPointsByBidang((int) ($periode?->id_periode ?? 1));
+
         $idMap = config('sauran.category_id_map', []);
         $definitions = collect(config('sauran.categories', []));
 
-        return $bidangs->map(function ($b) use ($indicatorCounts, $idMap, $definitions): array {
+        return $bidangs->map(function ($b) use ($indicatorCounts, $peakByBidang, $idMap, $definitions): array {
             $id = (int) $b->id_bidang;
             $slug = $idMap[$id] ?? strtolower(str_replace([' ', '-', '_'], '', (string) $b->code_bidang));
             if ($slug === 'kepramukaan') {
@@ -1405,6 +1435,8 @@ class AdminController extends Controller
                 'code' => (string) $b->code_bidang,
                 'weight' => $weight,
                 'weight_label' => (fmod($weight, 1.0) === 0.0 ? (int) $weight : number_format($weight, 1)).'%',
+                'peak_points_mandiri' => (float) ($peakByBidang['mandiri'][$id] ?? 0.0),
+                'peak_points_akhir' => (float) ($peakByBidang['akhir'][$id] ?? 0.0),
                 'bidang_group' => $group,
                 'icon' => 'folder',
                 'count' => (int) ($indicatorCounts[$id] ?? 0),
@@ -1451,13 +1483,9 @@ class AdminController extends Controller
      * @param  array<int, array<string, mixed>>  $kwarrans
      * @return array<int, array<string, mixed>>
      */
-    private function buildLeaderboard(array $kwarrans): array
+    private function buildLeaderboard(array $kwarrans, ?int $requestedYear = null): array
     {
-        $periode = DB::table('app_md_periode')
-            ->where('flag_del', 0)
-            ->orderByDesc('th_periode')
-            ->orderByDesc('id_periode')
-            ->first();
+        $periode = Periode::resolveWithAvailable($requestedYear)['selected'];
         $periodeId = $periode?->id_periode ?? 1;
 
         $bidangs = DB::table('app_md_bidang')
@@ -1535,12 +1563,27 @@ class AdminController extends Controller
             ->groupBy('pen.id_instansi')
             ->select([
                 'pen.id_instansi',
-                DB::raw("COUNT(CASE WHEN (pen.jum_nilai0 > 0 OR (pen.url_eviden IS NOT NULL AND pen.url_eviden != '')) THEN 1 END) as db_filled"),
+                DB::raw("COUNT(CASE WHEN (pen.jum_nilai0 > 0 OR pen.val_nilai0 > 0 OR (pen.url_eviden IS NOT NULL AND pen.url_eviden != '')) THEN 1 END) as db_filled"),
                 DB::raw('COUNT(CASE WHEN (pen.val_nilai1 > 0 OR pen.jum_nilai1 > 0) THEN 1 END) as db_sah'),
                 DB::raw("COUNT(CASE WHEN ((pen.note_asesor IS NOT NULL AND pen.note_asesor != '') AND pen.val_nilai1 = 0 AND pen.jum_nilai1 = 0) THEN 1 END) as db_revisi"),
             ])
             ->get()
             ->keyBy('id_instansi');
+
+        $peakByBidang = [];
+        foreach ($kwarrans as $k) {
+            $instId = $k['id_instansi'] ?? null;
+            if ($instId === null) {
+                continue;
+            }
+            foreach ($penilaianSums->get($instId, collect()) as $row) {
+                $bId = (int) $row->id_bidang;
+                $val = round(max(0.0, (float) $row->sum_asesor), 2);
+                if ($val > ($peakByBidang[$bId] ?? 0.0)) {
+                    $peakByBidang[$bId] = $val;
+                }
+            }
+        }
 
         $leaderboard = [];
 
@@ -1565,9 +1608,9 @@ class AdminController extends Controller
                 }
 
                 $weight = (float) $bidang->bobot_bidang;
-                $maxPts = (float) ($bidangMaxPoints->get($bidangId)?->max_pts ?? 0);
-                $rawAsesor = (float) ($instSums->get($bidangId)?->sum_asesor ?? 0);
-                $weightedScore = $maxPts > 0.0 ? round(($rawAsesor / $maxPts) * $weight, 2) : 0.0;
+                $rawAsesor = round(max(0.0, (float) ($instSums->get($bidangId)?->sum_asesor ?? 0)), 2);
+                $peak = max($rawAsesor, (float) ($peakByBidang[$bidangId] ?? 0.0));
+                $weightedScore = SauranData::weightedCategoryScore($rawAsesor, $peak, $weight);
                 $pct = $weight > 0.0 ? min(100, (int) round(($weightedScore / $weight) * 100)) : 0;
 
                 $scores[$scoreKey] = $weightedScore;
@@ -1835,12 +1878,7 @@ class AdminController extends Controller
             ->all();
 
         // 3. Configs from app_sys_config & app_md_periode
-        $periode = DB::table('app_md_periode')
-            ->where('flag_del', 0)
-            ->orderByDesc('th_periode')
-            ->orderByDesc('id_periode')
-            ->first();
-        $thPeriode = $periode?->th_periode ?? date('Y');
+        $thPeriode = Periode::resolveWithAvailable()['selectedYear'];
 
         // 3. Configs from app_sys_config
         $configs = [];
@@ -2057,13 +2095,9 @@ class AdminController extends Controller
      *
      * @return array<string, array<int, array<string, mixed>>>
      */
-    private function getIndicatorsGroupedByCategory(?int $kwarranId = null): array
+    public function getIndicatorsGroupedByCategory(?int $kwarranId = null, ?int $requestedYear = null): array
     {
-        $periode = DB::table('app_md_periode')
-            ->where('flag_del', 0)
-            ->orderByDesc('th_periode')
-            ->orderByDesc('id_periode')
-            ->first();
+        $periode = Periode::resolveWithAvailable($requestedYear)['selected'];
         $periodeId = $periode?->id_periode ?? 1;
 
         $idMap = config('sauran.category_id_map', [
@@ -2132,12 +2166,19 @@ class AdminController extends Controller
             $slug = $catKey === 'kepramukaan' ? 'pramuka' : ($catKey ?: ('bidang_'.$bidangId));
             $rows = $grouped->get($bidangId, collect());
             $indicatorsByCategory[$slug] = $rows->map(function ($row): array {
-                $vol = (int) ($row->jum_nilai0 ?? 0);
+                $vol = round(max(0.0, (float) ($row->jum_nilai0 ?? 0)), 2);
+                $volAsesor = round(max(0.0, (float) ($row->jum_nilai1 ?? 0)), 2);
+                $bobot = max(0.0, round((float) $row->bobot_indikator, 2));
+                $valSelf = round(max(0.0, (float) ($row->val_nilai0 ?? 0)), 2);
+                $valAsesor = round(max(0.0, (float) ($row->val_nilai1 ?? 0)), 2);
+                $hasSelfEntry = $valSelf > 0.0 || $vol > 0.0;
+                $hasAsesorEntry = $valAsesor > 0.0 || $volAsesor > 0.0;
+
                 $rawDriveUrl = trim((string) ($row->url_eviden ?? ''));
                 $driveUrl = preg_match('#^https?://#i', $rawDriveUrl) === 1 ? $rawDriveUrl : '';
                 $hasUrl = $driveUrl !== '';
-                $status = ($vol > 0 && $hasUrl) ? 'lengkap' : ($vol > 0 ? 'sebagian' : 'belum');
-                $statusLabel = ($vol > 0 && $hasUrl) ? 'Lengkap' : ($vol > 0 ? 'Sebagian' : 'Belum Lengkap');
+                $status = ($hasSelfEntry && $hasUrl) ? 'lengkap' : ($hasSelfEntry ? 'sebagian' : 'belum');
+                $statusLabel = ($hasSelfEntry && $hasUrl) ? 'Lengkap' : ($hasSelfEntry ? 'Sebagian' : 'Belum Lengkap');
                 $statusClass = match ($status) {
                     'lengkap' => 'bg-emerald-100 text-emerald-800 border border-emerald-200',
                     'sebagian' => 'bg-amber-100 text-amber-800 border border-amber-200',
@@ -2145,15 +2186,11 @@ class AdminController extends Controller
                 };
 
                 $targetMin = 100;
-                $volAsesor = (int) ($row->jum_nilai1 ?? 0);
-                $valSelf = (float) ($row->val_nilai0 ?? 0);
-                $valAsesor = (float) ($row->val_nilai1 ?? 0);
-                $bobot = (float) $row->bobot_indikator;
                 $notes = (string) ($row->note_eviden ?? '');
                 $rawNoteAsesor = (string) ($row->note_asesor ?? '');
-                $statusPengesahan = $volAsesor > 0
+                $statusPengesahan = $hasAsesorEntry
                     ? 'Terverifikasi'
-                    : ($rawNoteAsesor !== '' ? 'Catatan Asesor' : ($vol > 0 ? 'Belum Dinilai' : 'Belum Ada Eviden'));
+                    : ($rawNoteAsesor !== '' ? 'Catatan Asesor' : ($hasSelfEntry ? 'Belum Dinilai' : 'Belum Ada Eviden'));
 
                 return [
                     'no' => (int) $row->order_indikator,
@@ -2167,12 +2204,12 @@ class AdminController extends Controller
                     'eviden' => (string) ($row->note_indikator ?: 'Dokumen eviden dan berkas pendukung kegiatan'),
                     'bobot' => $bobot,
                     'volume' => $vol,
-                    'nilai_mandiri' => round($valSelf, 2),
-                    'nilai_akhir' => round($valAsesor, 2),
+                    'nilai_mandiri' => $valSelf,
+                    'nilai_akhir' => $valAsesor,
                     'target_min' => $targetMin,
-                    'unit' => 'Dokumen / Kegiatan',
-                    'percent' => $targetMin > 0 ? round(($vol / $targetMin) * 100) : 0,
-                    'compliance_status' => $vol >= $targetMin ? 'Melampaui standar kuantitas' : ($vol > 0 ? 'Sebagian standar terpenuhi' : 'Belum ada dokumen yang diunggah'),
+                    'unit' => 'Poin',
+                    'percent' => $bobot > 0.0 ? round(($valSelf / $bobot) * 100) : 0,
+                    'compliance_status' => $valSelf > 0.0 ? 'Poin terisi sesuai bukti dukung' : 'Belum ada dokumen yang diunggah',
                     'drive_url' => $driveUrl,
                     'drive_permission' => $hasUrl ? 'Izin: Tautan Tersedia' : 'Belum Diatur',
                     'notes' => $notes,
@@ -2180,11 +2217,11 @@ class AdminController extends Controller
                     'standard_rule' => 'Meliputi berkas fisik terverifikasi, dokumen PDF sah bertanda tangan, dan tautan Google Drive resmi.',
                     'evaluator' => [
                         'validator' => 'Tim Asesor Kwarcab',
-                        'volume_diakui' => $volAsesor.' dari '.$vol.' diajukan',
+                        'volume_diakui' => number_format($valAsesor, 2).' dari '.number_format($valSelf, 2).' Poin diajukan',
                         'vol_asesor' => $volAsesor,
-                        'skor_final' => number_format($valAsesor, 1).' / '.number_format($bobot, 0).' Poin',
+                        'skor_final' => number_format($valAsesor, 2).' Poin',
                         'status_pengesahan' => $statusPengesahan,
-                        'review' => $rawNoteAsesor !== '' ? $rawNoteAsesor : ($vol > 0 ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.'),
+                        'review' => $rawNoteAsesor !== '' ? $rawNoteAsesor : ($hasSelfEntry ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.'),
                     ],
                 ];
             })->values()->all();

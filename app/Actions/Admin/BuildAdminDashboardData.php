@@ -2,7 +2,7 @@
 
 namespace App\Actions\Admin;
 
-use App\Models\SysConfig;
+use App\Models\Periode;
 use App\Support\SauranData;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -48,29 +48,13 @@ class BuildAdminDashboardData
     ): array {
         $scoreType = in_array($scoreType, ['mandiri', 'verifikasi'], true) ? $scoreType : 'verifikasi';
 
-        // 1. Resolve Periods from Database
-        $periods = DB::table('app_md_periode')
-            ->where('flag_del', 0)
-            ->orderByDesc('th_periode')
-            ->orderByDesc('id_periode')
-            ->get();
-
-        $activeConfigYear = (int) SysConfig::getPeriodeYear('2026');
-
-        // Find active period: matching config or highest year
-        $activePeriod = $periods->firstWhere('th_periode', $activeConfigYear) ?? $periods->first();
-
-        // Selected period: if requested year given, match it; otherwise use activePeriod
-        $selectedPeriod = null;
-        if ($requestedYear !== null && $requestedYear > 0) {
-            $selectedPeriod = $periods->firstWhere('th_periode', $requestedYear);
-        }
-        if ($selectedPeriod === null) {
-            $selectedPeriod = $activePeriod;
-        }
-
+        // 1. Resolve Periods from Database via single Periode resolver
+        $resolvedPeriod = Periode::resolveWithAvailable($requestedYear);
+        $periods = $resolvedPeriod['periods'];
+        $activeConfigYear = $resolvedPeriod['activeYear'];
+        $selectedPeriod = $resolvedPeriod['selected'];
         $selectedPeriodId = $selectedPeriod ? (int) $selectedPeriod->id_periode : 1;
-        $selectedPeriodYear = $selectedPeriod ? (int) $selectedPeriod->th_periode : 2026;
+        $selectedPeriodYear = $resolvedPeriod['selectedYear'];
 
         // 2. Load 16 Bidangs & Indicator Max Points
         $bidangs = DB::table('app_md_bidang')
@@ -91,9 +75,6 @@ class BuildAdminDashboardData
             ->keyBy('id_bidang');
 
         $totalIndicatorsCount = (int) ($bidangMaxPoints->sum('cnt') ?: 165);
-
-        // Map categories definition
-        $categories = $this->buildCategoriesMap($bidangs, $bidangMaxPoints);
 
         // 3. Load 40 Kwarrans
         $rawKwarrans = SauranData::getKwarranList();
@@ -129,12 +110,32 @@ class BuildAdminDashboardData
             ->groupBy('pen.id_instansi')
             ->select([
                 'pen.id_instansi',
-                DB::raw("COUNT(CASE WHEN (pen.jum_nilai0 > 0 OR (pen.url_eviden IS NOT NULL AND pen.url_eviden != '')) THEN 1 END) as db_filled"),
+                DB::raw("COUNT(CASE WHEN (pen.jum_nilai0 > 0 OR pen.val_nilai0 > 0 OR (pen.url_eviden IS NOT NULL AND pen.url_eviden != '')) THEN 1 END) as db_filled"),
                 DB::raw('COUNT(CASE WHEN (pen.val_nilai1 > 0 OR pen.jum_nilai1 > 0) THEN 1 END) as db_sah'),
                 DB::raw("COUNT(CASE WHEN ((pen.note_asesor IS NOT NULL AND pen.note_asesor != '') AND pen.val_nilai1 = 0 AND pen.jum_nilai1 = 0) THEN 1 END) as db_revisi"),
             ])
             ->get()
             ->keyBy('id_instansi');
+
+        // Precompute peak points per bidang across active Kwarrans for the selected period
+        $activeInstansiIds = array_values(array_filter(array_map(static fn (array $k): ?int => $k['id_instansi'] ?? null, $rawKwarrans)));
+        $peakSelfByBidang = [];
+        $peakVerifByBidang = [];
+        foreach ($activeInstansiIds as $instId) {
+            foreach ($penilaianSums->get($instId, collect()) as $row) {
+                $bId = (int) $row->id_bidang;
+                $sSelf = round(max(0.0, (float) $row->sum_self), 2);
+                $sVerif = round(max(0.0, (float) $row->sum_asesor), 2);
+                if ($sSelf > ($peakSelfByBidang[$bId] ?? 0.0)) {
+                    $peakSelfByBidang[$bId] = $sSelf;
+                }
+                if ($sVerif > ($peakVerifByBidang[$bId] ?? 0.0)) {
+                    $peakVerifByBidang[$bId] = $sVerif;
+                }
+            }
+        }
+
+        $categories = $this->buildCategoriesMap($bidangs, $bidangMaxPoints, $peakSelfByBidang, $peakVerifByBidang);
 
         // 5. Build 40 Kwarran Metrics for both Verifikasi and Mandiri
         $leaderboard = [];
@@ -167,14 +168,14 @@ class BuildAdminDashboardData
                 $bidangId = (int) $bidang->id_bidang;
                 $scoreKey = self::BIDANG_SCORE_KEYS[$bidangId] ?? ('bidang_'.$bidangId);
                 $weight = (float) $bidang->bobot_bidang;
-                $maxPts = (float) ($bidangMaxPoints->get($bidangId)?->max_pts ?? 0);
 
-                $rawSelf = (float) ($instSums->get($bidangId)?->sum_self ?? 0);
-                $rawAsesor = (float) ($instSums->get($bidangId)?->sum_asesor ?? 0);
+                $rawSelf = round(max(0.0, (float) ($instSums->get($bidangId)?->sum_self ?? 0)), 2);
+                $rawAsesor = round(max(0.0, (float) ($instSums->get($bidangId)?->sum_asesor ?? 0)), 2);
+                $peakSelf = max($rawSelf, (float) ($peakSelfByBidang[$bidangId] ?? 0.0));
+                $peakVerif = max($rawAsesor, (float) ($peakVerifByBidang[$bidangId] ?? 0.0));
 
-                // Proportional score
-                $scoreM = $maxPts > 0.0 ? round(($rawSelf / $maxPts) * $weight, 2) : 0.0;
-                $scoreV = $maxPts > 0.0 ? round(($rawAsesor / $maxPts) * $weight, 2) : 0.0;
+                $scoreM = SauranData::weightedCategoryScore($rawSelf, $peakSelf, $weight);
+                $scoreV = SauranData::weightedCategoryScore($rawAsesor, $peakVerif, $weight);
 
                 $scoresMandiri[$scoreKey] = $scoreM;
                 $scoresVerifikasi[$scoreKey] = $scoreV;
@@ -465,13 +466,19 @@ class BuildAdminDashboardData
      *
      * @param  Collection<int, object>  $bidangs
      * @param  Collection<int|string, object>  $bidangMaxPoints
+     * @param  array<int, float>  $peakSelfByBidang
+     * @param  array<int, float>  $peakVerifByBidang
      * @return array<int, array<string, mixed>>
      */
-    private function buildCategoriesMap(Collection $bidangs, Collection $bidangMaxPoints): array
-    {
+    private function buildCategoriesMap(
+        Collection $bidangs,
+        Collection $bidangMaxPoints,
+        array $peakSelfByBidang = [],
+        array $peakVerifByBidang = [],
+    ): array {
         $idMap = config('sauran.category_id_map', []);
 
-        return $bidangs->map(function (object $b) use ($idMap, $bidangMaxPoints): array {
+        return $bidangs->map(function (object $b) use ($idMap, $bidangMaxPoints, $peakSelfByBidang, $peakVerifByBidang): array {
             $id = (int) $b->id_bidang;
             $slug = self::BIDANG_SCORE_KEYS[$id] ?? ($idMap[$id] ?? 'bidang_'.$id);
             $weight = (float) $b->bobot_bidang;
@@ -487,6 +494,8 @@ class BuildAdminDashboardData
                 'code' => (string) $b->code_bidang,
                 'weight' => $weight,
                 'weight_label' => (fmod($weight, 1.0) === 0.0 ? (int) $weight : number_format($weight, 1)).'%',
+                'peak_points_mandiri' => (float) ($peakSelfByBidang[$id] ?? 0.0),
+                'peak_points_akhir' => (float) ($peakVerifByBidang[$id] ?? 0.0),
                 'bidang_group' => $group,
                 'count' => (int) ($bidangMaxPoints->get($id)?->cnt ?? 0),
             ];
@@ -533,15 +542,15 @@ class BuildAdminDashboardData
                 'order' => (int) $row->order_indikator,
                 'name' => (string) $row->name_indikator,
                 'note' => (string) ($row->note_indikator ?? ''),
-                'bobot' => (float) $row->bobot_indikator,
-                'volume_mandiri' => (int) ($row->jum_nilai0 ?? 0),
-                'nilai_mandiri' => (float) ($row->val_nilai0 ?? 0.0),
-                'volume_verifikasi' => (int) ($row->jum_nilai1 ?? 0),
-                'nilai_verifikasi' => (float) ($row->val_nilai1 ?? 0.0),
+                'bobot' => max(0.0, round((float) $row->bobot_indikator, 2)),
+                'volume_mandiri' => max(0.0, round((float) ($row->jum_nilai0 ?? 0), 2)),
+                'nilai_mandiri' => max(0.0, round((float) ($row->val_nilai0 ?? 0), 2)),
+                'volume_verifikasi' => max(0.0, round((float) ($row->jum_nilai1 ?? 0), 2)),
+                'nilai_verifikasi' => max(0.0, round((float) ($row->val_nilai1 ?? 0), 2)),
                 'url_eviden' => (string) ($row->url_eviden ?? ''),
                 'note_eviden' => (string) ($row->note_eviden ?? ''),
                 'note_asesor' => (string) ($row->note_asesor ?? ''),
-                'status_verifikasi' => ((float) ($row->val_nilai1 ?? 0) > 0 || (int) ($row->jum_nilai1 ?? 0) > 0)
+                'status_verifikasi' => ((float) ($row->val_nilai1 ?? 0) > 0.0 || (float) ($row->jum_nilai1 ?? 0) > 0.0)
                     ? 'sah'
                     : (! empty($row->note_asesor) ? 'revisi' : 'menunggu'),
             ])->values()->all())

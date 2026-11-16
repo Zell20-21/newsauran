@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Faq;
+use App\Models\Periode;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -34,11 +35,7 @@ class SauranData
             }
 
             return Cache::remember('sauran.landing_period', now()->addMinutes(15), function () {
-                $record = DB::table('app_md_periode')
-                    ->where('flag_del', 0)
-                    ->orderByDesc('th_periode')
-                    ->orderByDesc('id_periode')
-                    ->first();
+                $record = Periode::resolveWithAvailable()['selected'];
 
                 return $record ? (array) $record : null;
             });
@@ -908,6 +905,65 @@ class SauranData
                 'points' => 40,
                 'eviden' => 'Laporan musppanitera/raker ranting, catatan identifikasi kendala organisasi, program perbaikan/RTL tertulis, perbandingan capaian kinerja sebelum & sesudah evaluasi.',
             ],
+        ];
+    }
+
+    public static function weightedCategoryScore(float $rawPoints, float $peakPoints, float $weight): float
+    {
+        if ($rawPoints <= 0.0 || $weight <= 0.0) {
+            return 0.0;
+        }
+
+        return round($rawPoints * ($weight / 100.0), 2);
+    }
+
+    /**
+     * Peak accumulated points per bidang across all active Kwarrans for the given period.
+     *
+     * @return array{mandiri: array<int, float>, akhir: array<int, float>}
+     */
+    public static function peakPointsByBidang(int $periodeId): array
+    {
+        $rows = DB::table('app_md_penilaian as pen')
+            ->join('app_md_instansi as inst', function ($join): void {
+                $join->on('inst.id_instansi', '=', 'pen.id_instansi')
+                    ->where('inst.cat_instansi', 'KWARRAN')
+                    ->where('inst.status_aktif', 'AKTIF')
+                    ->where('inst.flag_del', 0);
+            })
+            ->join('app_md_indikator as ind', function ($join): void {
+                $join->on('ind.id_indikator', '=', 'pen.id_indikator')
+                    ->where('ind.flag_del', 0);
+            })
+            ->where('pen.id_periode', $periodeId)
+            ->where('pen.flag_del', 0)
+            ->groupBy('pen.id_instansi', 'ind.id_bidang')
+            ->select([
+                'ind.id_bidang',
+                DB::raw('COALESCE(SUM(pen.val_nilai0), 0) as sum_self'),
+                DB::raw('COALESCE(SUM(pen.val_nilai1), 0) as sum_asesor'),
+            ])
+            ->get();
+
+        $mandiri = [];
+        $akhir = [];
+
+        foreach ($rows as $row) {
+            $bidangId = (int) $row->id_bidang;
+            $sumSelf = round(max(0.0, (float) $row->sum_self), 2);
+            $sumAsesor = round(max(0.0, (float) $row->sum_asesor), 2);
+
+            if ($sumSelf > ($mandiri[$bidangId] ?? 0.0)) {
+                $mandiri[$bidangId] = $sumSelf;
+            }
+            if ($sumAsesor > ($akhir[$bidangId] ?? 0.0)) {
+                $akhir[$bidangId] = $sumAsesor;
+            }
+        }
+
+        return [
+            'mandiri' => $mandiri,
+            'akhir' => $akhir,
         ];
     }
 
