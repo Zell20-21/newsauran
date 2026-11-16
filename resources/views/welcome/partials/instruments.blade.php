@@ -17,13 +17,16 @@
                      return this.activeBidangTab === 'bidang_1' ? this.indicatorsBidang1 : this.indicatorsBidang2;
                  },
 
-                 switchBidangTab(tab) {
+                 switchBidangTab(tab, sync = true) {
                      if (this.activeBidangTab === tab) return;
                      this.activeBidangTab = tab;
                      if (this.categories.length > 0) {
                          this.activeCategory = this.categories[0].id;
                      }
                      this.searchQuery = '';
+                     if (sync) {
+                         window.dispatchEvent(new CustomEvent('switch-bidang-tab', { detail: tab }));
+                     }
                  },
 
                  openCategory(catId) {
@@ -80,6 +83,7 @@
              }"
              x-effect="document.body.style.overflow = drawerOpen ? 'hidden' : ''"
              @open-category.window="openCategory($event.detail)"
+             x-on:switch-bidang-tab.window="switchBidangTab($event.detail, false)"
              @keydown.escape.window="closeDrawer()">
         
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
