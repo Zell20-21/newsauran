@@ -159,13 +159,20 @@ class AdminLogicUatTest extends TestCase
             ]);
         }
 
-        // Compare Admin calculation against Desk calculation (Single Source of Truth: Nilai = (Poin / Poin Maks) * Bobot %)
+        // Compare Admin calculation against Desk calculation (Single Source of Truth: Nilai Akhir = Jumlah Nilai * Bobot Bidang %)
+        $orgTotalBobot = (float) $orgIndicators->sum('bobot_indikator');
+        $garudaTotalBobot = (float) $garudaIndicators->sum('bobot_indikator');
+        $expectedCiawiOrg = round($orgTotalBobot * 0.10, 2);
+        $expectedCiawiGaruda = round(($garudaTotalBobot * 0.5) * 0.04, 2);
+        $expectedCiawiScore = round($expectedCiawiOrg + $expectedCiawiGaruda, 2);
+        $expectedBabakanScore = round((($orgTotalBobot * 0.5) * 0.10) + ($garudaTotalBobot * 0.04), 2);
+
         $deskCiawiResponse = $this->withSession($this->asesorSession())
             ->get('/desk?kwarran=kwarran_ciawi&cmode=2026_final');
         $deskCiawiResponse->assertStatus(200);
         $deskScores = $deskCiawiResponse->viewData('initialCategoryScores');
         $expectedCiawiTotal = round(array_sum($deskScores), 2);
-        $this->assertEqualsWithDelta(12.00, $expectedCiawiTotal, 0.01);
+        $this->assertEqualsWithDelta($expectedCiawiScore, $expectedCiawiTotal, 0.01);
 
         $adminCiawiResponse = $this->withSession($this->adminSession())
             ->get('/admin/dashboard?kwarran=Kwarran%20Ciawi');
@@ -176,13 +183,13 @@ class AdminLogicUatTest extends TestCase
         $top3 = $adminCiawiResponse->viewData('top3');
         $statCards = $adminCiawiResponse->viewData('statCards');
 
-        // Rank 1 must be Ciawi (12.00), Rank 2 Babakan Madang (9.00), Rumpin must be 0.00
+        // Rank 1 must be Ciawi, Rank 2 Babakan Madang, Rumpin must be 0.00
         $this->assertSame('Kwarran Ciawi', $leaderboard[0]['name']);
         $this->assertSame(1, $leaderboard[0]['rank']);
         $this->assertEqualsWithDelta($expectedCiawiTotal, $leaderboard[0]['skor_total'], 0.01);
 
         $this->assertSame('Kwarran Babakan Madang', $leaderboard[1]['name']);
-        $this->assertEqualsWithDelta(9.00, $leaderboard[1]['skor_total'], 0.01);
+        $this->assertEqualsWithDelta($expectedBabakanScore, $leaderboard[1]['skor_total'], 0.01);
 
         $rumpinRow = collect($leaderboard)->firstWhere('id_instansi', $rumpinId);
         $this->assertNotNull($rumpinRow);
@@ -192,11 +199,11 @@ class AdminLogicUatTest extends TestCase
         $this->assertSame('Kwarran Ciawi', $top3['rank1']['name']);
         $this->assertSame('Kwarran Babakan Madang', $top3['rank2']['name']);
 
-        // Active Kwarran & Stat cards must reflect exact Ciawi scores (Organisasi: 10.00, Garuda: 2.00)
-        $this->assertEqualsWithDelta(10.00, $activeKwarran['scores']['organisasi'], 0.01);
-        $this->assertEqualsWithDelta(2.00, $activeKwarran['scores']['petik_garuda'], 0.01);
+        // Active Kwarran & Stat cards must reflect exact Ciawi scores
+        $this->assertEqualsWithDelta($expectedCiawiOrg, $activeKwarran['scores']['organisasi'], 0.01);
+        $this->assertEqualsWithDelta($expectedCiawiGaruda, $activeKwarran['scores']['petik_garuda'], 0.01);
         $this->assertEqualsWithDelta($expectedCiawiTotal, $activeKwarran['skor_total'], 0.01);
-        $this->assertSame('12.00', $statCards['skor']['current']);
+        $this->assertSame(number_format($expectedCiawiScore, 2, '.', ''), $statCards['skor']['current']);
 
         // Verify live score updates after mutating an indicator via Admin API
         $this->withSession($this->adminSession())->postJson(route('desk.eviden'), [
@@ -211,7 +218,7 @@ class AdminLogicUatTest extends TestCase
         $updatedAdminResponse = $this->withSession($this->adminSession())
             ->get('/admin/dashboard?kwarran=Kwarran%20Ciawi');
         $updatedActive = $updatedAdminResponse->viewData('activeKwarran');
-        $this->assertGreaterThan(12.00, $updatedActive['skor_total']);
+        $this->assertGreaterThan($expectedCiawiScore, $updatedActive['skor_total']);
         $this->assertGreaterThan(0.00, $updatedActive['scores']['keuangan']);
     }
 

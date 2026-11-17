@@ -910,13 +910,11 @@ class SauranData
 
     public static function weightedCategoryScore(float $rawPoints, float $maxPoints, float $weight): float
     {
-        if ($rawPoints <= 0.0 || $maxPoints <= 0.0 || $weight <= 0.0) {
+        if ($rawPoints <= 0.0 || $weight <= 0.0) {
             return 0.0;
         }
 
-        $cappedPoints = min($rawPoints, $maxPoints);
-
-        return round(($cappedPoints / $maxPoints) * $weight, 2);
+        return round($rawPoints * ($weight / 100.0), 2);
     }
 
     /**

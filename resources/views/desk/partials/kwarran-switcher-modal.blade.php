@@ -3,7 +3,7 @@
      x-cloak
      style="display: none;"
      @keydown.escape.window="closeKwarranModal()"
-     class="fixed inset-0 z-50 overflow-y-auto"
+     class="fixed inset-0 z-50 overflow-y-auto no-print screen-only"
      role="dialog" 
      aria-modal="true"
      aria-labelledby="modal-kwarran-switcher-title">

@@ -64,29 +64,29 @@
                        @click="selectSection('instrumen')"
                        :aria-current="activeSection === 'instrumen' ? 'page' : false"
                        :class="activeSection === 'instrumen'
-                           ? 'text-cocoa-deep font-extrabold underline decoration-2 underline-offset-8'
-                           : 'text-sand hover:text-cocoa-deep'"
+                           ? 'text-mint-active font-extrabold underline decoration-2 underline-offset-8'
+                           : 'text-sand hover:text-mint-active'"
                        class="transition-colors py-1.5">Indikator</a>
                     <a href="#tutorial"
                        @click="selectSection('tutorial')"
                        :aria-current="activeSection === 'tutorial' ? 'page' : false"
                        :class="activeSection === 'tutorial'
-                           ? 'text-cocoa-deep font-extrabold underline decoration-2 underline-offset-8'
-                           : 'text-sand hover:text-cocoa-deep'"
+                           ? 'text-mint-active font-extrabold underline decoration-2 underline-offset-8'
+                           : 'text-sand hover:text-mint-active'"
                        class="transition-colors py-1.5">Tutorial</a>
                     <a href="#komisi"
                        @click="selectSection('komisi')"
                        :aria-current="activeSection === 'komisi' ? 'page' : false"
                        :class="activeSection === 'komisi'
-                           ? 'text-cocoa-deep font-extrabold underline decoration-2 underline-offset-8'
-                           : 'text-sand hover:text-cocoa-deep'"
+                           ? 'text-mint-active font-extrabold underline decoration-2 underline-offset-8'
+                           : 'text-sand hover:text-mint-active'"
                        class="transition-colors py-1.5">Tim Penilai</a>
                     <a href="#bantuan"
                        @click="selectSection('bantuan')"
                        :aria-current="activeSection === 'bantuan' ? 'page' : false"
                        :class="activeSection === 'bantuan'
-                           ? 'text-cocoa-deep font-extrabold underline decoration-2 underline-offset-8'
-                           : 'text-sand hover:text-cocoa-deep'"
+                           ? 'text-mint-active font-extrabold underline decoration-2 underline-offset-8'
+                           : 'text-sand hover:text-mint-active'"
                        class="transition-colors py-1.5">Bantuan</a>
                 </div>
 
@@ -149,19 +149,19 @@
              class="lg:hidden border-t border-white/20 bg-sage px-4 py-4 space-y-1.5 text-sm font-semibold text-sand">
             <a href="#instrumen"
                @click="selectSection('instrumen'); mobileMenuOpen = false"
-               :class="activeSection === 'instrumen' ? 'bg-sand text-cocoa-deep font-extrabold' : 'text-sand hover:bg-white/15 hover:text-cocoa-deep'"
+               :class="activeSection === 'instrumen' ? 'bg-white/15 text-mint-active font-extrabold' : 'text-sand hover:bg-white/15 hover:text-mint-active'"
                class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Indikator Penilaian</a>
             <a href="#tutorial"
                @click="selectSection('tutorial'); mobileMenuOpen = false"
-               :class="activeSection === 'tutorial' ? 'bg-sand text-cocoa-deep font-extrabold' : 'text-sand hover:bg-white/15 hover:text-cocoa-deep'"
+               :class="activeSection === 'tutorial' ? 'bg-white/15 text-mint-active font-extrabold' : 'text-sand hover:bg-white/15 hover:text-mint-active'"
                class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Tutorial Penggunaan</a>
             <a href="#komisi"
                @click="selectSection('komisi'); mobileMenuOpen = false"
-               :class="activeSection === 'komisi' ? 'bg-sand text-cocoa-deep font-extrabold' : 'text-sand hover:bg-white/15 hover:text-cocoa-deep'"
+               :class="activeSection === 'komisi' ? 'bg-white/15 text-mint-active font-extrabold' : 'text-sand hover:bg-white/15 hover:text-mint-active'"
                class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Tim Penilai (Komisi)</a>
             <a href="#bantuan"
                @click="selectSection('bantuan'); mobileMenuOpen = false"
-               :class="activeSection === 'bantuan' ? 'bg-sand text-cocoa-deep font-extrabold' : 'text-sand hover:bg-white/15 hover:text-cocoa-deep'"
+               :class="activeSection === 'bantuan' ? 'bg-white/15 text-mint-active font-extrabold' : 'text-sand hover:bg-white/15 hover:text-mint-active'"
                class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Bantuan & Narahubung</a>
             <div class="pt-2">
                 @if(session()->has('kwarran') || session()->has('asesor') || session()->has('admin'))

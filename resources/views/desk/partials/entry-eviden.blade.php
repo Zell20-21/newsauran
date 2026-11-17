@@ -254,7 +254,7 @@
                                           x-text="getItemStatusLabel(item)"></span>
 
                                     <span class="px-2.5 py-0.5 text-[10px] font-mono font-semibold rounded-md bg-stone-50 text-stone-700 border border-stone-200 tabular-nums"
-                                          x-text="'Bobot Indikator: ' + formatVolume(item.bobot)"></span>
+                                          x-text="'Bobot Indikator: ' + formatVolume(item.bobot) + '%'"></span>
 
                                     <svg class="w-4 h-4 text-stone-400 transition-transform duration-200 motion-reduce:transition-none ml-1"
                                          :class="isAccordionOpen(item.id) ? 'rotate-180 text-sauran-green' : ''"
@@ -298,21 +298,20 @@
                                                      <input :id="'nilai-mandiri-' + item.id"
                                                            type="number"
                                                            min="0"
-                                                           max="100"
                                                            step="any"
                                                            x-model.number="item.vol_mandiri"
-                                                           @input="if (item.vol_mandiri < 0) item.vol_mandiri = 0; if (item.vol_mandiri > 100) item.vol_mandiri = 100; recalculateScores()"
-                                                           @change="if (item.vol_mandiri < 0) item.vol_mandiri = 0; if (item.vol_mandiri > 100) item.vol_mandiri = 100; recalculateScores()"
-                                                           @blur="if (item.vol_mandiri < 0) item.vol_mandiri = 0; if (item.vol_mandiri > 100) item.vol_mandiri = 100; recalculateScores()"
+                                                           @input="if (item.vol_mandiri < 0) item.vol_mandiri = 0; recalculateScores()"
+                                                           @change="if (item.vol_mandiri < 0) item.vol_mandiri = 0; recalculateScores()"
+                                                           @blur="if (item.vol_mandiri < 0) item.vol_mandiri = 0; recalculateScores()"
                                                            :disabled="userRole === 'asesor' || !isEntryModeOpen"
                                                            :class="userRole !== 'asesor' 
                                                                ? 'bg-white border-stone-300 focus-visible:border-sauran-green focus-visible:ring-2 focus-visible:ring-sauran-green/25 text-stone-900 cursor-text' 
                                                                : 'bg-stone-100 border-stone-200 text-stone-600 cursor-not-allowed select-none font-semibold'"
                                                            class="w-full p-2.5 border rounded-lg focus:outline-hidden transition-colors font-mono font-medium tabular-nums"
-                                                           placeholder="Masukkan jumlah volume (0 - 100)">
+                                                           placeholder="Masukkan jumlah volume atau frekuensi, minimal 0">
                                                     <p class="mt-1.5 text-[11px] font-mono text-stone-500 tabular-nums"
-                                                       x-text="'Perhitungan Nilai: (' + formatVolume(item.vol_mandiri) + ' / 100) × Bobot Indikator ' + formatVolume(item.bobot) + ' = ' + formatScore((Math.max(0, parseFloat(item.vol_mandiri) || 0)) * ((parseFloat(item.bobot) || 0) / 100))">
-                                                        Perhitungan Nilai: (0 / 100) × Bobot Indikator 0 = 0.00
+                                                       x-text="'Nilai = Volume (' + formatVolume(item.vol_mandiri) + ') × Bobot Indikator (' + formatVolume(item.bobot) + '%) = ' + formatScore((Math.max(0, parseFloat(item.vol_mandiri) || 0)) * ((parseFloat(item.bobot) || 0) / 100))">
+                                                        Nilai = Volume (0) × Bobot Indikator (0%) = 0.00
                                                     </p>
                                                 </div>
 
@@ -407,21 +406,20 @@
                                                      <input :id="'nilai-asesor-' + item.id"
                                                            type="number"
                                                            min="0"
-                                                           max="100"
                                                            step="any"
                                                            x-model.number="item.vol_asesor"
-                                                           @input="if (item.vol_asesor < 0) item.vol_asesor = 0; if (item.vol_asesor > 100) item.vol_asesor = 100; recalculateScores()"
-                                                           @change="if (item.vol_asesor < 0) item.vol_asesor = 0; if (item.vol_asesor > 100) item.vol_asesor = 100; recalculateScores()"
-                                                           @blur="if (item.vol_asesor < 0) item.vol_asesor = 0; if (item.vol_asesor > 100) item.vol_asesor = 100; recalculateScores()"
+                                                           @input="if (item.vol_asesor < 0) item.vol_asesor = 0; recalculateScores()"
+                                                           @change="if (item.vol_asesor < 0) item.vol_asesor = 0; recalculateScores()"
+                                                           @blur="if (item.vol_asesor < 0) item.vol_asesor = 0; recalculateScores()"
                                                            :disabled="userRole !== 'asesor' || !isVerifikasiModeOpen"
                                                            :class="userRole === 'asesor' 
                                                                ? 'bg-white border-stone-300 focus-visible:border-sauran-brown focus-visible:ring-2 focus-visible:ring-sauran-brown/25 text-stone-900 cursor-text' 
                                                                : 'bg-stone-100 border-stone-200 text-stone-500 cursor-not-allowed select-none font-semibold'"
                                                            class="w-full p-2.5 border rounded-lg focus:outline-hidden transition-colors font-mono font-medium tabular-nums"
-                                                           placeholder="Masukkan jumlah volume terverifikasi (0 - 100)">
+                                                           placeholder="Masukkan jumlah volume terverifikasi, minimal 0">
                                                     <p class="mt-1.5 text-[11px] font-mono text-stone-500 tabular-nums"
-                                                       x-text="'Perhitungan Nilai: (' + formatVolume(item.vol_asesor) + ' / 100) × Bobot Indikator ' + formatVolume(item.bobot) + ' = ' + formatScore((Math.max(0, parseFloat(item.vol_asesor) || 0)) * ((parseFloat(item.bobot) || 0) / 100))">
-                                                        Perhitungan Nilai: (0 / 100) × Bobot Indikator 0 = 0.00
+                                                       x-text="'Nilai = Volume (' + formatVolume(item.vol_asesor) + ') × Bobot Indikator (' + formatVolume(item.bobot) + '%) = ' + formatScore((Math.max(0, parseFloat(item.vol_asesor) || 0)) * ((parseFloat(item.bobot) || 0) / 100))">
+                                                        Nilai = Volume (0) × Bobot Indikator (0%) = 0.00
                                                     </p>
                                                 </div>
 

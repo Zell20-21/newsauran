@@ -14,17 +14,17 @@
             {{-- Sisi Kiri: Narasi Institusional & CTA --}}
             <div class="lg:col-span-5 min-w-0 space-y-6 sm:space-y-7">
                 <div class="space-y-3">
-                    <span class="inline-flex items-center text-xs font-semibold text-stone-900 bg-sand/90 backdrop-blur-xs px-3 py-1 rounded-md border border-taupe shadow-2xs">
-                        <span>Kwarcab Kabupaten Bogor · Periode Penilaian {{ $assessmentYear ?? date('Y') }}</span>
+                    <span class="inline-flex items-center text-xs font-semibold text-stone-900 bg-sand/90 backdrop-blur-xs px-3 py-1 rounded-md border border-taupe">
+                        <span>Kwarcab Kabupaten Bogor</span>
                     </span>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-[2.5rem] xl:text-[2.75rem] font-extrabold text-stone-900 tracking-tight leading-[1.15]">
-                        Evaluasi mandiri dan verifikasi bukti kegiatan Kwartir Ranting.
+                        Evaluasi dan Peningkatan Kualitas Kwartir Ranting
                     </h1>
                 </div>
 
                 <p class="text-stone-800 text-sm sm:text-base leading-relaxed font-medium">
-                    Sistem Analisis Unggulan Ranting (<strong class="font-bold text-stone-900">SAURAN</strong>) mendukung penilaian Kwartir Ranting Tergiat se-Kabupaten Bogor dengan semangat <em class="italic font-semibold text-sage">Ngukur Prestasi, Nguatkeun Kolaborasi</em>. Pengurus dapat meninjau syarat berkas pada indikator dan mengunggah dokumen bukti kegiatan secara terstruktur.
+                    <strong class="font-bold text-stone-900">SAURAN</strong> (Sistem Analisis Unggulan Ranting) adalah instrumen evaluasi kwartir tergiat secara online dan sistematis melalui mekanisme self-assessment digital berbasis evidence. SAURAN dikembangkan dalam rangka mewujudkan tata kelola kwartir yang akuntabel, terukur, dan berorientasi kinerja serta untuk mendukung percepatan pencapaian Program Hebat 2030.
                 </p>
 
                 @if(session()->has('kwarran') || session()->has('asesor') || session()->has('admin'))

@@ -171,7 +171,7 @@
                             <td class="px-4 py-3 text-center font-bold text-stone-600 font-mono" x-text="item.no"></td>
                             <td class="px-4 py-3">
                                 <div class="font-bold text-stone-900 leading-snug" x-text="item.name"></div>
-                                <div class="text-[11px] text-stone-500 font-mono mt-0.5" x-text="'Bobot Indikator: ' + formatVolume(item.bobot)"></div>
+                                <div class="text-[11px] text-stone-500 font-mono mt-0.5" x-text="'Bobot Indikator: ' + formatVolume(item.bobot) + '%'"></div>
                             </td>
                             <td class="px-4 py-3 max-w-xs space-y-1">
                                 <div class="line-clamp-2 text-stone-700 leading-relaxed" x-text="item.eviden"></div>

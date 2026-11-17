@@ -125,13 +125,12 @@
                             <input id="modal-input-vol-mandiri"
                                    type="number"
                                    min="0"
-                                   max="100"
                                    step="any"
                                    x-model.number="modalVolMandiri"
-                                   @input="if (modalVolMandiri < 0) modalVolMandiri = 0; if (modalVolMandiri > 100) modalVolMandiri = 100"
+                                   @input="if (modalVolMandiri < 0) modalVolMandiri = 0"
                                    class="w-full text-center text-sm font-bold font-mono p-2 border border-stone-300 rounded-lg bg-white focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage tabular-nums">
                             <p class="mt-1 text-[11px] font-mono text-stone-500"
-                               x-text="'Perhitungan Nilai: (' + formatVolume(modalVolMandiri) + ' / 100) × Bobot Indikator ' + formatVolume(activeVerificationItem?.bobot || 0) + ' = ' + ((Math.max(0, parseFloat(modalVolMandiri) || 0)) * ((activeVerificationItem?.bobot || 0) / 100)).toFixed(2)"></p>
+                               x-text="'Nilai = Volume (' + formatVolume(modalVolMandiri) + ') × Bobot Indikator (' + formatVolume(activeVerificationItem?.bobot || 0) + '%) = ' + ((Math.max(0, parseFloat(modalVolMandiri) || 0)) * ((activeVerificationItem?.bobot || 0) / 100)).toFixed(2)"></p>
                         </div>
                         <div class="sm:col-span-2">
                             <label for="modal-input-drive-url" class="block text-xs font-bold text-stone-800 mb-1">Tautan Google Drive</label>
@@ -161,7 +160,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-sand">
                     <span class="text-[11px] font-bold text-sage uppercase tracking-wider">Verifikasi &amp; Catatan Tim Asesor</span>
                     <div class="text-xs font-mono font-bold text-sage">
-                        <span x-text="'Perhitungan Nilai: (' + formatVolume(modalVolAsesor) + ' / 100) × Bobot Indikator ' + formatVolume(activeVerificationItem?.bobot || 0) + ' = ' + ((Math.max(0, parseFloat(modalVolAsesor) || 0)) * ((activeVerificationItem?.bobot || 0) / 100)).toFixed(2)">0.00</span>
+                        <span x-text="'Nilai = Volume (' + formatVolume(modalVolAsesor) + ') × Bobot Indikator (' + formatVolume(activeVerificationItem?.bobot || 0) + '%) = ' + ((Math.max(0, parseFloat(modalVolAsesor) || 0)) * ((activeVerificationItem?.bobot || 0) / 100)).toFixed(2)">0.00</span>
                     </div>
                 </div>
 
@@ -171,16 +170,15 @@
                         <label for="modal-input-vol-asesor" class="block text-xs font-bold text-stone-900">
                             Volume / Frekuensi Terverifikasi
                         </label>
-                        <span class="text-[11px] font-mono font-semibold text-stone-500" x-text="'Bobot Indikator: ' + formatVolume(activeVerificationItem?.bobot || 0)"></span>
+                        <span class="text-[11px] font-mono font-semibold text-stone-500" x-text="'Bobot Indikator: ' + formatVolume(activeVerificationItem?.bobot || 0) + '%'"></span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <input id="modal-input-vol-asesor"
                                type="number"
                                min="0"
-                               max="100"
                                step="any"
                                x-model.number="modalVolAsesor"
-                               @input="if (modalVolAsesor < 0) modalVolAsesor = 0; if (modalVolAsesor > 100) modalVolAsesor = 100"
+                               @input="if (modalVolAsesor < 0) modalVolAsesor = 0"
                                class="w-28 text-center text-sm font-bold font-mono p-2.5 border border-stone-300 rounded-xl bg-white focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage tabular-nums">
                         
                         {{-- Preset Volume Cepat --}}

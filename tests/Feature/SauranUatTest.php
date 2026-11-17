@@ -21,7 +21,7 @@ class SauranUatTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('SAURAN');
-        $response->assertSee('Ngukur Prestasi, Nguatkeun Kolaborasi');
+        $response->assertSee('Program Hebat 2030');
         $response->assertSee('Kwarran Babakan Madang');
         $response->assertSee('Kwarran Bojong Gede');
         $response->assertSee('Bidang Organisasi');

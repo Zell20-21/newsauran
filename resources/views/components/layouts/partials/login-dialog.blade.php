@@ -47,19 +47,21 @@
                         <button type="button"
                                 @click="activeRole = 'kwarran'"
                                 :class="activeRole === 'kwarran' 
-                                    ? 'bg-white text-sage shadow-sm font-extrabold border border-stone-300 ring-1 ring-black/5' 
+                                    ? 'bg-sage text-white shadow-sm font-extrabold border border-sage' 
                                     : 'text-stone-800 hover:text-stone-950 hover:bg-white/70 font-bold border border-transparent'"
-                                class="py-1.5 px-3 rounded-lg text-xs text-center transition-[color,background-color,border-color,box-shadow] cursor-pointer min-h-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
-                            Pengurus Ranting
+                                class="py-1.5 px-3 rounded-lg text-xs text-center transition-[color,background-color,border-color,box-shadow] cursor-pointer min-h-11 flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
+                            <span class="w-2 h-2 rounded-full shrink-0" :class="activeRole === 'kwarran' ? 'bg-white' : 'bg-sage/60'"></span>
+                            <span>Pengurus Ranting</span>
                         </button>
                         <button type="button"
                                 @click="activeRole = 'asesor'"
                                 :class="activeRole === 'asesor' 
-                                    ? 'bg-white text-stone-950 shadow-sm font-extrabold border border-stone-300 ring-1 ring-black/5' 
+                                    ? 'bg-taupe text-stone-950 shadow-sm font-extrabold border border-taupe' 
                                     : 'text-stone-800 hover:text-stone-950 hover:bg-white/70 font-bold border border-transparent'"
-                                class="py-1.5 px-3 rounded-lg text-xs text-center transition-[color,background-color,border-color,box-shadow] cursor-pointer min-h-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
-                            <span class="sm:hidden">Penilai & Admin</span>
-                            <span class="hidden sm:inline">Tim Penilai & Admin</span>
+                                class="py-1.5 px-3 rounded-lg text-xs text-center transition-[color,background-color,border-color,box-shadow] cursor-pointer min-h-11 flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
+                            <span class="w-2 h-2 rounded-full shrink-0" :class="activeRole === 'asesor' ? 'bg-stone-900' : 'bg-taupe'"></span>
+                            <span class="sm:hidden">Penilai &amp; Admin</span>
+                            <span class="hidden sm:inline">Tim Penilai &amp; Admin</span>
                         </button>
                     </div>
                 </div>
@@ -294,14 +296,14 @@
                             <button type="submit" 
                                     :disabled="isSubmitting"
                                     :class="activeRole === 'kwarran' 
-                                        ? 'bg-sage hover:bg-sage/90 active:scale-[0.99] focus:ring-sage/25' 
-                                        : 'bg-sage hover:bg-sage/90 active:scale-[0.99] focus:ring-sage/25'"
-                                    class="w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm shadow-sm hover:shadow transition-[color,background-color,border-color,box-shadow,transform,opacity] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
-                                <svg x-show="isSubmitting" class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
+                                        ? 'bg-sage hover:bg-sage/90 text-white active:scale-[0.99] focus-visible:outline-sage' 
+                                        : 'bg-taupe hover:bg-taupe/90 text-stone-950 active:scale-[0.99] focus-visible:outline-taupe'"
+                                    class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm shadow-sm hover:shadow transition-[color,background-color,border-color,box-shadow,transform,opacity] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2">
+                                <svg x-show="isSubmitting" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
-                                <span x-text="isSubmitting ? 'Sedang Memeriksa...' : 'Masuk Sekarang'"></span>
+                                <span x-text="isSubmitting ? 'Sedang Memeriksa...' : (activeRole === 'asesor' ? 'Masuk sebagai Tim Penilai / Admin' : 'Masuk sebagai Pengurus Ranting')"></span>
                                 <svg x-show="!isSubmitting" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                                 </svg>

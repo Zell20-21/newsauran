@@ -149,9 +149,9 @@ class SaveEvidence
     private function resolveValidatedVolume(mixed $rawValue, string $field): float
     {
         $volume = round((float) $rawValue, 2);
-        if ($volume < 0.0 || $volume > 100.0) {
+        if ($volume < 0.0) {
             throw ValidationException::withMessages([
-                $field => ['Jumlah volume atau frekuensi harus berada pada rentang 0 sampai 100.'],
+                $field => ['Jumlah volume atau frekuensi minimal bernilai 0.'],
             ]);
         }
 

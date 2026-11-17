@@ -283,7 +283,7 @@
                                     <tr class="bg-sage text-white text-xs uppercase tracking-wider font-bold">
                                         <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-3 text-center w-12 sm:w-14 border-b border-taupe shadow-xs">No</th>
                                         <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-4 min-w-[180px] sm:min-w-[200px] border-b border-taupe shadow-xs">Indikator Penilaian</th>
-                                        <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-3 text-center w-28 sm:w-36 border-b border-taupe shadow-xs">Bobot Indikator</th>
+                                        <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-3 text-center w-28 sm:w-36 border-b border-taupe shadow-xs">Bobot Indikator (%)</th>
                                         <th scope="col" class="sticky top-0 z-20 bg-sage py-3.5 px-4 min-w-[220px] sm:min-w-[260px] border-b border-taupe shadow-xs">Eviden / Bukti Fisik yang Diperlukan</th>
                                     </tr>
                                 </thead>
@@ -297,7 +297,7 @@
                                                 x-text="item.name"></td>
                                             <td class="py-3.5 px-3 text-center align-top border-b border-sand">
                                                 <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-mono font-bold bg-alabaster text-stone-900 border border-sand whitespace-nowrap"
-                                                      x-text="item.points + '%'"></span>
+                                                      x-text="item.points"></span>
                                             </td>
                                             <td class="py-3.5 px-4 text-xs text-slate-600 leading-relaxed align-top border-b border-sand"
                                                 x-text="item.eviden"></td>

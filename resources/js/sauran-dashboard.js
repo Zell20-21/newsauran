@@ -258,11 +258,11 @@ export function createSauranDashboard(config) {
         },
 
         getCategoryFinalScore(catId) {
-            const effectivePeak = this.getCategoryEffectivePeak(catId);
-            if (effectivePeak <= 0) return 0;
+            const raw = this.getCategoryRawTotal(catId);
             const cat = (this.categories || []).find(c => c.id === catId);
             const weight = cat ? (parseFloat(cat.weight) || 0) : 0;
-            return parseFloat(((this.getCategoryRawTotal(catId) / effectivePeak) * weight).toFixed(2));
+            if (raw <= 0 || weight <= 0) return 0;
+            return parseFloat((raw * (weight / 100)).toFixed(2));
         },
 
         get currentCategoryRawTotal() {
@@ -384,6 +384,16 @@ export function createSauranDashboard(config) {
         get pointShareBidang2() {
             if (this.totalPoints <= 0) return 0;
             return parseFloat(((this.totalPointsBidang2 / this.totalPoints) * 100).toFixed(1));
+        },
+
+        get scoreShareBidang1() {
+            if (this.totalScore <= 0) return 0;
+            return parseFloat(((this.totalScoreBidang1 / this.totalScore) * 100).toFixed(1));
+        },
+
+        get scoreShareBidang2() {
+            if (this.totalScore <= 0) return 0;
+            return parseFloat(((this.totalScoreBidang2 / this.totalScore) * 100).toFixed(1));
         },
 
         resolveModePointsForScope(modeKey) {
@@ -867,7 +877,7 @@ export function createSauranDashboard(config) {
                 });
 
                 if (this.modesData?.[editMode]) {
-                    this.recalcCategoryScoresFor(this.modesData[editMode].indicators, this.modesData[editMode].categoryScores, this.modesData[editMode].categoryPoints, editMode);
+                    this.recalcCategoryScoresFor(this.modesData[editMode].indicators, this.modesData[editMode].categoryScores, this.modesData[editMode].categoryPoints);
                 }
                 if (this.assessmentType === editMode) {
                     this.recalcCategoryScores();
@@ -1025,19 +1035,15 @@ export function createSauranDashboard(config) {
             });
         },
 
-        recalcCategoryScoresFor(indicatorsMap, scoresMap, pointsMap = null, modeKey = null) {
+        recalcCategoryScoresFor(indicatorsMap, scoresMap, pointsMap = null) {
             if (!indicatorsMap || !scoresMap) return;
-            const activeMode = modeKey || (this.assessmentType === 'akhir' ? 'akhir' : 'mandiri');
             this.categories.forEach(cat => {
                 const list = indicatorsMap[cat.id];
                 if (list && list.length) {
                     const rawSum = list.reduce((acc, item) => acc + (parseFloat(item.nilai) || 0), 0);
-                    const serverPeak = activeMode === 'akhir'
-                        ? (parseFloat(cat.peak_points_akhir) || 0)
-                        : (parseFloat(cat.peak_points_mandiri) || 0);
-                    const effectivePeak = Math.max(serverPeak, rawSum);
-                    scoresMap[cat.id] = (effectivePeak > 0 && rawSum > 0)
-                        ? parseFloat(((rawSum / effectivePeak) * cat.weight).toFixed(2))
+                    const weight = parseFloat(cat.weight) || 0;
+                    scoresMap[cat.id] = (rawSum > 0 && weight > 0)
+                        ? parseFloat((rawSum * (weight / 100)).toFixed(2))
                         : 0;
                     if (pointsMap) {
                         pointsMap[cat.id] = parseFloat(rawSum.toFixed(2));
@@ -1047,7 +1053,7 @@ export function createSauranDashboard(config) {
         },
 
         recalcCategoryScores() {
-            this.recalcCategoryScoresFor(this.indicators, this.categoryScores, this.categoryPoints, this.assessmentType === 'akhir' ? 'akhir' : 'mandiri');
+            this.recalcCategoryScoresFor(this.indicators, this.categoryScores, this.categoryPoints);
         },
 
         renderBarChart() {
@@ -1140,7 +1146,7 @@ export function createSauranDashboard(config) {
                 ];
             }
 
-            let maxScale = scopeMaxScore;
+            let maxScale = Math.max(scopeMaxScore, activeTotal > 0 ? Math.ceil(activeTotal * 1.15) : scopeMaxScore);
             if (activeTotal > 0 && activeTotal < 10) {
                 const padded = activeTotal * 1.6;
                 maxScale = Math.min(scopeMaxScore, Math.max(1, Math.ceil(padded)));

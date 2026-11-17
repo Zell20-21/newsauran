@@ -22,7 +22,7 @@ class AssessmentIntegrityTest extends TestCase
         $response->assertJsonValidationErrors(['val_jum']);
     }
 
-    public function test_store_eviden_rejects_volume_greater_than_100_for_both_mandiri_and_asesor(): void
+    public function test_store_eviden_rejects_negative_volume_and_allows_unbounded_positive_volume(): void
     {
         $negativeAsesor = $this->withSession($this->asesorSession())->postJson(route('desk.eviden'), [
             'indicator_id' => $this->indicatorId('ORGANISASI'),
@@ -39,24 +39,26 @@ class AssessmentIntegrityTest extends TestCase
             'indicator_id' => $this->indicatorId('ORGANISASI'),
             'tab' => 'organisasi',
             'mode' => 'mandiri',
-            'val_jum' => 101,
+            'val_jum' => 150,
             'val_url' => 'https://drive.google.com/over-mandiri',
         ]);
 
-        $overMandiri->assertUnprocessable();
-        $overMandiri->assertJsonValidationErrors(['val_jum']);
+        $overMandiri->assertOk()
+            ->assertJsonPath('data.volume', 150)
+            ->assertJsonPath('data.nilai', 75);
 
         $overAsesor = $this->withSession($this->asesorSession())->postJson(route('desk.eviden'), [
             'indicator_id' => $this->indicatorId('ORGANISASI'),
             'kwarran_id' => $this->kwarranId(),
             'tab' => 'organisasi',
             'mode' => 'akhir',
-            'val_jum1' => 150,
+            'val_jum1' => 200,
             'val_note1' => 'Volume melebihi 100',
         ]);
 
-        $overAsesor->assertUnprocessable();
-        $overAsesor->assertJsonValidationErrors(['val_jum1']);
+        $overAsesor->assertOk()
+            ->assertJsonPath('data.volume', 200)
+            ->assertJsonPath('data.nilai', 100);
     }
 
     public function test_asesor_evidence_is_saved_for_the_selected_kwarran(): void

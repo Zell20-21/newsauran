@@ -15,7 +15,7 @@ class LandingPageTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('SAURAN');
-        $response->assertSee('Ngukur Prestasi, Nguatkeun Kolaborasi');
+        $response->assertSee('Program Hebat 2030');
         $response->assertSee('Tim Penilai');
         $response->assertSee('Kwarran Babakan Madang');
         $response->assertSee('Kwarran Tenjolaya');
@@ -34,7 +34,12 @@ class LandingPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('images/logo_sauran.png');
         $response->assertSee('images/asesor_0.png');
-        $response->assertSee('Evaluasi mandiri dan verifikasi bukti kegiatan Kwartir Ranting.');
+        $response->assertSee('Evaluasi dan Peningkatan Kualitas Kwartir Ranting');
+        $response->assertSee('text-mint-active', false);
+        $response->assertSee('Masuk sebagai Tim Penilai / Admin');
+        $response->assertDontSee('Portal Masuk Tim Penilai (Asesor)');
+        $response->assertDontSee('Periode Penilaian');
+        $response->assertDontSee('group-hover:scale-105', false);
         $response->assertSee('Tugas dan tanggung jawab');
         $response->assertDontSee('Profil dan peran verifikasi');
         $response->assertDontSee('Fokus penilaian');
@@ -192,7 +197,7 @@ class LandingPageTest extends TestCase
         $this->assertCount(40, $fallbackKwarrans);
     }
 
-    public function test_landing_page_renders_active_assessment_period_dynamically_from_database(): void
+    public function test_landing_page_resolves_active_assessment_period_dynamically_without_exposing_year_badge(): void
     {
         SauranData::clearLandingCache();
         DB::table('app_md_periode')->where('flag_del', 0)->update(['th_periode' => 2027]);
@@ -201,7 +206,8 @@ class LandingPageTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Kwarcab Kabupaten Bogor');
-        $response->assertSee('Periode Penilaian 2027');
+        $response->assertDontSee('Periode Penilaian 2027');
+        $this->assertSame(2027, $response->viewData('assessmentYear'));
     }
 
     public function test_active_period_cache_is_safe_under_disabled_serializable_classes(): void
