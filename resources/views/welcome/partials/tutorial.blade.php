@@ -41,21 +41,21 @@
                     </div>
                 </template>
 
-                {{-- Cover Thumbnail Bersih & Tombol Play (Menghilang dengan animasi fade-out durasi 1 detik saat diklik) --}}
+                {{-- Cover Thumbnail Bersih & Hanya Tombol Play (Menghilang dengan animasi fade-out durasi 1 detik saat diklik) --}}
                 <div x-show="!isPlaying"
                      x-transition:leave="transition-opacity duration-1000 ease-out"
                      x-transition:leave-start="opacity-100"
                      x-transition:leave-end="opacity-0 pointer-events-none"
                      class="absolute inset-0 z-20 flex items-center justify-center">
 
-                    {{-- Thumbnail Resmi YouTube (Tampil Jernih & Jelas) --}}
-                    <img src="https://img.youtube.com/vi/2kw8Ii4QaLQ/maxresdefault.jpg" 
+                    {{-- Thumbnail Resmi YouTube (Tersimpan Lokal & Fallback Online) --}}
+                    <img src="{{ asset('images/tutorial-thumbnail.jpg') }}" 
                          alt="Thumbnail Video Tutorial SAURAN" 
                          onerror="this.onerror=null; this.src='https://img.youtube.com/vi/2kw8Ii4QaLQ/hqdefault.jpg';"
                          class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out pointer-events-none" />
 
                     {{-- Vignette Halus untuk Kontras Tombol Play --}}
-                    <div class="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors duration-300 pointer-events-none"></div>
+                    <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors duration-300 pointer-events-none"></div>
 
                     {{-- Hanya Tombol Play di Tengah --}}
                     <button type="button" 
