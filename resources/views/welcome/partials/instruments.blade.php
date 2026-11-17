@@ -95,7 +95,7 @@
                     </div>
                     <h2 class="tracking-tight">
                         <span class="block text-2xl sm:text-3xl lg:text-4xl font-extrabold text-stone-900">Indikator Penilaian</span>
-                        <span class="block text-lg sm:text-xl lg:text-2xl font-normal text-stone-900 mt-0.5">Bidang Penilaian</span>
+                        <span class="block text-lg sm:text-xs lg:text-3xl font-normal text-stone-900 mt-1.5">Bidang Penilaian</span>
                     </h2>
                     <p class="text-xs sm:text-sm text-stone-900 mt-2.5 leading-relaxed">
                         Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.

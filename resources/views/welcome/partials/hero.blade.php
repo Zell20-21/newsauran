@@ -19,12 +19,13 @@
                     </span>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-[2.5rem] xl:text-[2.75rem] font-extrabold text-stone-900 tracking-tight leading-[1.15]">
-                        Evaluasi mandiri dan verifikasi bukti kegiatan Kwartir Ranting.
+                        Evaluasi dan Peningkatan Kualitas Kwartir Ranting
                     </h1>
                 </div>
 
                 <p class="text-stone-800 text-sm sm:text-base leading-relaxed font-medium">
-                    Sistem Analisis Unggulan Ranting (<strong class="font-bold text-stone-900">SAURAN</strong>) mendukung penilaian Kwartir Ranting Tergiat se-Kabupaten Bogor dengan semangat <em class="italic font-semibold text-sage">Ngukur Prestasi, Nguatkeun Kolaborasi</em>. Pengurus dapat meninjau syarat berkas pada indikator dan mengunggah dokumen bukti kegiatan secara terstruktur.
+                    Sistem Analisis Unggulan Ranting (<strong class="font-bold text-stone-900">SAURAN</strong>)
+                    <p>mendukung penilaian Kwartir Ranting Tergiat se-Kabupaten Bogor dengan semangat </p> <em class="italic font-semibold text-sage">Ngukur Prestasi, Nguatkeun Kolaborasi</em>. Pengurus dapat meninjau syarat berkas pada indikator dan mengunggah dokumen bukti kegiatan secara terstruktur.
                 </p>
 
                 @if(session()->has('kwarran') || session()->has('asesor') || session()->has('admin'))
