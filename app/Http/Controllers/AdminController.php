@@ -1609,8 +1609,8 @@ class AdminController extends Controller
 
                 $weight = (float) $bidang->bobot_bidang;
                 $rawAsesor = round(max(0.0, (float) ($instSums->get($bidangId)?->sum_asesor ?? 0)), 2);
-                $peak = max($rawAsesor, (float) ($peakByBidang[$bidangId] ?? 0.0));
-                $weightedScore = SauranData::weightedCategoryScore($rawAsesor, $peak, $weight);
+                $maxPoints = (float) ($bidangMaxPoints->get($bidangId)?->max_pts ?? 0.0);
+                $weightedScore = SauranData::weightedCategoryScore($rawAsesor, $maxPoints, $weight);
                 $pct = $weight > 0.0 ? min(100, (int) round(($weightedScore / $weight) * 100)) : 0;
 
                 $scores[$scoreKey] = $weightedScore;

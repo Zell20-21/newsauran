@@ -362,7 +362,7 @@ class DeskTest extends TestCase
             ])->postJson(route('desk.eviden'), [
                 'tab' => $slug,
                 'indicator_id' => 1, // Order #1 in each category
-                'val_jum' => 150,
+                'val_jum' => 100,
                 'val_url' => $driveUrl,
                 'val_note' => $note,
                 'mode' => 'mandiri',
@@ -376,8 +376,8 @@ class DeskTest extends TestCase
             $this->assertDatabaseHas('app_md_penilaian', [
                 'id_instansi' => $this->kwarranId(),
                 'id_bidang' => $expectedBidangId,
-                'jum_nilai0' => 150,
-                'val_nilai0' => round($bobotIndikator * 1.5, 2),
+                'jum_nilai0' => 100,
+                'val_nilai0' => round($bobotIndikator * 1.0, 2),
                 'url_eviden' => $driveUrl,
                 'note_eviden' => $note,
             ]);
@@ -502,7 +502,7 @@ class DeskTest extends TestCase
             'mode' => 'mandiri',
             'tab' => 'petik_garuda',
             'indicator_id' => 1,
-            'val_jum' => 200,
+            'val_jum' => 100,
             'val_url' => $evidenUrl,
             'val_note' => 'Dokumen penetapan target dan sertifikat',
         ]);
@@ -515,8 +515,8 @@ class DeskTest extends TestCase
         $this->assertDatabaseHas('app_md_penilaian', [
             'id_instansi' => $this->kwarranId(),
             'id_bidang' => 6,
-            'jum_nilai0' => 200,
-            'val_nilai0' => 100.0,
+            'jum_nilai0' => 100,
+            'val_nilai0' => 50.0,
             'url_eviden' => $evidenUrl,
         ]);
     }
@@ -608,11 +608,11 @@ class DeskTest extends TestCase
             'tab' => 'organisasi',
             'indicator_id' => 1,
             'mode' => 'mandiri',
-            'val_jum' => 250,
+            'val_jum' => 100,
             'val_url' => 'https://drive.google.com/dynamic-bobot-80',
         ])->assertOk()
             ->assertJsonPath('data.bobot', 80)
-            ->assertJsonPath('data.volume', 250)
-            ->assertJsonPath('data.nilai', 200);
+            ->assertJsonPath('data.volume', 100)
+            ->assertJsonPath('data.nilai', 80);
     }
 }

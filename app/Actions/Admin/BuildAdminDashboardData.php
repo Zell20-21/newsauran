@@ -168,14 +168,13 @@ class BuildAdminDashboardData
                 $bidangId = (int) $bidang->id_bidang;
                 $scoreKey = self::BIDANG_SCORE_KEYS[$bidangId] ?? ('bidang_'.$bidangId);
                 $weight = (float) $bidang->bobot_bidang;
+                $maxPoints = (float) ($bidangMaxPoints->get($bidangId)?->max_pts ?? 0.0);
 
                 $rawSelf = round(max(0.0, (float) ($instSums->get($bidangId)?->sum_self ?? 0)), 2);
                 $rawAsesor = round(max(0.0, (float) ($instSums->get($bidangId)?->sum_asesor ?? 0)), 2);
-                $peakSelf = max($rawSelf, (float) ($peakSelfByBidang[$bidangId] ?? 0.0));
-                $peakVerif = max($rawAsesor, (float) ($peakVerifByBidang[$bidangId] ?? 0.0));
 
-                $scoreM = SauranData::weightedCategoryScore($rawSelf, $peakSelf, $weight);
-                $scoreV = SauranData::weightedCategoryScore($rawAsesor, $peakVerif, $weight);
+                $scoreM = SauranData::weightedCategoryScore($rawSelf, $maxPoints, $weight);
+                $scoreV = SauranData::weightedCategoryScore($rawAsesor, $maxPoints, $weight);
 
                 $scoresMandiri[$scoreKey] = $scoreM;
                 $scoresVerifikasi[$scoreKey] = $scoreV;

@@ -338,8 +338,8 @@ class BuildDashboardData
                 'peak_points_akhir' => $peakAkhir,
                 'bidang_group' => $bidangGroup,
             ];
-            $selfScores[$slug] = SauranData::weightedCategoryScore($selfRaw, $peakSelf, $weight);
-            $finalScores[$slug] = SauranData::weightedCategoryScore($finalRaw, $peakAkhir, $weight);
+            $selfScores[$slug] = SauranData::weightedCategoryScore($selfRaw, $totalMaxPoints, $weight);
+            $finalScores[$slug] = SauranData::weightedCategoryScore($finalRaw, $totalMaxPoints, $weight);
             $selfPoints[$slug] = round($selfRaw, 2);
             $finalPoints[$slug] = round($finalRaw, 2);
         }

@@ -297,7 +297,7 @@
                                                 x-text="item.name"></td>
                                             <td class="py-3.5 px-3 text-center align-top border-b border-sand">
                                                 <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-mono font-bold bg-alabaster text-stone-900 border border-sand whitespace-nowrap"
-                                                      x-text="item.points"></span>
+                                                      x-text="item.points + '%'"></span>
                                             </td>
                                             <td class="py-3.5 px-4 text-xs text-slate-600 leading-relaxed align-top border-b border-sand"
                                                 x-text="item.eviden"></td>

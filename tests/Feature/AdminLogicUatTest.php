@@ -159,13 +159,13 @@ class AdminLogicUatTest extends TestCase
             ]);
         }
 
-        // Compare Admin calculation against Desk calculation (Single Source of Truth: Nilai = Poin * Bobot %)
+        // Compare Admin calculation against Desk calculation (Single Source of Truth: Nilai = (Poin / Poin Maks) * Bobot %)
         $deskCiawiResponse = $this->withSession($this->asesorSession())
             ->get('/desk?kwarran=kwarran_ciawi&cmode=2026_final');
         $deskCiawiResponse->assertStatus(200);
         $deskScores = $deskCiawiResponse->viewData('initialCategoryScores');
         $expectedCiawiTotal = round(array_sum($deskScores), 2);
-        $this->assertEqualsWithDelta(329.80, $expectedCiawiTotal, 0.01);
+        $this->assertEqualsWithDelta(12.00, $expectedCiawiTotal, 0.01);
 
         $adminCiawiResponse = $this->withSession($this->adminSession())
             ->get('/admin/dashboard?kwarran=Kwarran%20Ciawi');
@@ -176,13 +176,13 @@ class AdminLogicUatTest extends TestCase
         $top3 = $adminCiawiResponse->viewData('top3');
         $statCards = $adminCiawiResponse->viewData('statCards');
 
-        // Rank 1 must be Ciawi (329.80), Rank 2 Babakan Madang (172.10), Rumpin must be 0.00
+        // Rank 1 must be Ciawi (12.00), Rank 2 Babakan Madang (9.00), Rumpin must be 0.00
         $this->assertSame('Kwarran Ciawi', $leaderboard[0]['name']);
         $this->assertSame(1, $leaderboard[0]['rank']);
         $this->assertEqualsWithDelta($expectedCiawiTotal, $leaderboard[0]['skor_total'], 0.01);
 
         $this->assertSame('Kwarran Babakan Madang', $leaderboard[1]['name']);
-        $this->assertEqualsWithDelta(172.10, $leaderboard[1]['skor_total'], 0.01);
+        $this->assertEqualsWithDelta(9.00, $leaderboard[1]['skor_total'], 0.01);
 
         $rumpinRow = collect($leaderboard)->firstWhere('id_instansi', $rumpinId);
         $this->assertNotNull($rumpinRow);
@@ -192,11 +192,11 @@ class AdminLogicUatTest extends TestCase
         $this->assertSame('Kwarran Ciawi', $top3['rank1']['name']);
         $this->assertSame('Kwarran Babakan Madang', $top3['rank2']['name']);
 
-        // Active Kwarran & Stat cards must reflect exact Ciawi scores
-        $this->assertEqualsWithDelta(325.00, $activeKwarran['scores']['organisasi'], 0.01);
-        $this->assertEqualsWithDelta(4.80, $activeKwarran['scores']['petik_garuda'], 0.01);
+        // Active Kwarran & Stat cards must reflect exact Ciawi scores (Organisasi: 10.00, Garuda: 2.00)
+        $this->assertEqualsWithDelta(10.00, $activeKwarran['scores']['organisasi'], 0.01);
+        $this->assertEqualsWithDelta(2.00, $activeKwarran['scores']['petik_garuda'], 0.01);
         $this->assertEqualsWithDelta($expectedCiawiTotal, $activeKwarran['skor_total'], 0.01);
-        $this->assertSame('329.80', $statCards['skor']['current']);
+        $this->assertSame('12.00', $statCards['skor']['current']);
 
         // Verify live score updates after mutating an indicator via Admin API
         $this->withSession($this->adminSession())->postJson(route('desk.eviden'), [
@@ -211,7 +211,7 @@ class AdminLogicUatTest extends TestCase
         $updatedAdminResponse = $this->withSession($this->adminSession())
             ->get('/admin/dashboard?kwarran=Kwarran%20Ciawi');
         $updatedActive = $updatedAdminResponse->viewData('activeKwarran');
-        $this->assertGreaterThan(329.80, $updatedActive['skor_total']);
+        $this->assertGreaterThan(12.00, $updatedActive['skor_total']);
         $this->assertGreaterThan(0.00, $updatedActive['scores']['keuangan']);
     }
 
@@ -407,7 +407,7 @@ class AdminLogicUatTest extends TestCase
             'mode' => 'asesor',
             'kwarran_id' => $kwarranId,
             'periode' => 2026,
-            'val_jum1' => 200,
+            'val_jum1' => 100,
             'val_note1' => 'Nilai tahun 2026',
         ])->assertOk();
 
@@ -417,7 +417,7 @@ class AdminLogicUatTest extends TestCase
             'mode' => 'asesor',
             'kwarran_id' => $kwarranId,
             'periode' => 2027,
-            'val_jum1' => 300,
+            'val_jum1' => 80,
             'val_note1' => 'Nilai tahun 2027',
         ])->assertOk();
 
@@ -425,13 +425,13 @@ class AdminLogicUatTest extends TestCase
             ->get('/admin/verifikasi?kwarran=Kwarran%20Babakan%20Madang&periode=2027');
         $verif2027->assertOk();
         $ind2027 = $verif2027->viewData('indicators')[0] ?? [];
-        $this->assertEqualsWithDelta(150.0, (float) ($ind2027['nilai_akhir'] ?? 0), 0.01);
+        $this->assertEqualsWithDelta(40.0, (float) ($ind2027['nilai_akhir'] ?? 0), 0.01);
         $this->assertSame('Nilai tahun 2027', $ind2027['evaluator']['review'] ?? '');
 
         $ajax2026 = $this->withSession($admin)
             ->getJson('/admin/dashboard/data?periode=2026&kwartir=kwarcab&verifikasi_kwarran='.$kwarranId);
         $ajax2026->assertOk()
             ->assertJsonPath('data.selectedYear', 2026)
-            ->assertJsonPath('data.indicatorsByCategory.organisasi.0.nilai_akhir', 100);
+            ->assertJsonPath('data.indicatorsByCategory.organisasi.0.nilai_akhir', 50);
     }
 }

@@ -143,11 +143,11 @@ class AdminPageTest extends TestCase
             'val_nilai0' => 45.0,
         ]);
 
-        // 2. Save assessor verification (asesor mode, volume = 200 * bobot 50% = 100.0)
+        // 2. Save assessor verification (asesor mode, volume = 100 * bobot 50% = 50.0)
         $responseVerification = $this->withSession($session)->postJson(route('desk.eviden'), [
             'tab' => 'ORGANISASI',
             'indicator_id' => 1,
-            'val_jum1' => 200,
+            'val_jum1' => 100,
             'val_note1' => 'Verifikasi fisik valid dari asesor admin',
             'mode' => 'asesor',
             'kwarran_id' => 4,
@@ -161,8 +161,8 @@ class AdminPageTest extends TestCase
         $this->assertDatabaseHas('app_md_penilaian', [
             'id_instansi' => 4,
             'id_indikator' => 1,
-            'jum_nilai1' => 200,
-            'val_nilai1' => 100.0,
+            'jum_nilai1' => 100,
+            'val_nilai1' => 50.0,
             'note_asesor' => 'Verifikasi fisik valid dari asesor admin',
         ]);
     }

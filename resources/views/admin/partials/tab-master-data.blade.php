@@ -93,7 +93,7 @@
                             <th class="px-5 py-3">NAMA BIDANG</th>
                             <th class="px-5 py-3 font-mono">KODE BIDANG</th>
                             <th class="px-5 py-3 text-center">JENIS</th>
-                            <th class="px-5 py-3 text-center font-mono">BOBOT BIDANG (%)</th>
+                            <th class="px-5 py-3 text-center font-mono">BOBOT BIDANG</th>
                             <th class="px-5 py-3 text-center font-mono w-32">AKSI</th>
                         </tr>
                     </thead>
@@ -226,7 +226,7 @@
                                 </td>
                                 <td class="px-4 py-3 font-bold text-stone-900 font-sans" x-text="item.indikator"></td>
                                 <td class="px-4 py-3 text-stone-600 leading-relaxed font-sans" x-text="item.eviden"></td>
-                                <td class="px-4 py-3 text-center font-bold text-stone-900 font-mono tabular-nums" x-text="item.bobot"></td>
+                                <td class="px-4 py-3 text-center font-bold text-stone-900 font-mono tabular-nums" x-text="item.bobot + '%'"></td>
                                 <td class="px-4 py-3 text-center">
                                     <button type="button" 
                                             @click="openEditIndikatorModal(item)" 
@@ -862,7 +862,7 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-stone-700 font-bold mb-1">Bobot Bidang (%) <span class="text-rose-500">*</span></label>
+                        <label class="block text-stone-700 font-bold mb-1">Bobot Bidang<span class="text-rose-500">*</span></label>
                         <input type="number" step="0.01" min="0" max="100" x-model.number="modalBidangForm.bobot" required 
                                class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 font-mono focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage">
                     </div>
