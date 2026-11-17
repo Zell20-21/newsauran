@@ -75,6 +75,20 @@ class AdminController extends Controller
         };
     }
 
+    private function formatFotoUrl(?string $path): ?string
+    {
+        if (empty($path)) {
+            return null;
+        }
+
+        $raw = trim($path);
+        if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
+            return $raw;
+        }
+
+        return asset(ltrim($raw, '/'));
+    }
+
     public function __invoke(Request $request, ?string $tab = null): Response|RedirectResponse
     {
         $role = $request->session()->get('user_role');
@@ -1014,7 +1028,7 @@ class AdminController extends Controller
             'name' => $new['name_asesor'],
             'jabatan' => $new['jab_asesor'],
             'tugas' => $new['note_asesor'],
-            'foto' => $new['foto_asesor'],
+            'foto' => $this->formatFotoUrl($new['foto_asesor']),
         ];
 
         if ($request->wantsJson()) {
@@ -1093,7 +1107,7 @@ class AdminController extends Controller
             'name' => (string) $updated->name_asesor,
             'jabatan' => (string) $updated->jab_asesor,
             'tugas' => (string) $updated->note_asesor,
-            'foto' => ! empty($updated->foto_asesor) ? (string) $updated->foto_asesor : null,
+            'foto' => $this->formatFotoUrl(! empty($updated->foto_asesor) ? (string) $updated->foto_asesor : null),
         ];
 
         if ($request->wantsJson()) {
@@ -1873,7 +1887,7 @@ class AdminController extends Controller
                 'name' => (string) $a->name_asesor,
                 'jabatan' => (string) $a->jab_asesor,
                 'tugas' => (string) $a->note_asesor,
-                'foto' => ! empty($a->foto_asesor) ? (string) $a->foto_asesor : null,
+                'foto' => $this->formatFotoUrl(! empty($a->foto_asesor) ? (string) $a->foto_asesor : null),
             ])
             ->all();
 

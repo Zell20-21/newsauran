@@ -17,6 +17,24 @@ export function createSauranAdmin(initialConfig = {}) {
         activeCategory: (cfg.categories && cfg.categories[0] && cfg.categories[0].id) || 'organisasi',
         evidenceUrl: cfg.evidenceUrl || '/desk/eviden',
         rekapitulasiDataUrl: cfg.rekapitulasiDataUrl || '/admin/rekapitulasi/data',
+        masterDataBaseUrl: cfg.masterDataBaseUrl || '/admin/master-data',
+        appBaseUrl: cfg.appBaseUrl || '',
+
+        resolveMasterDataUrl(subpath = '') {
+            const base = (this.masterDataBaseUrl || cfg.masterDataBaseUrl || window.adminPortalConfig?.masterDataBaseUrl || '/admin/master-data').replace(/\/+$/, '');
+            const cleanSubpath = subpath ? (subpath.startsWith('/') ? subpath : '/' + subpath) : '';
+            return `${base}${cleanSubpath}`;
+        },
+
+        resolveAssetUrl(path) {
+            if (!path) return '';
+            if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:') || path.startsWith('blob:')) {
+                return path;
+            }
+            const base = (this.appBaseUrl || cfg.appBaseUrl || window.adminPortalConfig?.appBaseUrl || '').replace(/\/+$/, '');
+            const cleanPath = path.startsWith('/') ? path : '/' + path;
+            return base ? `${base}${cleanPath}` : cleanPath;
+        },
 
         // Datasets passed from AdminController
         categories: cfg.categories || [],
@@ -1210,7 +1228,7 @@ export function createSauranAdmin(initialConfig = {}) {
             this.isSavingBidang = true;
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const isCreate = (this.modalBidangMode === 'create');
-            const url = isCreate ? '/admin/master-data/bidang' : `/admin/master-data/bidang/${f.id}`;
+            const url = isCreate ? this.resolveMasterDataUrl('/bidang') : this.resolveMasterDataUrl(`/bidang/${f.id}`);
             try {
                 const res = await fetch(url, {
                     method: isCreate ? 'POST' : 'PUT',
@@ -1262,7 +1280,7 @@ export function createSauranAdmin(initialConfig = {}) {
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const id = this.bidangToDelete.id;
             try {
-                const res = await fetch(`/admin/master-data/bidang/${id}`, {
+                const res = await fetch(this.resolveMasterDataUrl(`/bidang/${id}`), {
                     method: 'DELETE',
                     headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
                 });
@@ -1345,7 +1363,7 @@ export function createSauranAdmin(initialConfig = {}) {
             this.isSavingIndikator = true;
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const isCreate = (this.modalIndikatorMode === 'create');
-            const url = isCreate ? '/admin/master-data/indikator' : `/admin/master-data/indikator/${f.id}`;
+            const url = isCreate ? this.resolveMasterDataUrl('/indikator') : this.resolveMasterDataUrl(`/indikator/${f.id}`);
             try {
                 const res = await fetch(url, {
                     method: isCreate ? 'POST' : 'PUT',
@@ -1397,7 +1415,7 @@ export function createSauranAdmin(initialConfig = {}) {
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const id = this.indikatorToDelete.id;
             try {
-                const res = await fetch(`/admin/master-data/indikator/${id}`, {
+                const res = await fetch(this.resolveMasterDataUrl(`/indikator/${id}`), {
                     method: 'DELETE',
                     headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
                 });
@@ -1524,7 +1542,7 @@ export function createSauranAdmin(initialConfig = {}) {
             this.isSavingAsesor = true;
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const isCreate = (this.modalAsesorMode === 'create');
-            const url = isCreate ? '/admin/master-data/penugasan-asesor' : `/admin/master-data/penugasan-asesor/${f.id}`;
+            const url = isCreate ? this.resolveMasterDataUrl('/penugasan-asesor') : this.resolveMasterDataUrl(`/penugasan-asesor/${f.id}`);
             try {
                 const res = await fetch(url, {
                     method: isCreate ? 'POST' : 'PUT',
@@ -1572,7 +1590,7 @@ export function createSauranAdmin(initialConfig = {}) {
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const id = this.asesorToDelete.id;
             try {
-                const res = await fetch(`/admin/master-data/penugasan-asesor/${id}`, {
+                const res = await fetch(this.resolveMasterDataUrl(`/penugasan-asesor/${id}`), {
                     method: 'DELETE',
                     headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
                 });
@@ -1610,13 +1628,14 @@ export function createSauranAdmin(initialConfig = {}) {
 
         openEditKomisiModal(km) {
             this.modalKomisiMode = 'edit';
+            const fotoUrl = km.foto ? this.resolveAssetUrl(km.foto) : null;
             this.modalKomisiForm = {
                 id: km.id,
                 name: km.name || '',
                 jabatan: km.jabatan || '',
                 tugas: km.tugas || '',
-                foto: km.foto || null,
-                foto_preview: km.foto || null,
+                foto: fotoUrl,
+                foto_preview: fotoUrl,
                 foto_file: null,
                 remove_foto: false,
             };
@@ -1664,7 +1683,7 @@ export function createSauranAdmin(initialConfig = {}) {
             this.isSavingKomisi = true;
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const isCreate = (this.modalKomisiMode === 'create');
-            const url = isCreate ? '/admin/master-data/komisi-asesor' : `/admin/master-data/komisi-asesor/${f.id}`;
+            const url = isCreate ? this.resolveMasterDataUrl('/komisi-asesor') : this.resolveMasterDataUrl(`/komisi-asesor/${f.id}`);
 
             const formData = new FormData();
             formData.append('name_asesor', f.name.trim());
@@ -1721,7 +1740,7 @@ export function createSauranAdmin(initialConfig = {}) {
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const id = this.komisiToDelete.id;
             try {
-                const res = await fetch(`/admin/master-data/komisi-asesor/${id}`, {
+                const res = await fetch(this.resolveMasterDataUrl(`/komisi-asesor/${id}`), {
                     method: 'DELETE',
                     headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
                 });
@@ -1783,7 +1802,7 @@ export function createSauranAdmin(initialConfig = {}) {
             this.isSavingConfig = true;
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const isCreate = (this.modalConfigMode === 'create');
-            const url = isCreate ? '/admin/master-data/config' : `/admin/master-data/config/${f.id}`;
+            const url = isCreate ? this.resolveMasterDataUrl('/config') : this.resolveMasterDataUrl(`/config/${f.id}`);
 
             try {
                 const res = await fetch(url, {
@@ -1837,7 +1856,7 @@ export function createSauranAdmin(initialConfig = {}) {
             const id = this.configToDelete.id;
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             try {
-                const res = await fetch(`/admin/master-data/config/${id}`, {
+                const res = await fetch(this.resolveMasterDataUrl(`/config/${id}`), {
                     method: 'DELETE',
                     headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
                 });
@@ -1893,7 +1912,7 @@ export function createSauranAdmin(initialConfig = {}) {
             this.isSavingFaq = true;
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const isCreate = (this.modalFaqMode === 'create');
-            const url = isCreate ? '/admin/master-data/faq' : `/admin/master-data/faq/${f.id}`;
+            const url = isCreate ? this.resolveMasterDataUrl('/faq') : this.resolveMasterDataUrl(`/faq/${f.id}`);
             try {
                 const res = await fetch(url, {
                     method: isCreate ? 'POST' : 'PUT',
@@ -1936,7 +1955,7 @@ export function createSauranAdmin(initialConfig = {}) {
             const id = this.faqToDelete.id;
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             try {
-                const res = await fetch(`/admin/master-data/faq/${id}`, {
+                const res = await fetch(this.resolveMasterDataUrl(`/faq/${id}`), {
                     method: 'DELETE',
                     headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
                 });
@@ -2028,7 +2047,7 @@ export function createSauranAdmin(initialConfig = {}) {
             }
             this.isSavingUser = true;
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            const url = isCreate ? '/admin/master-data/users' : `/admin/master-data/users/${f.id}`;
+            const url = isCreate ? this.resolveMasterDataUrl('/users') : this.resolveMasterDataUrl(`/users/${f.id}`);
             const payload = {
                 name_user: f.name_user.trim(),
                 login_user: f.login_user.trim(),
@@ -2088,7 +2107,7 @@ export function createSauranAdmin(initialConfig = {}) {
             const id = this.userToDelete.id;
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             try {
-                const res = await fetch(`/admin/master-data/users/${id}`, {
+                const res = await fetch(this.resolveMasterDataUrl(`/users/${id}`), {
                     method: 'DELETE',
                     headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
                 });

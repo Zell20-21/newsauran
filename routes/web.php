@@ -90,3 +90,14 @@ Route::middleware('sauran.auth')->group(function () {
 });
 
 Route::get('/out.php', fn () => redirect()->route('home'));
+
+Route::get('/storage/{path}', function (string $path) {
+    $cleanPath = str_replace(['..', '\\'], '', $path);
+    $fullPath = storage_path('app/public/'.$cleanPath);
+
+    if (! file_exists($fullPath) || is_dir($fullPath)) {
+        abort(404);
+    }
+
+    return response()->file($fullPath);
+})->where('path', '.*');
