@@ -1,5 +1,5 @@
 {{-- ========================================================================= --}}
-{{-- BAGIAN TUTORIAL / MOCKUP VIDEO PENGGUNAAN APLIKASI SAURAN --}}
+{{-- BAGIAN TUTORIAL / VIDEO PENGGUNAAN APLIKASI SAURAN --}}
 {{-- ========================================================================= --}}
 <section id="tutorial" class="scroll-mt-20 py-10 sm:py-16 bg-alabaster border-b border-sand">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -15,14 +15,10 @@
             </p>
         </div>
 
-        {{-- Video Container Mockup --}}
+        {{-- Video Container Player --}}
         <div class="max-w-4xl mx-auto" x-data="{ isPlaying: false }">
-            <div class="relative min-h-[340px] sm:min-h-0 sm:aspect-video rounded-3xl bg-stone-900 border-2 border-taupe shadow-2xl overflow-hidden flex flex-col items-center justify-center text-center group">
+            <div class="relative aspect-video w-full rounded-2xl sm:rounded-3xl bg-black border-2 border-taupe shadow-2xl overflow-hidden flex items-center justify-center text-center group">
                 
-                {{-- Decorative Ambient Mesh --}}
-                <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-sage/20 blur-3xl pointer-events-none"></div>
-                <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-sage/20 blur-3xl pointer-events-none"></div>
-
                 {{-- YouTube Iframe (Memutar langsung saat isPlaying aktif) --}}
                 <template x-if="isPlaying">
                     <div class="absolute inset-0 z-10 bg-black w-full h-full">
@@ -45,66 +41,44 @@
                     </div>
                 </template>
 
-                {{-- Mockup Overlay (Menghilang dengan animasi fade-out durasi 1 detik) --}}
+                {{-- Cover Thumbnail Bersih & Tombol Play (Menghilang dengan animasi fade-out durasi 1 detik saat diklik) --}}
                 <div x-show="!isPlaying"
                      x-transition:leave="transition-opacity duration-1000 ease-out"
                      x-transition:leave-start="opacity-100"
                      x-transition:leave-end="opacity-0 pointer-events-none"
-                     class="absolute inset-0 z-20 flex flex-col justify-between px-5 py-6 sm:p-10 text-center">
+                     class="absolute inset-0 z-20 flex items-center justify-center">
 
-                    {{-- Player Controls Top Bar Mockup --}}
-                    <div class="absolute top-0 inset-x-0 h-12 bg-black/30 backdrop-blur-xs border-b border-white/10 flex items-center justify-between px-4 sm:px-6 text-white/80 text-xs font-mono">
-                        <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
-                            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
-                            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
-                            <span class="ml-2 text-[11px] text-sand font-medium hidden sm:inline">Pemutar Video Panduan SAURAN</span>
-                        </div>
-                        <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-white/10 text-white/90">Mockup Video</span>
-                    </div>
+                    {{-- Thumbnail Resmi YouTube (Tampil Jernih & Jelas) --}}
+                    <img src="https://img.youtube.com/vi/2kw8Ii4QaLQ/maxresdefault.jpg" 
+                         alt="Thumbnail Video Tutorial SAURAN" 
+                         onerror="this.onerror=null; this.src='https://img.youtube.com/vi/2kw8Ii4QaLQ/hqdefault.jpg';"
+                         class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out pointer-events-none" />
 
-                    {{-- Center Play Button & Mockup Narrative --}}
-                    <div class="relative z-10 my-auto flex flex-col items-center max-w-md mx-auto space-y-4">
-                        <button type="button" 
-                                @click="isPlaying = true"
-                                class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sage hover:bg-sage/90 text-white flex items-center justify-center shadow-xl border-2 border-white/30 backdrop-blur-xs select-none hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-                                aria-label="Putar Video Tutorial SAURAN">
+                    {{-- Vignette Halus untuk Kontras Tombol Play --}}
+                    <div class="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors duration-300 pointer-events-none"></div>
+
+                    {{-- Hanya Tombol Play di Tengah --}}
+                    <button type="button" 
+                            @click="isPlaying = true"
+                            aria-label="Putar Video Tutorial SAURAN"
+                            class="group/btn relative flex items-center justify-center cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage">
+                        
+                        {{-- Efek Gelombang Animasi Pulse --}}
+                        <span class="absolute w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-sage/40 animate-ping"></span>
+                        
+                        {{-- Lingkaran Tombol Play --}}
+                        <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sage hover:bg-sage/90 text-white flex items-center justify-center shadow-2xl border-2 border-white/80 group-hover/btn:scale-110 active:scale-95 transition-all duration-300">
                             <svg class="w-7 h-7 sm:w-8 sm:h-8 translate-x-0.5 fill-current" viewBox="0 0 24 24">
                                 <path d="M8 5v14l11-7z"/>
                             </svg>
-                        </button>
-
-                        <div class="space-y-1.5">
-                            <h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Area Video Tutorial SAURAN</h3>
-                            <p class="text-xs sm:text-sm text-sand leading-relaxed">
-                                Bagian ini disiapkan untuk penempatan video resmi panduan penggunaan aplikasi dari Kwarcab Kabupaten Bogor.
-                            </p>
                         </div>
-
-                        <button type="button"
-                                @click="isPlaying = true"
-                                class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sand bg-sage px-3 py-1 rounded-full border border-taupe/50 hover:bg-sage/90 transition-colors cursor-pointer">
-                            <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                            </svg>
-                            <span>Siap disematkan berkas video MP4 / YouTube Embed</span>
-                        </button>
-                    </div>
-
-                    {{-- Player Controls Bottom Bar Mockup --}}
-                    <div class="absolute bottom-0 inset-x-0 h-10 bg-black/40 backdrop-blur-xs border-t border-white/10 flex items-center justify-between px-4 sm:px-6 text-[11px] text-white/70 font-mono">
-                        <div class="flex items-center gap-3">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            <span>00:00 / 00:00</span>
-                        </div>
-                        <span class="text-[10px] tracking-wider text-white/50 hidden sm:inline">1080p Full HD</span>
-                    </div>
+                    </button>
 
                 </div>
 
             </div>
 
-            {{-- Action Buttons: Bagikan Tautan & Buka di YouTube (Sesuai Referensi Gambar) --}}
+            {{-- Action Buttons di Bawah Video: Bagikan Tautan & Buka di YouTube --}}
             <div class="mt-4 flex items-center justify-end gap-2.5">
                 <button type="button"
                         x-data="{ copied: false }"
