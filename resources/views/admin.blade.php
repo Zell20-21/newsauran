@@ -12,8 +12,6 @@
             'evidenceUrl' => route('desk.eviden'),
             'rekapitulasiDataUrl' => route('admin.rekapitulasi.data'),
             'dashboardDataUrl' => route('admin.dashboard.data'),
-            'masterDataBaseUrl' => url('admin/master-data'),
-            'appBaseUrl' => url(''),
             'dashboardData' => $dashboardData ?? null,
             'allKwarrans' => $allKwarrans,
             'leaderboard' => $leaderboard,
