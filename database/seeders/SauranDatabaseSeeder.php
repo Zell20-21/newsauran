@@ -9,6 +9,7 @@ use App\Models\Faq;
 use App\Models\Indikator;
 use App\Models\Instansi;
 use App\Models\Periode;
+use App\Models\Predikat;
 use App\Support\SauranData;
 use App\Support\SauranFallbackData;
 use Illuminate\Database\Seeder;
@@ -488,6 +489,8 @@ class SauranDatabaseSeeder extends Seeder
                 }
             }
         }
+
+        Predikat::seedDefaultsIfEmpty();
 
         SauranData::clearLandingCache();
 

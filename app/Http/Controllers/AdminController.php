@@ -7,6 +7,7 @@ use App\Actions\Assessment\ResolveAsesorScope;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Models\Periode;
+use App\Models\Predikat;
 use App\Support\SauranData;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -176,31 +177,31 @@ class AdminController extends Controller
         $top3 = [
             'rank1' => [
                 'rank' => 1,
-                'title' => 'TERGIAT UTAMA',
+                'title' => '#1 PERINGKAT TERATAS',
                 'name' => $r1['name'] ?? '-',
                 'score' => number_format((float) ($r1['skor_total'] ?? 0), 2),
                 'badge' => $r1['predikat'] ?? 'Belum Dinilai',
-                'predikat' => $r1['predikat'] ?? 'Tergiat Utama',
+                'predikat' => $r1['predikat'] ?? 'Belum Dinilai',
                 'gudep_info' => $r1['gudep_info'] ?? '-',
                 'wilayah' => $r1['wilayah'] ?? '-',
             ],
             'rank2' => [
                 'rank' => 2,
-                'title' => '#2 MADYA',
+                'title' => '#2 PERINGKAT KEDUA',
                 'name' => $r2['name'] ?? '-',
                 'score' => number_format((float) ($r2['skor_total'] ?? 0), 2),
                 'badge' => $r2['predikat'] ?? 'Belum Dinilai',
-                'predikat' => $r2['predikat'] ?? 'Tergiat Madya',
+                'predikat' => $r2['predikat'] ?? 'Belum Dinilai',
                 'gudep_info' => $r2['gudep_info'] ?? '-',
                 'wilayah' => $r2['wilayah'] ?? '-',
             ],
             'rank3' => [
                 'rank' => 3,
-                'title' => '#3 PRATAMA',
+                'title' => '#3 PERINGKAT KETIGA',
                 'name' => $r3['name'] ?? '-',
                 'score' => number_format((float) ($r3['skor_total'] ?? 0), 2),
                 'badge' => $r3['predikat'] ?? 'Belum Dinilai',
-                'predikat' => $r3['predikat'] ?? 'Tergiat Pratama',
+                'predikat' => $r3['predikat'] ?? 'Belum Dinilai',
                 'gudep_info' => $r3['gudep_info'] ?? '-',
                 'wilayah' => $r3['wilayah'] ?? '-',
             ],
@@ -345,6 +346,7 @@ class AdminController extends Controller
             'selectedYear' => $dashboardData['selectedYear'] ?? null,
             'scoreType' => $dashboardData['scoreType'] ?? $scoreType,
             'kwarcabProfile' => $dashboardData['kwarcabProfile'] ?? [],
+            'predikats' => $dashboardData['predikatRules'] ?? Predikat::activeRules(),
             'updated_at' => now()->format('H:i:s'),
         ], 200, self::NO_STORE_HEADERS);
     }
@@ -1773,6 +1775,7 @@ class AdminController extends Controller
         });
 
         $topScore = (float) ($leaderboard[0]['skor_total'] ?? 0.0);
+        $predikatRules = Predikat::activeRules();
 
         foreach ($leaderboard as $idx => &$entry) {
             $rank = $idx + 1;
@@ -1784,6 +1787,7 @@ class AdminController extends Controller
             [$predikat, $predikatShort, $badgeClass, $zoneBadge] = $this->resolvePredikatMetadata(
                 $rank,
                 (float) $entry['skor_total'],
+                $predikatRules,
             );
             $entry['predikat'] = $predikat;
             $entry['predikat_short'] = $predikatShort;
@@ -1796,71 +1800,20 @@ class AdminController extends Controller
     }
 
     /**
-     * Determine official predikat and styling badge from rank and score.
+     * Determine predikat and styling badge from Master Data score ranges.
      *
+     * @param  list<array<string, mixed>>|null  $rules
      * @return array{0: string, 1: string, 2: string, 3: string}
      */
-    private function resolvePredikatMetadata(int $rank, float $total): array
+    private function resolvePredikatMetadata(int $rank, float $total, ?array $rules = null): array
     {
-        if ($total <= 0.0) {
-            return [
-                'Belum Dinilai',
-                'Belum Dinilai',
-                'bg-stone-100 text-stone-600 border-stone-200',
-                'Zona Pembinaan',
-            ];
-        }
-
-        if ($rank === 1) {
-            return [
-                'Tergiat Utama (A)',
-                'Tergiat Utama',
-                'bg-emerald-100 text-emerald-800 border-emerald-200',
-                'Zona Emas',
-            ];
-        }
-
-        if ($rank === 2) {
-            return [
-                'Tergiat Madya (A)',
-                'Tergiat Madya',
-                'bg-emerald-100 text-emerald-800 border-emerald-200',
-                'Zona Emas',
-            ];
-        }
-
-        if ($rank === 3) {
-            return [
-                'Tergiat Pratama (A)',
-                'Tergiat Pratama',
-                'bg-emerald-100 text-emerald-800 border-emerald-200',
-                'Zona Emas',
-            ];
-        }
-
-        if ($total >= 70.0) {
-            return [
-                'Akreditasi A',
-                'Akreditasi A',
-                'bg-emerald-50 text-emerald-700 border-emerald-200',
-                'Zona Perak',
-            ];
-        }
-
-        if ($total >= 55.0) {
-            return [
-                'Akreditasi B',
-                'Akreditasi B',
-                'bg-amber-50 text-amber-800 border-amber-200',
-                'Zona Perak',
-            ];
-        }
+        $resolved = Predikat::resolveForScore($total, $rules);
 
         return [
-            'Akreditasi C',
-            'Akreditasi C',
-            'bg-stone-100 text-stone-700 border-stone-200',
-            'Zona Perunggu',
+            $resolved['predikat'],
+            $resolved['predikat_short'],
+            $resolved['badge_class'],
+            $resolved['zone_badge'],
         ];
     }
 
@@ -2063,6 +2016,7 @@ class AdminController extends Controller
             'asesor_users' => $asesorUsers,
             'komisi' => $komisiInti,
             'configs' => $configs,
+            'predikats' => Predikat::activeRules(),
             'faqs' => $faqs,
             'users' => $users,
             'indikators' => $allIndikatorsTable,

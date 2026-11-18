@@ -215,8 +215,8 @@
                                 x-text="Number(item.scores?.total ?? item.skor_total ?? 0).toFixed(2)"></td>
                             <td class="px-3.5 py-3 text-center whitespace-nowrap align-middle">
                                 <span class="inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold border"
-                                      :class="item.badge_class"
-                                      x-text="item.rank > 10 && Number(item.scores?.total ?? item.skor_total ?? 0) > 0 ? '—' : (item.predikat_short || item.predikat)"></span>
+                                      :class="item.badge_class || 'bg-stone-100 text-stone-600 border-stone-200'"
+                                      x-text="item.predikat_short || item.predikat || 'Belum Dinilai'"></span>
                             </td>
                             <td class="px-3.5 py-3 text-center align-middle">
                                 <button type="button"

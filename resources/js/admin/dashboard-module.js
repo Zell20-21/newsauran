@@ -269,6 +269,9 @@ export function createDashboardModule(cfg = {}) {
                 const json = await response.json();
                 if (json.success && json.data) {
                     const d = json.data;
+                    if (Array.isArray(d.predikatRules) && this.masterData) {
+                        this.masterData.predikats = d.predikatRules;
+                    }
                     this.dashboardLeaderboard = d.leaderboard || [];
                     if (Array.isArray(d.leaderboard)) {
                         this.leaderboard = d.leaderboard;

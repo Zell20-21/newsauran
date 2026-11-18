@@ -80,7 +80,7 @@
             <dd class="mt-2 flex items-baseline gap-1.5">
                 <span class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-stone-900 tracking-tight" 
                       x-text="'#' + (activeKwarran.rank ?? 2)">#2</span>
-                <span class="text-xs font-bold text-sage" x-text="activeKwarran.predikat_short ?? (activeKwarran.predikat ?? 'Tergiat Madya')">Tergiat Madya</span>
+                <span class="text-xs font-bold text-sage" x-text="activeKwarran.predikat_short ?? (activeKwarran.predikat ?? 'Belum Dinilai')">Belum Dinilai</span>
             </dd>
             <dd class="mt-1 flex items-center gap-1.5 text-xs text-stone-600">
                 <span x-text="activeKwarran.wilayah ?? 'Wilayah I'">{{ $statCards['rank']['wilayah'] ?? '-' }}</span>

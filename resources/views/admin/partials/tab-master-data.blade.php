@@ -34,8 +34,16 @@
                     role="tab"
                     :aria-selected="masterSubTab === 'asesor'"
                     :class="masterSubTab === 'asesor' ? 'bg-sage text-white shadow-xs font-bold' : 'text-stone-900 hover:text-stone-900 hover:bg-sand'"
-                    class="px-3 py-1.5 rounded-lg transition-all cursor-pointer text-xs min-h-[32px]">
+                    class="px-3 py-1.5 rounded-lg transition-colors cursor-pointer text-xs min-h-[32px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage">
                 ASESOR
+            </button>
+            <button type="button" 
+                    @click="masterSubTab = 'predikat'"
+                    role="tab"
+                    :aria-selected="masterSubTab === 'predikat'"
+                    :class="masterSubTab === 'predikat' ? 'bg-sage text-white shadow-xs font-bold' : 'text-stone-900 hover:text-stone-900 hover:bg-sand'"
+                    class="px-3 py-1.5 rounded-lg transition-colors cursor-pointer text-xs min-h-[32px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage">
+                PREDIKAT
             </button>
             <button type="button" 
                     @click="masterSubTab = 'config'"
@@ -475,6 +483,101 @@
                         <tr x-show="filteredMasterConfigs.length === 0">
                             <td colspan="6" class="px-6 py-8 text-center text-stone-400 font-sans">
                                 Tidak ada konfigurasi sistem yang cocok dengan pencarian.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div x-show="masterSubTab === 'predikat'" class="space-y-4">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200">
+            <div class="space-y-0.5">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="text-xs font-bold text-stone-900 uppercase tracking-wider">Aturan Predikat &amp; Rentang Nilai</span>
+                    <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-sand/60 text-sage"
+                          x-text="(masterData && masterData.predikats ? masterData.predikats.length : 0) + ' Aturan Aktif'"></span>
+                </div>
+                <p class="text-[11px] text-stone-500">Predikat Kwarran ditentukan berdasarkan rentang total nilai akhir. Skor 0,00 tetap berstatus Belum Dinilai.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="relative grow sm:w-64">
+                    <label for="master-predikat-search" class="sr-only">Cari aturan predikat</label>
+                    <input id="master-predikat-search"
+                           type="text"
+                           x-model="masterPredikatSearch"
+                           placeholder="Cari predikat atau rentang..."
+                           class="w-full pl-8 pr-3 py-1.5 text-xs border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus:border-sage focus-visible:ring-2 focus-visible:ring-sage font-sans">
+                    <svg class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <button type="button"
+                        @click="openCreatePredikatModal()"
+                        class="px-3.5 py-2 bg-sage hover:bg-sage/90 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span>Tambah Aturan</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden cursor-default">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-sage text-white font-bold sticky top-0">
+                        <tr>
+                            <th scope="col" class="px-5 py-3 w-14 text-center font-mono">#</th>
+                            <th scope="col" class="px-5 py-3">NAMA PREDIKAT</th>
+                            <th scope="col" class="px-5 py-3 text-right font-mono">NILAI MINIMUM</th>
+                            <th scope="col" class="px-5 py-3 text-right font-mono">NILAI MAKSIMUM</th>
+                            <th scope="col" class="px-5 py-3 text-right font-mono">RENTANG BERLAKU</th>
+                            <th scope="col" class="px-5 py-3">KETERANGAN</th>
+                            <th scope="col" class="px-5 py-3 text-center w-28">AKSI</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-200">
+                        <template x-for="(p, idx) in filteredMasterPredikats" :key="p.id">
+                            <tr class="hover:bg-stone-50/70 transition-colors">
+                                <td class="px-5 py-3 text-center font-mono font-bold text-stone-600 tabular-nums" x-text="idx + 1"></td>
+                                <td class="px-5 py-3">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border"
+                                          :class="p.badge_class || 'bg-stone-100 text-stone-700 border-stone-200'"
+                                          x-text="p.name"></span>
+                                </td>
+                                <td class="px-5 py-3 text-right font-mono font-semibold text-stone-800 tabular-nums" x-text="p.min_formatted"></td>
+                                <td class="px-5 py-3 text-right font-mono font-semibold text-stone-800 tabular-nums" x-text="p.max_formatted !== null ? p.max_formatted : 'Tanpa Batas'"></td>
+                                <td class="px-5 py-3 text-right font-mono font-bold text-sage tabular-nums" x-text="p.range_label"></td>
+                                <td class="px-5 py-3 text-stone-600 font-sans" x-text="p.keterangan || '—'"></td>
+                                <td class="px-5 py-3 text-center">
+                                    <div class="inline-flex items-center justify-center gap-1.5">
+                                        <button type="button"
+                                                @click="openEditPredikatModal(p)"
+                                                :aria-label="'Edit aturan ' + p.name"
+                                                class="p-1.5 min-h-8 min-w-8 inline-flex items-center justify-center rounded-lg bg-sand/70 hover:bg-sand text-stone-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
+                                                title="Edit Aturan Predikat">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                        </button>
+                                        <button type="button"
+                                                @click="confirmDeletePredikat(p)"
+                                                :aria-label="'Hapus aturan ' + p.name"
+                                                class="p-1.5 min-h-8 min-w-8 inline-flex items-center justify-center rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                                                title="Hapus Aturan Predikat">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                        <tr x-show="filteredMasterPredikats.length === 0">
+                            <td colspan="7" class="px-6 py-8 text-center text-stone-500 font-sans text-xs">
+                                <span x-text="masterPredikatSearch ? 'Tidak ada aturan predikat yang cocok dengan pencarian.' : 'Belum ada aturan predikat yang terdaftar.'"></span>
+                                <button type="button"
+                                        x-show="masterPredikatSearch"
+                                        @click="masterPredikatSearch = ''"
+                                        class="ml-2 font-bold text-sage hover:underline cursor-pointer">
+                                    Reset Pencarian
+                                </button>
                             </td>
                         </tr>
                     </tbody>
@@ -1758,6 +1861,145 @@
                     <button type="button" @click="deleteFaq()" :disabled="isSavingFaq" 
                             class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition-colors shadow-xs flex items-center gap-1.5 disabled:opacity-60 cursor-pointer">
                         <span x-text="isSavingFaq ? 'Menghapus...' : 'Ya, Hapus'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div x-show="modalPredikatOpen"
+         x-cloak
+         x-init="$watch('modalPredikatOpen', value => document.body.classList.toggle('overflow-hidden', value))"
+         @keydown.escape.window="modalPredikatOpen = false"
+         class="fixed inset-0 z-50 overflow-y-auto bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 min-h-dvh"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modal-predikat-title">
+        <div @click.outside="modalPredikatOpen = false"
+             class="bg-white rounded-2xl border border-stone-200 w-full max-w-lg overflow-hidden flex flex-col my-auto">
+            <div class="px-5 py-4 bg-sage text-white flex items-center justify-between gap-3 shrink-0">
+                <h3 id="modal-predikat-title" class="text-sm font-bold text-white"
+                    x-text="modalPredikatMode === 'create' ? 'Tambah Aturan Predikat' : 'Edit Aturan Predikat'"></h3>
+                <button type="button"
+                        @click="modalPredikatOpen = false"
+                        aria-label="Tutup dialog aturan predikat"
+                        class="text-white/80 hover:text-white p-1 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form @submit.prevent="savePredikat()" class="p-5 space-y-4 text-xs">
+                <div x-show="predikatFormError"
+                     x-cloak
+                     role="alert"
+                     class="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-xs font-medium"
+                     x-text="predikatFormError"></div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="predikat-name-input" class="block font-bold text-stone-700">Nama Predikat <span class="text-rose-600">*</span></label>
+                        <span class="font-mono text-[10px] text-stone-500 tabular-nums" x-text="(modalPredikatForm.name || '').length + '/100'"></span>
+                    </div>
+                    <input id="predikat-name-input"
+                           type="text"
+                           x-model="modalPredikatForm.name"
+                           required
+                           maxlength="100"
+                           placeholder="Contoh: Tergiat Utama"
+                           class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus:border-sage focus-visible:ring-2 focus-visible:ring-sage font-sans">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="predikat-min-input" class="block font-bold text-stone-700 mb-1.5">Nilai Minimum <span class="text-rose-600">*</span></label>
+                        <input id="predikat-min-input"
+                               type="number"
+                               step="0.01"
+                               min="0"
+                               inputmode="decimal"
+                               x-model="modalPredikatForm.min_nilai"
+                               required
+                               placeholder="85.00"
+                               class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 font-mono tabular-nums focus:outline-none focus:border-sage focus-visible:ring-2 focus-visible:ring-sage">
+                    </div>
+                    <div>
+                        <label for="predikat-max-input" class="block font-bold text-stone-700 mb-1.5">Nilai Maksimum</label>
+                        <input id="predikat-max-input"
+                               type="number"
+                               step="0.01"
+                               min="0.01"
+                               inputmode="decimal"
+                               x-model="modalPredikatForm.max_nilai"
+                               placeholder="100.00 (kosong = tanpa batas)"
+                               class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 font-mono tabular-nums focus:outline-none focus:border-sage focus-visible:ring-2 focus-visible:ring-sage">
+                    </div>
+                </div>
+                <p class="text-[11px] text-stone-500 -mt-1">Gunakan desimal 2 angka (contoh: 70.00 sampai 84.99 dan 85.00 sampai 100.00) agar batas antarranting tidak saling beririsan.</p>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="predikat-ket-input" class="block font-bold text-stone-700">Keterangan (Opsional)</label>
+                        <span class="font-mono text-[10px] text-stone-500 tabular-nums" x-text="(modalPredikatForm.keterangan || '').length + '/255'"></span>
+                    </div>
+                    <input id="predikat-ket-input"
+                           type="text"
+                           x-model="modalPredikatForm.keterangan"
+                           maxlength="255"
+                           placeholder="Contoh: Kualifikasi Sangat Baik"
+                           class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus:border-sage focus-visible:ring-2 focus-visible:ring-sage font-sans">
+                </div>
+
+                <div class="pt-3 border-t border-stone-200 flex items-center justify-end gap-2">
+                    <button type="button"
+                            @click="modalPredikatOpen = false"
+                            class="px-4 py-2 border border-stone-300 text-stone-700 rounded-xl hover:bg-stone-50 font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            :disabled="isSavingPredikat"
+                            :aria-busy="isSavingPredikat"
+                            class="px-4 py-2 bg-sage hover:bg-sage/90 text-white rounded-xl font-bold transition-colors flex items-center gap-1.5 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-1">
+                        <span x-text="isSavingPredikat ? 'Menyimpan...' : (modalPredikatMode === 'create' ? 'Simpan Aturan' : 'Simpan Perubahan')"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div x-show="modalDeletePredikatOpen"
+         x-cloak
+         x-init="$watch('modalDeletePredikatOpen', value => document.body.classList.toggle('overflow-hidden', value))"
+         @keydown.escape.window="modalDeletePredikatOpen = false"
+         class="fixed inset-0 z-[60] overflow-y-auto bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 min-h-dvh"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modal-delete-predikat-title">
+        <div @click.outside="modalDeletePredikatOpen = false"
+             class="bg-white rounded-2xl border border-stone-200 w-full max-w-md overflow-hidden flex flex-col my-auto">
+            <div class="px-5 py-4 bg-rose-600 text-white flex items-center justify-between gap-3 shrink-0">
+                <h3 id="modal-delete-predikat-title" class="text-sm font-bold text-white">Hapus Aturan Predikat</h3>
+                <button type="button"
+                        @click="modalDeletePredikatOpen = false"
+                        aria-label="Tutup konfirmasi hapus predikat"
+                        class="text-white/80 hover:text-white p-1 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <p class="text-stone-700 leading-relaxed font-sans">
+                    Aturan predikat <strong class="text-stone-900" x-text="predikatToDelete ? predikatToDelete.name : ''"></strong> (<span class="font-mono" x-text="predikatToDelete ? predikatToDelete.range_label : ''"></span>) akan dihapus dari acuan evaluasi.
+                </p>
+                <div class="pt-3 border-t border-stone-200 flex items-center justify-end gap-2">
+                    <button type="button"
+                            @click="modalDeletePredikatOpen = false"
+                            class="px-4 py-2 border border-stone-300 text-stone-700 rounded-xl hover:bg-stone-50 font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage">
+                        Batal
+                    </button>
+                    <button type="button"
+                            @click="deletePredikat()"
+                            :disabled="isSavingPredikat"
+                            :aria-busy="isSavingPredikat"
+                            class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition-colors flex items-center gap-1.5 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-1">
+                        <span x-text="isSavingPredikat ? 'Menghapus...' : 'Ya, Hapus'"></span>
                     </button>
                 </div>
             </div>

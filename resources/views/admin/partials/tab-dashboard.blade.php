@@ -378,8 +378,9 @@
                         <div class="p-1">
                             <span class="block text-[10px] text-stone-500 uppercase font-sans font-bold">PREDIKAT</span>
                             <span class="text-xs sm:text-sm font-black text-stone-900 truncate px-1"
-                                  x-text="dashboardActiveProfile.predikat_short || 'Belum Dinilai'">
-                                Tergiat
+                                  :title="dashboardActiveProfile.predikat_short || dashboardActiveProfile.predikat || 'Belum Dinilai'"
+                                  x-text="dashboardActiveProfile.predikat_short || dashboardActiveProfile.predikat || 'Belum Dinilai'">
+                                Belum Dinilai
                             </span>
                         </div>
                     </div>
@@ -559,8 +560,8 @@
                         </p>
                     </div>
                     <span class="px-2.5 py-1 rounded-full text-xs font-bold border"
-                          :class="dashboardIsKwarcab ? 'bg-sage/10 text-sage border-sage/40' : 'bg-sand/50 text-stone-800 border-sand'"
-                          x-text="dashboardIsKwarcab ? 'Sekabupaten' : (dashboardActiveProfile.predikat_short || 'Tergiat')">
+                          :class="dashboardIsKwarcab ? 'bg-sage/10 text-sage border-sage/40' : (dashboardActiveProfile.badge_class || 'bg-sand/50 text-stone-800 border-sand')"
+                          x-text="dashboardIsKwarcab ? 'Sekabupaten' : (dashboardActiveProfile.predikat_short || dashboardActiveProfile.predikat || 'Belum Dinilai')">
                         Sekabupaten
                     </span>
                 </div>

@@ -3,6 +3,7 @@
 namespace App\Actions\Admin;
 
 use App\Models\Periode;
+use App\Models\Predikat;
 use App\Support\SauranData;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -285,38 +286,19 @@ class BuildAdminDashboardData
             return $b['progress_filled'] <=> $a['progress_filled'];
         });
 
-        // Assign Rank & Predikat
+        // Assign Rank & Predikat from Master Data Aturan Predikat
+        $predikatRules = Predikat::activeRules();
         $topScore = (float) ($leaderboard[0]['skor_total'] ?? 100.0);
         foreach ($leaderboard as $index => &$item) {
             $rank = $index + 1;
             $item['rank'] = $rank;
             $item['gap_to_first'] = round(max(0.0, $topScore - (float) $item['skor_total']), 2);
 
-            if ($item['skor_total'] <= 0.0) {
-                $item['predikat'] = 'Belum Dinilai';
-                $item['predikat_short'] = 'Belum Dinilai';
-                $item['badge_class'] = 'bg-stone-100 text-stone-600 border-stone-200';
-            } elseif ($rank === 1) {
-                $item['predikat'] = 'Tergiat I (Utama)';
-                $item['predikat_short'] = 'Tergiat Utama';
-                $item['badge_class'] = 'bg-sand/60 text-sage border-sage/40 font-black';
-            } elseif ($rank === 2) {
-                $item['predikat'] = 'Tergiat II (Madya)';
-                $item['predikat_short'] = 'Tergiat Madya';
-                $item['badge_class'] = 'bg-stone-200 text-stone-800 border-stone-300 font-bold';
-            } elseif ($rank === 3) {
-                $item['predikat'] = 'Tergiat III (Pratama)';
-                $item['predikat_short'] = 'Tergiat Pratama';
-                $item['badge_class'] = 'bg-stone-100 text-stone-700 border-stone-200 font-bold';
-            } elseif ($rank <= 10) {
-                $item['predikat'] = 'Harapan #'.$rank;
-                $item['predikat_short'] = 'Harapan';
-                $item['badge_class'] = 'bg-stone-50 text-stone-600 border-stone-200';
-            } else {
-                $item['predikat'] = 'Peringkat #'.$rank;
-                $item['predikat_short'] = '#'.$rank;
-                $item['badge_class'] = 'bg-stone-50 text-stone-500 border-stone-200';
-            }
+            $resolvedPredikat = Predikat::resolveForScore((float) $item['skor_total'], $predikatRules);
+            $item['predikat'] = $resolvedPredikat['predikat'];
+            $item['predikat_short'] = $resolvedPredikat['predikat_short'];
+            $item['badge_class'] = $resolvedPredikat['badge_class'];
+            $item['zone_badge'] = $resolvedPredikat['zone_badge'];
         }
         unset($item);
 
@@ -405,29 +387,29 @@ class BuildAdminDashboardData
         $top3 = [
             'rank1' => [
                 'rank' => 1,
-                'title' => 'TERGIAT UTAMA',
+                'title' => '#1 PERINGKAT TERATAS',
                 'name' => $leaderboard[0]['name'] ?? '-',
                 'score' => number_format((float) ($leaderboard[0]['skor_total'] ?? 0), 2),
                 'badge' => $leaderboard[0]['predikat'] ?? 'Belum Dinilai',
-                'predikat' => $leaderboard[0]['predikat'] ?? 'Tergiat Utama',
+                'predikat' => $leaderboard[0]['predikat'] ?? 'Belum Dinilai',
                 'wilayah' => $leaderboard[0]['wilayah'] ?? '-',
             ],
             'rank2' => [
                 'rank' => 2,
-                'title' => '#2 MADYA',
+                'title' => '#2 PERINGKAT KEDUA',
                 'name' => $leaderboard[1]['name'] ?? '-',
                 'score' => number_format((float) ($leaderboard[1]['skor_total'] ?? 0), 2),
                 'badge' => $leaderboard[1]['predikat'] ?? 'Belum Dinilai',
-                'predikat' => $leaderboard[1]['predikat'] ?? 'Tergiat Madya',
+                'predikat' => $leaderboard[1]['predikat'] ?? 'Belum Dinilai',
                 'wilayah' => $leaderboard[1]['wilayah'] ?? '-',
             ],
             'rank3' => [
                 'rank' => 3,
-                'title' => '#3 PRATAMA',
+                'title' => '#3 PERINGKAT KETIGA',
                 'name' => $leaderboard[2]['name'] ?? '-',
                 'score' => number_format((float) ($leaderboard[2]['skor_total'] ?? 0), 2),
                 'badge' => $leaderboard[2]['predikat'] ?? 'Belum Dinilai',
-                'predikat' => $leaderboard[2]['predikat'] ?? 'Tergiat Pratama',
+                'predikat' => $leaderboard[2]['predikat'] ?? 'Belum Dinilai',
                 'wilayah' => $leaderboard[2]['wilayah'] ?? '-',
             ],
         ];
@@ -450,6 +432,7 @@ class BuildAdminDashboardData
             'selectedYear' => $selectedPeriodYear,
             'scoreType' => $scoreType,
             'categories' => $categories,
+            'predikatRules' => $predikatRules,
             'leaderboard' => $leaderboard,
             'kwarcabProfile' => $kwarcabProfile,
             'activeProfile' => $activeProfile,

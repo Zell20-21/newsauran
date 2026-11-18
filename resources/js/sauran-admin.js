@@ -117,6 +117,15 @@ export function createSauranAdmin(initialConfig = {}) {
         faqToDelete: null,
         isSavingFaq: false,
 
+        masterPredikatSearch: '',
+        modalPredikatOpen: false,
+        modalPredikatMode: 'create',
+        modalPredikatForm: { id: null, name: '', min_nilai: '', max_nilai: '', keterangan: '' },
+        predikatFormError: '',
+        modalDeletePredikatOpen: false,
+        predikatToDelete: null,
+        isSavingPredikat: false,
+
         masterKomisiSearch: '',
         modalKomisiOpen: false,
         modalKomisiMode: 'create',
@@ -430,6 +439,27 @@ export function createSauranAdmin(initialConfig = {}) {
             return sorted.filter(f =>
                 (f.q && f.q.toLowerCase().includes(q)) ||
                 (f.a && f.a.toLowerCase().includes(q))
+            );
+        },
+
+        sortPredikatRules(list) {
+            return [...(Array.isArray(list) ? list : [])].sort((a, b) => {
+                const aOpen = a.max_nilai === null || a.max_nilai === undefined ? 1 : 0;
+                const bOpen = b.max_nilai === null || b.max_nilai === undefined ? 1 : 0;
+                if (aOpen !== bOpen) return bOpen - aOpen;
+                const maxDiff = Number(b.max_nilai ?? 0) - Number(a.max_nilai ?? 0);
+                return Math.abs(maxDiff) > 0.0001 ? maxDiff : Number(b.min_nilai ?? 0) - Number(a.min_nilai ?? 0);
+            });
+        },
+
+        get filteredMasterPredikats() {
+            const sorted = this.sortPredikatRules(this.masterData?.predikats);
+            const q = (this.masterPredikatSearch || '').trim().toLowerCase();
+            if (!q) return sorted;
+            return sorted.filter(p =>
+                (p.name && p.name.toLowerCase().includes(q)) ||
+                (p.range_label && p.range_label.toLowerCase().includes(q)) ||
+                (p.keterangan && p.keterangan.toLowerCase().includes(q))
             );
         },
 
@@ -836,27 +866,80 @@ export function createSauranAdmin(initialConfig = {}) {
                 .replace(/\s*\(([^)]+)\)/, ' · $1');
         },
 
+        badgeClassForPredikatMin(minNilai) {
+            const min = Number(minNilai || 0);
+            if (min >= 85) return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+            if (min >= 70) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            if (min >= 55) return 'bg-amber-50 text-amber-800 border-amber-200';
+            return 'bg-stone-100 text-stone-700 border-stone-200';
+        },
+
         resolvePredikatClient(rank, total) {
-            const score = Number(total || 0);
+            const score = Math.round(Number(total || 0) * 100) / 100;
             if (score <= 0) {
-                return { predikat: 'Belum Dinilai', badge_class: 'bg-stone-100 text-stone-600 border-stone-200' };
+                return {
+                    predikat: 'Belum Dinilai',
+                    predikat_short: 'Belum Dinilai',
+                    badge_class: 'bg-stone-100 text-stone-600 border-stone-200',
+                };
             }
-            if (rank === 1) {
-                return { predikat: 'Tergiat Utama (A)', badge_class: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+
+            const rules = this.sortPredikatRules(this.masterData?.predikats);
+
+            const scoreBp = Math.round(score * 100);
+            for (const rule of rules) {
+                const minBp = Math.round(Number(rule.min_nilai || 0) * 100);
+                const maxBp = (rule.max_nilai !== null && rule.max_nilai !== undefined && rule.max_nilai !== '')
+                    ? Math.round(Number(rule.max_nilai) * 100)
+                    : Number.MAX_SAFE_INTEGER;
+                if (scoreBp >= minBp && scoreBp <= maxBp) {
+                    const label = String(rule.name || 'Tanpa Predikat');
+                    return {
+                        predikat: label,
+                        predikat_short: label,
+                        badge_class: rule.badge_class || this.badgeClassForPredikatMin(rule.min_nilai),
+                    };
+                }
             }
-            if (rank === 2) {
-                return { predikat: 'Tergiat Madya (A)', badge_class: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+
+            return {
+                predikat: 'Tanpa Predikat',
+                predikat_short: 'Tanpa Predikat',
+                badge_class: 'bg-stone-100 text-stone-600 border-stone-200',
+            };
+        },
+
+        reapplyPredikatRulesClient() {
+            const applyToList = (rows) => {
+                if (!Array.isArray(rows)) return;
+                rows.forEach((row, idx) => {
+                    const rank = Number(row.rank || (idx + 1));
+                    const score = Number(row.skor_total ?? row.scores?.total ?? 0);
+                    const meta = this.resolvePredikatClient(rank, score);
+                    row.predikat = meta.predikat;
+                    row.predikat_short = meta.predikat_short;
+                    row.badge_class = meta.badge_class;
+                });
+            };
+
+            applyToList(this.leaderboard);
+            applyToList(this.dashboardLeaderboard);
+
+            if (this.activeKwarran && !this.activeKwarran.is_kwarcab) {
+                const score = Number(this.activeKwarran.skor_total ?? this.activeKwarran.scores?.total ?? 0);
+                const meta = this.resolvePredikatClient(Number(this.activeKwarran.rank || 1), score);
+                this.activeKwarran.predikat = meta.predikat;
+                this.activeKwarran.predikat_short = meta.predikat_short;
+                this.activeKwarran.badge_class = meta.badge_class;
             }
-            if (rank === 3) {
-                return { predikat: 'Tergiat Pratama (A)', badge_class: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+
+            if (!this.dashboardIsKwarcab && this.dashboardActiveProfile) {
+                const score = Number(this.dashboardActiveProfile.skor_total ?? this.dashboardActiveProfile.scores?.total ?? 0);
+                const meta = this.resolvePredikatClient(Number(this.dashboardActiveProfile.rank || 1), score);
+                this.dashboardActiveProfile.predikat = meta.predikat;
+                this.dashboardActiveProfile.predikat_short = meta.predikat_short;
+                this.dashboardActiveProfile.badge_class = meta.badge_class;
             }
-            if (score >= 70) {
-                return { predikat: 'Akreditasi A', badge_class: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
-            }
-            if (score >= 55) {
-                return { predikat: 'Akreditasi B', badge_class: 'bg-amber-50 text-amber-800 border-amber-200' };
-            }
-            return { predikat: 'Akreditasi C', badge_class: 'bg-stone-100 text-stone-700 border-stone-200' };
         },
 
         syncLeaderboardRankings() {
@@ -882,6 +965,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 const meta = this.resolvePredikatClient(rank, score);
                 row.rank = rank;
                 row.predikat = meta.predikat;
+                row.predikat_short = meta.predikat_short;
                 row.badge_class = meta.badge_class;
                 row.gap_to_prev = prevScore !== null ? Number((prevScore - score).toFixed(2)) : 0;
                 prevScore = score;
@@ -2011,6 +2095,149 @@ export function createSauranAdmin(initialConfig = {}) {
                 this.showNotificationToast(err.message, 'error');
             } finally {
                 this.isSavingFaq = false;
+            }
+        },
+
+        openCreatePredikatModal() {
+            this.modalPredikatMode = 'create';
+            this.predikatFormError = '';
+            this.modalPredikatForm = {
+                id: null,
+                name: '',
+                min_nilai: '',
+                max_nilai: '',
+                keterangan: '',
+            };
+            this.modalPredikatOpen = true;
+        },
+
+        openEditPredikatModal(item) {
+            this.modalPredikatMode = 'edit';
+            this.predikatFormError = '';
+            this.modalPredikatForm = {
+                id: item.id,
+                name: item.name || '',
+                min_nilai: item.min_formatted !== undefined ? item.min_formatted : String(item.min_nilai ?? ''),
+                max_nilai: item.max_nilai !== null && item.max_nilai !== undefined
+                    ? (item.max_formatted || String(item.max_nilai))
+                    : '',
+                keterangan: item.keterangan || '',
+            };
+            this.modalPredikatOpen = true;
+        },
+
+        async savePredikat() {
+            if (this.isSavingPredikat) return;
+            this.predikatFormError = '';
+            const f = this.modalPredikatForm;
+            const name = String(f.name || '').trim();
+            const rawMin = String(f.min_nilai ?? '').trim();
+            const rawMax = String(f.max_nilai ?? '').trim();
+            const ket = String(f.keterangan || '').trim();
+
+            if (name.length < 2) {
+                this.predikatFormError = 'Nama predikat minimal 2 karakter.';
+                return;
+            }
+            if (rawMin === '' || Number.isNaN(Number(rawMin)) || Number(rawMin) < 0) {
+                this.predikatFormError = 'Nilai minimum wajib diisi angka 0 atau lebih.';
+                return;
+            }
+            if (rawMax !== '' && (Number.isNaN(Number(rawMax)) || Number(rawMax) < Number(rawMin))) {
+                this.predikatFormError = 'Nilai maksimum harus lebih besar atau sama dengan nilai minimum.';
+                return;
+            }
+
+            this.isSavingPredikat = true;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const isCreate = this.modalPredikatMode === 'create';
+            const url = isCreate
+                ? this.adminUrl('master-data/predikat')
+                : this.adminUrl(`master-data/predikat/${f.id}`);
+
+            try {
+                const res = await fetch(url, {
+                    method: isCreate ? 'POST' : 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrf,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name_predikat: name,
+                        min_nilai: Number(rawMin),
+                        max_nilai: rawMax === '' ? null : Number(rawMax),
+                        ket_predikat: ket || null,
+                    }),
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) {
+                    const firstFieldError = data?.errors
+                        ? Object.values(data.errors).flat()[0]
+                        : null;
+                    throw new Error(firstFieldError || data?.message || 'Gagal menyimpan aturan predikat.');
+                }
+
+                if (!this.masterData) this.masterData = {};
+                if (Array.isArray(data.predikats)) {
+                    this.masterData.predikats = data.predikats;
+                } else if (data.data) {
+                    if (!Array.isArray(this.masterData.predikats)) this.masterData.predikats = [];
+                    if (isCreate) {
+                        this.masterData.predikats.push(data.data);
+                    } else {
+                        const idx = this.masterData.predikats.findIndex(p => p.id === data.data.id);
+                        if (idx !== -1) this.masterData.predikats[idx] = data.data;
+                    }
+                }
+
+                this.reapplyPredikatRulesClient();
+                this.modalPredikatOpen = false;
+                this.predikatFormError = '';
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.predikatFormError = err.message || 'Gagal menyimpan aturan predikat.';
+                this.showNotificationToast(this.predikatFormError, 'error');
+            } finally {
+                this.isSavingPredikat = false;
+            }
+        },
+
+        confirmDeletePredikat(item) {
+            this.predikatToDelete = item;
+            this.modalDeletePredikatOpen = true;
+        },
+
+        async deletePredikat() {
+            if (this.isSavingPredikat || !this.predikatToDelete) return;
+            this.isSavingPredikat = true;
+            const id = this.predikatToDelete.id;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch(this.adminUrl(`master-data/predikat/${id}`), {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': csrf,
+                        'Accept': 'application/json',
+                    },
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) {
+                    throw new Error(data?.message || 'Gagal menghapus aturan predikat.');
+                }
+                if (Array.isArray(data.predikats)) {
+                    this.masterData.predikats = data.predikats;
+                } else if (this.masterData?.predikats) {
+                    this.masterData.predikats = this.masterData.predikats.filter(p => p.id !== id);
+                }
+                this.reapplyPredikatRulesClient();
+                this.modalDeletePredikatOpen = false;
+                this.predikatToDelete = null;
+                this.showNotificationToast(data.message, 'success');
+            } catch (err) {
+                this.showNotificationToast(err.message || 'Gagal menghapus aturan predikat.', 'error');
+            } finally {
+                this.isSavingPredikat = false;
             }
         },
 

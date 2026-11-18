@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminFaqController;
+use App\Http\Controllers\Admin\AdminPredikatController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AsesorPhotoController;
@@ -71,6 +72,18 @@ Route::match(['put', 'patch', 'post'], '/admin/master-data/faq/{id}', [AdminFaqC
 Route::match(['delete', 'post'], '/admin/master-data/faq/{id}/delete', [AdminFaqController::class, 'destroy'])
     ->name('admin.master.faq.destroy');
 Route::delete('/admin/master-data/faq/{id}', [AdminFaqController::class, 'destroy']);
+
+Route::post('/admin/master-data/predikat', [AdminPredikatController::class, 'store'])
+    ->name('admin.master.predikat.store')
+    ->middleware('throttle:60,1');
+Route::match(['put', 'patch', 'post'], '/admin/master-data/predikat/{id}', [AdminPredikatController::class, 'update'])
+    ->name('admin.master.predikat.update')
+    ->middleware('throttle:60,1');
+Route::match(['delete', 'post'], '/admin/master-data/predikat/{id}/delete', [AdminPredikatController::class, 'destroy'])
+    ->name('admin.master.predikat.destroy')
+    ->middleware('throttle:60,1');
+Route::delete('/admin/master-data/predikat/{id}', [AdminPredikatController::class, 'destroy'])
+    ->middleware('throttle:60,1');
 
 Route::post('/admin/master-data/users', [AdminUserController::class, 'store'])
     ->name('admin.master.users.store');
