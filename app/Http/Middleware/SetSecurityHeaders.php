@@ -55,7 +55,7 @@ class SetSecurityHeaders
             'script-src '.implode(' ', $scriptSources),
             "script-src-attr 'none'",
             'style-src '.implode(' ', $styleSources),
-            "img-src 'self' data: https://img.youtube.com https://i.ytimg.com",
+            "img-src 'self' data: blob: https://img.youtube.com https://i.ytimg.com",
             "font-src 'self' data:",
             'connect-src '.implode(' ', $connectSources),
         ]);

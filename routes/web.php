@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminFaqController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AsesorPhotoController;
 use App\Http\Controllers\AuthSessionController;
 use App\Http\Controllers\CaptchaController;
 use App\Http\Controllers\DashboardController;
@@ -12,6 +13,8 @@ use App\Http\Controllers\LandingPageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingPageController::class)->name('home');
+Route::get('/media/asesor/{filename}', AsesorPhotoController::class)->name('media.asesor');
+Route::get('/storage/asesor/{filename}', AsesorPhotoController::class);
 Route::post('/login', [AuthSessionController::class, 'store'])->name('login')->middleware('throttle:10,1');
 Route::get('/captcha/refresh', [CaptchaController::class, 'refresh'])->name('captcha.refresh')->middleware('throttle:30,1');
 

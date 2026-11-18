@@ -55,6 +55,9 @@ class AdminPageTest extends TestCase
         $response->assertSee('Penyebaran Informasi');
         $response->assertSee('ENTRY_MODE');
         $response->assertSee('VERIFIKASI_MODE');
+        $response->assertSee('adminBaseUrl');
+        $response->assertSee('assetBaseUrl');
+        $response->assertSee('Ukuran terbaik 400 x 400 px');
     }
 
     public function test_admin_dashboard_tab_renders_successfully(): void
@@ -508,6 +511,19 @@ class AdminPageTest extends TestCase
             ]);
 
         $updateRes->assertStatus(200);
+        $uploadedFoto = (string) $updateRes->json('data.foto');
+        $this->assertStringStartsWith('media/asesor/', $uploadedFoto);
+
+        $mediaRes = $this->get('/'.$uploadedFoto);
+        $mediaRes->assertStatus(200);
+        $mediaRes->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $legacyStorageRes = $this->get('/storage/asesor/'.basename($uploadedFoto));
+        $legacyStorageRes->assertStatus(200);
+
+        $this->get('/media/asesor/not_an_image.php')->assertStatus(404);
+        $this->get('/media/asesor/does_not_exist.jpg')->assertStatus(404);
+
         $this->assertDatabaseHas('app_md_asesor', [
             'id_asesor' => $createdId,
             'name_asesor' => 'Dr. Budi Santoso, M.Pd, Ph.D',

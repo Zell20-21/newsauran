@@ -65,7 +65,7 @@ class AdminController extends Controller
                 return;
             }
 
-            $isLocalAsset = preg_match('/\A\/?(?:storage|images)\/[A-Za-z0-9_\/\.-]+\z/', $raw) === 1;
+            $isLocalAsset = preg_match('/\A\/?(?:storage|images|media)\/[A-Za-z0-9_\/\.-]+\z/', $raw) === 1;
             $isHttpUrl = filter_var($raw, FILTER_VALIDATE_URL) !== false
                 && preg_match('/\Ahttps?:\/\//i', $raw) === 1;
 
@@ -73,6 +73,18 @@ class AdminController extends Controller
                 $fail('Lokasi foto harus berupa berkas lokal yang valid atau URL http(s).');
             }
         };
+    }
+
+    private function deleteStoredAsesorPhoto(?string $fotoPath): void
+    {
+        $raw = trim((string) ($fotoPath ?? ''));
+        if ($raw === '') {
+            return;
+        }
+
+        if (preg_match('/\A\/?(?:media|storage)\/asesor\/([A-Za-z0-9._-]+)\z/', $raw, $matches) === 1) {
+            Storage::disk('public')->delete('asesor/'.$matches[1]);
+        }
     }
 
     public function __invoke(Request $request, ?string $tab = null): Response|RedirectResponse
@@ -990,7 +1002,7 @@ class AdminController extends Controller
         if ($request->hasFile('foto_file')) {
             $file = $request->file('foto_file');
             $storedPath = $file->store('asesor', 'public');
-            $fotoPath = Storage::url($storedPath);
+            $fotoPath = 'media/asesor/'.basename($storedPath);
         } elseif (! empty($validated['foto_asesor'])) {
             $fotoPath = trim((string) $validated['foto_asesor']);
         }
@@ -1077,8 +1089,10 @@ class AdminController extends Controller
         if ($request->hasFile('foto_file')) {
             $file = $request->file('foto_file');
             $storedPath = $file->store('asesor', 'public');
-            $updateData['foto_asesor'] = Storage::url($storedPath);
+            $this->deleteStoredAsesorPhoto($item->foto_asesor ?? null);
+            $updateData['foto_asesor'] = 'media/asesor/'.basename($storedPath);
         } elseif (! empty($validated['remove_foto'])) {
+            $this->deleteStoredAsesorPhoto($item->foto_asesor ?? null);
             $updateData['foto_asesor'] = null;
         } elseif (array_key_exists('foto_asesor', $validated)) {
             $updateData['foto_asesor'] = ! empty($validated['foto_asesor']) ? trim((string) $validated['foto_asesor']) : null;

@@ -363,7 +363,7 @@
                         <li class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-stone-50/60 transition-[background-color]">
                             <div class="flex items-center gap-3.5 min-w-0">
                                 <template x-if="km.foto">
-                                    <img :src="km.foto" :alt="km.name" 
+                                    <img :src="resolveAssetUrl(km.foto)" :alt="km.name"
                                          onerror="this.onerror=null; this.src='{{ asset('images/asesor_0.png') }}';"
                                          class="w-11 h-11 rounded-full object-cover border border-stone-200 shadow-2xs shrink-0">
                                 </template>
@@ -1361,7 +1361,7 @@
                 <div class="flex items-center gap-4 p-3 bg-stone-50 rounded-xl border border-stone-200">
                     <div class="relative shrink-0">
                         <template x-if="modalKomisiForm.foto_preview">
-                            <img :src="modalKomisiForm.foto_preview" alt="Preview Foto" 
+                            <img :src="resolveAssetUrl(modalKomisiForm.foto_preview)" alt="Preview Foto"
                                  onerror="this.onerror=null; this.src='{{ asset('images/asesor_0.png') }}';"
                                  class="w-16 h-16 rounded-full object-cover border-2 border-sage shadow-xs">
                         </template>
@@ -1384,7 +1384,7 @@
                                 Hapus Foto
                             </button>
                         </div>
-                        <p class="text-[10px] text-stone-500">Maks. 5MB. Format: JPG, PNG, WEBP.</p>
+                        <p class="text-[10px] text-stone-500">Ukuran terbaik 400 x 400 px. Maks. 5MB. Format: JPG, PNG, WEBP.</p>
                     </div>
                 </div>
 
