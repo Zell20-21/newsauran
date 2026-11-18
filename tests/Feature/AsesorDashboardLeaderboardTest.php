@@ -51,6 +51,11 @@ class AsesorDashboardLeaderboardTest extends TestCase
         $res->assertDontSee('id="barChartCanvas"', false);
         $res->assertSee('sortedAsesorLeaderboard', false);
         $res->assertSee('Wilayah Penugasan');
+        $res->assertSee('Predikat : ');
+
+        $adminDash = $this->withSession($this->adminSession())->get('/admin/dashboard');
+        $adminDash->assertOk();
+        $adminDash->assertSee('Predikat : ');
 
         $leaderboard = $res->viewData('asesorLeaderboard');
         $this->assertIsArray($leaderboard);

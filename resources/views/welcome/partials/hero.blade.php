@@ -88,7 +88,7 @@
                                     </span>
                                 </div>
                                 <div class="shrink-0 text-xs font-mono font-bold text-stone-900">
-                                    <span>{{ $cat['weight'] }}%</span>
+                                    <span>{{ \App\Support\SauranData::formatWeight((float) $cat['weight']) }}%</span>
                                 </div>
                             </div>
                         @endforeach
@@ -111,7 +111,7 @@
                                             </span>
                                         </div>
                                         <div class="shrink-0 text-xs font-mono font-bold text-stone-900">
-                                            <span>{{ $cat2['weight'] }}%</span>
+                                            <span>{{ \App\Support\SauranData::formatWeight((float) $cat2['weight']) }}%</span>
                                         </div>
                                     </div>
                                 @endforeach
@@ -130,7 +130,7 @@
                                             </span>
                                         </div>
                                         <div class="shrink-0 text-xs font-mono font-bold text-stone-900">
-                                            <span>{{ $cat2['weight'] }}%</span>
+                                            <span>{{ \App\Support\SauranData::formatWeight((float) $cat2['weight']) }}%</span>
                                         </div>
                                     </div>
                                 @endforeach

@@ -476,7 +476,7 @@ class BuildAdminDashboardData
                 'name' => (string) $b->name_bidang,
                 'code' => (string) $b->code_bidang,
                 'weight' => $weight,
-                'weight_label' => (fmod($weight, 1.0) === 0.0 ? (int) $weight : number_format($weight, 1)).'%',
+                'weight_label' => SauranData::formatWeight($weight).'%',
                 'peak_points_mandiri' => (float) ($peakSelfByBidang[$id] ?? 0.0),
                 'peak_points_akhir' => (float) ($peakVerifByBidang[$id] ?? 0.0),
                 'bidang_group' => $group,

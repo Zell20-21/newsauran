@@ -648,8 +648,16 @@ export function createSauranAdmin(initialConfig = {}) {
         },
 
         formatVolume(val) {
-            const n = parseFloat(val) || 0;
-            return Math.abs(n - Math.round(n)) < 0.005 ? String(Math.round(n)) : n.toFixed(2);
+            const n = Math.round((parseFloat(val) || 0) * 100) / 100;
+            return String(n);
+        },
+
+        getBidangWeightLabel(key, fallback = '') {
+            const cat = (this.categories || []).find(c => c.id === key || c.key === key);
+            if (cat && cat.weight !== undefined) {
+                return `${this.formatVolume(cat.weight)}%`;
+            }
+            return fallback;
         },
 
         openVerificationModal(item) {

@@ -131,7 +131,8 @@ export function createSauranDashboard(config) {
         },
 
         get totalMaxWeight() {
-            return (this.categories || []).reduce((acc, c) => acc + (parseFloat(c.weight) || 0), 0) || 100;
+            const sum = (this.categories || []).reduce((acc, c) => acc + (parseFloat(c.weight) || 0), 0);
+            return Math.round((sum || 100) * 100) / 100;
         },
 
         get currentCategories() {
@@ -702,8 +703,8 @@ export function createSauranDashboard(config) {
         },
 
         formatVolume(val) {
-            const n = parseFloat(val) || 0;
-            return Math.abs(n - Math.round(n)) < 0.005 ? String(Math.round(n)) : n.toFixed(2);
+            const n = Math.round((parseFloat(val) || 0) * 100) / 100;
+            return String(n);
         },
 
         setActiveTab(tabId) {

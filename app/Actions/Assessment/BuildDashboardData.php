@@ -142,14 +142,14 @@ class BuildDashboardData
             'bidangGroups' => [
                 'bidang_1' => [
                     'id' => 'bidang_1',
-                    'name' => 'KEP. KWARNAS 179/2013 ('.(fmod($weight1, 1.0) === 0.0 ? (int) $weight1 : number_format($weight1, 1)).'%)',
+                    'name' => 'KEP. KWARNAS 179/2013 ('.SauranData::formatWeight($weight1).'%)',
                     'label' => 'KEP. KWARNAS 179/2013',
                     'full_name' => 'KEP. KWARNAS 179/2013: Portofolio & Administrasi Kwartir Ranting',
                     'weight' => $weight1 ?: 60.0,
                 ],
                 'bidang_2' => [
                     'id' => 'bidang_2',
-                    'name' => 'PETIK PH2530 ('.(fmod($weight2, 1.0) === 0.0 ? (int) $weight2 : number_format($weight2, 1)).'%)',
+                    'name' => 'PETIK PH2530 ('.SauranData::formatWeight($weight2).'%)',
                     'label' => 'PETIK PH2530',
                     'full_name' => 'PETIK PH2530: Visitasi Lapangan & Faktual',
                     'weight' => $weight2 ?: 40.0,
@@ -337,9 +337,9 @@ class BuildDashboardData
                 'id' => $slug,
                 'tab_name' => (string) $bidang->code_bidang,
                 'full_name' => (string) $bidang->name_bidang,
-                'subtitle' => 'Penilaian '.$bidang->name_bidang.' (Bobot = '.number_format($weight, 2).' %)',
+                'subtitle' => 'Penilaian '.$bidang->name_bidang.' (Bobot = '.SauranData::formatWeight($weight).'%)',
                 'weight' => $weight,
-                'weight_label' => number_format($weight, 2).' %',
+                'weight_label' => SauranData::formatWeight($weight).'%',
                 'max_points' => round($totalMaxPoints, 2),
                 'peak_points_mandiri' => $peakSelf,
                 'peak_points_akhir' => $peakAkhir,

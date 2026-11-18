@@ -281,16 +281,23 @@
                                     @click="selectDashboardKwartir(k.name)"
                                     title="Klik untuk memfokuskan rincian pada Kwartir ini">
                                 <div class="flex items-start justify-between gap-2 text-xs font-bold mb-1.5">
-                                    <span class="text-stone-800 flex items-center gap-2 min-w-0 pt-0.5">
-                                        <span class="w-5 h-5 rounded-md font-mono text-[10px] inline-flex items-center justify-center border font-bold shrink-0"
+                                    <div class="text-stone-800 flex items-start gap-2 min-w-0">
+                                        <span class="w-5 h-5 rounded-md font-mono text-[10px] inline-flex items-center justify-center border font-bold shrink-0 mt-0.5"
                                               :class="k.rank <= 3 ? 'bg-sage text-white border-sage' : 'bg-stone-100 text-stone-600 border-stone-200'"
                                               x-text="k.rank">
                                         </span>
-                                        <span class="text-xs sm:text-sm font-bold text-stone-900 truncate" x-text="k.name"></span>
-                                        <span class="text-[10px] text-stone-400 font-normal hidden sm:inline shrink-0" x-text="'(' + (k.wilayah || 'Wilayah') + ')'"></span>
-                                    </span>
+                                        <div class="min-w-0">
+                                            <div class="flex items-baseline gap-1.5 min-w-0">
+                                                <span class="text-xs sm:text-sm font-bold text-stone-900 truncate" x-text="k.name"></span>
+                                                <span class="text-[10px] text-stone-400 font-normal hidden sm:inline shrink-0" x-text="'(' + (k.wilayah || 'Wilayah') + ')'"></span>
+                                            </div>
+                                            <div x-show="k.has_predikat" class="text-[11px] font-normal text-stone-500 leading-tight mt-0.5">
+                                                <span>Predikat : </span><span class="font-semibold text-sage" x-text="k.predikat_short || k.predikat"></span>
+                                            </div>
+                                        </div>
+                                    </div>
 
-                                    <div class="flex flex-col items-end font-mono shrink-0">
+                                    <div class="flex flex-col items-end font-mono shrink-0 pt-0.5">
                                         <template x-if="kwarranScope === 'all'">
                                             <span class="text-stone-900 font-black text-xs sm:text-sm tabular-nums leading-tight"
                                                   x-text="Number(k.skor_total || 0).toFixed(2)">
@@ -306,9 +313,6 @@
                                                   x-text="Number(k.subtotal_bidang_2 || 0).toFixed(2)">
                                             </span>
                                         </template>
-                                        <span x-show="k.has_predikat"
-                                              class="font-sans text-[10px] font-semibold text-sage leading-tight mt-0.5"
-                                              x-text="k.predikat_short || k.predikat"></span>
                                     </div>
                                 </div>
 
@@ -418,22 +422,22 @@
                     <div class="max-h-[500px] overflow-y-auto border border-stone-200 rounded-xl divide-y divide-stone-200 bg-white">
                         @php
                             $allBidangList = [
-                                ['id' => 1, 'key' => 'organisasi', 'name' => '1. Bidang Organisasi', 'weight' => '10.0%', 'group' => 'bidang_1'],
-                                ['id' => 2, 'key' => 'keuangan', 'name' => '2. Keu, Adm & Sarpras', 'weight' => '10.0%', 'group' => 'bidang_1'],
-                                ['id' => 3, 'key' => 'humas', 'name' => '3. Humas & Abdi Masyarakat', 'weight' => '10.0%', 'group' => 'bidang_1'],
-                                ['id' => 4, 'key' => 'pramuka', 'name' => '4. Bina Muda & Kepramukaan', 'weight' => '15.0%', 'group' => 'bidang_1'],
-                                ['id' => 5, 'key' => 'diklat', 'name' => '5. Diklat & Litbang', 'weight' => '15.0%', 'group' => 'bidang_1'],
-                                ['id' => 6, 'key' => 'petik_garuda', 'name' => '1. Capaian Pramuka Garuda', 'weight' => '4.0%', 'group' => 'bidang_2'],
-                                ['id' => 7, 'key' => 'petik_teladan', 'name' => '2. Capaian Pramuka Teladan', 'weight' => '4.0%', 'group' => 'bidang_2'],
+                                ['id' => 1, 'key' => 'organisasi', 'name' => '1. Bidang Organisasi', 'weight' => '10%', 'group' => 'bidang_1'],
+                                ['id' => 2, 'key' => 'keuangan', 'name' => '2. Keu, Adm & Sarpras', 'weight' => '10%', 'group' => 'bidang_1'],
+                                ['id' => 3, 'key' => 'humas', 'name' => '3. Humas & Abdi Masyarakat', 'weight' => '10%', 'group' => 'bidang_1'],
+                                ['id' => 4, 'key' => 'pramuka', 'name' => '4. Bina Muda & Kepramukaan', 'weight' => '15%', 'group' => 'bidang_1'],
+                                ['id' => 5, 'key' => 'diklat', 'name' => '5. Diklat & Litbang', 'weight' => '15%', 'group' => 'bidang_1'],
+                                ['id' => 6, 'key' => 'petik_garuda', 'name' => '1. Capaian Pramuka Garuda', 'weight' => '4%', 'group' => 'bidang_2'],
+                                ['id' => 7, 'key' => 'petik_teladan', 'name' => '2. Capaian Pramuka Teladan', 'weight' => '4%', 'group' => 'bidang_2'],
                                 ['id' => 8, 'key' => 'petik_pembina', 'name' => '3. Pembina & Pelatih', 'weight' => '2.5%', 'group' => 'bidang_2'],
-                                ['id' => 9, 'key' => 'petik_akreditasi', 'name' => '4. Akreditasi Gugus Depan', 'weight' => '4.0%', 'group' => 'bidang_2'],
-                                ['id' => 10, 'key' => 'petik_abdimas', 'name' => '5. Pengabdian Masyarakat', 'weight' => '4.0%', 'group' => 'bidang_2'],
-                                ['id' => 11, 'key' => 'petik_kampung', 'name' => '6. Kampung Pramuka', 'weight' => '4.0%', 'group' => 'bidang_2'],
+                                ['id' => 9, 'key' => 'petik_akreditasi', 'name' => '4. Akreditasi Gugus Depan', 'weight' => '4%', 'group' => 'bidang_2'],
+                                ['id' => 10, 'key' => 'petik_abdimas', 'name' => '5. Pengabdian Masyarakat', 'weight' => '4%', 'group' => 'bidang_2'],
+                                ['id' => 11, 'key' => 'petik_kampung', 'name' => '6. Kampung Pramuka', 'weight' => '4%', 'group' => 'bidang_2'],
                                 ['id' => 12, 'key' => 'petik_sinergitas', 'name' => '7. Sinergitas & Kemitraan', 'weight' => '2.5%', 'group' => 'bidang_2'],
                                 ['id' => 13, 'key' => 'petik_digital', 'name' => '8. Info & Dokumen Digital', 'weight' => '3.5%', 'group' => 'bidang_2'],
                                 ['id' => 14, 'key' => 'petik_forum', 'name' => '9. Forum Pembina & Pelatih', 'weight' => '3.5%', 'group' => 'bidang_2'],
-                                ['id' => 15, 'key' => 'petik_dkr', 'name' => '10. Dewan Kerja Ranting (DKR)', 'weight' => '4.0%', 'group' => 'bidang_2'],
-                                ['id' => 16, 'key' => 'petik_kelola', 'name' => '11. Tata Kelola & Lembaga', 'weight' => '4.0%', 'group' => 'bidang_2'],
+                                ['id' => 15, 'key' => 'petik_dkr', 'name' => '10. Dewan Kerja Ranting (DKR)', 'weight' => '4%', 'group' => 'bidang_2'],
+                                ['id' => 16, 'key' => 'petik_kelola', 'name' => '11. Tata Kelola & Lembaga', 'weight' => '4%', 'group' => 'bidang_2'],
                             ];
                         @endphp
 
@@ -449,7 +453,7 @@
                                          @keydown.space.prevent="toggleBidangAccordion({{ $b['id'] }})">
                                         <div class="flex items-center gap-2 min-w-0">
                                             <span class="font-bold text-xs sm:text-sm text-stone-900 truncate">{{ $b['name'] }}</span>
-                                            <span class="text-[10px] text-stone-500 font-normal">({{ $b['weight'] }})</span>
+                                            <span class="text-[10px] text-stone-500 font-normal" x-text="'(' + getBidangWeightLabel('{{ $b['key'] }}', '{{ $b['weight'] }}') + ')'">({{ $b['weight'] }})</span>
                                         </div>
 
                                         <div class="flex items-center gap-2 shrink-0 font-mono">
@@ -623,17 +627,17 @@
                                         ['key' => 'diklat', 'name' => '5. Diklat & Litbang', 'weight' => '15%'],
                                     ];
                                     $canvasPetik = [
-                                        ['key' => 'petik_garuda', 'name' => '1. Capaian Pramuka Garuda', 'weight' => '4.0%'],
-                                        ['key' => 'petik_teladan', 'name' => '2. Capaian Pramuka Teladan', 'weight' => '4.0%'],
+                                        ['key' => 'petik_garuda', 'name' => '1. Capaian Pramuka Garuda', 'weight' => '4%'],
+                                        ['key' => 'petik_teladan', 'name' => '2. Capaian Pramuka Teladan', 'weight' => '4%'],
                                         ['key' => 'petik_pembina', 'name' => '3. Pembina & Pelatih', 'weight' => '2.5%'],
-                                        ['key' => 'petik_akreditasi', 'name' => '4. Akreditasi Gugus Depan', 'weight' => '4.0%'],
-                                        ['key' => 'petik_abdimas', 'name' => '5. Pengabdian Masyarakat', 'weight' => '4.0%'],
-                                        ['key' => 'petik_kampung', 'name' => '6. Kampung Pramuka', 'weight' => '4.0%'],
+                                        ['key' => 'petik_akreditasi', 'name' => '4. Akreditasi Gugus Depan', 'weight' => '4%'],
+                                        ['key' => 'petik_abdimas', 'name' => '5. Pengabdian Masyarakat', 'weight' => '4%'],
+                                        ['key' => 'petik_kampung', 'name' => '6. Kampung Pramuka', 'weight' => '4%'],
                                         ['key' => 'petik_sinergitas', 'name' => '7. Sinergitas & Kemitraan', 'weight' => '2.5%'],
                                         ['key' => 'petik_digital', 'name' => '8. Info & Dokumen Digital', 'weight' => '3.5%'],
                                         ['key' => 'petik_forum', 'name' => '9. Forum Pembina & Pelatih', 'weight' => '3.5%'],
-                                        ['key' => 'petik_dkr', 'name' => '10. Dewan Kerja Ranting', 'weight' => '4.0%'],
-                                        ['key' => 'petik_kelola', 'name' => '11. Tata Kelola & Lembaga', 'weight' => '4.0%'],
+                                        ['key' => 'petik_dkr', 'name' => '10. Dewan Kerja Ranting', 'weight' => '4%'],
+                                        ['key' => 'petik_kelola', 'name' => '11. Tata Kelola & Lembaga', 'weight' => '4%'],
                                     ];
                                 @endphp
 
@@ -641,7 +645,7 @@
                                     <template x-if="kwarranScope === 'all' || kwarranScope === 'bidang_1'">
                                         <tr>
                                             <td class="py-1.5 pl-2 text-stone-700 font-sans font-medium">{{ $kItem['name'] }}</td>
-                                            <td class="py-1.5 text-center text-stone-500">{{ $kItem['weight'] }}</td>
+                                            <td class="py-1.5 text-center text-stone-500" x-text="getBidangWeightLabel('{{ $kItem['key'] }}', '{{ $kItem['weight'] }}')">{{ $kItem['weight'] }}</td>
                                             <td class="py-1.5 pr-2 text-right font-bold text-taupe tabular-nums"
                                                 x-text="Number(dashboardActiveProfile.scores ? (dashboardActiveProfile.scores['{{ $kItem['key'] }}'] ?? 0) : 0).toFixed(2)">
                                                 0.00
@@ -663,7 +667,7 @@
                                     <template x-if="kwarranScope === 'all' || kwarranScope === 'bidang_2'">
                                         <tr>
                                             <td class="py-1.5 pl-2 text-stone-700 font-sans font-medium">{{ $pItem['name'] }}</td>
-                                            <td class="py-1.5 text-center text-stone-500">{{ $pItem['weight'] }}</td>
+                                            <td class="py-1.5 text-center text-stone-500" x-text="getBidangWeightLabel('{{ $pItem['key'] }}', '{{ $pItem['weight'] }}')">{{ $pItem['weight'] }}</td>
                                             <td class="py-1.5 pr-2 text-right font-bold text-sage tabular-nums"
                                                 x-text="Number(dashboardActiveProfile.scores ? (dashboardActiveProfile.scores['{{ $pItem['key'] }}'] ?? 0) : 0).toFixed(2)">
                                                 0.00

@@ -223,7 +223,7 @@ class SauranData
                             'cat' => $idMap[$row->id_bidang] ?? ('bidang_'.$row->id_bidang),
                             'no' => (int) $row->order_indikator,
                             'name' => (string) $row->name_indikator,
-                            'points' => (int) round((float) $row->bobot_indikator),
+                            'points' => fmod((float) $row->bobot_indikator, 1.0) === 0.0 ? (int) round((float) $row->bobot_indikator) : round((float) $row->bobot_indikator, 2),
                             'eviden' => (string) ($row->note_indikator ?: '-'),
                         ];
                     }
@@ -521,7 +521,7 @@ class SauranData
                             'cat' => $idMap[$row->id_bidang] ?? ('bidang_'.$row->id_bidang),
                             'no' => (int) $row->order_indikator,
                             'name' => (string) $row->name_indikator,
-                            'points' => (int) round((float) $row->bobot_indikator),
+                            'points' => fmod((float) $row->bobot_indikator, 1.0) === 0.0 ? (int) round((float) $row->bobot_indikator) : round((float) $row->bobot_indikator, 2),
                             'eviden' => (string) ($row->note_indikator ?: '-'),
                         ];
                     }
@@ -906,6 +906,13 @@ class SauranData
                 'eviden' => 'Laporan musppanitera/raker ranting, catatan identifikasi kendala organisasi, program perbaikan/RTL tertulis, perbandingan capaian kinerja sebelum & sesudah evaluasi.',
             ],
         ];
+    }
+
+    public static function formatWeight(float $value): string
+    {
+        $formatted = number_format(round($value, 2), 2, '.', '');
+
+        return rtrim(rtrim($formatted, '0'), '.');
     }
 
     public static function weightedCategoryScore(float $rawPoints, float $maxPoints, float $weight): float

@@ -144,7 +144,7 @@
                                 <span x-text="cat.tab_name"></span>
                                 <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-semibold"
                                       :class="activeTab === cat.id ? 'bg-sand text-stone-900 font-bold' : 'bg-black/20 text-white'"
-                                      x-text="cat.weight + '%'"></span>
+                                      x-text="formatVolume(cat.weight) + '%'"></span>
                             </button>
                         </template>
                     </div>

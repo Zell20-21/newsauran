@@ -31,7 +31,9 @@ class DeskTest extends TestCase
         $response->assertSee('DIKLAT');
         $response->assertSee('Penyebaran Informasi');
         $response->assertSee('Ekspor PDF');
-        $response->assertSee('5.00');
+        $response->assertSee('0.00');
+        $response->assertSee('15%');
+        $response->assertDontSee('15.00 %');
         $response->assertSee('bg-sauran-gradient', false);
         $response->assertSee('linear-gradient(180deg, #E6D8C3 0%, #F5F5F0 100%)', false);
         $response->assertSee('Tunas Kelapa Watermark Silhouette', false);
@@ -61,7 +63,9 @@ class DeskTest extends TestCase
         $response->assertSee('DIKLAT');
         $response->assertSee('Penyebaran Informasi');
         $response->assertSee('Ekspor PDF');
-        $response->assertSee('5.00');
+        $response->assertSee('0.00');
+        $response->assertSee('15%');
+        $response->assertDontSee('15.00 %');
         $response->assertSee('bg-sauran-gradient', false);
         $response->assertSee('linear-gradient(180deg, #E6D8C3 0%, #F5F5F0 100%)', false);
         $response->assertSee('Tunas Kelapa Watermark Silhouette', false);

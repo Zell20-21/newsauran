@@ -98,7 +98,7 @@
                                 <td class="py-1 px-1 text-center font-mono font-bold text-slate-700 border-r border-slate-300">{{ $idx + 1 }}</td>
                                 <td class="py-1 px-3 font-semibold border-r border-slate-300">{{ $c['full_name'] }}</td>
                                 <td class="py-1 px-2 text-center font-mono text-black border-r border-slate-300" x-text="formatScore(getCategoryRawTotal('{{ $c['id'] }}'))">{{ number_format($rawSum, 2) }}</td>
-                                <td class="py-1 px-2 text-center font-mono font-medium border-r border-slate-300">{{ fmod((float) $c['weight'], 1.0) === 0.0 ? (int) $c['weight'] : number_format((float) $c['weight'], 2) }}</td>
+                                <td class="py-1 px-2 text-center font-mono font-medium border-r border-slate-300">{{ \App\Support\SauranData::formatWeight((float) $c['weight']) }}</td>
                                 <td class="py-1 px-3 text-center font-mono font-bold text-black" x-text="formatScore(categoryScores['{{ $c['id'] }}'] ?? getCategoryFinalScore('{{ $c['id'] }}'))">{{ number_format($weightedVal, 2) }}</td>
                             </tr>
                             @endforeach
@@ -202,10 +202,10 @@
                                     <div class="text-[7.5px] text-stone-500 italic mt-0.5">Bukti: {{ $evDesc }}</div>
                                     @endif
                                 </td>
-                                <td class="py-1 px-1 text-center font-mono text-slate-700 border-r border-slate-300">{{ fmod((float) $ind['bobot'], 1.0) === 0.0 ? (int) $ind['bobot'] : number_format((float) $ind['bobot'], 2) }}</td>
+                                <td class="py-1 px-1 text-center font-mono text-slate-700 border-r border-slate-300">{{ \App\Support\SauranData::formatWeight((float) $ind['bobot']) }}</td>
                                 <td class="py-1 px-1 text-center font-mono font-bold text-black border-r border-slate-300">
-                                    <span x-text="indicators['{{ $c['id'] }}'] && indicators['{{ $c['id'] }}'][{{ $indIdx }}] ? formatVolume(indicators['{{ $c['id'] }}'][{{ $indIdx }}].volume) : '{{ fmod($indVol, 1.0) === 0.0 ? (int) $indVol : number_format($indVol, 2) }}'">
-                                        {{ fmod($indVol, 1.0) === 0.0 ? (int) $indVol : number_format($indVol, 2) }}
+                                    <span x-text="indicators['{{ $c['id'] }}'] && indicators['{{ $c['id'] }}'][{{ $indIdx }}] ? formatVolume(indicators['{{ $c['id'] }}'][{{ $indIdx }}].volume) : '{{ \App\Support\SauranData::formatWeight($indVol) }}'">
+                                        {{ \App\Support\SauranData::formatWeight($indVol) }}
                                     </span>
                                 </td>
                                 <td class="py-1 px-1.5 text-center font-mono font-bold text-black">

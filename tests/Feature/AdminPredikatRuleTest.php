@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Support\SauranData;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -328,5 +329,51 @@ class AdminPredikatRuleTest extends TestCase
 
         $this->assertSame('belum_isi', $indicators->get(3)['status']);
         $this->assertSame('Belum Isi', $indicators->get(3)['status_label']);
+    }
+
+    public function test_bobot_bidang_and_indikator_trim_unnecessary_trailing_zeros_across_surfaces(): void
+    {
+        $this->assertSame('10', SauranData::formatWeight(10.0));
+        $this->assertSame('4', SauranData::formatWeight(4.0));
+        $this->assertSame('2.5', SauranData::formatWeight(2.50));
+        $this->assertSame('2.75', SauranData::formatWeight(2.75));
+        $this->assertSame('0', SauranData::formatWeight(0.0));
+
+        $admin = $this->adminSession();
+
+        $masterPage = $this->withSession($admin)->get('/admin/master_data');
+        $masterPage->assertOk();
+        $masterPage->assertDontSee('10.0%');
+        $masterPage->assertDontSee('15.0%');
+        $masterPage->assertDontSee('4.0%');
+
+        $masterData = $masterPage->viewData('masterData');
+        $bidangsByCode = collect($masterData['bidangs'])->keyBy('code');
+        $this->assertSame('10', $bidangsByCode->get('ORGANISASI')['bobot']);
+        $this->assertSame('15', $bidangsByCode->get('PRAMUKA')['bobot']);
+        if ($bidangsByCode->has('PRAMUKA-GARUDA')) {
+            $this->assertSame('4', $bidangsByCode->get('PRAMUKA-GARUDA')['bobot']);
+        }
+        if ($bidangsByCode->has('PEMBINA-PELATIH')) {
+            $this->assertSame('2.5', $bidangsByCode->get('PEMBINA-PELATIH')['bobot']);
+        }
+
+        foreach ($masterData['indikators'] as $ind) {
+            $this->assertDoesNotMatchRegularExpression('/\.00$/', (string) $ind['bobot']);
+        }
+
+        $deskPage = $this->withSession($this->kwarranSession())->get('/desk');
+        $deskPage->assertOk();
+        $deskPage->assertSee('formatVolume(scopedMaxWeight)', false);
+        $deskPage->assertDontSee('formatScore(scopedMaxWeight)', false);
+        $deskPage->assertDontSee('formatScore(currentCategoryWeight)', false);
+
+        $deskCategories = collect($deskPage->viewData('categories'))->keyBy('id');
+        $this->assertSame('10%', $deskCategories->get('organisasi')['weight_label']);
+        $this->assertStringContainsString('(Bobot = 10%)', $deskCategories->get('organisasi')['subtitle']);
+        if ($deskCategories->has('petik_pembina')) {
+            $this->assertSame('2.5%', $deskCategories->get('petik_pembina')['weight_label']);
+            $this->assertStringContainsString('(Bobot = 2.5%)', $deskCategories->get('petik_pembina')['subtitle']);
+        }
     }
 }
