@@ -48,7 +48,7 @@
                             <td class="py-1 px-3 w-[18%] text-stone-500 font-medium">Tahun Evaluasi</td>
                             <td class="py-1 px-0.5 w-[2%] text-stone-400 text-center">:</td>
                             <td class="py-1 px-2 w-[30%] font-bold text-black" x-text="assessmentYear">
-                                {{ $assessmentYear ?? 2026 }}
+                                {{ $assessmentYear ?? now()->year }}
                             </td>
                         </tr>
                         <tr>
@@ -166,7 +166,7 @@
                         <p class="text-[8.5px] text-stone-600 mt-0.5">
                             Kwartir Ranting: <span class="font-bold text-black uppercase" x-text="activeKwarran.name">{{ $activeKwarran['name'] ?? '' }}</span> &bull; 
                             Bobot Bidang: <span class="font-bold text-black">{{ $c['weight_label'] }}</span> &bull; 
-                            Tahun: <span class="font-bold text-black" x-text="assessmentYear">{{ $assessmentYear ?? 2026 }}</span>
+                            Tahun: <span class="font-bold text-black" x-text="assessmentYear">{{ $assessmentYear ?? now()->year }}</span>
                         </p>
                     </div>
                     <div class="text-right">

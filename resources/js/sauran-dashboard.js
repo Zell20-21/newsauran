@@ -718,7 +718,8 @@ export function createSauranDashboard(config) {
                 this.categoryPoints = JSON.parse(JSON.stringify(this.modesData[type].categoryPoints || this.computeCategoryPointsMap(this.indicators)));
             }
 
-            this.showToast('Mode beralih ke ' + (type === 'mandiri' ? 'Penilaian Mandiri (2026)' : 'Penilaian Akhir (2026)'));
+            const yr = this.assessmentYear || new Date().getFullYear();
+            this.showToast('Mode beralih ke ' + (type === 'mandiri' ? `Penilaian Mandiri (${yr})` : `Penilaian Akhir (${yr})`));
             this.updateCharts();
         },
 
@@ -764,6 +765,9 @@ export function createSauranDashboard(config) {
             this.showToast('Beralih ke penilaian ' + kwarran.name + '...', 'info');
             const targetUrl = new URL(window.location.href);
             targetUrl.searchParams.set('kwarran', safeParam);
+            if (this.assessmentYear) {
+                targetUrl.searchParams.set('periode', String(this.assessmentYear));
+            }
             window.location.assign(targetUrl.pathname + targetUrl.search);
         },
 

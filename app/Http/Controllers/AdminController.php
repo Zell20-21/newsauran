@@ -1191,6 +1191,15 @@ class AdminController extends Controller
         $comt = trim((string) $validated['comt_config']);
         $val = trim((string) $validated['value_config']);
 
+        if ($code === 'TH_PERIODE' && ! $this->isValidPeriodeYear($val)) {
+            $errorMsg = 'Tahun periode evaluasi harus berupa 4 digit angka (minimal 2000).';
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $errorMsg], 422, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', $errorMsg);
+        }
+
         $existing = DB::table('app_sys_config')
             ->where('name_config', $code)
             ->where('flag_del', 0)
@@ -1204,45 +1213,46 @@ class AdminController extends Controller
             return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', "Kode konfigurasi {$code} sudah ada.");
         }
 
-        $nextId = ((int) (DB::table('app_sys_config')->max('id_config') ?? 0)) + 1;
+        $actorId = (int) ($sessionUser['id'] ?? 1);
+        $nextId = DB::transaction(function () use ($code, $comt, $val, $actorId): int {
+            $nextId = ((int) (DB::table('app_sys_config')->max('id_config') ?? 0)) + 1;
 
-        $new = [
-            'id_config' => $nextId,
-            'name_config' => $code,
-            'comt_config' => $comt,
-            'value_config' => $val,
-            'id_user' => (int) ($sessionUser['id'] ?? 1),
-            'tgl_data' => now(),
-            'flag_del' => 0,
-        ];
+            DB::table('app_sys_config')->insert([
+                'id_config' => $nextId,
+                'name_config' => $code,
+                'comt_config' => $comt,
+                'value_config' => $val,
+                'id_user' => $actorId,
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ]);
 
-        DB::table('app_sys_config')->insert($new);
+            if ($code === 'TH_PERIODE') {
+                Periode::ensurePeriodForYear((int) $val, $actorId);
+            }
+
+            return $nextId;
+        });
 
         if ($code === 'TH_PERIODE') {
-            DB::table('app_md_periode')->where('flag_del', 0)->update(['th_periode' => $val]);
+            $request->session()->put('admin_dashboard_periode', (int) $val);
         }
         $this->clearMasterDataCaches();
-
-        $status = match ($code) {
-            'ENTRY_MODE', 'VERIFIKASI_MODE' => ($val === '1') ? 'Aktif (Terbuka)' : 'Nonaktif (Terkunci)',
-            'TH_PERIODE' => 'Periode Aktif',
-            default => ($val === '1') ? 'Aktif (Terbuka)' : (($val === '0') ? 'Nonaktif (Terkunci)' : 'Aktif'),
-        };
 
         $formatted = [
             'id' => $nextId,
             'code' => $code,
             'name' => $comt,
             'value' => $val,
-            'status' => $status,
+            'status' => $this->resolveConfigStatus($code, $val),
         ];
 
         if ($request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Konfigurasi sistem berhasil ditambahkan.',
-                'data' => $formatted,
-            ], 201, self::NO_STORE_HEADERS);
+            return response()->json(
+                $this->buildConfigResponsePayload('Konfigurasi sistem berhasil ditambahkan.', $formatted, $code, $val),
+                201,
+                self::NO_STORE_HEADERS,
+            );
         }
 
         return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Konfigurasi sistem berhasil ditambahkan.');
@@ -1280,66 +1290,119 @@ class AdminController extends Controller
             'value_config' => ['sometimes', 'required', 'string', 'max:255'],
         ]);
 
+        $effectiveCode = isset($validated['name_config'])
+            ? strtoupper(trim((string) $validated['name_config']))
+            : strtoupper(trim((string) $item->name_config));
+        $effectiveVal = isset($validated['value_config'])
+            ? trim((string) $validated['value_config'])
+            : trim((string) $item->value_config);
+
+        if ($effectiveCode === 'TH_PERIODE' && ! $this->isValidPeriodeYear($effectiveVal)) {
+            $errorMsg = 'Tahun periode evaluasi harus berupa 4 digit angka (minimal 2000).';
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $errorMsg], 422, self::NO_STORE_HEADERS);
+            }
+
+            return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', $errorMsg);
+        }
+
         $updateData = ['tgl_data' => now()];
         if (isset($validated['name_config'])) {
-            $newCode = strtoupper(trim((string) $validated['name_config']));
             $duplicate = DB::table('app_sys_config')
-                ->where('name_config', $newCode)
+                ->where('name_config', $effectiveCode)
                 ->where('id_config', '!=', $id)
                 ->where('flag_del', 0)
                 ->exists();
 
             if ($duplicate) {
                 if ($request->wantsJson()) {
-                    return response()->json(['success' => false, 'message' => "Kode konfigurasi {$newCode} sudah ada."], 422, self::NO_STORE_HEADERS);
+                    return response()->json(['success' => false, 'message' => "Kode konfigurasi {$effectiveCode} sudah ada."], 422, self::NO_STORE_HEADERS);
                 }
 
-                return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', "Kode konfigurasi {$newCode} sudah ada.");
+                return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', "Kode konfigurasi {$effectiveCode} sudah ada.");
             }
 
-            $updateData['name_config'] = $newCode;
+            $updateData['name_config'] = $effectiveCode;
         }
         if (isset($validated['comt_config'])) {
             $updateData['comt_config'] = trim((string) $validated['comt_config']);
         }
         if (isset($validated['value_config'])) {
-            $updateData['value_config'] = trim((string) $validated['value_config']);
+            $updateData['value_config'] = $effectiveVal;
         }
 
-        DB::table('app_sys_config')->where('id_config', $id)->update($updateData);
+        $actorId = (int) ($sessionUser['id'] ?? 1);
+        DB::transaction(function () use ($id, $updateData, $effectiveCode, $effectiveVal, $actorId): void {
+            DB::table('app_sys_config')->where('id_config', $id)->update($updateData);
+
+            if ($effectiveCode === 'TH_PERIODE') {
+                Periode::ensurePeriodForYear((int) $effectiveVal, $actorId);
+            }
+        });
 
         $updated = DB::table('app_sys_config')->where('id_config', $id)->first();
         $code = (string) $updated->name_config;
         $val = (string) $updated->value_config;
 
         if ($code === 'TH_PERIODE') {
-            DB::table('app_md_periode')->where('flag_del', 0)->update(['th_periode' => $val]);
+            $request->session()->put('admin_dashboard_periode', (int) $val);
         }
         $this->clearMasterDataCaches();
-
-        $status = match ($code) {
-            'ENTRY_MODE', 'VERIFIKASI_MODE' => ($val === '1') ? 'Aktif (Terbuka)' : 'Nonaktif (Terkunci)',
-            'TH_PERIODE' => 'Periode Aktif',
-            default => ($val === '1') ? 'Aktif (Terbuka)' : (($val === '0') ? 'Nonaktif (Terkunci)' : 'Aktif'),
-        };
 
         $formatted = [
             'id' => (int) $updated->id_config,
             'code' => $code,
             'name' => (string) $updated->comt_config,
             'value' => $val,
-            'status' => $status,
+            'status' => $this->resolveConfigStatus($code, $val),
         ];
 
         if ($request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Konfigurasi sistem berhasil diperbarui.',
-                'data' => $formatted,
-            ], 200, self::NO_STORE_HEADERS);
+            return response()->json(
+                $this->buildConfigResponsePayload('Konfigurasi sistem berhasil diperbarui.', $formatted, $code, $val),
+                200,
+                self::NO_STORE_HEADERS,
+            );
         }
 
         return redirect()->route('admin.tab', ['tab' => 'master_data'])->with('toast', 'Konfigurasi sistem berhasil diperbarui.');
+    }
+
+    private function isValidPeriodeYear(string $value): bool
+    {
+        return preg_match('/\A\d{4}\z/', $value) === 1
+            && (int) $value >= 2000
+            && (int) $value <= 9999;
+    }
+
+    private function resolveConfigStatus(string $code, string $val): string
+    {
+        return match ($code) {
+            'ENTRY_MODE', 'VERIFIKASI_MODE' => ($val === '1') ? 'Aktif (Terbuka)' : 'Nonaktif (Terkunci)',
+            'TH_PERIODE' => 'Periode Aktif',
+            default => ($val === '1') ? 'Aktif (Terbuka)' : (($val === '0') ? 'Nonaktif (Terkunci)' : 'Aktif'),
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $formatted
+     * @return array<string, mixed>
+     */
+    private function buildConfigResponsePayload(string $message, array $formatted, string $code, string $val): array
+    {
+        $payload = [
+            'success' => true,
+            'message' => $message,
+            'data' => $formatted,
+        ];
+
+        if ($code === 'TH_PERIODE' && $this->isValidPeriodeYear($val)) {
+            $year = (int) $val;
+            $payload['active_year'] = $year;
+            $payload['periods'] = Periode::resolveWithAvailable($year)['options'];
+        }
+
+        return $payload;
     }
 
     public function destroyConfig(Request $request, int $id): JsonResponse|RedirectResponse

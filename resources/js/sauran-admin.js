@@ -1174,7 +1174,8 @@ export function createSauranAdmin(initialConfig = {}) {
 
         exportActiveKwarranSummary() {
             const kName = this.activeKwarran?.name || 'Kwarran';
-            let csv = `Rincian Penilaian - ${kName}\n`;
+            const year = this.dashboardPeriod || new Date().getFullYear();
+            let csv = `Rincian Penilaian (${year}) - ${kName}\n`;
             csv += 'No,Bidang,Indikator,Bobot Indikator,Vol Mandiri,Vol Asesor,Catatan Eviden,Catatan Asesor,Status\n';
 
             Object.entries(this.indicatorsByCategory || {}).forEach(([catKey, items]) => {
@@ -1187,7 +1188,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 });
             });
 
-            this.downloadCsv(csv, `Ringkasan_${kName.replace(/\s+/g, '_')}_2026.csv`);
+            this.downloadCsv(csv, `Ringkasan_${kName.replace(/\s+/g, '_')}_${year}.csv`);
             this.showNotificationToast('Ringkasan berkas ' + kName + ' berhasil diunduh.', 'success');
         },
 
@@ -1846,6 +1847,23 @@ export function createSauranAdmin(initialConfig = {}) {
                     const idx = this.masterData.configs.findIndex(c => c.id === data.data.id || c.code === data.data.code);
                     if (idx !== -1) {
                         this.masterData.configs[idx] = data.data;
+                    }
+                }
+                if (data.data && data.data.code === 'TH_PERIODE') {
+                    if (Array.isArray(data.periods)) {
+                        this.dashboardPeriods = data.periods;
+                    }
+                    const nextYear = parseInt(data.data.value, 10);
+                    if (!Number.isNaN(nextYear) && nextYear >= 2000) {
+                        this.dashboardPeriod = nextYear;
+                        try {
+                            const urlObj = new URL(window.location.href);
+                            if (urlObj.searchParams.has('periode')) {
+                                urlObj.searchParams.set('periode', String(nextYear));
+                                window.history.replaceState({}, '', urlObj.pathname + urlObj.search);
+                            }
+                        } catch (e) { }
+                        await this.loadDashboardData();
                     }
                 }
                 this.modalConfirmSaveConfigOpen = false;

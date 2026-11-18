@@ -14,7 +14,8 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
                             <span class="text-base sm:text-lg font-black text-white tracking-tight">SAURAN</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sand text-stone-900 border border-taupe hidden sm:inline">Kwarcab Bogor {{ $assessmentYear }}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sand text-stone-900 border border-taupe hidden sm:inline"
+                                  x-text="'Kwarcab Bogor ' + dashboardPeriod">Kwarcab Bogor {{ $assessmentYear }}</span>
                         </div>
                         <p class="text-[10px] sm:text-[11px] text-alabaster font-medium leading-none truncate mt-0.5 hidden sm:block">Panel Administrator Kwarcab</p>
                     </div>

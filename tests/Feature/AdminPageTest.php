@@ -58,6 +58,17 @@ class AdminPageTest extends TestCase
         $response->assertSee('adminBaseUrl');
         $response->assertSee('assetBaseUrl');
         $response->assertSee('Ukuran terbaik 400 x 400 px');
+        $response->assertSee(':placeholder="String(new Date().getFullYear())"', false);
+
+        $this->travelTo(now()->setYear(2029));
+        try {
+            $futureRes = $this->withSession($this->adminSession())->get('/admin/master_data');
+            $futureRes->assertStatus(200);
+            $futureRes->assertSee('placeholder="2029"', false);
+            $futureRes->assertDontSee('placeholder="2026"', false);
+        } finally {
+            $this->travelBack();
+        }
     }
 
     public function test_admin_dashboard_tab_renders_successfully(): void

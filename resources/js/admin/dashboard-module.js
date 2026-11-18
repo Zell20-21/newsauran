@@ -8,12 +8,14 @@ import Chart from 'chart.js/auto';
 let adminRadarChartInstance = null;
 
 export function createDashboardModule(cfg = {}) {
+    const currentYear = new Date().getFullYear();
+
     return {
         // Tab 1: Reactive Dashboard States
         dashboardDataUrl: cfg.dashboardDataUrl || '/admin/dashboard/data',
-        dashboardPeriod: (cfg.dashboardData && cfg.dashboardData.selectedYear) || (cfg.assessmentYear ? parseInt(cfg.assessmentYear, 10) : 2026),
+        dashboardPeriod: (cfg.dashboardData && cfg.dashboardData.selectedYear) || (cfg.assessmentYear ? parseInt(cfg.assessmentYear, 10) : currentYear),
         dashboardPeriods: (cfg.dashboardData && cfg.dashboardData.periods) || [
-            { id_periode: 1, th_periode: 2026, name_periode: 'Evaluasi 2026', is_active: true, is_selected: true },
+            { id_periode: 1, th_periode: currentYear, name_periode: 'Evaluasi ' + currentYear, is_active: true, is_selected: true },
         ],
         dashboardKwartir: (cfg.dashboardData && cfg.dashboardData.isKwarcab)
             ? 'kwarcab'

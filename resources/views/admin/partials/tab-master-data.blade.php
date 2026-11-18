@@ -1525,28 +1525,29 @@
             
             <form @submit.prevent="promptSaveConfig()" class="p-5 space-y-4 text-xs">
                 <div>
-                    <label class="block text-stone-700 font-bold mb-1">Kode Konfigurasi <span class="text-rose-500">*</span></label>
-                    <input type="text" x-model="modalConfigForm.code" required 
+                    <label for="config-code-input" class="block text-stone-700 font-bold mb-1">Kode Konfigurasi <span class="text-rose-500">*</span></label>
+                    <input id="config-code-input" type="text" x-model="modalConfigForm.code" required 
                            :disabled="modalConfigMode === 'edit' && ['ENTRY_MODE', 'VERIFIKASI_MODE', 'TH_PERIODE'].includes(modalConfigForm.code)"
                            placeholder="Contoh: ENTRY_MODE / VERIFIKASI_MODE" 
-                           class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 uppercase font-mono focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage disabled:bg-stone-100 disabled:text-stone-500">
+                           class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 uppercase font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus:border-sage disabled:bg-stone-100 disabled:text-stone-500">
                     <p class="text-[10px] text-stone-500 mt-1" x-show="['ENTRY_MODE', 'VERIFIKASI_MODE'].includes(modalConfigForm.code)">
                         Kode konfigurasi sistem inti tidak dapat diubah namanya.
                     </p>
                 </div>
 
                 <div>
-                    <label class="block text-stone-700 font-bold mb-1">Nama / Keterangan Konfigurasi <span class="text-rose-500">*</span></label>
-                    <input type="text" x-model="modalConfigForm.name" required placeholder="Contoh: Mode Entry Eviden" 
-                           class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage font-sans">
+                    <label for="config-name-input" class="block text-stone-700 font-bold mb-1">Nama / Keterangan Konfigurasi <span class="text-rose-500">*</span></label>
+                    <input id="config-name-input" type="text" x-model="modalConfigForm.name" required placeholder="Contoh: Mode Entry Eviden" 
+                           class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus:border-sage font-sans">
                 </div>
 
                 <div>
-                    <label class="block text-stone-700 font-bold mb-1">Nilai Konfigurasi <span class="text-rose-500">*</span></label>
+                    <label :for="['ENTRY_MODE', 'VERIFIKASI_MODE'].includes(modalConfigForm.code) ? 'config-mode-select' : (modalConfigForm.code === 'TH_PERIODE' ? 'config-value-period' : 'config-value-text')"
+                           class="block text-stone-700 font-bold mb-1">Nilai Konfigurasi <span class="text-rose-500">*</span></label>
                     <template x-if="modalConfigForm.code === 'ENTRY_MODE' || modalConfigForm.code === 'VERIFIKASI_MODE'">
                         <div>
-                            <select x-model="modalConfigForm.value" required
-                                    class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage font-sans cursor-pointer bg-white">
+                            <select id="config-mode-select" x-model="modalConfigForm.value" required
+                                    class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus:border-sage font-sans cursor-pointer bg-white">
                                 <option value="1">1 - Buka (Aktif / Akses Terbuka)</option>
                                 <option value="0">0 - Tutup (Nonaktif / Akses Terkunci)</option>
                             </select>
@@ -1558,31 +1559,33 @@
                     </template>
                     <template x-if="modalConfigForm.code === 'TH_PERIODE'">
                         <div>
-                            <input type="number" min="2000" max="2099" x-model="modalConfigForm.value" required placeholder="2026" 
-                                   class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 font-mono focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage">
-                            <p class="text-[10px] text-stone-500 mt-1">Tahun periode evaluasi aktif kwartir ranting tergiat.</p>
+                            <input id="config-value-period" type="number" min="2000" max="9999" inputmode="numeric" x-model="modalConfigForm.value" required
+                                   placeholder="{{ now()->year }}"
+                                   :placeholder="String(new Date().getFullYear())"
+                                   class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus:border-sage">
+                            <p class="text-[10px] text-stone-500 mt-1">Mengubah tahun akan mengaktifkan periode tahun tersebut secara terpisah tanpa menghapus data tahun sebelumnya.</p>
                         </div>
                     </template>
                     <template x-if="modalConfigForm.code !== 'ENTRY_MODE' && modalConfigForm.code !== 'VERIFIKASI_MODE' && modalConfigForm.code !== 'TH_PERIODE'">
-                        <input type="text" x-model="modalConfigForm.value" required placeholder="Nilai konfigurasi..." 
-                               class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage font-sans">
+                        <input id="config-value-text" type="text" x-model="modalConfigForm.value" required placeholder="Nilai konfigurasi..." 
+                               class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus:border-sage font-sans">
                     </template>
                 </div>
 
                 <div class="pt-3 border-t border-stone-200 flex items-center justify-end gap-2">
                     <button type="button" @click="modalConfigOpen = false" 
-                            class="px-4 py-2 border border-stone-300 text-stone-700 rounded-xl hover:bg-stone-50 font-semibold transition-colors cursor-pointer">
+                            class="min-h-10 px-4 py-2 border border-stone-300 text-stone-700 rounded-xl hover:bg-stone-50 font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                         Batal
                     </button>
                     <button type="button" 
                             x-show="modalConfigMode === 'edit' && !['ENTRY_MODE', 'VERIFIKASI_MODE', 'TH_PERIODE'].includes(modalConfigForm.code)"
                             @click="confirmDeleteConfigFromModal()" 
-                            class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-semibold transition-colors cursor-pointer border border-rose-200 flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            class="min-h-10 px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-semibold transition-colors cursor-pointer border border-rose-200 flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
+                        <svg class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         <span>Hapus</span>
                     </button>
                     <button type="submit" 
-                            class="px-4 py-2 bg-sage hover:bg-sage/90 text-white rounded-xl font-bold transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer">
+                            class="min-h-10 px-4 py-2 bg-sage hover:bg-sage/90 text-white rounded-xl font-bold transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                         <span x-text="modalConfigMode === 'create' ? 'Simpan Konfigurasi' : 'Simpan Perubahan'"></span>
                     </button>
                 </div>

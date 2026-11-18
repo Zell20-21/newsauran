@@ -106,7 +106,7 @@ class StoreEvidenRequest extends FormRequest
             'val_note' => ['nullable', 'string', 'max:300'],
             'val_jum1' => ['nullable', 'numeric', 'min:0'],
             'val_note1' => ['nullable', 'string', 'max:300'],
-            'periode' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'periode' => ['nullable', 'integer', 'min:2000', 'max:9999'],
             'mode' => ['required', 'string', Rule::in(['mandiri', 'asesor', 'akhir'])],
             'kwarran_id' => [
                 Rule::requiredIf(fn (): bool => in_array($this->input('mode'), ['asesor', 'akhir'], true) || in_array(session('user_role'), ['admin', 'asesor'], true)),

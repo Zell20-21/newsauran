@@ -9,6 +9,7 @@
     <script @if (Vite::cspNonce()) nonce="{{ Vite::cspNonce() }}" @endif>
         window.adminPortalConfig = {{ Js::from([
             'activeNavTab' => $activeTab ?? 'verifikasi',
+            'assessmentYear' => (int) $assessmentYear,
             'adminBaseUrl' => rtrim(route('admin'), '/'),
             'assetBaseUrl' => rtrim(asset(''), '/'),
             'evidenceUrl' => route('desk.eviden'),

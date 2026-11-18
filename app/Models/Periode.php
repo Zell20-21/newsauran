@@ -96,4 +96,48 @@ class Periode extends Model
             'options' => $options,
         ];
     }
+
+    /**
+     * Find or create an active period row for a calendar year without mutating prior periods.
+     */
+    public static function ensurePeriodForYear(int $year, int $actorUserId = 1): object
+    {
+        return DB::transaction(function () use ($year, $actorUserId): object {
+            $existing = DB::table('app_md_periode')
+                ->where('th_periode', $year)
+                ->orderByDesc('id_periode')
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing !== null) {
+                if ((int) $existing->flag_del !== 0) {
+                    DB::table('app_md_periode')
+                        ->where('id_periode', (int) $existing->id_periode)
+                        ->update([
+                            'flag_del' => 0,
+                            'tgl_data' => now(),
+                        ]);
+                    $existing->flag_del = 0;
+                }
+
+                return $existing;
+            }
+
+            $nextId = ((int) (DB::table('app_md_periode')->lockForUpdate()->max('id_periode') ?? 0)) + 1;
+            $safeActor = max(1, min(127, $actorUserId));
+
+            $payload = [
+                'id_periode' => $nextId,
+                'name_periode' => 'Penilaian Kwartir Tergiat '.$year,
+                'th_periode' => $year,
+                'id_user' => $safeActor,
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ];
+
+            DB::table('app_md_periode')->insert($payload);
+
+            return (object) $payload;
+        });
+    }
 }

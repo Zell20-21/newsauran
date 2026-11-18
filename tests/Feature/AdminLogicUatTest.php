@@ -441,4 +441,149 @@ class AdminLogicUatTest extends TestCase
             ->assertJsonPath('data.selectedYear', 2026)
             ->assertJsonPath('data.indicatorsByCategory.organisasi.0.nilai_akhir', 50);
     }
+
+    public function test_switching_th_periode_creates_isolated_period_without_overwriting_prior_year_scores(): void
+    {
+        $admin = $this->adminSession();
+        $kwarran = $this->kwarranSession();
+        $asesor = $this->asesorSession();
+        $kwarranId = $this->kwarranId('kwarran_babakanmadang');
+
+        $this->withSession($kwarran)->postJson(route('desk.eviden'), [
+            'tab' => 'ORGANISASI',
+            'indicator_id' => 1,
+            'mode' => 'mandiri',
+            'val_jum' => 80,
+            'val_url' => 'https://drive.google.com/eviden-2026',
+            'val_note' => 'Eviden tahun 2026',
+        ])->assertOk();
+
+        $this->withSession($admin)->postJson(route('desk.eviden'), [
+            'tab' => 'ORGANISASI',
+            'indicator_id' => 1,
+            'mode' => 'asesor',
+            'kwarran_id' => $kwarranId,
+            'val_jum1' => 70,
+            'val_note1' => 'Verifikasi 2026',
+        ])->assertOk();
+
+        $switchRes = $this->withSession($admin)->putJson('/admin/master-data/config/3', [
+            'name_config' => 'TH_PERIODE',
+            'comt_config' => 'Tahun Periode Evaluasi',
+            'value_config' => '2027',
+        ]);
+
+        $switchRes->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('active_year', 2027);
+
+        $periods = $switchRes->json('periods');
+        $this->assertIsArray($periods);
+        $p2027 = collect($periods)->firstWhere('th_periode', 2027);
+        $p2026 = collect($periods)->firstWhere('th_periode', 2026);
+        $this->assertNotNull($p2027);
+        $this->assertNotNull($p2026);
+        $this->assertTrue((bool) $p2027['is_active']);
+        $this->assertFalse((bool) $p2026['is_active']);
+
+        $this->assertDatabaseHas('app_md_periode', [
+            'id_periode' => 1,
+            'th_periode' => 2026,
+            'flag_del' => 0,
+        ]);
+        $row2027 = DB::table('app_md_periode')->where('th_periode', 2027)->where('flag_del', 0)->first();
+        $this->assertNotNull($row2027);
+        $this->assertGreaterThan(1, (int) $row2027->id_periode);
+
+        $this->assertSame(2027, session('admin_dashboard_periode'));
+
+        $adminDash2027 = $this->getJson('/admin/dashboard/data');
+        $adminDash2027->assertOk()->assertJsonPath('data.selectedYear', 2027);
+
+        $adminDash2026 = $this->getJson('/admin/dashboard/data?periode=2026&kwartir=kwarcab&verifikasi_kwarran='.$kwarranId);
+        $adminDash2026->assertOk()
+            ->assertJsonPath('data.selectedYear', 2026)
+            ->assertJsonPath('data.indicatorsByCategory.organisasi.0.nilai_akhir', 35);
+
+        $kwarranDesk2027 = $this->withSession($kwarran)->get('/desk');
+        $kwarranDesk2027->assertOk();
+        $this->assertSame(2027, $kwarranDesk2027->viewData('assessmentYear'));
+        $this->assertEqualsWithDelta(0.0, (float) ($kwarranDesk2027->viewData('initialCategoryPoints')['organisasi'] ?? -1), 0.01);
+
+        $kwarranDesk2026 = $this->withSession($kwarran)->get('/desk?periode=2026');
+        $kwarranDesk2026->assertOk();
+        $this->assertSame(2026, $kwarranDesk2026->viewData('assessmentYear'));
+        $this->assertEqualsWithDelta(40.0, (float) ($kwarranDesk2026->viewData('initialCategoryPoints')['organisasi'] ?? 0), 0.01);
+
+        $asesorDesk2027 = $this->withSession($asesor)->get('/desk');
+        $asesorDesk2027->assertOk();
+        $this->assertSame(2027, $asesorDesk2027->viewData('assessmentYear'));
+        $this->assertEqualsWithDelta(0.0, (float) ($asesorDesk2027->viewData('initialCategoryPoints')['organisasi'] ?? -1), 0.01);
+
+        $save2027 = $this->withSession($asesor)->postJson(route('desk.eviden'), [
+            'tab' => 'ORGANISASI',
+            'indicator_id' => 1,
+            'mode' => 'asesor',
+            'kwarran_id' => $kwarranId,
+            'val_jum1' => 90,
+            'val_note1' => 'Verifikasi 2027',
+        ]);
+        $save2027->assertOk()->assertJsonPath('data.id_periode', (int) $row2027->id_periode);
+
+        $this->assertDatabaseHas('app_md_penilaian', [
+            'id_instansi' => $kwarranId,
+            'id_indikator' => 1,
+            'id_periode' => 1,
+            'jum_nilai1' => 70.00,
+        ]);
+        $this->assertDatabaseHas('app_md_penilaian', [
+            'id_instansi' => $kwarranId,
+            'id_indikator' => 1,
+            'id_periode' => (int) $row2027->id_periode,
+            'jum_nilai1' => 90.00,
+        ]);
+
+        $switchBack = $this->withSession($admin)->putJson('/admin/master-data/config/3', [
+            'name_config' => 'TH_PERIODE',
+            'comt_config' => 'Tahun Periode Evaluasi',
+            'value_config' => '2026',
+        ]);
+        $switchBack->assertOk()->assertJsonPath('active_year', 2026);
+        $this->assertSame(1, DB::table('app_md_periode')->where('th_periode', 2026)->count());
+    }
+
+    public function test_updating_th_periode_rejects_invalid_year_values(): void
+    {
+        $admin = $this->adminSession();
+
+        $this->withSession($admin)->putJson('/admin/master-data/config/3', [
+            'name_config' => 'TH_PERIODE',
+            'comt_config' => 'Tahun Periode Evaluasi',
+            'value_config' => 'abcd',
+        ])->assertStatus(422)->assertJsonPath('success', false);
+
+        $this->withSession($admin)->putJson('/admin/master-data/config/3', [
+            'name_config' => 'TH_PERIODE',
+            'comt_config' => 'Tahun Periode Evaluasi',
+            'value_config' => '1999',
+        ])->assertStatus(422)->assertJsonPath('success', false);
+
+        $this->withSession($admin)->putJson('/admin/master-data/config/3', [
+            'name_config' => 'TH_PERIODE',
+            'comt_config' => 'Tahun Periode Evaluasi',
+            'value_config' => '20265',
+        ])->assertStatus(422)->assertJsonPath('success', false);
+
+        $this->assertDatabaseHas('app_sys_config', [
+            'id_config' => 3,
+            'value_config' => '2026',
+        ]);
+        $this->assertSame(1, DB::table('app_md_periode')->count());
+
+        $this->withSession($admin)->putJson('/admin/master-data/config/3', [
+            'name_config' => 'TH_PERIODE',
+            'comt_config' => 'Tahun Periode Evaluasi',
+            'value_config' => '2105',
+        ])->assertOk()->assertJsonPath('active_year', 2105);
+    }
 }
