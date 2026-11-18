@@ -256,36 +256,14 @@
                 @if ($userRole === 'asesor')
                 <div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 flex flex-col justify-between">
                     <div>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-3 border-b border-stone-200">
-                            <div>
-                                <h3 class="text-sm sm:text-base font-extrabold text-stone-900 tracking-tight uppercase">
-                                    NILAI KWARTIR RANTING
-                                </h3>
-                                <p class="text-xs text-stone-500 mt-0.5"
-                                   x-text="'Capaian ' + sortedAsesorLeaderboard.length + ' Kwartir Ranting Wilayah Penugasan'">
-                                    Capaian {{ count($asesorLeaderboard ?? []) }} Kwartir Ranting Wilayah Penugasan
-                                </p>
-                            </div>
-                            <div x-show="hasBidang2" class="inline-flex flex-wrap p-0.5 bg-alabaster rounded-lg border border-sand text-[11px] font-semibold gap-0.5">
-                                <button type="button"
-                                        @click="setBidangScope('all')"
-                                        :class="activeBidangScope === 'all' ? 'bg-sage text-white font-bold' : 'text-stone-700 hover:text-stone-900'"
-                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage">
-                                    KESELURUHAN (100%)
-                                </button>
-                                <button type="button"
-                                        @click="setBidangScope('bidang_1')"
-                                        :class="activeBidangScope === 'bidang_1' ? 'bg-taupe text-stone-900 font-bold' : 'text-stone-700 hover:text-stone-900'"
-                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage">
-                                    KEP. KWARNAS 179/2013 (60%)
-                                </button>
-                                <button type="button"
-                                        @click="setBidangScope('bidang_2')"
-                                        :class="activeBidangScope === 'bidang_2' ? 'bg-sage text-white font-bold' : 'text-stone-700 hover:text-stone-900'"
-                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage">
-                                    PETIK PH2530 (40%)
-                                </button>
-                            </div>
+                        <div class="mb-3 pb-3 border-b border-stone-200">
+                            <h3 class="text-sm sm:text-base font-extrabold text-stone-900 tracking-tight uppercase">
+                                NILAI KWARTIR RANTING
+                            </h3>
+                            <p class="text-xs text-stone-500 mt-0.5"
+                               x-text="'Capaian ' + sortedAsesorLeaderboard.length + ' Kwartir Ranting Wilayah Penugasan'">
+                                Capaian {{ count($asesorLeaderboard ?? []) }} Kwartir Ranting Wilayah Penugasan
+                            </p>
                         </div>
 
                         <div class="flex items-center justify-between gap-2 mb-2.5 px-0.5 text-[11px] text-stone-500">
