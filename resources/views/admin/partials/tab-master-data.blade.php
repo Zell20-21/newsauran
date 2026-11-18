@@ -101,7 +101,7 @@
                             <th class="px-5 py-3">NAMA BIDANG</th>
                             <th class="px-5 py-3 font-mono">KODE BIDANG</th>
                             <th class="px-5 py-3 text-center">JENIS</th>
-                            <th class="px-5 py-3 text-center font-mono">BOBOT BIDANG</th>
+                            <th class="px-5 py-3 text-center font-mono">BOBOT BIDANG (%)</th>
                             <th class="px-5 py-3 text-center font-mono w-32">AKSI</th>
                         </tr>
                     </thead>
@@ -203,7 +203,7 @@
                             <th class="px-4 py-3 w-36">JENIS</th>
                             <th class="px-4 py-3">INDIKATOR PENILAIAN</th>
                             <th class="px-4 py-3">EVIDEN BUKTI</th>
-                            <th class="px-4 py-3 text-center w-28 font-mono">BOBOT INDIKATOR</th>
+                            <th class="px-4 py-3 text-center w-28 font-mono">BOBOT INDIKATOR (%)</th>
                             <th class="px-4 py-3 text-center font-mono w-24">AKSI</th>
                         </tr>
                     </thead>
@@ -499,7 +499,7 @@
                     <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-sand/60 text-sage"
                           x-text="(masterData && masterData.predikats ? masterData.predikats.length : 0) + ' Aturan Aktif'"></span>
                 </div>
-                <p class="text-[11px] text-stone-500">Predikat Kwarran ditentukan berdasarkan rentang total nilai akhir. Skor 0,00 tetap berstatus Belum Dinilai.</p>
+                <p class="text-[11px] text-stone-500">Predikat Kwarran ditentukan otomatis berdasarkan rentang nilai akhir mulai dari 0,00.</p>
             </div>
             <div class="flex items-center gap-2">
                 <div class="relative grow sm:w-64">
@@ -965,7 +965,7 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-stone-700 font-bold mb-1">Bobot Bidang<span class="text-rose-500">*</span></label>
+                        <label class="block text-stone-700 font-bold mb-1">Bobot Bidang (%) <span class="text-rose-500">*</span></label>
                         <input type="number" step="0.01" min="0" max="100" x-model.number="modalBidangForm.bobot" required 
                                class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 font-mono focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage">
                     </div>
@@ -1121,7 +1121,7 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-stone-700 font-bold mb-1">Bobot Indikator <span class="text-rose-500">*</span></label>
+                            <label class="block text-stone-700 font-bold mb-1">Bobot Indikator (%) <span class="text-rose-500">*</span></label>
                             <input type="number" step="0.01" min="0" x-model.number="modalIndikatorForm.bobot" required 
                                    class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-stone-900 font-mono focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage">
                         </div>
@@ -1926,7 +1926,7 @@
                         <input id="predikat-max-input"
                                type="number"
                                step="0.01"
-                               min="0.01"
+                               min="0"
                                inputmode="decimal"
                                x-model="modalPredikatForm.max_nilai"
                                placeholder="100.00 (kosong = tanpa batas)"

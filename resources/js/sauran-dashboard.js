@@ -20,6 +20,8 @@ export function createSauranDashboard(config) {
         activeFilter: 'all',
         activeKwarran: config.activeKwarran,
         kwarrans: config.kwarrans || [],
+        asesorLeaderboard: config.asesorLeaderboard || [],
+        predikatRules: config.predikatRules || [],
         kwarranModalOpen: false,
         kwarranSearch: '',
         kwarranZoneFilter: 'all',
@@ -520,6 +522,12 @@ export function createSauranDashboard(config) {
                 this.categories = d.categories || this.categories;
                 this.bidangGroups = d.bidangGroups || this.bidangGroups;
                 this.activeKwarran = d.activeKwarran || this.activeKwarran;
+                if (Array.isArray(d.asesorLeaderboard)) {
+                    this.asesorLeaderboard = d.asesorLeaderboard;
+                }
+                if (Array.isArray(d.predikatRules)) {
+                    this.predikatRules = d.predikatRules;
+                }
                 this.modesData = d.modesData || this.modesData;
                 this.evidenData = d.evidenData || this.evidenData;
 
@@ -735,6 +743,81 @@ export function createSauranDashboard(config) {
 
         closeKwarranModal() {
             this.kwarranModalOpen = false;
+        },
+
+        resolveAsesorPredikat(total) {
+            const score = Math.round(Number(total || 0) * 100) / 100;
+            if (score < 0) {
+                return { predikat: 'Belum Dinilai', has_predikat: false };
+            }
+            const rules = [...(Array.isArray(this.predikatRules) ? this.predikatRules : [])].sort((a, b) => {
+                const aOpen = a.max_nilai === null || a.max_nilai === undefined ? 1 : 0;
+                const bOpen = b.max_nilai === null || b.max_nilai === undefined ? 1 : 0;
+                if (aOpen !== bOpen) return bOpen - aOpen;
+                const maxDiff = Number(b.max_nilai ?? 0) - Number(a.max_nilai ?? 0);
+                return Math.abs(maxDiff) > 0.0001 ? maxDiff : Number(b.min_nilai ?? 0) - Number(a.min_nilai ?? 0);
+            });
+            const scoreBp = Math.round(score * 100);
+            for (const rule of rules) {
+                const minBp = Math.round(Number(rule.min_nilai || 0) * 100);
+                const maxBp = (rule.max_nilai !== null && rule.max_nilai !== undefined && rule.max_nilai !== '')
+                    ? Math.round(Number(rule.max_nilai) * 100)
+                    : Number.MAX_SAFE_INTEGER;
+                if (scoreBp >= minBp && scoreBp <= maxBp) {
+                    return { predikat: String(rule.name || 'Belum Dinilai'), has_predikat: true };
+                }
+            }
+            return { predikat: 'Belum Dinilai', has_predikat: false };
+        },
+
+        get sortedAsesorLeaderboard() {
+            if (this.userRole !== 'asesor' || !Array.isArray(this.asesorLeaderboard)) {
+                return [];
+            }
+            const isMandiri = this.assessmentType === 'mandiri';
+            const activeInstansiId = Number(this.activeKwarran?.id_instansi || 0);
+
+            const projected = this.asesorLeaderboard.map(row => {
+                const isCurrent = Number(row.id_instansi) === activeInstansiId;
+                let sub1 = Number(isMandiri ? row.subtotal_bidang_1_mandiri : row.subtotal_bidang_1_akhir) || 0;
+                let sub2 = Number(isMandiri ? row.subtotal_bidang_2_mandiri : row.subtotal_bidang_2_akhir) || 0;
+                let total = Number(isMandiri ? row.skor_mandiri : row.skor_akhir) || 0;
+
+                if (isCurrent) {
+                    sub1 = Number(this.totalScoreBidang1 || 0);
+                    sub2 = Number(this.totalScoreBidang2 || 0);
+                    total = Math.round((sub1 + sub2) * 100) / 100;
+                }
+
+                const meta = this.predikatRules && this.predikatRules.length > 0
+                    ? this.resolveAsesorPredikat(total)
+                    : {
+                        predikat: isMandiri ? (row.predikat_mandiri || 'Belum Dinilai') : (row.predikat_akhir || 'Belum Dinilai'),
+                        has_predikat: Boolean(isMandiri ? row.has_predikat_mandiri : row.has_predikat_akhir),
+                    };
+
+                return {
+                    ...row,
+                    subtotal_bidang_1: sub1,
+                    subtotal_bidang_2: sub2,
+                    skor_total: total,
+                    predikat: meta.predikat,
+                    has_predikat: meta.has_predikat,
+                };
+            });
+
+            projected.sort((a, b) => {
+                const diff = Number(b.skor_total || 0) - Number(a.skor_total || 0);
+                if (Math.abs(diff) > 0.0001) return diff;
+                const progDiff = Number(b.progress_filled || 0) - Number(a.progress_filled || 0);
+                if (progDiff !== 0) return progDiff;
+                return String(a.name || '').localeCompare(String(b.name || ''));
+            });
+
+            return projected.map((row, idx) => ({
+                ...row,
+                rank: idx + 1,
+            }));
         },
 
         get filteredKwarrans() {

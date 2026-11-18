@@ -16,6 +16,8 @@
             'isVerifikasiModeOpen' => (bool) ($isVerifikasiModeOpen ?? true),
             'activeKwarran' => $activeKwarran,
             'kwarrans' => $kwarrans ?? [],
+            'asesorLeaderboard' => $asesorLeaderboard ?? [],
+            'predikatRules' => $predikatRules ?? [],
             'assessmentYear' => $assessmentYear,
             'activeAssessmentYear' => $activeAssessmentYear ?? $assessmentYear,
             'periods' => $periods ?? [],

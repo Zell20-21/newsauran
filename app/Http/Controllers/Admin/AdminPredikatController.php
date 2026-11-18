@@ -197,7 +197,7 @@ class AdminPredikatController extends Controller
         $validator = Validator::make($input, [
             'name_predikat' => ['required', 'string', 'min:2', 'max:100'],
             'min_nilai' => ['required', 'numeric', 'min:0', 'max:999999999.99'],
-            'max_nilai' => ['nullable', 'numeric', 'min:0.01', 'max:999999999.99', 'gte:min_nilai'],
+            'max_nilai' => ['nullable', 'numeric', 'min:0', 'max:999999999.99', 'gte:min_nilai'],
             'ket_predikat' => ['nullable', 'string', 'max:255'],
         ], [
             'name_predikat.required' => 'Nama predikat wajib diisi.',
@@ -207,7 +207,7 @@ class AdminPredikatController extends Controller
             'min_nilai.numeric' => 'Batas nilai minimum harus berupa angka.',
             'min_nilai.min' => 'Batas nilai minimum tidak boleh kurang dari 0.',
             'max_nilai.numeric' => 'Batas nilai maksimum harus berupa angka.',
-            'max_nilai.min' => 'Batas nilai maksimum minimal 0.01.',
+            'max_nilai.min' => 'Batas nilai maksimum tidak boleh kurang dari 0.',
             'max_nilai.gte' => 'Batas nilai maksimum harus lebih besar atau sama dengan batas minimum.',
             'ket_predikat.max' => 'Keterangan maksimal 255 karakter.',
         ]);

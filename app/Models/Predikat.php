@@ -66,7 +66,7 @@ class Predikat extends Model
             ],
             [
                 'name_predikat' => 'Kurang',
-                'min_nilai' => 0.01,
+                'min_nilai' => 0.00,
                 'max_nilai' => 54.99,
                 'ket_predikat' => 'Perlu Pembinaan',
             ],
@@ -223,20 +223,21 @@ class Predikat extends Model
     }
 
     /**
-     * Evaluate predikat strictly from configured score ranges (score <= 0 stays Belum Dinilai).
+     * Evaluate predikat strictly from configured score ranges starting at 0.00.
      *
      * @param  list<array<string, mixed>>|null  $rules
-     * @return array{predikat: string, predikat_short: string, badge_class: string, zone_badge: string}
+     * @return array{predikat: string, predikat_short: string, badge_class: string, zone_badge: string, has_predikat: bool}
      */
     public static function resolveForScore(float $score, ?array $rules = null): array
     {
         $rounded = round($score, 2);
-        if ($rounded <= 0.0) {
+        if ($rounded < 0.0) {
             return [
                 'predikat' => 'Belum Dinilai',
                 'predikat_short' => 'Belum Dinilai',
                 'badge_class' => 'bg-stone-100 text-stone-600 border-stone-200',
                 'zone_badge' => 'Belum Dinilai',
+                'has_predikat' => false,
             ];
         }
 
@@ -249,7 +250,7 @@ class Predikat extends Model
             $maxBp = $maxRaw !== null ? (int) round(((float) $maxRaw) * 100) : PHP_INT_MAX;
 
             if ($scoreBp >= $minBp && $scoreBp <= $maxBp) {
-                $name = (string) ($rule['name'] ?? 'Tanpa Predikat');
+                $name = (string) ($rule['name'] ?? 'Belum Dinilai');
                 $ket = trim((string) ($rule['keterangan'] ?? ''));
 
                 return [
@@ -257,15 +258,17 @@ class Predikat extends Model
                     'predikat_short' => $name,
                     'badge_class' => (string) ($rule['badge_class'] ?? self::badgeClassForMin((float) ($rule['min_nilai'] ?? 0))),
                     'zone_badge' => $ket !== '' ? $ket : $name,
+                    'has_predikat' => true,
                 ];
             }
         }
 
         return [
-            'predikat' => 'Tanpa Predikat',
-            'predikat_short' => 'Tanpa Predikat',
+            'predikat' => 'Belum Dinilai',
+            'predikat_short' => 'Belum Dinilai',
             'badge_class' => 'bg-stone-100 text-stone-600 border-stone-200',
-            'zone_badge' => 'Tanpa Predikat',
+            'zone_badge' => 'Belum Dinilai',
+            'has_predikat' => false,
         ];
     }
 }

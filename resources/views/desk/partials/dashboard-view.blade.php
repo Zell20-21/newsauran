@@ -253,7 +253,117 @@
 
             </div>
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 mb-5 sm:mb-6 screen-only">
-                <!-- Visual Chart Kiri: Bar Chart Nilai Kwarran -->
+                @if ($userRole === 'asesor')
+                <div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-3 border-b border-stone-200">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-extrabold text-stone-900 tracking-tight uppercase">
+                                    NILAI KWARTIR RANTING
+                                </h3>
+                                <p class="text-xs text-stone-500 mt-0.5"
+                                   x-text="'Capaian ' + sortedAsesorLeaderboard.length + ' Kwartir Ranting Wilayah Penugasan'">
+                                    Capaian {{ count($asesorLeaderboard ?? []) }} Kwartir Ranting Wilayah Penugasan
+                                </p>
+                            </div>
+                            <div x-show="hasBidang2" class="inline-flex flex-wrap p-0.5 bg-alabaster rounded-lg border border-sand text-[11px] font-semibold gap-0.5">
+                                <button type="button"
+                                        @click="setBidangScope('all')"
+                                        :class="activeBidangScope === 'all' ? 'bg-sage text-white font-bold' : 'text-stone-700 hover:text-stone-900'"
+                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage">
+                                    KESELURUHAN (100%)
+                                </button>
+                                <button type="button"
+                                        @click="setBidangScope('bidang_1')"
+                                        :class="activeBidangScope === 'bidang_1' ? 'bg-taupe text-stone-900 font-bold' : 'text-stone-700 hover:text-stone-900'"
+                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage">
+                                    KEP. KWARNAS 179/2013 (60%)
+                                </button>
+                                <button type="button"
+                                        @click="setBidangScope('bidang_2')"
+                                        :class="activeBidangScope === 'bidang_2' ? 'bg-sage text-white font-bold' : 'text-stone-700 hover:text-stone-900'"
+                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage">
+                                    PETIK PH2530 (40%)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 mb-2.5 px-0.5 text-[11px] text-stone-500">
+                            <span class="text-stone-400">Daftar ranting terurut berdasarkan akumulasi capaian nilai</span>
+                            <span class="text-[10px] text-stone-400 font-mono shrink-0"
+                                  x-text="activeBidangScope === 'all' ? 'Kelompok: 60% Kwarnas + 40% Petik' : (activeBidangScope === 'bidang_1' ? 'Kelompok: 60% Kwarnas' : 'Kelompok: 40% Petik')"></span>
+                        </div>
+
+                        <div class="max-h-[300px] overflow-y-auto divide-y divide-stone-200 border-y border-stone-200">
+                            <template x-for="k in sortedAsesorLeaderboard" :key="k.id_instansi">
+                                <button type="button"
+                                        @click="switchKwarran(k)"
+                                        class="w-full text-left p-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sage"
+                                        :class="Number(activeKwarran?.id_instansi) === Number(k.id_instansi)
+                                            ? 'bg-sand/50 text-sage'
+                                            : 'bg-alabaster/60 hover:bg-stone-50 text-stone-800'"
+                                        :title="'Buka penilaian ' + k.name">
+                                    <div class="flex items-start justify-between gap-2 text-xs font-bold mb-1.5">
+                                        <span class="text-stone-800 flex items-center gap-2 min-w-0 pt-0.5">
+                                            <span class="w-5 h-5 rounded-md font-mono text-[10px] inline-flex items-center justify-center border font-bold shrink-0"
+                                                  :class="k.rank <= 3 ? 'bg-sage text-white border-sage' : 'bg-stone-100 text-stone-600 border-stone-200'"
+                                                  x-text="k.rank"></span>
+                                            <span class="text-xs sm:text-sm font-bold text-stone-900 truncate" x-text="k.name"></span>
+                                            <span class="text-[10px] text-stone-400 font-normal hidden sm:inline shrink-0" x-text="'(' + (k.wilayah || 'Wilayah') + ')'"></span>
+                                        </span>
+
+                                        <div class="flex flex-col items-end font-mono shrink-0">
+                                            <span x-show="activeBidangScope === 'all'"
+                                                  class="text-stone-900 font-black text-xs sm:text-sm tabular-nums leading-tight"
+                                                  x-text="Number(k.skor_total || 0).toFixed(2)"></span>
+                                            <span x-show="activeBidangScope === 'bidang_1'"
+                                                  class="text-taupe font-black text-xs sm:text-sm tabular-nums leading-tight"
+                                                  x-text="Number(k.subtotal_bidang_1 || 0).toFixed(2)"></span>
+                                            <span x-show="activeBidangScope === 'bidang_2'"
+                                                  class="text-sage font-black text-xs sm:text-sm tabular-nums leading-tight"
+                                                  x-text="Number(k.subtotal_bidang_2 || 0).toFixed(2)"></span>
+                                            <span x-show="k.has_predikat"
+                                                  class="font-sans text-[10px] font-semibold text-sage leading-tight mt-0.5"
+                                                  x-text="k.predikat"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden flex">
+                                        <template x-if="activeBidangScope === 'all'">
+                                            <div class="w-full flex h-full">
+                                                <div class="bg-taupe h-full"
+                                                     :style="'width: ' + Math.min(60, Number(k.subtotal_bidang_1 || 0)) + '%'"
+                                                     :title="'60% KEP. KWARNAS: ' + Number(k.subtotal_bidang_1 || 0).toFixed(2)"></div>
+                                                <div class="bg-sage h-full"
+                                                     :style="'width: ' + Math.min(40, Number(k.subtotal_bidang_2 || 0)) + '%'"
+                                                     :title="'40% PETIK PH2530: ' + Number(k.subtotal_bidang_2 || 0).toFixed(2)"></div>
+                                            </div>
+                                        </template>
+                                        <template x-if="activeBidangScope === 'bidang_1'">
+                                            <div class="bg-taupe h-full rounded-full"
+                                                 :style="'width: ' + Math.min(100, ((Number(k.subtotal_bidang_1 || 0) / 60) * 100)) + '%'"
+                                                 :title="'60%: ' + Number(k.subtotal_bidang_1 || 0).toFixed(2)"></div>
+                                        </template>
+                                        <template x-if="activeBidangScope === 'bidang_2'">
+                                            <div class="bg-sage h-full rounded-full"
+                                                 :style="'width: ' + Math.min(100, ((Number(k.subtotal_bidang_2 || 0) / 40) * 100)) + '%'"
+                                                 :title="'40%: ' + Number(k.subtotal_bidang_2 || 0).toFixed(2)"></div>
+                                        </template>
+                                    </div>
+                                </button>
+                            </template>
+                            <div x-show="sortedAsesorLeaderboard.length === 0" class="p-6 text-center text-xs text-stone-500">
+                                Belum ada Kwartir Ranting dalam cakupan penugasan ini.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                        <span class="font-mono text-[11px] font-semibold text-stone-600 uppercase truncate max-w-[260px]" x-text="activeKwarran.name">{{ $activeKwarran['name'] ?? 'KWARRAN' }}</span>
+                        <span class="text-[11px] text-stone-500" x-text="assessmentType === 'mandiri' ? 'Basis: Penilaian Mandiri' : 'Basis: Penilaian Akhir'"></span>
+                    </div>
+                </div>
+                @else
                 <div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-stone-100">
@@ -281,6 +391,7 @@
                         <span class="font-mono text-[11px] font-semibold text-stone-600 uppercase truncate max-w-[200px]" x-text="activeKwarran.name">KWARRAN BABAKAN MADANG</span>
                     </div>
                 </div>
+                @endif
 
                 <!-- Visual Chart Kanan: Radar Chart Capaian Aspek -->
                 <div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl border border-stone-200 flex flex-col justify-between">

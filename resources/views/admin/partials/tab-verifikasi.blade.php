@@ -55,8 +55,8 @@
                     aria-label="Filter status kelengkapan eviden"
                     class="px-3 py-2 bg-stone-50 hover:bg-white focus:bg-white border border-stone-300 rounded-xl text-xs font-semibold text-stone-700 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage min-h-[38px] cursor-pointer">
                 <option value="all">Semua Status</option>
-                <option value="belum">Belum Lengkap</option>
-                <option value="sebagian">Sebagian</option>
+                <option value="belum_isi">Belum Isi</option>
+                <option value="belum_lengkap">Belum Lengkap</option>
                 <option value="lengkap">Lengkap</option>
             </select>
 
@@ -167,7 +167,7 @@
                 <tbody class="divide-y divide-stone-200">
                     <template x-for="item in currentIndicators" :key="item.id_indikator || item.no">
                         <tr class="transition-colors"
-                            :class="item.status === 'belum' ? 'bg-rose-50/60 hover:bg-rose-50' : 'hover:bg-stone-50/80'">
+                            :class="item.status === 'belum_isi' ? 'bg-stone-50/50 hover:bg-stone-50' : (item.status === 'belum_lengkap' ? 'bg-amber-50/30 hover:bg-amber-50/60' : 'hover:bg-stone-50/80')">
                             <td class="px-4 py-3 text-center font-bold text-stone-600 font-mono" x-text="item.no"></td>
                             <td class="px-4 py-3">
                                 <div class="font-bold text-stone-900 leading-snug" x-text="item.name"></div>

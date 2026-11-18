@@ -667,9 +667,11 @@ export function createSauranAdmin(initialConfig = {}) {
             this.modalVolAsesor = hasAsesorEntry
                 ? Number(item.evaluator.vol_asesor ?? 0)
                 : Number(item.volume ?? 0);
-            this.modalNoteAsesor = (item.evaluator && item.evaluator.review)
-                ? item.evaluator.review
-                : '';
+            this.modalNoteAsesor = (item.evaluator && item.evaluator.raw_note !== undefined)
+                ? String(item.evaluator.raw_note || '')
+                : ((item.evaluator && item.evaluator.review && !item.evaluator.review.startsWith('Belum ada berkas') && !item.evaluator.review.startsWith('Berkas sedang dalam antrean'))
+                    ? item.evaluator.review
+                    : '');
             this.verificationModalOpen = true;
         },
 
@@ -876,11 +878,12 @@ export function createSauranAdmin(initialConfig = {}) {
 
         resolvePredikatClient(rank, total) {
             const score = Math.round(Number(total || 0) * 100) / 100;
-            if (score <= 0) {
+            if (score < 0) {
                 return {
                     predikat: 'Belum Dinilai',
                     predikat_short: 'Belum Dinilai',
                     badge_class: 'bg-stone-100 text-stone-600 border-stone-200',
+                    has_predikat: false,
                 };
             }
 
@@ -893,19 +896,21 @@ export function createSauranAdmin(initialConfig = {}) {
                     ? Math.round(Number(rule.max_nilai) * 100)
                     : Number.MAX_SAFE_INTEGER;
                 if (scoreBp >= minBp && scoreBp <= maxBp) {
-                    const label = String(rule.name || 'Tanpa Predikat');
+                    const label = String(rule.name || 'Belum Dinilai');
                     return {
                         predikat: label,
                         predikat_short: label,
                         badge_class: rule.badge_class || this.badgeClassForPredikatMin(rule.min_nilai),
+                        has_predikat: true,
                     };
                 }
             }
 
             return {
-                predikat: 'Tanpa Predikat',
-                predikat_short: 'Tanpa Predikat',
+                predikat: 'Belum Dinilai',
+                predikat_short: 'Belum Dinilai',
                 badge_class: 'bg-stone-100 text-stone-600 border-stone-200',
+                has_predikat: false,
             };
         },
 
@@ -919,6 +924,7 @@ export function createSauranAdmin(initialConfig = {}) {
                     row.predikat = meta.predikat;
                     row.predikat_short = meta.predikat_short;
                     row.badge_class = meta.badge_class;
+                    row.has_predikat = meta.has_predikat;
                 });
             };
 
@@ -931,6 +937,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 this.activeKwarran.predikat = meta.predikat;
                 this.activeKwarran.predikat_short = meta.predikat_short;
                 this.activeKwarran.badge_class = meta.badge_class;
+                this.activeKwarran.has_predikat = meta.has_predikat;
             }
 
             if (!this.dashboardIsKwarcab && this.dashboardActiveProfile) {
@@ -939,6 +946,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 this.dashboardActiveProfile.predikat = meta.predikat;
                 this.dashboardActiveProfile.predikat_short = meta.predikat_short;
                 this.dashboardActiveProfile.badge_class = meta.badge_class;
+                this.dashboardActiveProfile.has_predikat = meta.has_predikat;
             }
         },
 
@@ -967,6 +975,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 row.predikat = meta.predikat;
                 row.predikat_short = meta.predikat_short;
                 row.badge_class = meta.badge_class;
+                row.has_predikat = meta.has_predikat;
                 row.gap_to_prev = prevScore !== null ? Number((prevScore - score).toFixed(2)) : 0;
                 prevScore = score;
             });
@@ -1065,6 +1074,34 @@ export function createSauranAdmin(initialConfig = {}) {
         // DATA MUTATION
         // =====================================================================
 
+        syncIndicatorStatus(item) {
+            if (!item) return;
+            const hasUrl = Boolean(item.drive_url && String(item.drive_url).trim() !== '');
+            const hasSelfPoints = Number(item.nilai_mandiri ?? 0) > 0 || Number(item.volume ?? 0) > 0;
+            const hasSelfAny = hasSelfPoints || hasUrl || Boolean(item.notes && String(item.notes).trim() !== '');
+            const hasSelfComplete = hasSelfPoints && hasUrl;
+            const rawNoteAsesor = item.evaluator?.raw_note !== undefined
+                ? String(item.evaluator.raw_note || '').trim()
+                : '';
+            const hasAsesorFilled = Number(item.nilai_akhir ?? 0) > 0
+                || Number(item.evaluator?.vol_asesor ?? 0) > 0
+                || rawNoteAsesor !== '';
+
+            if (!hasSelfAny && !hasAsesorFilled) {
+                item.status = 'belum_isi';
+                item.status_label = 'Belum Isi';
+                item.status_class = 'bg-stone-100 text-stone-600 border border-stone-200';
+            } else if (hasSelfComplete && hasAsesorFilled) {
+                item.status = 'lengkap';
+                item.status_label = 'Lengkap';
+                item.status_class = 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+            } else {
+                item.status = 'belum_lengkap';
+                item.status_label = 'Belum Lengkap';
+                item.status_class = 'bg-amber-100 text-amber-800 border border-amber-200';
+            }
+        },
+
         applyMandiriState(item, vol, pts, driveUrl, notes) {
             const bobot = Math.max(0, Number(item.bobot || 0));
             const cleanVol = Math.round(Math.max(0, Number(vol) || 0) * 100) / 100;
@@ -1075,13 +1112,7 @@ export function createSauranAdmin(initialConfig = {}) {
             item.percent = bobot > 0 ? Math.round((cleanPts / bobot) * 100) : 0;
             item.drive_url = driveUrl;
             item.notes = notes;
-            const hasUrl = driveUrl !== '';
-            const hasEntry = cleanPts > 0 || cleanVol > 0;
-            item.status = (hasEntry && hasUrl) ? 'lengkap' : (hasEntry ? 'sebagian' : 'belum');
-            item.status_label = (hasEntry && hasUrl) ? 'Lengkap' : (hasEntry ? 'Sebagian' : 'Belum Lengkap');
-            item.status_class = (hasEntry && hasUrl)
-                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                : (hasEntry ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200');
+            this.syncIndicatorStatus(item);
             if (item.evaluator) {
                 const ptsAsesor = Number(item.nilai_akhir ?? 0);
                 item.evaluator.volume_diakui = ptsAsesor.toFixed(2) + ' dari ' + cleanPts.toFixed(2) + ' diajukan';
@@ -1172,7 +1203,7 @@ export function createSauranAdmin(initialConfig = {}) {
                 return false;
             }
             const volAsesor = Math.round(rawVol * 100) / 100;
-            const noteAsesor = (overrideNote !== null ? overrideNote : (item.evaluator?.review ?? 'Validasi asesor')).trim();
+            const noteAsesor = (overrideNote !== null ? overrideNote : (item.evaluator?.raw_note ?? '')).trim();
 
             const data = await this.postEvidencePayload({
                 tab: this.resolveActiveCategoryCode(),
@@ -1194,12 +1225,14 @@ export function createSauranAdmin(initialConfig = {}) {
             const ptsMandiri = Number(item.nilai_mandiri ?? 0);
             item.nilai_akhir = valAsesor;
             item.evaluator.vol_asesor = savedVol;
+            item.evaluator.raw_note = noteAsesor;
             item.evaluator.review = noteAsesor || (ptsMandiri > 0 ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.');
             item.evaluator.volume_diakui = valAsesor.toFixed(2) + ' dari ' + ptsMandiri.toFixed(2) + ' diajukan';
             item.evaluator.skor_final = valAsesor.toFixed(2);
             item.evaluator.status_pengesahan = (valAsesor > 0 || savedVol > 0)
                 ? 'Terverifikasi'
                 : (noteAsesor !== '' ? 'Catatan Asesor' : (ptsMandiri > 0 ? 'Belum Dinilai' : 'Belum Ada Eviden'));
+            this.syncIndicatorStatus(item);
 
             this.recalculateActiveKwarranTotals();
             this.showNotificationToast('Penilaian asesor butir #' + (item.code || item.no) + ' berhasil disimpan.', 'success');
@@ -1260,13 +1293,13 @@ export function createSauranAdmin(initialConfig = {}) {
             const kName = this.activeKwarran?.name || 'Kwarran';
             const year = this.dashboardPeriod || new Date().getFullYear();
             let csv = `Rincian Penilaian (${year}) - ${kName}\n`;
-            csv += 'No,Bidang,Indikator,Bobot Indikator,Vol Mandiri,Vol Asesor,Catatan Eviden,Catatan Asesor,Status\n';
+            csv += 'No,Bidang,Indikator,Bobot Indikator (%),Vol Mandiri,Vol Asesor,Catatan Eviden,Catatan Asesor,Status\n';
 
             Object.entries(this.indicatorsByCategory || {}).forEach(([catKey, items]) => {
                 items.forEach(i => {
                     const vol0 = i.volume || 0;
                     const vol1 = i.evaluator?.vol_asesor || 0;
-                    csv += [i.code || i.no, catKey.toUpperCase(), i.name, i.bobot, vol0, vol1, i.notes || '', i.evaluator?.review || '', i.status_label]
+                    csv += [i.code || i.no, catKey.toUpperCase(), i.name, `${this.formatVolume(i.bobot)}%`, vol0, vol1, i.notes || '', i.evaluator?.review || '', i.status_label]
                         .map(v => this.escapeCsvCell(v))
                         .join(',') + '\n';
                 });

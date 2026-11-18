@@ -271,68 +271,70 @@
                         </div>
                     </div>
 
-                    {{-- Scrollable List with 40 Kwarran bars --}}
                     <div class="space-y-2 max-h-[580px] overflow-y-auto pr-1">
                         <template x-for="k in getFilteredDashboardLeaderboard()" :key="k.id_instansi">
-                            <div class="p-2.5 rounded-xl transition-colors duration-150 border cursor-pointer"
-                                 :class="(!dashboardIsKwarcab && String(dashboardActiveProfile.name) === String(k.name))
-                                     ? 'bg-sand/50 border-sage text-sage shadow-xs ring-1 ring-sage'
-                                     : 'border-sand bg-alabaster hover:bg-stone-50 text-stone-800 shadow-2xs'"
-                                 @click="selectDashboardKwartir(k.name)"
-                                 title="Klik untuk memfokuskan rincian pada Kwartir ini">
-                                <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-                                    <span class="text-stone-800 flex items-center gap-2">
-                                        <span class="w-5 h-5 rounded-md font-mono text-[10px] inline-flex items-center justify-center border font-bold"
+                            <button type="button"
+                                    class="w-full text-left p-2.5 rounded-xl transition-colors duration-150 border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
+                                    :class="(!dashboardIsKwarcab && String(dashboardActiveProfile.name) === String(k.name))
+                                        ? 'bg-sand/50 border-sage text-sage ring-1 ring-sage'
+                                        : 'border-sand bg-alabaster hover:bg-stone-50 text-stone-800'"
+                                    @click="selectDashboardKwartir(k.name)"
+                                    title="Klik untuk memfokuskan rincian pada Kwartir ini">
+                                <div class="flex items-start justify-between gap-2 text-xs font-bold mb-1.5">
+                                    <span class="text-stone-800 flex items-center gap-2 min-w-0 pt-0.5">
+                                        <span class="w-5 h-5 rounded-md font-mono text-[10px] inline-flex items-center justify-center border font-bold shrink-0"
                                               :class="k.rank <= 3 ? 'bg-sage text-white border-sage' : 'bg-stone-100 text-stone-600 border-stone-200'"
                                               x-text="k.rank">
                                         </span>
-                                        <span class="text-xs sm:text-sm font-bold text-stone-900" x-text="k.name"></span>
-                                        <span class="text-[10px] text-stone-400 font-normal hidden sm:inline" x-text="'(' + (k.wilayah || 'Wilayah') + ')'"></span>
+                                        <span class="text-xs sm:text-sm font-bold text-stone-900 truncate" x-text="k.name"></span>
+                                        <span class="text-[10px] text-stone-400 font-normal hidden sm:inline shrink-0" x-text="'(' + (k.wilayah || 'Wilayah') + ')'"></span>
                                     </span>
 
-                                    <div class="flex items-center gap-2 font-mono">
+                                    <div class="flex flex-col items-end font-mono shrink-0">
                                         <template x-if="kwarranScope === 'all'">
-                                            <span class="text-stone-900 font-black text-xs sm:text-sm tabular-nums"
+                                            <span class="text-stone-900 font-black text-xs sm:text-sm tabular-nums leading-tight"
                                                   x-text="Number(k.skor_total || 0).toFixed(2)">
                                             </span>
                                         </template>
                                         <template x-if="kwarranScope === 'bidang_1'">
-                                            <span class="text-taupe font-black text-xs sm:text-sm tabular-nums"
+                                            <span class="text-taupe font-black text-xs sm:text-sm tabular-nums leading-tight"
                                                   x-text="Number(k.subtotal_bidang_1 || 0).toFixed(2)">
                                             </span>
                                         </template>
                                         <template x-if="kwarranScope === 'bidang_2'">
-                                            <span class="text-sage font-black text-xs sm:text-sm tabular-nums"
+                                            <span class="text-sage font-black text-xs sm:text-sm tabular-nums leading-tight"
                                                   x-text="Number(k.subtotal_bidang_2 || 0).toFixed(2)">
                                             </span>
                                         </template>
+                                        <span x-show="k.has_predikat"
+                                              class="font-sans text-[10px] font-semibold text-sage leading-tight mt-0.5"
+                                              x-text="k.predikat_short || k.predikat"></span>
                                     </div>
                                 </div>
 
-                                {{-- Progress Bar --}}
                                 <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden flex">
                                     <template x-if="kwarranScope === 'all'">
                                         <div class="w-full flex h-full">
-                                            <div class="bg-taupe h-full transition-[width] duration-300" 
+                                            <div class="bg-taupe h-full"
                                                  :style="'width: ' + Math.min(60, Number(k.subtotal_bidang_1 || 0)) + '%'"
                                                  :title="'60% KEP. KWARNAS: ' + Number(k.subtotal_bidang_1 || 0).toFixed(2)"></div>
-                                            <div class="bg-sage h-full transition-[width] duration-300" 
+                                            <div class="bg-sage h-full"
                                                  :style="'width: ' + Math.min(40, Number(k.subtotal_bidang_2 || 0)) + '%'"
                                                  :title="'40% PETIK PH2530: ' + Number(k.subtotal_bidang_2 || 0).toFixed(2)"></div>
                                         </div>
                                     </template>
                                     <template x-if="kwarranScope === 'bidang_1'">
-                                        <div class="bg-taupe h-full rounded-full transition-[width] duration-300" 
+                                        <div class="bg-taupe h-full rounded-full"
                                              :style="'width: ' + Math.min(100, ((Number(k.subtotal_bidang_1 || 0) / 60) * 100)) + '%'"
                                              :title="'60%: ' + Number(k.subtotal_bidang_1 || 0).toFixed(2)"></div>
                                     </template>
                                     <template x-if="kwarranScope === 'bidang_2'">
-                                        <div class="bg-sage h-full rounded-full transition-[width] duration-300" 
+                                        <div class="bg-sage h-full rounded-full"
                                              :style="'width: ' + Math.min(100, ((Number(k.subtotal_bidang_2 || 0) / 40) * 100)) + '%'"
                                              :title="'40%: ' + Number(k.subtotal_bidang_2 || 0).toFixed(2)"></div>
                                     </template>
                                 </div>
-                            </div>
+                            </button>
                         </template>
                     </div>
                 </div>
@@ -486,7 +488,7 @@
                                                                          x-text="Number(dashboardScoreType === 'verifikasi' ? ind.nilai_verifikasi : ind.nilai_mandiri).toFixed(2)">
                                                                     </div>
                                                                     <div class="text-[10px] text-stone-500 tabular-nums"
-                                                                         x-text="'Bobot Indikator: ' + formatVolume(ind.bobot) + ' · Volume: ' + formatVolume(dashboardScoreType === 'verifikasi' ? ind.volume_verifikasi : ind.volume_mandiri)">
+                                                                         x-text="'Bobot Indikator: ' + formatVolume(ind.bobot) + '% · Volume: ' + formatVolume(dashboardScoreType === 'verifikasi' ? ind.volume_verifikasi : ind.volume_mandiri)">
                                                                     </div>
                                                                 </div>
                                                             </div>

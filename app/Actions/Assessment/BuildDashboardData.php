@@ -3,6 +3,7 @@
 namespace App\Actions\Assessment;
 
 use App\Models\Periode;
+use App\Models\Predikat;
 use App\Models\SysConfig;
 use App\Support\SauranData;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -128,8 +129,14 @@ class BuildDashboardData
             }
         }
 
+        [$asesorLeaderboard, $predikatRules] = $role === 'asesor'
+            ? $this->buildAsesorLeaderboard($kwarrans, $bidangs, (int) $periode->id_periode)
+            : [[], []];
+
         return [
             'kwarrans' => $kwarrans->values()->all(),
+            'asesorLeaderboard' => $asesorLeaderboard,
+            'predikatRules' => $predikatRules,
             'activeKwarran' => $activeKwarran,
             'categories' => $categories,
             'bidangGroups' => [
@@ -349,5 +356,119 @@ class BuildDashboardData
         }
 
         return [$categories, $self, $final, $selfScores, $finalScores, $selfPoints, $finalPoints, $evidence];
+    }
+
+    /**
+     * Build territory-scoped Kwarran leaderboard exclusively for Asesor role.
+     *
+     * @param  Collection<int, array<string, mixed>>  $kwarrans
+     * @param  Collection<int, object>  $bidangs
+     * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>}
+     */
+    private function buildAsesorLeaderboard(Collection $kwarrans, Collection $bidangs, int $periodeId): array
+    {
+        $rules = Predikat::activeRules();
+        $instansiIds = $kwarrans->pluck('id_instansi')->map(fn (mixed $id): int => (int) $id)->values()->all();
+        if ($instansiIds === []) {
+            return [[], $rules];
+        }
+
+        $penilaianSums = DB::table('app_md_penilaian')
+            ->where('id_periode', $periodeId)
+            ->whereIn('id_instansi', $instansiIds)
+            ->where('flag_del', 0)
+            ->selectRaw('id_instansi, id_bidang, SUM(COALESCE(val_nilai0, 0)) as sum_self, SUM(COALESCE(val_nilai1, 0)) as sum_asesor')
+            ->groupBy('id_instansi', 'id_bidang')
+            ->get()
+            ->groupBy('id_instansi');
+
+        $filledCounts = DB::table('app_md_penilaian')
+            ->where('id_periode', $periodeId)
+            ->whereIn('id_instansi', $instansiIds)
+            ->where('flag_del', 0)
+            ->selectRaw("id_instansi, SUM(CASE WHEN COALESCE(val_nilai0, 0) > 0 OR COALESCE(jum_nilai0, 0) > 0 OR COALESCE(url_eviden, '') != '' THEN 1 ELSE 0 END) as filled_cnt")
+            ->groupBy('id_instansi')
+            ->pluck('filled_cnt', 'id_instansi');
+
+        $rows = [];
+        foreach ($kwarrans as $kwarran) {
+            $instId = (int) $kwarran['id_instansi'];
+            $byBidang = $penilaianSums->get($instId, collect())->keyBy('id_bidang');
+            $sub1Mandiri = 0.0;
+            $sub2Mandiri = 0.0;
+            $sub1Akhir = 0.0;
+            $sub2Akhir = 0.0;
+
+            foreach ($bidangs as $bidang) {
+                $bidangId = (int) $bidang->id_bidang;
+                $weight = (float) $bidang->bobot_bidang;
+                $rawSelf = round(max(0.0, (float) ($byBidang->get($bidangId)?->sum_self ?? 0)), 2);
+                $rawAkhir = round(max(0.0, (float) ($byBidang->get($bidangId)?->sum_asesor ?? 0)), 2);
+
+                $scoreM = SauranData::weightedCategoryScore($rawSelf, 100.0, $weight);
+                $scoreA = SauranData::weightedCategoryScore($rawAkhir, 100.0, $weight);
+
+                $groupVal = (string) ($bidang->group_bidang ?? '');
+                $isGroup1 = $bidangId <= 5 || in_array($groupVal, ['bidang_1', '1', '60%'], true);
+                if ($isGroup1) {
+                    $sub1Mandiri += $scoreM;
+                    $sub1Akhir += $scoreA;
+                } else {
+                    $sub2Mandiri += $scoreM;
+                    $sub2Akhir += $scoreA;
+                }
+            }
+
+            $sub1Mandiri = round($sub1Mandiri, 2);
+            $sub2Mandiri = round($sub2Mandiri, 2);
+            $skorMandiri = round($sub1Mandiri + $sub2Mandiri, 2);
+
+            $sub1Akhir = round($sub1Akhir, 2);
+            $sub2Akhir = round($sub2Akhir, 2);
+            $skorAkhir = round($sub1Akhir + $sub2Akhir, 2);
+
+            $metaMandiri = Predikat::resolveForScore($skorMandiri, $rules);
+            $metaAkhir = Predikat::resolveForScore($skorAkhir, $rules);
+
+            $rows[] = [
+                'rank' => 0,
+                'id' => (string) $kwarran['id'],
+                'id_instansi' => $instId,
+                'code' => (string) $kwarran['code'],
+                'name' => (string) $kwarran['name'],
+                'district' => (string) ($kwarran['district'] ?? ''),
+                'zone' => (string) ($kwarran['zone'] ?? 'wilayah_1'),
+                'zone_label' => (string) ($kwarran['zone_label'] ?? 'Wilayah I'),
+                'wilayah' => (string) ($kwarran['zone_label'] ?? 'Wilayah I'),
+                'subtotal_bidang_1_mandiri' => $sub1Mandiri,
+                'subtotal_bidang_2_mandiri' => $sub2Mandiri,
+                'skor_mandiri' => $skorMandiri,
+                'predikat_mandiri' => $metaMandiri['predikat'],
+                'has_predikat_mandiri' => $metaMandiri['has_predikat'],
+                'subtotal_bidang_1_akhir' => $sub1Akhir,
+                'subtotal_bidang_2_akhir' => $sub2Akhir,
+                'skor_akhir' => $skorAkhir,
+                'predikat_akhir' => $metaAkhir['predikat'],
+                'has_predikat_akhir' => $metaAkhir['has_predikat'],
+                'progress_filled' => (int) ($filledCounts->get($instId) ?? 0),
+            ];
+        }
+
+        usort($rows, function (array $a, array $b): int {
+            $cmpAkhir = $b['skor_akhir'] <=> $a['skor_akhir'];
+            if ($cmpAkhir !== 0) {
+                return $cmpAkhir;
+            }
+            $cmpFilled = $b['progress_filled'] <=> $a['progress_filled'];
+
+            return $cmpFilled !== 0 ? $cmpFilled : strcmp($a['name'], $b['name']);
+        });
+
+        foreach ($rows as $idx => &$row) {
+            $row['rank'] = $idx + 1;
+        }
+        unset($row);
+
+        return [$rows, $rules];
     }
 }

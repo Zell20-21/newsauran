@@ -1784,37 +1784,16 @@ class AdminController extends Controller
             $entry['id'] = "{$padded}.{$padded}";
             $entry['gap_to_first'] = round(max(0.0, $topScore - (float) $entry['skor_total']), 2);
 
-            [$predikat, $predikatShort, $badgeClass, $zoneBadge] = $this->resolvePredikatMetadata(
-                $rank,
-                (float) $entry['skor_total'],
-                $predikatRules,
-            );
-            $entry['predikat'] = $predikat;
-            $entry['predikat_short'] = $predikatShort;
-            $entry['badge_class'] = $badgeClass;
-            $entry['zone_badge'] = $zoneBadge;
+            $resolvedPredikat = Predikat::resolveForScore((float) $entry['skor_total'], $predikatRules);
+            $entry['predikat'] = $resolvedPredikat['predikat'];
+            $entry['predikat_short'] = $resolvedPredikat['predikat_short'];
+            $entry['badge_class'] = $resolvedPredikat['badge_class'];
+            $entry['zone_badge'] = $resolvedPredikat['zone_badge'];
+            $entry['has_predikat'] = $resolvedPredikat['has_predikat'];
         }
         unset($entry);
 
         return array_slice($leaderboard, 0, 40);
-    }
-
-    /**
-     * Determine predikat and styling badge from Master Data score ranges.
-     *
-     * @param  list<array<string, mixed>>|null  $rules
-     * @return array{0: string, 1: string, 2: string, 3: string}
-     */
-    private function resolvePredikatMetadata(int $rank, float $total, ?array $rules = null): array
-    {
-        $resolved = Predikat::resolveForScore($total, $rules);
-
-        return [
-            $resolved['predikat'],
-            $resolved['predikat_short'],
-            $resolved['badge_class'],
-            $resolved['zone_badge'],
-        ];
     }
 
     /**
@@ -2208,17 +2187,27 @@ class AdminController extends Controller
                 $rawDriveUrl = trim((string) ($row->url_eviden ?? ''));
                 $driveUrl = preg_match('#^https?://#i', $rawDriveUrl) === 1 ? $rawDriveUrl : '';
                 $hasUrl = $driveUrl !== '';
-                $status = ($hasSelfEntry && $hasUrl) ? 'lengkap' : ($hasSelfEntry ? 'sebagian' : 'belum');
-                $statusLabel = ($hasSelfEntry && $hasUrl) ? 'Lengkap' : ($hasSelfEntry ? 'Sebagian' : 'Belum Lengkap');
-                $statusClass = match ($status) {
-                    'lengkap' => 'bg-emerald-100 text-emerald-800 border border-emerald-200',
-                    'sebagian' => 'bg-amber-100 text-amber-800 border border-amber-200',
-                    default => 'bg-rose-50 text-rose-700 border border-rose-200',
-                };
-
                 $targetMin = 100;
                 $notes = (string) ($row->note_eviden ?? '');
                 $rawNoteAsesor = (string) ($row->note_asesor ?? '');
+                $hasSelfAny = $hasSelfEntry || $hasUrl || trim($notes) !== '';
+                $hasSelfComplete = $hasSelfEntry && $hasUrl;
+                $hasAsesorFilled = $hasAsesorEntry || trim($rawNoteAsesor) !== '';
+
+                if (! $hasSelfAny && ! $hasAsesorFilled) {
+                    $status = 'belum_isi';
+                    $statusLabel = 'Belum Isi';
+                    $statusClass = 'bg-stone-100 text-stone-600 border border-stone-200';
+                } elseif ($hasSelfComplete && $hasAsesorFilled) {
+                    $status = 'lengkap';
+                    $statusLabel = 'Lengkap';
+                    $statusClass = 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+                } else {
+                    $status = 'belum_lengkap';
+                    $statusLabel = 'Belum Lengkap';
+                    $statusClass = 'bg-amber-100 text-amber-800 border border-amber-200';
+                }
+
                 $statusPengesahan = $hasAsesorEntry
                     ? 'Terverifikasi'
                     : ($rawNoteAsesor !== '' ? 'Catatan Asesor' : ($hasSelfEntry ? 'Belum Dinilai' : 'Belum Ada Eviden'));
@@ -2252,6 +2241,7 @@ class AdminController extends Controller
                         'vol_asesor' => $volAsesor,
                         'skor_final' => number_format($valAsesor, 2),
                         'status_pengesahan' => $statusPengesahan,
+                        'raw_note' => $rawNoteAsesor,
                         'review' => $rawNoteAsesor !== '' ? $rawNoteAsesor : ($hasSelfEntry ? 'Berkas sedang dalam antrean verifikasi tim penilai.' : 'Belum ada berkas pendukung yang dapat dinilai.'),
                     ],
                 ];

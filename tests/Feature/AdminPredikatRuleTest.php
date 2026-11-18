@@ -220,9 +220,11 @@ class AdminPredikatRuleTest extends TestCase
         $rows = collect($rekap->json('leaderboard'))->keyBy('id_instansi');
         $this->assertSame('Tergiat Utama', $rows->get($ciawiId)['predikat']);
         $this->assertSame('Tergiat Utama', $rows->get($rumpinId)['predikat']);
-        $this->assertSame('Belum Dinilai', $rows->first(fn (array $r): bool => (float) $r['skor_total'] <= 0.0)['predikat']);
+        $zeroRow = $rows->first(fn (array $r): bool => (float) $r['skor_total'] <= 0.0);
+        $this->assertSame('Kurang', $zeroRow['predikat']);
+        $this->assertTrue($zeroRow['has_predikat']);
 
-        // Now customize the lowest rule (0.01 - 54.99) -> split into 0.01 - 10.00 ("Pembinaan Awal") and 10.01 - 54.99 ("Tergiat Harapan")
+        // Now customize the lowest rule (0.00 - 54.99) -> split into 0.01 - 10.00 ("Pembinaan Awal") and 10.01 - 54.99 ("Tergiat Harapan")
         $lowestRuleId = (int) DB::table('app_md_predikat')
             ->where('flag_del', 0)
             ->where('name_predikat', 'Kurang')
@@ -246,6 +248,15 @@ class AdminPredikatRuleTest extends TestCase
             ])
             ->assertCreated();
 
+        // When no rule covers 0.00 anymore, a 0.00 Kwarran has has_predikat = false and predikat = Belum Dinilai
+        $rekapWithoutZeroRule = $this->withSession($admin)
+            ->getJson('/admin/rekapitulasi/data?score_type=verifikasi')
+            ->assertOk();
+        $zeroRowAfter = collect($rekapWithoutZeroRule->json('leaderboard'))
+            ->first(fn (array $r): bool => (float) $r['skor_total'] <= 0.0);
+        $this->assertFalse($zeroRowAfter['has_predikat']);
+        $this->assertSame('Belum Dinilai', $zeroRowAfter['predikat']);
+
         // Babakan Madang (15.00) must immediately reflect "Tergiat Harapan" in Dashboard, Rekapitulasi, and SSR /admin
         $dashAfter = $this->withSession($admin)
             ->getJson('/admin/dashboard/data?score_type=verifikasi&kwartir=Kwarran%20Babakan%20Madang')
@@ -256,5 +267,66 @@ class AdminPredikatRuleTest extends TestCase
         $adminSsr->assertOk();
         $ssrActive = $adminSsr->viewData('activeKwarran');
         $this->assertSame('Tergiat Harapan', $ssrActive['predikat']);
+    }
+
+    public function test_admin_verifikasi_tracks_three_states_belum_isi_belum_lengkap_and_lengkap(): void
+    {
+        $admin = $this->adminSession();
+        $babakanId = $this->kwarranId('kwarran_babakanmadang');
+
+        // Indicator 1: Mandiri filled + URL present, Asesor NOT filled -> Belum Lengkap
+        DB::table('app_md_penilaian')->updateOrInsert(
+            ['id_periode' => 1, 'id_instansi' => $babakanId, 'id_indikator' => 1],
+            [
+                'id_bidang' => 1,
+                'jum_nilai0' => 100,
+                'val_nilai0' => 50,
+                'jum_nilai1' => 0,
+                'val_nilai1' => 0,
+                'url_eviden' => 'https://drive.google.com/mandiri-only',
+                'note_eviden' => 'Sudah diajukan ranting',
+                'note_asesor' => '',
+                'id_user' => 1,
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ]
+        );
+
+        // Indicator 2: Mandiri filled + URL present AND Asesor filled -> Lengkap
+        DB::table('app_md_penilaian')->updateOrInsert(
+            ['id_periode' => 1, 'id_instansi' => $babakanId, 'id_indikator' => 2],
+            [
+                'id_bidang' => 1,
+                'jum_nilai0' => 100,
+                'val_nilai0' => 50,
+                'jum_nilai1' => 80,
+                'val_nilai1' => 40,
+                'url_eviden' => 'https://drive.google.com/verified',
+                'note_eviden' => 'Lengkap ranting',
+                'note_asesor' => 'Terverifikasi asesor',
+                'id_user' => 1,
+                'tgl_data' => now(),
+                'flag_del' => 0,
+            ]
+        );
+
+        // Indicator 3 remains completely untouched -> Belum Isi
+        $res = $this->withSession($admin)->get('/admin/verifikasi?kwarran=Kwarran%20Babakan%20Madang');
+        $res->assertOk();
+        $res->assertSee("formatVolume(activeVerificationItem?.bobot || 0) + '%'", false);
+        $res->assertSee("formatVolume(ind.bobot) + '%", false);
+        $res->assertDontSee('modalVolAsesor = 50', false);
+        $res->assertDontSee('modalVolAsesor = 100', false);
+
+        $indicators = collect($res->viewData('indicators'))->keyBy('id_indikator');
+
+        $this->assertSame('belum_lengkap', $indicators->get(1)['status']);
+        $this->assertSame('Belum Lengkap', $indicators->get(1)['status_label']);
+
+        $this->assertSame('lengkap', $indicators->get(2)['status']);
+        $this->assertSame('Lengkap', $indicators->get(2)['status_label']);
+
+        $this->assertSame('belum_isi', $indicators->get(3)['status']);
+        $this->assertSame('Belum Isi', $indicators->get(3)['status_label']);
     }
 }

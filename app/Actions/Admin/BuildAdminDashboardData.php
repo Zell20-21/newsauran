@@ -299,6 +299,7 @@ class BuildAdminDashboardData
             $item['predikat_short'] = $resolvedPredikat['predikat_short'];
             $item['badge_class'] = $resolvedPredikat['badge_class'];
             $item['zone_badge'] = $resolvedPredikat['zone_badge'];
+            $item['has_predikat'] = $resolvedPredikat['has_predikat'];
         }
         unset($item);
 
