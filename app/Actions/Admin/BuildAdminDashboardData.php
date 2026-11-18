@@ -530,7 +530,9 @@ class BuildAdminDashboardData
                 'nilai_mandiri' => max(0.0, round((float) ($row->val_nilai0 ?? 0), 2)),
                 'volume_verifikasi' => max(0.0, round((float) ($row->jum_nilai1 ?? 0), 2)),
                 'nilai_verifikasi' => max(0.0, round((float) ($row->val_nilai1 ?? 0), 2)),
-                'url_eviden' => (string) ($row->url_eviden ?? ''),
+                'url_eviden' => preg_match('#\Ahttps?://#i', trim((string) ($row->url_eviden ?? ''))) === 1
+                    ? trim((string) $row->url_eviden)
+                    : '',
                 'note_eviden' => (string) ($row->note_eviden ?? ''),
                 'note_asesor' => (string) ($row->note_asesor ?? ''),
                 'status_verifikasi' => ((float) ($row->val_nilai1 ?? 0) > 0.0 || (float) ($row->jum_nilai1 ?? 0) > 0.0)

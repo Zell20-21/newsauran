@@ -11,6 +11,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class BuildDashboardData
 {
@@ -59,7 +60,7 @@ class BuildDashboardData
                 throw new AuthorizationException('Kwartir Ranting yang diminta berada di luar wilayah penugasan Anda.');
             }
 
-            throw new RuntimeException('Instansi Kwartir Ranting yang dipilih tidak ditemukan.');
+            throw new NotFoundHttpException('Instansi Kwartir Ranting yang dipilih tidak ditemukan.');
         }
 
         $resolvedPeriod = Periode::resolveWithAvailable($requestedYear);
@@ -300,7 +301,8 @@ class BuildDashboardData
                     'nilai' => $finalValue,
                 ];
 
-                $url = (string) ($row->url_eviden ?? '');
+                $rawUrl = trim((string) ($row->url_eviden ?? ''));
+                $url = preg_match('#\Ahttps?://#i', $rawUrl) === 1 ? $rawUrl : '';
                 $hasSelfEntry = $selfValue > 0.0 || $selfVol > 0.0;
                 $evidence[$slug][] = [
                     'id' => 'sub-'.$bidang->code_bidang.'.'.$row->order_indikator,

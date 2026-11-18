@@ -26,6 +26,7 @@ class AsesorPhotoController extends Controller
         return response()->file($disk->path($relativePath), [
             'Cache-Control' => 'public, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
         ]);
     }
 }

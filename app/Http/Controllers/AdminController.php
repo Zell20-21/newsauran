@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Admin\BuildAdminDashboardData;
 use App\Actions\Assessment\ResolveAsesorScope;
+use App\Actions\Authentication\AuthenticateSauranAccount;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Models\Periode;
@@ -93,7 +94,8 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
+            $role = $request->session()->get('user_role');
             if ($role === 'asesor' || $role === 'kwarran') {
                 return redirect()->route('desk')->with('toast', 'Akses ke Panel Admin hanya untuk Administrator Kwarcab.');
             }
@@ -301,7 +303,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             $authenticated = $request->session()->has('kwarran')
                 || $request->session()->has('asesor')
                 || $request->session()->has('admin');
@@ -356,7 +358,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -424,7 +426,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -506,7 +508,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -549,7 +551,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -622,7 +624,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -708,7 +710,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -751,7 +753,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -828,7 +830,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -923,7 +925,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -978,7 +980,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -1047,7 +1049,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -1128,7 +1130,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -1171,7 +1173,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -1265,7 +1267,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }
@@ -1412,7 +1414,7 @@ class AdminController extends Controller
         $role = $request->session()->get('user_role');
         $sessionUser = $request->session()->get('admin');
 
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak. Sesi admin diperlukan.'], 403, self::NO_STORE_HEADERS);
             }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Admin\BuildAdminDashboardData;
+use App\Actions\Authentication\AuthenticateSauranAccount;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -28,10 +29,7 @@ class AdminDashboardController extends Controller
      */
     public function data(Request $request): JsonResponse
     {
-        $role = $request->session()->get('user_role');
-        $sessionUser = $request->session()->get('admin');
-
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Akses terbatas untuk Administrator Kwarcab.',

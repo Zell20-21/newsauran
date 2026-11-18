@@ -500,14 +500,14 @@
                                                             {{-- Status & Eviden Row --}}
                                                             <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] pt-1">
                                                                 <div class="flex items-center gap-2">
-                                                                    <template x-if="ind.url_eviden">
-                                                                        <a :href="ind.url_eviden" target="_blank" rel="noopener noreferrer"
+                                                                    <template x-if="safeUrl(ind.url_eviden) !== '#'">
+                                                                        <a :href="safeUrl(ind.url_eviden)" target="_blank" rel="noopener noreferrer"
                                                                            class="text-sage hover:underline flex items-center gap-1 font-semibold">
                                                                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                                                             <span>Berkas Eviden</span>
                                                                         </a>
                                                                     </template>
-                                                                    <template x-if="!ind.url_eviden">
+                                                                    <template x-if="safeUrl(ind.url_eviden) === '#'">
                                                                         <span class="text-stone-400 italic">Belum ada berkas</span>
                                                                     </template>
                                                                 </div>

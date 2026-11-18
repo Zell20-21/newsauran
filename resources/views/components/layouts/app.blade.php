@@ -30,7 +30,12 @@
           async refreshCaptcha() {
               this.captchaLoading = true;
               try {
-                  const res = await fetch('{{ route('captcha.refresh') }}');
+                  const res = await fetch('{{ route('captcha.refresh') }}', {
+                      headers: {
+                          'Accept': 'application/json',
+                          'X-Requested-With': 'XMLHttpRequest',
+                      },
+                  });
                   const data = await res.json();
                   if (data && data.svg) {
                       this.captchaSvg = data.svg;

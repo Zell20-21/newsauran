@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Authentication\AuthenticateSauranAccount;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Controller;
 use App\Models\Predikat;
@@ -155,10 +156,7 @@ class AdminPredikatController extends Controller
 
     private function ensureAdmin(Request $request): ?JsonResponse
     {
-        $role = $request->session()->get('user_role');
-        $sessionUser = $request->session()->get('admin');
-
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Akses ditolak. Hanya Admin Kwarcab yang dapat mengelola aturan predikat.',

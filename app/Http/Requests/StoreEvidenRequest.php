@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Actions\Authentication\AuthenticateSauranAccount;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class StoreEvidenRequest extends FormRequest
@@ -49,7 +52,7 @@ class StoreEvidenRequest extends FormRequest
 
     public function authorize(): bool
     {
-        if (! session()->has('kwarran') && ! session()->has('asesor') && ! session()->has('admin')) {
+        if (! AuthenticateSauranAccount::verifyActiveSession($this)) {
             return false;
         }
 
@@ -97,14 +100,14 @@ class StoreEvidenRequest extends FormRequest
         return [
             'category_id' => ['nullable', 'string', Rule::in($tabs)],
             'indicator_id' => ['required', 'integer', 'min:1'],
-            'volume' => ['nullable', 'numeric', 'min:0'],
+            'volume' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'description' => ['nullable', 'string', 'max:300'],
             'file_link' => ['nullable', 'url:http,https', 'max:300'],
             'tab' => ['required', 'string', Rule::in($tabs)],
-            'val_jum' => ['nullable', 'numeric', 'min:0'],
+            'val_jum' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'val_url' => ['nullable', 'url:http,https', 'max:300'],
             'val_note' => ['nullable', 'string', 'max:300'],
-            'val_jum1' => ['nullable', 'numeric', 'min:0'],
+            'val_jum1' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'val_note1' => ['nullable', 'string', 'max:300'],
             'periode' => ['nullable', 'integer', 'min:2000', 'max:9999'],
             'mode' => ['required', 'string', Rule::in(['mandiri', 'asesor', 'akhir'])],
@@ -123,10 +126,13 @@ class StoreEvidenRequest extends FormRequest
         return [
             'volume.numeric' => 'Jumlah volume atau frekuensi indikator harus berupa angka.',
             'volume.min' => 'Jumlah volume atau frekuensi indikator minimal bernilai 0.',
+            'volume.max' => 'Jumlah volume atau frekuensi indikator maksimal bernilai 100000.',
             'val_jum.numeric' => 'Jumlah volume atau frekuensi mandiri harus berupa angka.',
             'val_jum.min' => 'Jumlah volume atau frekuensi mandiri minimal bernilai 0.',
+            'val_jum.max' => 'Jumlah volume atau frekuensi mandiri maksimal bernilai 100000.',
             'val_jum1.numeric' => 'Jumlah volume atau frekuensi terverifikasi asesor harus berupa angka.',
             'val_jum1.min' => 'Jumlah volume atau frekuensi terverifikasi asesor minimal bernilai 0.',
+            'val_jum1.max' => 'Jumlah volume atau frekuensi terverifikasi asesor maksimal bernilai 100000.',
         ];
     }
 

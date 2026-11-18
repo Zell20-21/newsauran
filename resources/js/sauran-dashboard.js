@@ -80,6 +80,28 @@ export function createSauranDashboard(config) {
             }
             this.openAccordions = {};
 
+            try {
+                const url = new URL(window.location.href);
+                let dirty = false;
+                if (this.userRole === 'kwarran' && url.searchParams.has('kwarran')) {
+                    url.searchParams.delete('kwarran');
+                    dirty = true;
+                }
+                const cform = url.searchParams.get('cform');
+                if (cform !== null && cform !== 'dashboard' && cform !== 'entry_eviden') {
+                    url.searchParams.set('cform', this.currentView === 'entry_eviden' ? 'entry_eviden' : 'dashboard');
+                    dirty = true;
+                }
+                const cmode = url.searchParams.get('cmode');
+                if (cmode !== null && cmode !== '2026_self' && cmode !== '2026_final') {
+                    url.searchParams.delete('cmode');
+                    dirty = true;
+                }
+                if (dirty) {
+                    window.history.replaceState({}, '', url.pathname + url.search);
+                }
+            } catch (e) { }
+
             this.$nextTick(() => {
                 this.initCharts();
             });

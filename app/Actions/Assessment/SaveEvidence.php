@@ -54,6 +54,10 @@ class SaveEvidence
             ]);
         }
 
+        if ($role === 'kwarran' && $isVerification) {
+            throw new AuthorizationException('Akun Kwartir Ranting tidak berhak mengubah penilaian verifikasi asesor.');
+        }
+
         $bobotIndikator = max(0.0, round((float) $indicator->bobot_indikator, 2));
 
         if ($isVerification) {
@@ -149,9 +153,9 @@ class SaveEvidence
     private function resolveValidatedVolume(mixed $rawValue, string $field): float
     {
         $volume = round((float) $rawValue, 2);
-        if ($volume < 0.0) {
+        if ($volume < 0.0 || $volume > 100000.0) {
             throw ValidationException::withMessages([
-                $field => ['Jumlah volume atau frekuensi minimal bernilai 0.'],
+                $field => ['Jumlah volume atau frekuensi harus berada pada rentang 0 sampai 100000.'],
             ]);
         }
 

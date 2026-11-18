@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\Authentication\AuthenticateSauranAccount;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -16,16 +17,59 @@ class SetSecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if ($blocked = $this->guardFetchMetadataAndDirectEndpoints($request)) {
+            return $this->attachSecurityHeaders($request, $blocked, Vite::useCspNonce());
+        }
+
         $nonce = Vite::useCspNonce();
 
         /** @var Response $response */
         $response = $next($request);
 
+        return $this->attachSecurityHeaders($request, $response, $nonce);
+    }
+
+    private function guardFetchMetadataAndDirectEndpoints(Request $request): ?Response
+    {
+        $fetchSite = strtolower(trim((string) $request->header('Sec-Fetch-Site', '')));
+        if ($fetchSite === 'cross-site' && (! $request->isMethodSafe() || $request->is('admin*', 'desk*', 'dashboard*', 'captcha/*'))) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Permintaan lintas situs (cross-site) tidak diizinkan.',
+                ], 403);
+            }
+
+            abort(403, 'Permintaan lintas situs tidak diizinkan.');
+        }
+
+        $fetchMode = strtolower(trim((string) $request->header('Sec-Fetch-Mode', '')));
+        if (
+            $fetchMode === 'navigate'
+            && $request->isMethod('GET')
+            && $request->is('admin/dashboard/data', 'admin/rekapitulasi/data', 'admin/master-data/*', 'captcha/refresh')
+        ) {
+            if ($request->is('admin/*') && AuthenticateSauranAccount::hasActiveAdminSession($request)) {
+                return redirect()->route('admin');
+            }
+
+            return redirect()->route('home');
+        }
+
+        return null;
+    }
+
+    private function attachSecurityHeaders(Request $request, Response $response, string $nonce): Response
+    {
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $response->headers->set('Content-Security-Policy', $this->buildCspPolicy($nonce));
+
+        if ($request->isSecure()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
 
         return $response;
     }

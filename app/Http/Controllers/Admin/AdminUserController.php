@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Assessment\ResolveAsesorScope;
+use App\Actions\Authentication\AuthenticateSauranAccount;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -339,10 +340,7 @@ class AdminUserController extends Controller
 
     private function ensureAdmin(Request $request): ?JsonResponse
     {
-        $role = $request->session()->get('user_role');
-        $sessionUser = $request->session()->get('admin');
-
-        if ($role !== 'admin' || ! is_array($sessionUser) || empty($sessionUser)) {
+        if (! AuthenticateSauranAccount::hasActiveAdminSession($request)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Akses ditolak. Sesi admin diperlukan.',

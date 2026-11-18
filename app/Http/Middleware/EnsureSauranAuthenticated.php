@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\Authentication\AuthenticateSauranAccount;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,11 +16,7 @@ class EnsureSauranAuthenticated
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $hasKwarranSession = $request->session()->has('kwarran');
-        $hasAsesorSession = $request->session()->has('asesor');
-        $hasAdminSession = $request->session()->has('admin');
-
-        if (! $hasKwarranSession && ! $hasAsesorSession && ! $hasAdminSession) {
+        if (! AuthenticateSauranAccount::verifyActiveSession($request)) {
             if ($request->expectsJson() || $request->is('*/eviden')) {
                 return response()->json([
                     'success' => false,
