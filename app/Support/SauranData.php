@@ -915,6 +915,51 @@ class SauranData
         return rtrim(rtrim($formatted, '0'), '.');
     }
 
+    /**
+     * Normalize SCRIPT_NAME and REQUEST_URI when Apache rewrites a subdirectory root into public/index.php.
+     *
+     * @param  array<string, mixed>  $server
+     */
+    public static function normalizeSubdirectoryServerVars(array &$server): void
+    {
+        $scriptName = isset($server['SCRIPT_NAME']) && is_string($server['SCRIPT_NAME']) ? $server['SCRIPT_NAME'] : '';
+        $requestUri = isset($server['REQUEST_URI']) && is_string($server['REQUEST_URI']) ? $server['REQUEST_URI'] : '';
+
+        if ($scriptName === '' || $requestUri === '' || ! str_ends_with($scriptName, '/public/index.php')) {
+            return;
+        }
+
+        $basePrefix = substr($scriptName, 0, -strlen('/public/index.php'));
+        $publicPrefix = $basePrefix.'/public';
+
+        if (
+            $requestUri === $publicPrefix
+            || str_starts_with($requestUri, $publicPrefix.'/')
+            || str_starts_with($requestUri, $publicPrefix.'?')
+        ) {
+            return;
+        }
+
+        $matchesBase = $basePrefix === ''
+            || $requestUri === $basePrefix
+            || str_starts_with($requestUri, $basePrefix.'/')
+            || str_starts_with($requestUri, $basePrefix.'?');
+
+        if (! $matchesBase) {
+            return;
+        }
+
+        $cleanScript = $basePrefix.'/index.php';
+        $server['SCRIPT_NAME'] = $cleanScript;
+        $server['PHP_SELF'] = $cleanScript;
+
+        if ($basePrefix !== '' && $requestUri === $basePrefix) {
+            $server['REQUEST_URI'] = $basePrefix.'/';
+        } elseif ($basePrefix !== '' && str_starts_with($requestUri, $basePrefix.'?')) {
+            $server['REQUEST_URI'] = $basePrefix.'/?'.substr($requestUri, strlen($basePrefix) + 1);
+        }
+    }
+
     public static function weightedCategoryScore(float $rawPoints, float $maxPoints, float $weight): float
     {
         if ($rawPoints <= 0.0 || $weight <= 0.0) {

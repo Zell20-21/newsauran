@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Support\SauranData;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -618,5 +620,47 @@ class DeskTest extends TestCase
             ->assertJsonPath('data.bobot', 80)
             ->assertJsonPath('data.volume', 100)
             ->assertJsonPath('data.nilai', 80);
+    }
+
+    public function test_subdirectory_server_var_normalization_resolves_clean_base_url_and_ignores_unrelated_paths(): void
+    {
+        // Happy paths: /sauran, /sauran/, /sauran?periode=2026, /sauran/desk
+        foreach ([
+            ['/sauran', '/sauran', '/'],
+            ['/sauran/', '/sauran', '/'],
+            ['/sauran?periode=2026', '/sauran', '/'],
+            ['/sauran/desk?periode=2026', '/sauran', '/desk'],
+        ] as [$uri, $expectedBase, $expectedPath]) {
+            $server = [
+                'HTTP_HOST' => 'devlop.bogorkab.go.id',
+                'HTTPS' => 'on',
+                'SERVER_PORT' => 443,
+                'SCRIPT_FILENAME' => '/home/devlop/public_html/sauran/public/index.php',
+                'SCRIPT_NAME' => '/sauran/public/index.php',
+                'PHP_SELF' => '/sauran/public/index.php',
+                'REQUEST_URI' => $uri,
+                'REQUEST_METHOD' => 'GET',
+            ];
+
+            SauranData::normalizeSubdirectoryServerVars($server);
+            $req = new Request([], [], [], [], [], $server);
+
+            $this->assertSame($expectedBase, $req->getBaseUrl());
+            $this->assertSame($expectedPath, $req->getPathInfo());
+            $this->assertSame('https://devlop.bogorkab.go.id/sauran', $req->root());
+        }
+
+        // Non-rewrite / boundary modes: local /index.php, explicit /sauran/public/desk, and sibling /sauran_other/desk
+        $local = ['SCRIPT_NAME' => '/index.php', 'PHP_SELF' => '/index.php', 'REQUEST_URI' => '/desk'];
+        SauranData::normalizeSubdirectoryServerVars($local);
+        $this->assertSame('/index.php', $local['SCRIPT_NAME']);
+
+        $explicitPublic = ['SCRIPT_NAME' => '/sauran/public/index.php', 'PHP_SELF' => '/sauran/public/index.php', 'REQUEST_URI' => '/sauran/public/desk'];
+        SauranData::normalizeSubdirectoryServerVars($explicitPublic);
+        $this->assertSame('/sauran/public/index.php', $explicitPublic['SCRIPT_NAME']);
+
+        $siblingPrefix = ['SCRIPT_NAME' => '/sauran/public/index.php', 'PHP_SELF' => '/sauran/public/index.php', 'REQUEST_URI' => '/sauran_other/desk'];
+        SauranData::normalizeSubdirectoryServerVars($siblingPrefix);
+        $this->assertSame('/sauran/public/index.php', $siblingPrefix['SCRIPT_NAME']);
     }
 }

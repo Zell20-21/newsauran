@@ -1,15 +1,50 @@
+<IfModule mod_negotiation.c>
+    Options -MultiViews -Indexes
+</IfModule>
+
+<FilesMatch "^\.(env|git|ht|editorconfig|eslint|styleci).*">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Prevent direct access to hidden files and folders (.env, .git, etc.)
-    RewriteCond %{REQUEST_URI} "!(^|/)\.well-known([^./]+)?/" [NC]
-    RewriteRule "(^|/)\." - [F]
+    # Block dotfiles/dotfolders (except .well-known for SSL verification) and sensitive extensions
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule \.(sql|sqlite|sqlite3|log|zip|bak)$ - [F,L,NC]
 
-    # Prevent direct access to backend framework files
-    RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js|artisan)$ - [F,L]
-    RewriteRule ^(app|bootstrap|config|database|lang|resources|routes|storage|tests|vendor)(/.*)?$ - [F,L]
+    # Block direct HTTP requests to internal Laravel directories
+    RewriteRule ^(app|bootstrap|config|database|lang|node_modules|resources|routes|tests|vendor)(/|$) - [F,L]
+    RewriteRule ^storage/(app|framework|logs)(/|$) - [F,L]
 
-    # Rewrite requests to public/ directory
-    RewriteCond %{REQUEST_URI} !^/public/
-    RewriteRule ^(.*)$ public/$1 [L]
+    # Forward Authorization and X-XSRF-Token headers
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect legacy external /.../public/... URLs to clean URLs without /public
+    RewriteCond %{THE_REQUEST} \s/+(.+?/)?public/([^\s?]*) [NC]
+    RewriteRule ^ /%1%2 [R=301,L,NE]
+
+    # Internally route all remaining requests into public/
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
 </IfModule>
