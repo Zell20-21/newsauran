@@ -663,4 +663,32 @@ class DeskTest extends TestCase
         SauranData::normalizeSubdirectoryServerVars($siblingPrefix);
         $this->assertSame('/sauran/public/index.php', $siblingPrefix['SCRIPT_NAME']);
     }
+
+    public function test_desk_print_report_renders_instrument_group_separators_for_kwarran_and_asesor(): void
+    {
+        $responseKwarran = $this->withSession([
+            'user_role' => 'kwarran',
+            'kwarran' => [
+                'id' => 'kwarran.babakanmadang',
+                'name' => 'Kwarran Babakan Madang',
+            ],
+        ])->get('/desk?cmode=2026_self');
+
+        $responseKwarran->assertStatus(200);
+        $responseKwarran->assertSee('KEP. KWARNAS 179/2013');
+        $responseKwarran->assertSee('PETIK PH2530');
+        $responseKwarran->assertSee('KEP. KWARNAS 179/2013 (Bobot 60%)');
+        $responseKwarran->assertSee('PETIK PH2530 (Bobot 40%)');
+
+        $responseAsesor = $this->withSession([
+            'user_role' => 'asesor',
+            'asesor' => ['username' => 'asesor_tergiat'],
+        ])->get('/desk?cmode=2026_final');
+
+        $responseAsesor->assertStatus(200);
+        $responseAsesor->assertSee('KEP. KWARNAS 179/2013');
+        $responseAsesor->assertSee('PETIK PH2530');
+        $responseAsesor->assertSee('KEP. KWARNAS 179/2013 (Bobot 60%)');
+        $responseAsesor->assertSee('PETIK PH2530 (Bobot 40%)');
+    }
 }

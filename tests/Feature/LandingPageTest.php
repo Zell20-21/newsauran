@@ -23,8 +23,8 @@ class LandingPageTest extends TestCase
         $response->assertSee('Bidang Organisasi');
         $response->assertSee('Tutorial Penggunaan');
         $response->assertSee('id="tutorial"', false);
-        $response->assertSee('2kw8Ii4QaLQ');
-        $response->assertSee('https://www.youtube-nocookie.com/embed/2kw8Ii4QaLQ', false);
+        $response->assertSee('cBZeWwX8WgM');
+        $response->assertSee('https://www.youtube-nocookie.com/embed/cBZeWwX8WgM', false);
     }
 
     public function test_landing_page_renders_interactive_features_and_assets(): void

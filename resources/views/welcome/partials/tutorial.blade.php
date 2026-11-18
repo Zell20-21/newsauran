@@ -18,7 +18,7 @@
         {{-- Video Container Player --}}
         <div class="max-w-4xl mx-auto" x-data="{ copied: false }">
             <div class="relative aspect-video w-full rounded-2xl border border-stone-200 overflow-hidden bg-black">
-                <iframe src="https://www.youtube-nocookie.com/embed/2kw8Ii4QaLQ?rel=0"
+                <iframe src="https://www.youtube-nocookie.com/embed/cBZeWwX8WgM?rel=0"
                         title="Video Panduan Aplikasi SAURAN Kwarcab Kabupaten Bogor"
                         class="w-full h-full border-0"
                         loading="lazy"
@@ -29,14 +29,14 @@
 
             <div class="mt-3 flex items-center justify-end gap-2 text-xs">
                 <button type="button"
-                        @click="navigator.clipboard.writeText('https://youtu.be/2kw8Ii4QaLQ'); copied = true; setTimeout(() => copied = false, 2000)"
+                        @click="navigator.clipboard.writeText('https://youtu.be/cBZeWwX8WgM'); copied = true; setTimeout(() => copied = false, 2000)"
                         class="min-h-9 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-stone-300 text-stone-700 hover:text-stone-900 hover:border-stone-400 font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                     <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
                     </svg>
                     <span x-text="copied ? 'Tautan Disalin' : 'Bagikan Tautan'"></span>
                 </button>
-                <a href="https://youtu.be/2kw8Ii4QaLQ"
+                <a href="https://youtu.be/cBZeWwX8WgM"
                    target="_blank"
                    rel="noopener noreferrer"
                    class="min-h-9 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e62117] hover:bg-[#cc1810] text-white font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
