@@ -61,40 +61,40 @@
 
                 <!-- Scope Switcher: 100% KESELURUHAN / 60% KWARNAS / 40% PETIK (Dipindah ke tengah di bawah judul) -->
                 <div x-show="hasBidang2" class="mt-4 pt-4 border-t border-stone-100 flex items-center justify-center">
-                    <div class="inline-flex flex-wrap items-center justify-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold gap-1"
+                    <div class="inline-flex overflow-x-auto no-scrollbar max-w-full items-center justify-start sm:justify-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold gap-1 touch-pan-x"
                          role="tablist"
                          aria-label="Pilihan Lingkup Eviden">
                         <button type="button"
                                 @click="setBidangScope('all')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'all'"
-                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
+                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
                                 :class="activeBidangScope === 'all' 
                                     ? 'bg-sauran-green text-white' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'all' ? 'bg-emerald-400' : 'bg-transparent'"></span>
+                            <span class="w-2 h-2 rounded-full shrink-0" :class="activeBidangScope === 'all' ? 'bg-emerald-400' : 'bg-transparent'"></span>
                             <span>KESELURUHAN (100%)</span>
                         </button>
                         <button type="button"
                                 @click="setBidangScope('bidang_1')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'bidang_1'"
-                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
+                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
                                 :class="activeBidangScope === 'bidang_1' 
                                     ? 'bg-sauran-green text-white' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_1' ? 'bg-sand' : 'bg-transparent'"></span>
+                            <span class="w-2 h-2 rounded-full shrink-0" :class="activeBidangScope === 'bidang_1' ? 'bg-sand' : 'bg-transparent'"></span>
                             <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
                         <button type="button"
                                 @click="setBidangScope('bidang_2')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'bidang_2'"
-                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
+                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
                                 :class="activeBidangScope === 'bidang_2' 
                                     ? 'bg-sauran-green text-white' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
-                            <span class="w-2 h-2 rounded-full" :class="activeBidangScope === 'bidang_2' ? 'bg-sand' : 'bg-transparent'"></span>
+                            <span class="w-2 h-2 rounded-full shrink-0" :class="activeBidangScope === 'bidang_2' ? 'bg-sand' : 'bg-transparent'"></span>
                             <span>PETIK PH2530 (40%)</span>
                         </button>
                     </div>

@@ -21,6 +21,19 @@
              this.activeSection = id;
              this.clickLockUntil = Date.now() + 700;
          },
+         navigateTo(id) {
+             this.selectSection(id);
+             this.mobileMenuOpen = false;
+             this.$nextTick(() => {
+                 const el = document.getElementById(id);
+                 if (el) {
+                     el.scrollIntoView({ behavior: 'smooth' });
+                     try {
+                         history.pushState(null, '', '#' + id);
+                     } catch (e) {}
+                 }
+             });
+         },
          onScroll() {
              if (Date.now() < this.clickLockUntil) return;
              this.syncActiveSection();
@@ -148,20 +161,20 @@
              x-cloak 
              class="lg:hidden border-t border-white/20 bg-sage px-4 py-4 space-y-1.5 text-sm font-semibold text-sand">
             <a href="#instrumen"
-               @click="selectSection('instrumen'); mobileMenuOpen = false"
-               :class="activeSection === 'instrumen' ? 'bg-white/15 text-mint-active font-extrabold' : 'text-sand hover:bg-white/15 hover:text-mint-active'"
+               @click.prevent="navigateTo('instrumen')"
+               :class="activeSection === 'instrumen' ? 'bg-white/15 text-mint-active font-extrabold border-l-4 border-mint-active' : 'text-sand hover:bg-white/15 hover:text-mint-active border-l-4 border-transparent'"
                class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Indikator Penilaian</a>
             <a href="#tutorial"
-               @click="selectSection('tutorial'); mobileMenuOpen = false"
-               :class="activeSection === 'tutorial' ? 'bg-white/15 text-mint-active font-extrabold' : 'text-sand hover:bg-white/15 hover:text-mint-active'"
+               @click.prevent="navigateTo('tutorial')"
+               :class="activeSection === 'tutorial' ? 'bg-white/15 text-mint-active font-extrabold border-l-4 border-mint-active' : 'text-sand hover:bg-white/15 hover:text-mint-active border-l-4 border-transparent'"
                class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Tutorial Penggunaan</a>
             <a href="#komisi"
-               @click="selectSection('komisi'); mobileMenuOpen = false"
-               :class="activeSection === 'komisi' ? 'bg-white/15 text-mint-active font-extrabold' : 'text-sand hover:bg-white/15 hover:text-mint-active'"
+               @click.prevent="navigateTo('komisi')"
+               :class="activeSection === 'komisi' ? 'bg-white/15 text-mint-active font-extrabold border-l-4 border-mint-active' : 'text-sand hover:bg-white/15 hover:text-mint-active border-l-4 border-transparent'"
                class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Tim Penilai (Komisi)</a>
             <a href="#bantuan"
-               @click="selectSection('bantuan'); mobileMenuOpen = false"
-               :class="activeSection === 'bantuan' ? 'bg-white/15 text-mint-active font-extrabold' : 'text-sand hover:bg-white/15 hover:text-mint-active'"
+               @click.prevent="navigateTo('bantuan')"
+               :class="activeSection === 'bantuan' ? 'bg-white/15 text-mint-active font-extrabold border-l-4 border-mint-active' : 'text-sand hover:bg-white/15 hover:text-mint-active border-l-4 border-transparent'"
                class="px-3.5 py-2.5 rounded-lg transition-colors min-h-[44px] flex items-center">Bantuan & Narahubung</a>
             <div class="pt-2">
                 @if(session()->has('kwarran') || session()->has('asesor') || session()->has('admin'))

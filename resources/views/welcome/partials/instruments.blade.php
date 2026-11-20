@@ -117,7 +117,7 @@
                                 :class="activeBidangTab === 'bidang_1' 
                                     ? 'bg-sage text-white shadow-xs font-bold' 
                                     : 'text-stone-900 hover:text-stone-900 font-semibold'"
-                                class="inline-flex items-center justify-center text-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2 rounded-xl sm:rounded-full text-xs sm:text-sm min-h-11 leading-tight sm:whitespace-nowrap transition-colors duration-200 cursor-pointer">
+                                class="inline-flex items-center justify-center text-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-2 rounded-xl sm:rounded-full text-[11px] sm:text-sm min-h-11 leading-tight sm:whitespace-nowrap transition-colors duration-200 cursor-pointer">
                             <span x-show="activeBidangTab === 'bidang_1'" class="w-2 h-2 rounded-full bg-white inline-block shrink-0 shadow-2xs"></span>
                             <span>KEP. KWARNAS 179/2013 (60%)</span>
                         </button>
@@ -128,7 +128,7 @@
                                 :class="activeBidangTab === 'bidang_2' 
                                     ? 'bg-sage text-white shadow-xs font-bold' 
                                     : 'text-stone-900 hover:text-stone-900 font-semibold'"
-                                class="inline-flex items-center justify-center text-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2 rounded-xl sm:rounded-full text-xs sm:text-sm min-h-11 leading-tight sm:whitespace-nowrap transition-colors duration-200 cursor-pointer">
+                                class="inline-flex items-center justify-center text-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-2 rounded-xl sm:rounded-full text-[11px] sm:text-sm min-h-11 leading-tight sm:whitespace-nowrap transition-colors duration-200 cursor-pointer">
                             <span x-show="activeBidangTab === 'bidang_2'" class="w-2 h-2 rounded-full bg-white inline-block shrink-0 shadow-2xs"></span>
                             <span>PETIK PH2530 (40%)</span>
                         </button>
@@ -318,7 +318,7 @@
                     </div>
 
                     <div class="px-4 sm:px-7 py-3 sm:py-3.5 bg-alabaster border-t border-sand flex items-center justify-between gap-2 sm:gap-3 shrink-0 text-xs">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
                             <button type="button"
                                     @click="goToPrevCategory()"
                                     class="px-3.5 py-2.5 rounded-lg border border-taupe/60 bg-sage hover:bg-sage/90 text-white font-medium transition cursor-pointer min-h-[44px] flex items-center shadow-2xs">

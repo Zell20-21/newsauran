@@ -165,7 +165,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full text-left text-xs min-w-[760px]">
                 <thead class="bg-sage text-white font-bold sticky top-0 z-10">
                     <tr>
                         <th scope="col" class="px-3.5 py-3 w-14 text-center font-mono whitespace-nowrap">RANK</th>

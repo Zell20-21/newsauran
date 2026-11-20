@@ -20,6 +20,6 @@ $app = require_once __DIR__.'/../bootstrap/app.php';
 
 SauranData::normalizeSubdirectoryServerVars($_SERVER);
 
-\App\Support\SauranData::normalizeSubdirectoryServerVars($_SERVER);
+SauranData::normalizeSubdirectoryServerVars($_SERVER);
 
 $app->handleRequest(Request::capture());

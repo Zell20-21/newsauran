@@ -11,9 +11,9 @@
                             Sistem Terpadu Penilaian Mandiri & Verifikasi Asesor Lapangan
                         </p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2.5 self-stretch md:self-auto justify-end">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between sm:justify-end gap-2.5 w-full md:w-auto">
                         <!-- Pilihan Periode / Tahun Penilaian (DB: app_md_periode) -->
-                        <div x-show="periods.length > 0" class="flex items-center gap-2">
+                        <div x-show="periods.length > 0" class="flex items-center gap-2 shrink-0">
                             <label for="desk-periode-select" class="text-xs font-bold text-stone-500 uppercase tracking-wider">Periode:</label>
                             <select id="desk-periode-select"
                                     :value="assessmentYear"
@@ -31,10 +31,10 @@
                         </div>
 
                         <!-- Mode Penilaian (Mandiri vs Akhir) -->
-                        <div class="inline-flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold">
+                        <div class="inline-flex items-center justify-center flex-1 sm:flex-initial bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold">
                             <button type="button"
                                     @click="setAssessmentType('mandiri')"
-                                    class="px-3 sm:px-4 py-2 rounded-lg transition-colors cursor-pointer flex items-center gap-2 font-bold select-none text-xs"
+                                    class="flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2 font-bold select-none text-xs"
                                     :class="assessmentType === 'mandiri' 
                                         ? 'bg-taupe text-white shadow-xs' 
                                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -43,7 +43,7 @@
                             </button>
                             <button type="button"
                                     @click="setAssessmentType('akhir')"
-                                    class="px-3 sm:px-4 py-2 rounded-lg transition-colors cursor-pointer flex items-center gap-2 font-bold select-none text-xs"
+                                    class="flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2 font-bold select-none text-xs"
                                     :class="assessmentType === 'akhir' 
                                         ? 'bg-taupe text-white shadow-xs' 
                                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -56,14 +56,14 @@
 
                 <!-- Scope Switcher: 100% KESELURUHAN / 60% KWARNAS / 40% PETIK (Dipindah ke tengah di bawah judul) -->
                 <div x-show="hasBidang2" class="mt-4 pt-4 border-t border-stone-100 flex items-center justify-center">
-                    <div class="inline-flex flex-wrap items-center justify-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold gap-1"
+                    <div class="inline-flex overflow-x-auto no-scrollbar max-w-full items-center justify-start sm:justify-center bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-semibold gap-1 touch-pan-x"
                          role="tablist"
                          aria-label="Pilihan Lingkup Penilaian">
                         <button type="button"
                                 @click="setBidangScope('all')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'all'"
-                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
+                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
                                 :class="activeBidangScope === 'all' 
                                     ? 'bg-sauran-green text-white' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -74,7 +74,7 @@
                                 @click="setBidangScope('bidang_1')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'bidang_1'"
-                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
+                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
                                 :class="activeBidangScope === 'bidang_1' 
                                     ? 'bg-sauran-green text-white' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -85,7 +85,7 @@
                                 @click="setBidangScope('bidang_2')"
                                 role="tab"
                                 :aria-selected="activeBidangScope === 'bidang_2'"
-                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
+                                class="min-h-11 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-bold select-none text-xs whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
                                 :class="activeBidangScope === 'bidang_2' 
                                     ? 'bg-sauran-green text-white' 
                                     : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50'">
@@ -427,7 +427,7 @@
                                     <span class="font-mono text-[10px] bg-white/20 px-2 py-0.5 rounded" x-text="categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_1').length + ' Bidang'"></span>
                                 </div>
                                 <div class="overflow-x-auto">
-                                    <table class="w-full table-fixed border-collapse text-xs">
+                                    <table class="w-full min-w-[480px] table-fixed border-collapse text-xs">
                                         <thead>
                                             <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold text-[11px]">
                                                 <th class="py-2 px-3 text-left">BIDANG</th>
@@ -468,7 +468,7 @@
                                         <span class="font-mono text-[11px] font-semibold text-stone-600" x-text="'Total Bobot ' + formatVolume(weightBidang1) + '% + ' + formatVolume(weightBidang2) + '%'">Total Bobot 60% + 40%</span>
                                     </div>
                                     <div class="overflow-x-auto">
-                                        <table class="w-full table-fixed border-collapse text-xs">
+                                        <table class="w-full min-w-[480px] table-fixed border-collapse text-xs">
                                             <thead>
                                                 <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold text-[11px]">
                                                     <th class="py-2 px-3 text-left">KELOMPOK INSTRUMEN</th>
@@ -495,7 +495,7 @@
                                     </div>
                                 </div>
                                 <div class="overflow-x-auto border-t-2 border-stone-200 bg-alabaster">
-                                    <table class="w-full table-fixed border-collapse text-xs">
+                                    <table class="w-full min-w-[480px] table-fixed border-collapse text-xs">
                                         <tbody>
                                             <tr class="font-extrabold text-xs text-stone-900">
                                                 <td class="py-3 px-3 uppercase">TOTAL NILAI AKHIR</td>
@@ -517,7 +517,7 @@
                                     <span class="font-mono text-[10px] bg-white/20 px-2 py-0.5 rounded" x-text="categories.filter(c => (c.bidang_group || 'bidang_1') === 'bidang_2').length + ' Bidang'"></span>
                                 </div>
                                 <div class="overflow-x-auto">
-                                    <table class="w-full table-fixed border-collapse text-xs">
+                                    <table class="w-full min-w-[480px] table-fixed border-collapse text-xs">
                                         <thead>
                                             <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold text-[11px]">
                                                 <th class="py-2 px-3 text-left">BIDANG</th>
@@ -540,7 +540,7 @@
                                 </div>
                             </div>
                             <div class="overflow-x-auto border-t border-stone-200 bg-stone-50">
-                                <table class="w-full table-fixed border-collapse text-xs">
+                                <table class="w-full min-w-[480px] table-fixed border-collapse text-xs">
                                     <tbody>
                                         <tr class="font-bold text-xs text-stone-900">
                                             <td class="py-2.5 px-3 uppercase">SUBTOTAL PETIK PH2530</td>
@@ -562,34 +562,36 @@
                             <span class="uppercase tracking-wider" x-text="activeBidangScopeName"></span>
                             <span class="font-mono text-[11px] bg-white/20 px-2 py-0.5 rounded" x-text="currentCategories.length + ' Bidang'"></span>
                         </div>
-                        <table class="w-full border-collapse text-xs">
-                            <thead>
-                                <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-semibold">
-                                    <th class="p-2.5 text-left">BIDANG PENILAIAN</th>
-                                    <th class="p-2.5 text-center w-32 whitespace-nowrap">JUMLAH NILAI</th>
-                                    <th class="p-2.5 text-center w-32 whitespace-nowrap">BOBOT BIDANG (%)</th>
-                                    <th class="p-2.5 text-center w-28 whitespace-nowrap">NILAI AKHIR</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-stone-100">
-                                <template x-for="cat in currentCategories" :key="cat.id">
-                                    <tr class="hover:bg-stone-50/60 transition-colors">
-                                        <td class="p-2.5 text-stone-800 font-semibold uppercase" x-text="cat.tab_name"></td>
-                                        <td class="p-2.5 text-center font-mono text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(getCategoryRawTotal(cat.id))"></td>
-                                        <td class="p-2.5 text-center font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="formatVolume(cat.weight)"></td>
-                                        <td class="p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(categoryScores[cat.id] ?? getCategoryFinalScore(cat.id))"></td>
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[500px] border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 font-semibold">
+                                        <th class="p-2.5 text-left">BIDANG PENILAIAN</th>
+                                        <th class="p-2.5 text-center w-32 whitespace-nowrap">JUMLAH NILAI</th>
+                                        <th class="p-2.5 text-center w-32 whitespace-nowrap">BOBOT BIDANG (%)</th>
+                                        <th class="p-2.5 text-center w-28 whitespace-nowrap">NILAI AKHIR</th>
                                     </tr>
-                                </template>
-                            </tbody>
-                            <tfoot>
-                                <tr class="font-extrabold bg-stone-100 border-t-2 border-stone-300 text-xs text-stone-900">
-                                    <td class="p-2.5 uppercase" x-text="'TOTAL ' + activeBidangScopeName"></td>
-                                    <td class="p-2.5 text-center font-mono tabular-nums whitespace-nowrap" x-text="formatScore(scopedTotalPoints)"></td>
-                                    <td class="p-2.5 text-center font-mono tabular-nums whitespace-nowrap" x-text="formatVolume(scopedMaxWeight)"></td>
-                                    <td class="p-2.5 text-center font-mono font-black text-sm tabular-nums text-sauran-green whitespace-nowrap" x-text="formatScore(scopedTotalScore)"></td>
-                                </tr>
-                            </tfoot>
-                        </table>
+                                </thead>
+                                <tbody class="divide-y divide-stone-100">
+                                    <template x-for="cat in currentCategories" :key="cat.id">
+                                        <tr class="hover:bg-stone-50/60 transition-colors">
+                                            <td class="p-2.5 text-stone-800 font-semibold uppercase" x-text="cat.tab_name"></td>
+                                            <td class="p-2.5 text-center font-mono text-stone-600 tabular-nums whitespace-nowrap" x-text="formatScore(getCategoryRawTotal(cat.id))"></td>
+                                            <td class="p-2.5 text-center font-mono text-stone-500 tabular-nums whitespace-nowrap" x-text="formatVolume(cat.weight)"></td>
+                                            <td class="p-2.5 text-center font-mono font-bold text-stone-900 tabular-nums whitespace-nowrap" x-text="formatScore(categoryScores[cat.id] ?? getCategoryFinalScore(cat.id))"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="font-extrabold bg-stone-100 border-t-2 border-stone-300 text-xs text-stone-900">
+                                        <td class="p-2.5 uppercase" x-text="'TOTAL ' + activeBidangScopeName"></td>
+                                        <td class="p-2.5 text-center font-mono tabular-nums whitespace-nowrap" x-text="formatScore(scopedTotalPoints)"></td>
+                                        <td class="p-2.5 text-center font-mono tabular-nums whitespace-nowrap" x-text="formatVolume(scopedMaxWeight)"></td>
+                                        <td class="p-2.5 text-center font-mono font-black text-sm tabular-nums text-sauran-green whitespace-nowrap" x-text="formatScore(scopedTotalScore)"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
                     </div>
                 </template>
             </section>
@@ -625,7 +627,7 @@
                             x-transition:leave-start="opacity-100 scale-100"
                             x-transition:leave-end="opacity-0 scale-95"
                             @click="scrollTabs('left')"
-                            class="absolute -left-2.5 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-md border border-stone-200 text-stone-700 hover:text-stone-900 hover:bg-stone-50 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
+                            class="absolute -left-1.5 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white shadow-md border border-stone-200 text-stone-700 hover:text-stone-900 hover:bg-stone-50 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
                             title="Geser bidang ke kiri"
                             aria-label="Geser bidang ke kiri">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -665,7 +667,7 @@
                             x-transition:leave-start="opacity-100 scale-100"
                             x-transition:leave-end="opacity-0 scale-95"
                             @click="scrollTabs('right')"
-                            class="absolute -right-2.5 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-md border border-stone-200 text-stone-700 hover:text-stone-900 hover:bg-stone-50 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
+                            class="absolute -right-1.5 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white shadow-md border border-stone-200 text-stone-700 hover:text-stone-900 hover:bg-stone-50 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
                             title="Geser bidang ke kanan"
                             aria-label="Geser bidang ke kanan">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -674,7 +676,7 @@
                     </button>
                 </div>
 <div class="overflow-x-auto rounded-xl border border-stone-200">
-                    <table class="min-w-full text-sm text-left border-collapse">
+                    <table class="w-full min-w-[560px] text-sm text-left border-collapse">
                         <thead class="text-xs uppercase bg-sauran-brown-dark text-white">
                             <tr>
                                 <th class="px-3 sm:px-4 py-3 sm:py-3.5 w-12 sm:w-14 text-center font-bold">#</th>

@@ -14,10 +14,10 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
                             <span class="text-base sm:text-lg font-black text-white tracking-tight">SAURAN</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sand text-stone-900 border border-taupe hidden sm:inline"
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sand text-stone-900 border border-taupe inline-flex items-center"
                                   x-text="'Kwarcab Bogor ' + dashboardPeriod">Kwarcab Bogor {{ $assessmentYear }}</span>
                         </div>
-                        <p class="text-[10px] sm:text-[11px] text-alabaster font-medium leading-none truncate mt-0.5 hidden sm:block">Panel Administrator Kwarcab</p>
+                        <p class="text-[10px] sm:text-[11px] text-alabaster font-medium leading-none truncate mt-0.5 block">Panel Administrator Kwarcab</p>
                     </div>
                 </a>
             </div>
@@ -100,8 +100,17 @@
         </div>
 
         {{-- Mobile & Tablet Segmented Tab Bar (xl:hidden) --}}
-        <div class="xl:hidden py-2 border-t border-white/20 flex overflow-x-auto no-scrollbar gap-1 text-xs">
-            <button type="button" @click="setNavTab('dashboard')" :class="activeNavTab === 'dashboard' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Dashboard</button>
+        <div class="xl:hidden py-2 border-t border-white/20 flex overflow-x-auto no-scrollbar gap-1.5 text-xs"
+             role="tablist"
+             aria-label="Navigasi Panel Admin Mobile">
+            <button type="button"
+                    @click="setNavTab('dashboard')"
+                    role="tab"
+                    :aria-selected="activeNavTab === 'dashboard'"
+                    :class="activeNavTab === 'dashboard' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white hover:bg-white/10'"
+                    class="px-3.5 py-2 rounded-xl font-semibold shrink-0 min-h-10 transition-colors flex items-center justify-center">
+                Dashboard Evaluasi
+            </button>
             <button type="button"
                     x-show="!dashboardIsKwarcab"
                     x-transition:enter="transition duration-200 ease-out"
@@ -112,12 +121,28 @@
                     x-transition:leave-end="opacity-0 scale-95"
                     x-cloak
                     @click="setNavTab('verifikasi')"
-                    :class="activeNavTab === 'verifikasi' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white'"
-                    class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">
+                    role="tab"
+                    :aria-selected="activeNavTab === 'verifikasi'"
+                    :class="activeNavTab === 'verifikasi' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white hover:bg-white/10'"
+                    class="px-3.5 py-2 rounded-xl font-semibold shrink-0 min-h-10 transition-colors flex items-center justify-center">
                 Verifikasi
             </button>
-            <button type="button" @click="setNavTab('master_data')" :class="activeNavTab === 'master_data' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Master Data</button>
-            <button type="button" @click="setNavTab('rekapitulasi')" :class="activeNavTab === 'rekapitulasi' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white'" class="px-3 py-1.5 rounded-lg font-semibold shrink-0 min-h-11">Rekapitulasi</button>
+            <button type="button"
+                    @click="setNavTab('master_data')"
+                    role="tab"
+                    :aria-selected="activeNavTab === 'master_data'"
+                    :class="activeNavTab === 'master_data' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white hover:bg-white/10'"
+                    class="px-3.5 py-2 rounded-xl font-semibold shrink-0 min-h-10 transition-colors flex items-center justify-center">
+                Master Data
+            </button>
+            <button type="button"
+                    @click="setNavTab('rekapitulasi')"
+                    role="tab"
+                    :aria-selected="activeNavTab === 'rekapitulasi'"
+                    :class="activeNavTab === 'rekapitulasi' ? 'bg-alabaster text-stone-900 font-bold shadow-xs' : 'bg-black/15 text-white hover:bg-white/10'"
+                    class="px-3.5 py-2 rounded-xl font-semibold shrink-0 min-h-10 transition-colors flex items-center justify-center">
+                Rekapitulasi Nilai
+            </button>
         </div>
     </div>
 </header>

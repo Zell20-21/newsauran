@@ -6,9 +6,9 @@
     {{-- Full-Width Dashboard Control Toolbar (Bilah Kontrol Mandiri di Atas Grid) --}}
     <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-default">
         {{-- Left: Periode Kegiatan & Kwartir Evaluasi --}}
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
             {{-- 1. Periode Kegiatan (Default: Active Period from DB, e.g. 2026) --}}
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
                 <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Periode:</span>
                 <div class="relative">
                     <select :value="dashboardPeriod"
@@ -26,17 +26,17 @@
             </div>
 
             {{-- 2. Kwartir Evaluasi (Custom Searchable Combobox Popover) --}}
-            <div class="flex items-center gap-2"
+            <div class="flex items-center gap-2 w-full sm:w-auto sm:flex-initial"
                  x-data="{ open: false, search: '' }"
                  @click.outside="open = false"
                  @keydown.escape.window="open = false">
-                <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Kwartir:</span>
+                <span class="text-xs font-bold text-stone-500 uppercase tracking-wider shrink-0">Kwartir:</span>
                 
-                <div class="relative">
+                <div class="relative flex-1 sm:flex-initial min-w-0">
                     {{-- Combobox Trigger Button --}}
                     <button type="button"
                             @click="open = !open; if (open) { $nextTick(() => $refs.kwartirSearchInput?.focus()); }"
-                            class="min-h-9 px-3 py-1.5 rounded-xl bg-alabaster hover:bg-stone-100 text-stone-900 border border-stone-300 flex items-center justify-between gap-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-2xs hover:shadow-xs min-w-[230px] sm:min-w-[270px] max-w-[320px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
+                            class="min-h-9 px-3 py-1.5 rounded-xl bg-alabaster hover:bg-stone-100 text-stone-900 border border-stone-300 flex items-center justify-between gap-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-2xs hover:shadow-xs w-full sm:w-auto min-w-0 sm:min-w-[270px] max-w-full sm:max-w-[320px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sage"
                             aria-haspopup="listbox"
                             :aria-expanded="open"
                             aria-label="Pilih Kwartir Evaluasi">
@@ -65,7 +65,7 @@
                          x-transition:leave-start="opacity-100 translate-y-0"
                          x-transition:leave-end="opacity-0 translate-y-1"
                          style="display: none;"
-                         class="absolute left-0 top-full mt-1.5 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-stone-200 z-50 overflow-hidden flex flex-col max-h-[380px]"
+                         class="absolute left-0 top-full mt-1.5 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-stone-200 z-50 overflow-hidden flex flex-col max-h-[380px]"
                          role="listbox">
                         
                         {{-- Search Input Box inside Dropdown --}}
@@ -156,12 +156,12 @@
                 <template x-if="!dashboardIsKwarcab">
                     <button type="button"
                             @click="selectDashboardKwartir('kwarcab')"
-                            class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                            class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
                             title="Kembali ke profil rata-rata se-Kabupaten Bogor">
-                        <svg class="w-3.5 h-3.5 text-stone-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg class="w-3.5 h-3.5 text-stone-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                         </svg>
-                        <span>Rata-rata Kwarcab</span>
+                        <span class="hidden sm:inline">Rata-rata </span><span>Kwarcab</span>
                     </button>
                 </template>
             </div>
@@ -177,26 +177,26 @@
         </div>
 
         {{-- Right: 3. Basis Penilaian Toggle (Verifikasi vs Mandiri) --}}
-        <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-stone-500 uppercase tracking-wider hidden sm:inline">Basis Nilai:</span>
-            <div class="inline-flex p-0.5 bg-alabaster rounded-xl border border-stone-200 text-xs font-bold shadow-2xs">
+        <div class="flex items-center justify-between sm:justify-start gap-2 w-full md:w-auto pt-2.5 md:pt-0 border-t md:border-t-0 border-stone-100">
+            <span class="text-xs font-bold text-stone-500 uppercase tracking-wider shrink-0">Basis Nilai:</span>
+            <div class="inline-flex flex-1 sm:flex-initial p-0.5 bg-alabaster rounded-xl border border-stone-200 text-xs font-bold shadow-2xs">
                 <button type="button"
                         @click="setDashboardScoreType('verifikasi')"
                         :class="dashboardScoreType === 'verifikasi' ? 'bg-sage text-white shadow-xs font-black' : 'text-stone-700 hover:text-stone-900'"
-                        class="px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    <span>Nilai Akhir (Verifikasi)</span>
+                    <span class="truncate">Nilai Akhir (Verifikasi)</span>
                 </button>
                 <button type="button"
                         @click="setDashboardScoreType('mandiri')"
                         :class="dashboardScoreType === 'mandiri' ? 'bg-taupe text-stone-900 shadow-xs font-black' : 'text-stone-700 hover:text-stone-900'"
-                        class="px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                     </svg>
-                    <span>Nilai Mandiri</span>
+                    <span class="truncate">Nilai Mandiri</span>
                 </button>
             </div>
         </div>
@@ -221,23 +221,23 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             {{-- Filter Scope Komponen Nilai --}}
-                            <div class="inline-flex p-0.5 bg-alabaster rounded-lg border border-sand text-[11px] font-semibold">
+                            <div class="inline-flex overflow-x-auto no-scrollbar max-w-full p-0.5 bg-alabaster rounded-lg border border-sand text-[11px] font-semibold touch-pan-x">
                                 <button type="button" 
                                         @click="kwarranScope = 'all'"
                                         :class="kwarranScope === 'all' ? 'bg-sage text-white shadow-xs font-bold' : 'text-stone-700 hover:text-stone-900'"
-                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer">
+                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0">
                                     KESELURUHAN (100%)
                                 </button>
                                 <button type="button" 
                                         @click="kwarranScope = 'bidang_1'"
                                         :class="kwarranScope === 'bidang_1' ? 'bg-taupe text-stone-900 shadow-xs font-bold' : 'text-stone-700 hover:text-stone-900'"
-                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer">
+                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0">
                                     KEP. KWARNAS 179/2013 (60%)
                                 </button>
                                 <button type="button" 
                                         @click="kwarranScope = 'bidang_2'"
                                         :class="kwarranScope === 'bidang_2' ? 'bg-sage text-white shadow-xs font-bold' : 'text-stone-700 hover:text-stone-900'"
-                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer">
+                                        class="px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0">
                                     PETIK PH2530 (40%)
                                 </button>
                             </div>
@@ -245,26 +245,26 @@
                     </div>
 
                     {{-- Legend Info & Subtitle Bar (Tanpa Teks Duplikat) --}}
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5 px-1 text-[11px] text-stone-500 font-medium">
-                        <div>
+                    <div class="flex items-center justify-between gap-2 mb-2.5 px-1 text-[11px] text-stone-500 font-medium">
+                        <div class="min-w-0">
                             <template x-if="!dashboardSearch">
-                                <span class="text-stone-400 font-normal">
+                                <span class="text-stone-400 font-normal truncate block">
                                     Daftar 40 Ranting terurut berdasarkan akumulasi capaian nilai
                                 </span>
                             </template>
                             <template x-if="dashboardSearch">
-                                <span class="text-xs font-bold text-sage flex items-center gap-1.5">
-                                    <span>Hasil filter: "<span x-text="dashboardSearch" class="text-stone-900"></span>"</span>
+                                <span class="text-xs font-bold text-sage flex items-center gap-1.5 truncate">
+                                    <span class="truncate">Hasil filter: "<span x-text="dashboardSearch" class="text-stone-900"></span>"</span>
                                     <button type="button"
                                             @click="dashboardSearch = ''"
-                                            class="text-[10px] font-normal underline text-stone-400 hover:text-rose-600 cursor-pointer">
+                                            class="text-[10px] font-normal underline text-stone-400 hover:text-rose-600 cursor-pointer shrink-0">
                                         (bersihkan filter)
                                     </button>
                                 </span>
                             </template>
                         </div>
-                        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                            <span class="text-[10px] text-stone-400 font-mono"
+                        <div class="flex items-center justify-end gap-3 shrink-0">
+                            <span class="text-[10px] text-stone-400 font-mono whitespace-nowrap"
                                   x-text="kwarranScope === 'all' ? 'Kelompok: 60% Kwarnas + 40% Petik' : (kwarranScope === 'bidang_1' ? 'Kelompok: 60% Kwarnas' : 'Kelompok: 40% Petik')">
                                 Kelompok: 60% Kwarnas + 40% Petik
                             </span>
@@ -289,7 +289,7 @@
                                         <div class="min-w-0">
                                             <div class="flex items-baseline gap-1.5 min-w-0">
                                                 <span class="text-xs sm:text-sm font-bold text-stone-900 truncate" x-text="k.name"></span>
-                                                <span class="text-[10px] text-stone-400 font-normal hidden sm:inline shrink-0" x-text="'(' + (k.wilayah || 'Wilayah') + ')'"></span>
+                                                <span class="text-[10px] text-stone-400 font-normal inline shrink-0" x-text="'(' + (k.wilayah || 'Wilayah') + ')'"></span>
                                             </div>
                                             <div x-show="k.has_predikat" class="text-[11px] font-normal text-stone-500 leading-tight mt-0.5">
                                                 <span>Predikat : </span><span class="font-semibold text-sage" x-text="k.predikat_short || k.predikat"></span>
@@ -396,23 +396,23 @@
                         <span class="text-xs font-bold text-stone-700 uppercase tracking-wider">
                             Rincian 16 Bidang
                         </span>
-                        <div class="inline-flex p-0.5 bg-alabaster rounded-lg border border-sand text-[11px] font-semibold shrink-0">
+                        <div class="inline-flex overflow-x-auto no-scrollbar max-w-full p-0.5 bg-alabaster rounded-lg border border-sand text-[11px] font-semibold shrink-0">
                             <button type="button" 
                                     @click="kwarranScope = 'all'"
                                     :class="kwarranScope === 'all' ? 'bg-sage text-white shadow-xs font-bold' : 'text-stone-700 hover:text-stone-900'"
-                                    class="px-2 py-1 rounded-md transition-colors cursor-pointer">
+                                    class="px-2 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0">
                                 SEMUA (100%)
                             </button>
                             <button type="button" 
                                     @click="kwarranScope = 'bidang_1'"
                                     :class="kwarranScope === 'bidang_1' ? 'bg-taupe text-stone-900 shadow-xs font-bold' : 'text-stone-700 hover:text-stone-900'"
-                                    class="px-2 py-1 rounded-md transition-colors cursor-pointer">
+                                    class="px-2 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0">
                                 60% KWARNAS
                             </button>
                             <button type="button" 
                                     @click="kwarranScope = 'bidang_2'"
                                     :class="kwarranScope === 'bidang_2' ? 'bg-sage text-white shadow-xs font-bold' : 'text-stone-700 hover:text-stone-900'"
-                                    class="px-2 py-1 rounded-md transition-colors cursor-pointer">
+                                    class="px-2 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0">
                                 40% PETIK
                             </button>
                         </div>

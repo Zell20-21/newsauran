@@ -414,7 +414,7 @@
                 <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-sand/60 text-sage"
                       x-text="filteredMasterConfigs.length + ' Konfig'"></span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                 <div class="relative grow sm:w-64">
                     <input type="text" 
                            x-model="masterConfigSearch" 
@@ -426,7 +426,7 @@
                 </div>
                 <button type="button" 
                         @click="openCreateConfigModal()" 
-                        class="px-3 py-1.5 bg-sage hover:bg-sage/90 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer">
+                        class="px-3 py-1.5 bg-sage hover:bg-sage/90 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     <span>Tambah Konfigurasi</span>
                 </button>
@@ -436,7 +436,7 @@
         {{-- Table Konfigurasi --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
+                <table class="w-full text-left text-xs min-w-[620px]">
                     <thead class="bg-sage text-white font-bold sticky top-0">
                         <tr>
                             <th class="px-6 py-3 w-16 text-center font-mono">#</th>
@@ -501,7 +501,7 @@
                 </div>
                 <p class="text-[11px] text-stone-500">Predikat Kwarran ditentukan otomatis berdasarkan rentang nilai akhir mulai dari 0,00.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                 <div class="relative grow sm:w-64">
                     <label for="master-predikat-search" class="sr-only">Cari aturan predikat</label>
                     <input id="master-predikat-search"
@@ -515,7 +515,7 @@
                 </div>
                 <button type="button"
                         @click="openCreatePredikatModal()"
-                        class="px-3.5 py-2 bg-sage hover:bg-sage/90 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-1">
+                        class="px-3.5 py-2 bg-sage hover:bg-sage/90 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-1">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     <span>Tambah Aturan</span>
                 </button>
@@ -524,7 +524,7 @@
 
         <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden cursor-default">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
+                <table class="w-full text-left text-xs min-w-[640px]">
                     <thead class="bg-sage text-white font-bold sticky top-0">
                         <tr>
                             <th scope="col" class="px-5 py-3 w-14 text-center font-mono">#</th>
@@ -595,7 +595,7 @@
                       :class="(masterData && masterData.faqs ? masterData.faqs.length : 0) >= 10 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-sand/60 text-sage'"
                       x-text="(masterData && masterData.faqs ? masterData.faqs.length : 0) + ' / 10 Pertanyaan'"></span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                 <div class="relative grow sm:w-64">
                     <input type="text" 
                            x-model="masterFaqSearch" 
@@ -609,7 +609,7 @@
                         @click="openCreateFaqModal()" 
                         :disabled="(masterData && masterData.faqs ? masterData.faqs.length : 0) >= 10"
                         :title="(masterData && masterData.faqs ? masterData.faqs.length : 0) >= 10 ? 'Batas maksimal 10 FAQ tercapai' : 'Tambah pertanyaan FAQ baru'"
-                        class="px-3 py-1.5 bg-sage hover:bg-sage/90 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        class="px-3 py-1.5 bg-sage hover:bg-sage/90 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     <span>Tambah Pertanyaan</span>
                 </button>
@@ -623,7 +623,7 @@
 
         <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
+                <table class="w-full text-left text-xs min-w-[560px]">
                     <thead class="bg-sage text-white font-bold sticky top-0">
                         <tr>
                             <th class="px-6 py-3 w-16 text-center font-mono">URUT</th>
@@ -700,7 +700,7 @@
                     Kwarran
                 </button>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                 <div class="relative grow sm:w-64">
                     <input type="text"
                            x-model="masterUserSearch"
@@ -712,7 +712,7 @@
                 </div>
                 <button type="button"
                         @click="openCreateUserModal()"
-                        class="px-3 py-1.5 bg-sage hover:bg-sage/90 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 shrink-0 cursor-pointer">
+                        class="px-3 py-1.5 bg-sage hover:bg-sage/90 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     <span>Tambah Akun</span>
                 </button>
@@ -721,7 +721,7 @@
 
         <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
+                <table class="w-full text-left text-xs min-w-[680px]">
                     <thead class="bg-sage text-white font-bold sticky top-0">
                         <tr>
                             <th class="px-5 py-3 w-16 text-center font-mono">#</th>

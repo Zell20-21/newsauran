@@ -6,7 +6,7 @@
     {{-- Scope Switcher, Status Filter & Search Bar Toolbar --}}
     <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3 cursor-default">
         {{-- Dual-Scope Buttons --}}
-        <div class="flex flex-wrap items-center gap-1.5 p-1 bg-stone-100 rounded-xl border border-stone-200"
+        <div class="flex overflow-x-auto no-scrollbar max-w-full items-center gap-1.5 p-1 bg-stone-100 rounded-xl border border-stone-200 touch-pan-x"
              role="group"
              aria-label="Filter Lingkup Bidang Penilaian">
             <button type="button"
@@ -14,8 +14,8 @@
                     :class="activeVerifikasiScope === 'all'
                         ? 'bg-sage text-white font-bold shadow-xs'
                         : 'bg-transparent text-stone-700 hover:text-stone-900 hover:bg-stone-200/70 font-semibold'"
-                    class="px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5 min-h-[36px] focus-visible:outline-2 focus-visible:outline-sage">
-                <span class="w-2 h-2 rounded-full" :class="activeVerifikasiScope === 'all' ? 'bg-emerald-300' : 'bg-stone-400'"></span>
+                    class="px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5 min-h-[36px] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-sage">
+                <span class="w-2 h-2 rounded-full shrink-0" :class="activeVerifikasiScope === 'all' ? 'bg-emerald-300' : 'bg-stone-400'"></span>
                 <span>KESELURUHAN (100%)</span>
             </button>
             <button type="button"
@@ -23,8 +23,8 @@
                     :class="activeVerifikasiScope === 'bidang_1'
                         ? 'bg-taupe text-stone-900 font-bold shadow-xs'
                         : 'bg-transparent text-stone-700 hover:text-stone-900 hover:bg-stone-200/70 font-semibold'"
-                    class="px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5 min-h-[36px] focus-visible:outline-2 focus-visible:outline-sage">
-                <span class="w-2 h-2 rounded-full" :class="activeVerifikasiScope === 'bidang_1' ? 'bg-stone-900' : 'bg-stone-400'"></span>
+                    class="px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5 min-h-[36px] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-sage">
+                <span class="w-2 h-2 rounded-full shrink-0" :class="activeVerifikasiScope === 'bidang_1' ? 'bg-stone-900' : 'bg-stone-400'"></span>
                 <span>KEP. KWARNAS 179/2013 (60%)</span>
             </button>
             <button type="button"
@@ -32,25 +32,14 @@
                     :class="activeVerifikasiScope === 'bidang_2'
                         ? 'bg-sage text-white font-bold shadow-xs'
                         : 'bg-transparent text-stone-700 hover:text-stone-900 hover:bg-stone-200/70 font-semibold'"
-                    class="px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5 min-h-[36px] focus-visible:outline-2 focus-visible:outline-sage">
-                <span class="w-2 h-2 rounded-full" :class="activeVerifikasiScope === 'bidang_2' ? 'bg-emerald-300' : 'bg-stone-400'"></span>
+                    class="px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5 min-h-[36px] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-sage">
+                <span class="w-2 h-2 rounded-full shrink-0" :class="activeVerifikasiScope === 'bidang_2' ? 'bg-emerald-300' : 'bg-stone-400'"></span>
                 <span>PETIK PH2530 (40%)</span>
             </button>
         </div>
 
-        {{-- Period, Status Filter & Search Input --}}
+        {{-- Status Filter & Search Input --}}
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-            <select aria-label="Pilih Periode Verifikasi"
-                    :value="dashboardPeriod"
-                    @change="setDashboardPeriod($event.target.value)"
-                    class="px-3 py-2 bg-stone-50 hover:bg-white focus:bg-white border border-stone-300 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage min-h-[38px] cursor-pointer">
-                <template x-for="p in dashboardPeriods" :key="p.id_periode">
-                    <option :value="p.th_periode"
-                            :selected="p.th_periode === dashboardPeriod"
-                            x-text="p.th_periode + (p.is_active ? ' (Aktif)' : '')"></option>
-                </template>
-            </select>
-
             <select x-model="verifikasiStatusFilter"
                     aria-label="Filter status kelengkapan eviden"
                     class="px-3 py-2 bg-stone-50 hover:bg-white focus:bg-white border border-stone-300 rounded-xl text-xs font-semibold text-stone-700 focus:outline-none focus:border-sage focus:ring-1 focus:ring-sage min-h-[38px] cursor-pointer">
@@ -151,7 +140,7 @@
     {{-- Unified Monitoring & Verification Matrix Table --}}
     <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden cursor-default">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full text-left text-xs min-w-[760px]">
                 <thead class="bg-sage text-white font-bold sticky top-0 z-10">
                     <tr>
                         <th class="px-4 py-3 w-12 text-center">#</th>

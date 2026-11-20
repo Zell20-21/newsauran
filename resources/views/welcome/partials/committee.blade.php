@@ -23,7 +23,7 @@
             <div class="hidden md:block pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-alabaster via-alabaster/80 to-transparent z-10"></div>
 
             <div class="md:flex md:overflow-hidden py-2 md:py-3 [--marquee-gap:1.5rem] md:[gap:var(--marquee-gap)]">
-                <div class="animate-marquee-smooth overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none px-4 md:px-0 shrink-0 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                <div class="flex gap-4 md:gap-0 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none md:animate-marquee-smooth px-4 md:px-0 shrink-0 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-x-contain"
                      :class="{ 'is-paused': marqueePaused || selectedPerson !== null }"
                      style="--marquee-duration: 36s">
                     @foreach($committee as $index => $person)

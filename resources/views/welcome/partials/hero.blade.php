@@ -56,7 +56,7 @@
                                     :class="activeHeroTab === 'bidang_1' 
                                         ? 'bg-sage text-white shadow-xs font-bold' 
                                         : 'text-stone-900 hover:text-stone-900 font-semibold'"
-                                    class="inline-flex items-center justify-center text-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-full text-xs leading-tight sm:whitespace-nowrap transition-colors duration-200 cursor-pointer select-none">
+                                    class="inline-flex items-center justify-center text-center gap-1.5 px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg sm:rounded-full text-[11px] sm:text-xs leading-tight sm:whitespace-nowrap transition-colors duration-200 cursor-pointer select-none">
                                 <span x-show="activeHeroTab === 'bidang_1'" class="w-1.5 h-1.5 rounded-full bg-white inline-block shrink-0 shadow-2xs"></span>
                                 <span>KEP. KWARNAS 179/2013 (60%)</span>
                             </button>
@@ -67,7 +67,7 @@
                                     :class="activeHeroTab === 'bidang_2' 
                                         ? 'bg-sage text-white shadow-xs font-bold' 
                                         : 'text-stone-900 hover:text-stone-900 font-semibold'"
-                                    class="inline-flex items-center justify-center text-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-full text-xs leading-tight sm:whitespace-nowrap transition-colors duration-200 cursor-pointer select-none">
+                                    class="inline-flex items-center justify-center text-center gap-1.5 px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg sm:rounded-full text-[11px] sm:text-xs leading-tight sm:whitespace-nowrap transition-colors duration-200 cursor-pointer select-none">
                                 <span x-show="activeHeroTab === 'bidang_2'" class="w-1.5 h-1.5 rounded-full bg-white inline-block shrink-0 shadow-2xs"></span>
                                 <span>PETIK PH2530 (40%)</span>
                             </button>
